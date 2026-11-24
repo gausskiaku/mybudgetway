@@ -24,9 +24,6 @@ class LedgerReader
 {
     public const UNCATEGORIZED = 'uncategorized';
 
-    /** @var array<string, EngineResult> per-request memo */
-    private array $memo = [];
-
     public function __construct(private FinancialEngine $engine) {}
 
     /**
@@ -35,16 +32,14 @@ class LedgerReader
      */
     public function result(Workspace $workspace, ?string $until = null, ?CarbonImmutable $today = null): EngineResult
     {
-        $input = $this->input($workspace, $until, $today);
-        $key = $workspace->id.'|'.$input->endMonth.'|'.$input->currentMonth;
-
-        return $this->memo[$key] ??= $this->engine->run($input);
+        // No caching: totals are never stored and always recomputed from the data.
+        return $this->engine->run($this->input($workspace, $until, $today));
     }
 
-    public function forget(): void
-    {
-        $this->memo = [];
-    }
+    /**
+     * Kept for callers/tests that want to be explicit; there is no cache.
+     */
+    public function forget(): void {}
 
     public function input(Workspace $workspace, ?string $until = null, ?CarbonImmutable $today = null): EngineInput
     {
