@@ -29,7 +29,7 @@
         $formatted = \App\Modules\Shared\Support\Format::money($dec, $currency);
     }
 @endphp
-<span {{ $attributes->merge(['class' => 'amount inline-flex items-baseline gap-1.5 font-semibold '.$color.' '.($sizes[$size] ?? $sizes['md'])]) }}>
+<span {{ $attributes->merge(['class' => 'amount inline-flex flex-wrap items-baseline gap-x-1.5 font-semibold '.$color.' '.($sizes[$size] ?? $sizes['md'])]) }}>
     <span>{{ $formatted }}</span>
     @if ($text)
         <span class="{{ $showLabel ? 'text-xs font-medium opacity-80' : 'sr-only' }}">{{ $text }}</span>
