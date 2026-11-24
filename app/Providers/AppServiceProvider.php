@@ -2,23 +2,51 @@
 
 namespace App\Providers;
 
+use App\Modules\Identity\Models\User;
+use App\Modules\Shared\Audit\SecurityEvent;
+use App\Modules\Shared\Audit\SecurityLogger;
+use App\Modules\Shared\Tenancy\CurrentWorkspace;
+use App\Modules\Workspaces\Models\Workspace;
+use App\Modules\Workspaces\Services\WorkspaceService;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
+use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        $this->app->scoped(CurrentWorkspace::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        foreach (ModulePolicies::map() as $model => $policy) {
+            Gate::policy($model, $policy);
+        }
+
+        Gate::define('platform-admin', fn (User $user) => $user->isPlatformAdmin() && ! $user->isSuspended());
+
+        // Security events (hashed IP / user agent, no request data).
+        Event::listen(Login::class, fn (Login $e) => SecurityLogger::event(SecurityEvent::LOGIN_SUCCESS, $e->user->getAuthIdentifier()));
+        Event::listen(Failed::class, fn (Failed $e) => SecurityLogger::event(SecurityEvent::LOGIN_FAILED, $e->user?->getAuthIdentifier()));
+        Event::listen(Lockout::class, fn () => SecurityLogger::event(SecurityEvent::LOCKOUT));
+        Event::listen(Logout::class, fn (Logout $e) => SecurityLogger::event(SecurityEvent::LOGOUT, $e->user?->getAuthIdentifier()));
+        Event::listen(TwoFactorAuthenticationConfirmed::class, fn ($e) => SecurityLogger::event(SecurityEvent::TWO_FACTOR_ENABLED, $e->user->id));
+        Event::listen(TwoFactorAuthenticationDisabled::class, fn ($e) => SecurityLogger::event(SecurityEvent::TWO_FACTOR_DISABLED, $e->user->id));
+
+        // A personal workspace is created as soon as the email is verified.
+        Event::listen(Verified::class, function (Verified $e) {
+            if ($e->user instanceof User) {
+                app(WorkspaceService::class)->ensurePersonalWorkspace($e->user);
+            }
+        });
     }
 }

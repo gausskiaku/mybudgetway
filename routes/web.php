@@ -1,7 +1,63 @@
 <?php
 
+use App\Modules\Admin\Http\Controllers\AdminController;
+use App\Modules\Identity\Http\Controllers\LocaleController;
+use App\Modules\Identity\Http\Controllers\SettingsController;
+use App\Modules\Workspaces\Http\Controllers\InvitationController;
+use App\Modules\Workspaces\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return auth()->check() ? redirect()->route('app') : view('welcome');
+})->name('home');
+
+Route::post('/locale/{locale}', LocaleController::class)->name('locale.switch');
+
+Route::get('/offline', fn () => view('offline'))->name('offline');
+
+// Invitation landing page (guests are asked to log in or register first).
+Route::get('/invitations/{token}', [InvitationController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('invitations.show');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/app', [WorkspaceController::class, 'enter'])->name('app');
+
+    Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])
+        ->middleware('throttle:10,1')
+        ->where('token', '[A-Za-z0-9]{64}')
+        ->name('invitations.accept');
+
+    Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
+    Route::put('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences');
+
+    Route::get('/workspaces/create', [WorkspaceController::class, 'create'])->name('workspaces.create');
+    Route::post('/workspaces', [WorkspaceController::class, 'store'])->name('workspaces.store');
+
+    // Everything inside a workspace. Membership is checked by middleware,
+    // child records are resolved through the workspace (scoped bindings).
+    Route::prefix('w/{workspace}')
+        ->middleware('workspace.member')
+        ->scopeBindings()
+        ->name('workspace.')
+        ->group(base_path('routes/workspace.php'));
 });
+
+// Platform administration: its own route group and middleware.
+Route::prefix('admin')
+    ->middleware(['auth', 'verified', 'platform.admin'])
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::post('/users/{user}/suspend', [AdminController::class, 'suspend'])->name('users.suspend');
+        Route::post('/users/{user}/activate', [AdminController::class, 'activate'])->name('users.activate');
+        Route::get('/workspaces', [AdminController::class, 'workspaces'])->name('workspaces');
+        Route::get('/security', [AdminController::class, 'securityEvents'])->name('security');
+    });
+
+// Component gallery, local environment only.
+if (app()->environment('local', 'testing')) {
+    Route::get('/dev/components', fn () => view('dev.components'))->name('dev.components');
+}

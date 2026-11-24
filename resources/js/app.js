@@ -1,1 +1,53 @@
-import './bootstrap';
+import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
+import { initCharts } from './charts';
+import { evaluateAmountExpression } from './amount';
+
+// Small Alpine helpers shared by Blade components.
+Alpine.data('sheet', (name) => ({
+    open: false,
+    name,
+    init() {
+        window.addEventListener('open-sheet', (e) => {
+            if (e.detail === this.name) this.show();
+        });
+        window.addEventListener('close-sheets', () => this.hide());
+    },
+    show() {
+        this.open = true;
+        document.documentElement.classList.add('overflow-hidden');
+        this.$nextTick(() => {
+            const focusable = this.$el.querySelector('[autofocus], input, select, textarea, button');
+            focusable?.focus();
+        });
+    },
+    hide() {
+        this.open = false;
+        document.documentElement.classList.remove('overflow-hidden');
+    },
+}));
+
+Alpine.data('toast', (timeout = 6000) => ({
+    visible: true,
+    init() {
+        setTimeout(() => (this.visible = false), timeout);
+    },
+}));
+
+// Amount field: accepts "12+8+30" (the old Excel habit) and shows the total.
+Alpine.data('amountField', (initial = '') => ({
+    raw: initial,
+    get preview() {
+        const v = evaluateAmountExpression(this.raw);
+        return v === null || !/[+\-]/.test(this.raw.replace(/^\s*-/, '')) ? '' : v;
+    },
+}));
+
+window.Alpine = Alpine;
+
+document.addEventListener('DOMContentLoaded', () => initCharts(document));
+document.addEventListener('livewire:navigated', () => initCharts(document));
+Livewire.hook('morph.updated', ({ el }) => {
+    if (el.matches?.('[data-chart]')) initCharts(el.parentElement || document);
+});
+
+Livewire.start();

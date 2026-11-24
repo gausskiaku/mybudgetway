@@ -73,7 +73,7 @@ return [
     |
     */
 
-    'home' => '/home',
+    'home' => '/app',
 
     /*
     |--------------------------------------------------------------------------
@@ -115,8 +115,10 @@ return [
     */
 
     'limiters' => [
-        'login' => 'login',
+        // null: Fortify's own login limiter (5 tries / minute per email+IP) fires the Lockout event.
+        'login' => null,
         'two-factor' => 'two-factor',
+        'verification' => '6,1',
         'passkeys' => 'passkeys',
     ],
 
@@ -164,15 +166,11 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        // Features::emailVerification(),
+        Features::emailVerification(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0,
-        ]),
-        Features::passkeys([
             'confirmPassword' => true,
         ]),
     ],

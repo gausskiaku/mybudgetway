@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Modules\Shared\Support;
+
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+use NumberFormatter;
+
+/**
+ * Display formatting only. Amounts arrive as exact decimal strings computed
+ * by the engine; formatting never feeds back into calculations.
+ */
+class Format
+{
+    private static function intlLocale(): string
+    {
+        return app()->getLocale() === 'fr' ? 'fr_CA' : 'en_CA';
+    }
+
+    public static function money(string|int|BigDecimal|null $amount, string $currency = 'CAD', bool $signed = false): string
+    {
+        $value = BigDecimal::of((string) ($amount ?? '0'))->toScale(2, RoundingMode::HALF_UP);
+
+        $formatter = new NumberFormatter(self::intlLocale(), NumberFormatter::CURRENCY);
+        $text = $formatter->formatCurrency((float) (string) $value->abs(), $currency);
+        // (float) is used for display only, on a value already rounded to the cent.
+
+        if ($value->isNegative()) {
+            return '−'.$text;
+        }
+        if ($signed && $value->isPositive()) {
+            return '+'.$text;
+        }
+
+        return $text;
+    }
+
+    public static function number(string|BigDecimal|null $amount): string
+    {
+        $value = BigDecimal::of((string) ($amount ?? '0'))->toScale(2, RoundingMode::HALF_UP);
+        $formatter = new NumberFormatter(self::intlLocale(), NumberFormatter::DECIMAL);
+        $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 2);
+        $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 2);
+
+        return ($value->isNegative() ? '−' : '').$formatter->format((float) (string) $value->abs());
+    }
+
+    public static function percent(?string $pct): string
+    {
+        if ($pct === null) {
+            return '—';
+        }
+
+        return BigDecimal::of($pct)->toScale(0, RoundingMode::HALF_UP).' %';
+    }
+
+    public static function month(CarbonImmutable|string $month, bool $short = false): string
+    {
+        $date = $month instanceof CarbonImmutable ? $month : CarbonImmutable::parse($month);
+
+        return $date->locale(app()->getLocale())->translatedFormat($short ? 'M Y' : 'F Y');
+    }
+
+    public static function date(CarbonImmutable|string|null $date): string
+    {
+        if ($date === null) {
+            return '';
+        }
+        $d = $date instanceof CarbonImmutable ? $date : CarbonImmutable::parse($date);
+
+        return $d->locale(app()->getLocale())->translatedFormat(app()->getLocale() === 'fr' ? 'j M Y' : 'M j, Y');
+    }
+}
