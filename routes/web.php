@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Admin\Http\Controllers\AdminController;
+use App\Modules\Identity\Http\Controllers\AccountController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
 use App\Modules\Workspaces\Http\Controllers\InvitationController;
@@ -31,6 +32,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::put('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences');
+    Route::get('/settings/export', [AccountController::class, 'export'])->middleware('throttle:5,1')->name('account.export');
+    Route::delete('/settings/account', [AccountController::class, 'destroy'])->middleware('throttle:5,1')->name('account.destroy');
 
     Route::get('/workspaces/create', [WorkspaceController::class, 'create'])->name('workspaces.create');
     Route::post('/workspaces', [WorkspaceController::class, 'store'])->name('workspaces.store');

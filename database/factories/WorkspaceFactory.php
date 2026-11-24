@@ -34,7 +34,10 @@ class WorkspaceFactory extends Factory
      */
     public function ownedBy(User $owner): static
     {
-        return $this->state(fn () => ['owner_id' => $owner->id])
+        // owner_id is not mass assignable: set it explicitly.
+        return $this->afterMaking(function (Workspace $workspace) use ($owner) {
+            $workspace->owner_id = $owner->id;
+        })
             ->afterCreating(function (Workspace $workspace) use ($owner) {
                 WorkspaceMember::create([
                     'workspace_id' => $workspace->id,

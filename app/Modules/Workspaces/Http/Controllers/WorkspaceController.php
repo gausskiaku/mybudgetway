@@ -3,6 +3,7 @@
 namespace App\Modules\Workspaces\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Shared\Audit\AuditLog;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Services\WorkspaceService;
 use Illuminate\Http\RedirectResponse;
@@ -90,6 +91,22 @@ class WorkspaceController extends Controller
         $this->service->delete($workspace);
 
         return redirect()->route('app')->with('toast', __('workspaces.deleted'));
+    }
+
+    /**
+     * Audit review for owners and admins (field names only, no values).
+     */
+    public function activity(Workspace $workspace): View
+    {
+        $this->authorize('manageMembers', $workspace);
+
+        $logs = AuditLog::query()
+            ->with('user:id,name')
+            ->where('workspace_id', $workspace->id)
+            ->latest('id')
+            ->paginate(50);
+
+        return view('workspaces.activity', compact('workspace', 'logs'));
     }
 
     /**

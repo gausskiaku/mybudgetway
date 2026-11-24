@@ -4,7 +4,12 @@
             <h1 class="text-2xl font-semibold">{{ __('workspaces.settings_title') }}</h1>
             <p class="text-sm text-muted">{{ $workspace->name }}</p>
         </div>
-        <x-button variant="secondary" :href="route('workspace.members', $workspace)" icon="users">{{ __('workspaces.members.title') }}</x-button>
+        <div class="flex flex-wrap gap-2">
+            @can('manageMembers', $workspace)
+                <x-button variant="ghost" :href="route('workspace.activity', $workspace)" icon="clock">{{ __('account.activity.title') }}</x-button>
+            @endcan
+            <x-button variant="secondary" :href="route('workspace.members', $workspace)" icon="users">{{ __('workspaces.members.title') }}</x-button>
+        </div>
     </x-slot:header>
 
     <div class="grid gap-6 lg:grid-cols-3">

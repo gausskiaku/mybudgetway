@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Services\AccountService;
 use App\Modules\Planning\Services\RecurringGenerator;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -9,4 +10,11 @@ Artisan::command('mybudgetway:recurring', function (RecurringGenerator $generato
     $this->info("Planned entries created: {$count}");
 })->purpose('Extend recurring rules into planned entries (idempotent)');
 
+Artisan::command('mybudgetway:purge', function (AccountService $accounts) {
+    $count = $accounts->purge();
+    $this->info("Workspaces permanently erased: {$count}");
+})->purpose('Erase workspaces deleted more than 30 days ago');
+
 Schedule::command('mybudgetway:recurring')->dailyAt('02:00')->withoutOverlapping();
+Schedule::command('mybudgetway:purge')->dailyAt('03:00')->withoutOverlapping();
+Schedule::command('auth:clear-resets')->everyFifteenMinutes();

@@ -9,6 +9,7 @@ Route::get('/settings', [WorkspaceController::class, 'edit'])->name('settings');
 Route::put('/settings', [WorkspaceController::class, 'update'])->name('settings.update');
 Route::delete('/', [WorkspaceController::class, 'destroy'])->name('destroy');
 
+Route::get('/activity', [WorkspaceController::class, 'activity'])->name('activity');
 Route::get('/members', [MemberController::class, 'index'])->name('members');
 Route::put('/members/{member}', [MemberController::class, 'updateRole'])->where('member', '[0-9A-Za-z]{26}')->name('members.role');
 Route::delete('/members/{member}', [MemberController::class, 'destroy'])->where('member', '[0-9A-Za-z]{26}')->name('members.remove');
