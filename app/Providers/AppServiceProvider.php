@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Livewire\QuickAdd;
 use App\Modules\Planning\Services\DefaultCategories;
+use App\Modules\Scenarios\Livewire\ScenarioBuilder;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
@@ -49,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(WorkspaceCreated::class, [DefaultCategories::class, 'handle']);
 
         Livewire::component('quick-add', QuickAdd::class);
+        Livewire::component('scenario-builder', ScenarioBuilder::class);
 
         // A personal workspace is created as soon as the email is verified.
         Event::listen(Verified::class, function (Verified $e) {

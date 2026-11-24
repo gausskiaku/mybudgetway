@@ -42,14 +42,12 @@ final class EngineResult
 
     public function first(): MonthResult
     {
-        return reset($this->months);
+        return $this->months[array_key_first($this->months)];
     }
 
     public function last(): MonthResult
     {
-        $months = $this->months;
-
-        return end($months);
+        return $this->months[array_key_last($this->months)];
     }
 
     /**

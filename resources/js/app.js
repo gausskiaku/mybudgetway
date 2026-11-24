@@ -48,8 +48,9 @@ window.Alpine = Alpine;
 
 document.addEventListener('DOMContentLoaded', () => initCharts(document));
 document.addEventListener('livewire:navigated', () => initCharts(document));
-Livewire.hook('morph.updated', ({ el }) => {
-    if (el.matches?.('[data-chart]')) initCharts(el.parentElement || document);
+// Re-draw charts after every Livewire update (what-if builder updates as you type).
+Livewire.hook('commit', ({ succeed }) => {
+    succeed(() => queueMicrotask(() => initCharts(document)));
 });
 
 Livewire.start();
