@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Planning\Http\Controllers\AllowanceController;
 use App\Modules\Planning\Http\Controllers\CategoryController;
 use App\Modules\Planning\Http\Controllers\ImportController;
 use App\Modules\Planning\Http\Controllers\IncomeSourceController;
@@ -31,6 +32,11 @@ Route::get('/import/{batch}', [ImportController::class, 'show'])->name('import.s
 Route::post('/import/{batch}/confirm', [ImportController::class, 'confirm'])->name('import.confirm');
 Route::post('/import/{batch}/undo', [ImportController::class, 'undo'])->name('import.undo');
 Route::delete('/import/{batch}', [ImportController::class, 'destroy'])->name('import.destroy');
+
+Route::get('/allowances', [AllowanceController::class, 'index'])->name('allowances');
+Route::post('/allowances', [AllowanceController::class, 'store'])->name('allowances.store');
+Route::put('/allowances/{link}', [AllowanceController::class, 'plan'])->where('link', '[0-9A-Za-z]{26}')->name('allowances.plan');
+Route::delete('/allowances/{link}', [AllowanceController::class, 'destroy'])->where('link', '[0-9A-Za-z]{26}')->name('allowances.destroy');
 
 Route::get('/recurring', [RecurringRuleController::class, 'index'])->name('recurring');
 Route::post('/recurring', [RecurringRuleController::class, 'store'])->name('recurring.store');

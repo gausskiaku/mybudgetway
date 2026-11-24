@@ -12,6 +12,7 @@
                     ['workspace.reports', 'chart', __('nav.reports')],
                     ['workspace.whatif', 'whatif', __('nav.whatif')],
                     ['workspace.recurring', 'repeat', __('recurring.title')],
+                    ['workspace.allowances', 'wallet', __('allowance.title')],
                     ['workspace.import', 'download', __('import.title')],
                     ['workspace.members', 'users', __('workspaces.members.title')],
                     ['workspace.settings', 'settings', __('nav.workspace_settings')],

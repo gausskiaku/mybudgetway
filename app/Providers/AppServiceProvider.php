@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Livewire\QuickAdd;
+use App\Modules\Ledger\Models\Transaction;
+use App\Modules\Planning\Models\PlanEntry;
+use App\Modules\Planning\Services\AllowanceService;
 use App\Modules\Planning\Services\DefaultCategories;
 use App\Modules\Scenarios\Livewire\ScenarioBuilder;
 use App\Modules\Shared\Audit\SecurityEvent;
@@ -48,6 +51,14 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TwoFactorAuthenticationDisabled::class, fn ($e) => SecurityLogger::event(SecurityEvent::TWO_FACTOR_DISABLED, $e->user->id));
 
         Event::listen(WorkspaceCreated::class, [DefaultCategories::class, 'handle']);
+
+        // Household allowance ↔ personal income synchronisation.
+        $allowance = fn () => app(AllowanceService::class);
+        PlanEntry::saved(fn ($e) => $allowance()->entrySaved($e));
+        PlanEntry::deleted(fn ($e) => $allowance()->entryDeleted($e));
+        Transaction::saved(fn ($t) => $allowance()->transactionSaved($t));
+        Transaction::deleted(fn ($t) => $allowance()->transactionDeleted($t));
+        Transaction::restored(fn ($t) => $allowance()->transactionRestored($t));
 
         Livewire::component('quick-add', QuickAdd::class);
         Livewire::component('scenario-builder', ScenarioBuilder::class);

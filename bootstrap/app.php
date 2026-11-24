@@ -2,6 +2,7 @@
 
 use App\Modules\Admin\Http\Middleware\EnsurePlatformAdmin;
 use App\Modules\Shared\Http\Middleware\EnsureNotSuspended;
+use App\Modules\Shared\Http\Middleware\ResetCurrentWorkspace;
 use App\Modules\Shared\Http\Middleware\SecurityHeaders;
 use App\Modules\Shared\Http\Middleware\SetLocale;
 use App\Modules\Shared\Http\Middleware\ThrottleSensitiveEndpoints;
@@ -20,7 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->web(append: [
+        $middleware->web(prepend: [
+            ResetCurrentWorkspace::class,
+        ], append: [
             SetLocale::class,
             EnsureNotSuspended::class,
             ThrottleSensitiveEndpoints::class,
