@@ -16,6 +16,30 @@ Route::post('/locale/{locale}', LocaleController::class)->name('locale.switch');
 
 Route::get('/offline', fn () => view('offline'))->name('offline');
 
+// PWA manifest, localized (name, description, language).
+Route::get('/manifest.webmanifest', function () {
+    return response()->json([
+        'name' => 'MyBudgetWay',
+        'short_name' => 'MyBudgetWay',
+        'description' => __('common.tagline'),
+        'lang' => app()->getLocale(),
+        'id' => '/app',
+        'start_url' => '/app',
+        'scope' => '/',
+        'display' => 'standalone',
+        'orientation' => 'portrait',
+        'background_color' => '#0B0D0F',
+        'theme_color' => '#0B0D0F',
+        'categories' => ['finance', 'productivity'],
+        'icons' => [
+            ['src' => '/icons/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/icons/maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ['src' => '/icons/icon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any'],
+        ],
+    ], 200, ['Content-Type' => 'application/manifest+json']);
+})->name('manifest');
+
 // Invitation landing page (guests are asked to log in or register first).
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])
     ->middleware('throttle:30,1')

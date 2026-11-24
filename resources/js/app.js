@@ -54,3 +54,8 @@ Livewire.hook('commit', ({ succeed }) => {
 });
 
 Livewire.start();
+
+// PWA: offline shell only (see public/sw.js — no financial data is cached).
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
