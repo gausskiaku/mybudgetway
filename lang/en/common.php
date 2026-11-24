@@ -2,6 +2,8 @@
 
 return [
     'tagline' => 'Your money. Your plans. Your way.',
+    'install' => 'Install',
+    'install_text' => 'Install :app on this device for quick access.',
     'save' => 'Save',
     'saved' => 'Saved.',
     'cancel' => 'Cancel',

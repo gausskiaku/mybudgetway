@@ -110,5 +110,6 @@ return [
         'privacy' => 'Privacy policy',
         'terms' => 'Terms of use',
         'rights' => 'Made with care. No trackers.',
+        'contact' => 'Contact',
     ],
 ];

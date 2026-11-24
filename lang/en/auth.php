@@ -14,7 +14,7 @@ return [
     'password_field' => 'Password',
     'password_confirmation' => 'Confirm password',
     'new_password' => 'New password',
-    'password_hint' => 'At least 10 characters, with letters and numbers.',
+    'password_hint' => 'At least :min characters, with letters and numbers.',
     'remember' => 'Remember me',
     'honeypot_label' => 'Leave this field empty',
 

@@ -21,6 +21,30 @@ if (! function_exists('brand_name')) {
     }
 }
 
+if (! function_exists('brand_tagline')) {
+    /**
+     * Admin tagline in the current language, else the built-in one.
+     */
+    function brand_tagline(): string
+    {
+        $custom = (string) settings('brand.tagline_'.(app()->getLocale() === 'fr' ? 'fr' : 'en'));
+
+        return $custom !== '' ? $custom : __('common.tagline');
+    }
+}
+
+if (! function_exists('localized_setting')) {
+    /**
+     * A *_fr / *_en setting in the current language, or $default when empty.
+     */
+    function localized_setting(string $prefix, ?string $default = null): mixed
+    {
+        $value = settings($prefix.'_'.(app()->getLocale() === 'fr' ? 'fr' : 'en'));
+
+        return ($value === '' || $value === [] || $value === null) ? $default : $value;
+    }
+}
+
 if (! function_exists('feature_enabled')) {
     function feature_enabled(string $feature): bool
     {

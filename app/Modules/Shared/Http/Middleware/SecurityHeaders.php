@@ -45,7 +45,10 @@ class SecurityHeaders
             "object-src 'none'",
         ]);
 
-        $response->headers->set('Content-Security-Policy', $csp);
+        // A response may bring a stricter policy of its own (brand images: sandbox).
+        if (! $response->headers->has('Content-Security-Policy')) {
+            $response->headers->set('Content-Security-Policy', $csp);
+        }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');

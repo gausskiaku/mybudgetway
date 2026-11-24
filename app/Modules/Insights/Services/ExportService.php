@@ -68,7 +68,7 @@ class ExportService
     {
         $report = $this->reports->build($workspace, $from, $to);
         $book = new Spreadsheet;
-        $book->getProperties()->setCreator('MyBudgetWay')->setTitle(__('reports.title'));
+        $book->getProperties()->setCreator(brand_name())->setTitle(__('reports.title'));
 
         // Summary by month
         $sheet = $book->getActiveSheet();

@@ -3,6 +3,7 @@
 use App\Modules\Identity\Services\AccountService;
 use App\Modules\Planning\Services\RecurringGenerator;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('mybudgetway:recurring', function (RecurringGenerator $generator) {
@@ -18,3 +19,7 @@ Artisan::command('mybudgetway:purge', function (AccountService $accounts) {
 Schedule::command('mybudgetway:recurring')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('mybudgetway:purge')->dailyAt('03:00')->withoutOverlapping();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
+
+// Heartbeat shown on the admin System page.
+Schedule::call(fn () => Cache::forever('scheduler.last_run', now()->toIso8601String()))
+    ->everyMinute()->name('scheduler-heartbeat');

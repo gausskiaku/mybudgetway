@@ -2,22 +2,16 @@
 @section('content')
     <h1 class="mb-1 text-2xl font-semibold">{{ __('admin.nav.workspaces') }}</h1>
     <p class="mb-4 text-sm text-muted">{{ __('admin.workspaces_notice') }}</p>
-    <x-card padding="p-0">
-        <table class="w-full text-sm">
-            <thead class="text-left text-xs text-muted">
-                <tr><th class="px-4 py-2">{{ __('workspaces.fields.name') }}</th><th class="px-4 py-2">{{ __('workspaces.fields.type') }}</th><th class="px-4 py-2">{{ __('admin.members_count') }}</th><th class="px-4 py-2">{{ __('admin.created') }}</th></tr>
-            </thead>
-            <tbody class="divide-y divide-line">
-                @foreach ($workspaces as $w)
-                    <tr>
-                        <td class="px-4 py-2">{{ $w->name }}</td>
-                        <td class="px-4 py-2">{{ __('workspaces.types.'.$w->type) }}</td>
-                        <td class="tabular px-4 py-2">{{ $w->memberships_count }}</td>
-                        <td class="px-4 py-2">{{ \App\Modules\Shared\Support\Format::date($w->created_at->toImmutable()) }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </x-card>
+    <ul class="space-y-2">
+        @foreach ($workspaces as $w)
+            <li class="flex items-center justify-between gap-3 rounded-[16px] border border-line/60 bg-card px-4 py-3 text-sm">
+                <span class="min-w-0">
+                    <span class="block truncate font-medium">{{ $w->name }}</span>
+                    <span class="block text-xs text-muted">{{ __('workspaces.types.'.$w->type) }} · {{ __('admin.created') }} {{ \App\Modules\Shared\Support\Format::date($w->created_at->toImmutable()) }}</span>
+                </span>
+                <span class="tabular shrink-0 text-xs text-muted">{{ trans_choice('admin.members_n', $w->memberships_count, ['count' => $w->memberships_count]) }}</span>
+            </li>
+        @endforeach
+    </ul>
     <div class="mt-4">{{ $workspaces->links() }}</div>
 @endsection

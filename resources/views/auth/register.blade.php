@@ -13,7 +13,7 @@
 
         <x-input name="name" :label="__('auth.name')" autocomplete="name" required autofocus maxlength="80" />
         <x-input name="email" type="email" :label="__('auth.email')" autocomplete="email" required />
-        <x-input name="password" type="password" :label="__('auth.password_field')" autocomplete="new-password" required :hint="__('auth.password_hint')" />
+        <x-input name="password" type="password" :label="__('auth.password_field')" autocomplete="new-password" required :hint="__('auth.password_hint', ['min' => settings('access.password_min')])" />
         <x-input name="password_confirmation" type="password" :label="__('auth.password_confirmation')" autocomplete="new-password" required />
         <x-button class="w-full" size="lg">{{ __('auth.register_action') }}</x-button>
     </form>

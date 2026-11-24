@@ -22,7 +22,9 @@
         <x-button class="w-full" size="lg">{{ __('auth.login_action') }}</x-button>
     </form>
 
+    @if (settings('access.registration') === 'open')
     <p class="mt-6 text-center text-sm text-muted">
         {{ __('auth.no_account') }} <a href="{{ route('register') }}" class="font-medium text-mint hover:underline">{{ __('auth.register_link') }}</a>
     </p>
+    @endif
 </x-layouts.guest>

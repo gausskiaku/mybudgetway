@@ -13,7 +13,7 @@ return [
     'password_field' => 'Mot de passe',
     'password_confirmation' => 'Confirmer le mot de passe',
     'new_password' => 'Nouveau mot de passe',
-    'password_hint' => 'Au moins 10 caractères, avec des lettres et des chiffres.',
+    'password_hint' => 'Au moins :min caractères, avec des lettres et des chiffres.',
     'remember' => 'Se souvenir de moi',
     'honeypot_label' => 'Laissez ce champ vide',
 

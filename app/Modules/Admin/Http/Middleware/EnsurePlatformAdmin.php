@@ -15,6 +15,11 @@ class EnsurePlatformAdmin
             abort(404);
         }
 
+        // "Two-step verification required for admins" (platform setting).
+        if (settings('access.admin_2fa') && ! $request->user()->two_factor_confirmed_at) {
+            return redirect()->route('settings')->withErrors(['two_factor' => __('admin_settings.errors.admin_needs_2fa')]);
+        }
+
         return $next($request);
     }
 }

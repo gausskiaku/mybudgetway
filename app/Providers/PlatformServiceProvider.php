@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Platform\BrandedTranslator;
 use App\Modules\Platform\Settings;
 use App\Modules\Platform\ThrottledLoginRateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +18,14 @@ class PlatformServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Settings::class);
         $this->app->bind(LoginRateLimiter::class, ThrottledLoginRateLimiter::class);
+
+        // Brand name in every translated string.
+        $this->app->extend('translator', function ($translator) {
+            $branded = new BrandedTranslator($translator->getLoader(), $translator->getLocale());
+            $branded->setFallback($translator->getFallback());
+
+            return $branded;
+        });
     }
 
     public function boot(Settings $settings): void

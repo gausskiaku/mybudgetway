@@ -28,6 +28,34 @@ Alpine.data('sheet', (name) => ({
     },
 }));
 
+// "Install the app" card (only rendered when the admin feature is on).
+// The browser fires beforeinstallprompt only over HTTPS (or localhost).
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    window.dispatchEvent(new CustomEvent('install-available'));
+});
+Alpine.data('installPrompt', () => ({
+    available: false,
+    init() {
+        if (localStorage.getItem('installDismissed') === '1') return;
+        this.available = deferredInstall !== null;
+        window.addEventListener('install-available', () => (this.available = true));
+    },
+    async install() {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        this.available = false;
+    },
+    dismiss() {
+        localStorage.setItem('installDismissed', '1');
+        this.available = false;
+    },
+}));
+
 Alpine.data('toast', (timeout = 6000) => ({
     visible: true,
     init() {

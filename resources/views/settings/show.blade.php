@@ -27,13 +27,14 @@
             <form method="POST" action="{{ route('user-password.update') }}" class="space-y-4">
                 @csrf @method('PUT')
                 <x-input name="current_password" type="password" :label="__('settings.current_password')" bag="updatePassword" autocomplete="current-password" required />
-                <x-input name="password" type="password" :label="__('auth.new_password')" bag="updatePassword" autocomplete="new-password" required :hint="__('auth.password_hint')" />
+                <x-input name="password" type="password" :label="__('auth.new_password')" bag="updatePassword" autocomplete="new-password" required :hint="__('auth.password_hint', ['min' => settings('access.password_min')])" />
                 <x-input name="password_confirmation" type="password" :label="__('auth.password_confirmation')" bag="updatePassword" autocomplete="new-password" required />
                 <div class="flex justify-end"><x-button>{{ __('settings.update_password') }}</x-button></div>
             </form>
         </x-card>
 
         <x-card :title="__('settings.two_factor')" :subtitle="__('settings.two_factor_text')">
+            @error('two_factor')<p class="mb-3 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
             @if (! $user->two_factor_secret)
                 <form method="POST" action="{{ route('two-factor.enable') }}">
                     @csrf

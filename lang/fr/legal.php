@@ -3,6 +3,7 @@
 return [
     'updated' => 'Dernière mise à jour : :date',
     'back' => 'Retour à l’accueil',
+    'contact' => 'Une question ? Écrivez-nous :',
     'privacy' => [
         'title' => 'Politique de confidentialité',
         'intro' => 'MyBudgetWay vous aide à planifier et suivre votre argent. Cette page explique simplement ce que nous conservons et pourquoi.',

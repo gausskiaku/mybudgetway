@@ -14,7 +14,7 @@
     <meta name="theme-color" content="#0B0D0F">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="MyBudgetWay">
+    <meta property="og:site_name" content="{{ brand_name() }}">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -23,10 +23,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_CA' : 'en_CA' }}">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    @include('components.layouts.partials.head-brand')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -36,7 +33,7 @@
 <header class="sticky top-0 z-40 border-b border-line/60 bg-bg/90 backdrop-blur" x-data="{ open: false }">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a href="{{ route('home') }}" class="flex items-center gap-2 font-semibold">
-            <img src="/icons/icon.svg" alt="" width="28" height="28" class="size-7"> MyBudgetWay
+            <img src="{{ brand_icon_url() }}" alt="" width="28" height="28" class="size-7"> {{ brand_name() }}
         </a>
         <nav class="hidden items-center gap-6 text-sm text-muted md:flex" aria-label="{{ __('nav.main') }}">
             <a href="{{ route('home') }}#how" class="hover:text-fg">{{ __('landing.nav.how') }}</a>
@@ -47,7 +44,11 @@
         <div class="flex items-center gap-2">
             <x-locale-switch class="hidden sm:flex" />
             <a href="{{ route('login') }}" class="hidden rounded-[12px] px-3 py-2 text-sm font-medium hover:bg-elevated sm:inline-flex">{{ __('landing.nav.login') }}</a>
-            <a href="{{ route('register') }}" class="inline-flex rounded-[12px] bg-accent px-3 py-2 text-sm font-semibold text-accent-contrast hover:brightness-110">{{ __('landing.nav.cta') }}</a>
+            @if (settings('access.registration') === 'open')
+                <a href="{{ route('register') }}" class="inline-flex rounded-[12px] bg-accent px-3 py-2 text-sm font-semibold text-accent-contrast hover:brightness-110">{{ __('landing.nav.cta') }}</a>
+            @else
+                <a href="{{ route('login') }}" class="inline-flex rounded-[12px] bg-accent px-3 py-2 text-sm font-semibold text-accent-contrast hover:brightness-110 sm:hidden">{{ __('landing.nav.login') }}</a>
+            @endif
             <button type="button" class="rounded-[12px] p-2 text-muted hover:bg-elevated md:hidden" x-on:click="open = !open" x-bind:aria-expanded="open" aria-controls="public-menu" aria-label="{{ __('landing.nav.menu') }}">
                 <x-icon name="menu" />
             </button>
@@ -71,12 +72,15 @@
 <footer class="border-t border-line/60">
     <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div class="flex items-center gap-2">
-            <img src="/icons/icon.svg" alt="" width="20" height="20" class="size-5">
-            <span>MyBudgetWay · {{ __('common.tagline') }}</span>
+            <img src="{{ brand_icon_url() }}" alt="" width="20" height="20" class="size-5">
+            <span>{{ brand_name() }} · {{ brand_tagline() }}</span>
         </div>
         <nav class="flex flex-wrap items-center gap-4" aria-label="{{ __('landing.footer.privacy') }}">
             <a href="{{ route('privacy') }}" class="hover:text-fg">{{ __('landing.footer.privacy') }}</a>
             <a href="{{ route('terms') }}" class="hover:text-fg">{{ __('landing.footer.terms') }}</a>
+            @if (settings('brand.support_email'))
+                <a href="mailto:{{ settings('brand.support_email') }}" class="hover:text-fg">{{ __('landing.footer.contact') }}</a>
+            @endif
             <x-locale-switch />
         </nav>
     </div>

@@ -137,6 +137,15 @@
         </header>
 
         <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+            @include('components.layouts.partials.announcements')
+            @if (feature_enabled('pwa_prompt'))
+                <div x-data="installPrompt" x-show="available" x-cloak class="mb-4 flex items-center gap-3 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="install-prompt">
+                    <x-icon name="phone" class="size-5 shrink-0 text-mint" />
+                    <span class="flex-1">{{ __('common.install_text', ['app' => brand_name()]) }}</span>
+                    <x-button type="button" size="sm" x-on:click="install()">{{ __('common.install') }}</x-button>
+                    <button type="button" x-on:click="dismiss()" class="rounded-full p-1.5 text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}"><x-icon name="x" class="size-4" /></button>
+                </div>
+            @endif
             @if (isset($header))
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">{{ $header }}</div>
             @endif

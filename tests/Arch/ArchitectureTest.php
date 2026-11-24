@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\File;
 | - The financial engine is pure PHP: no Eloquent, no HTTP, no facades.
 */
 
-arch('admin module does not use financial modules')
-    ->expect('App\Modules\Admin')
+arch('admin and platform modules do not use financial modules')
+    ->expect(['App\Modules\Admin', 'App\Modules\Platform'])
     ->not->toUse([
         'App\Modules\Planning',
         'App\Modules\Ledger',
@@ -19,12 +19,14 @@ arch('admin module does not use financial modules')
         'App\Modules\Engine',
     ]);
 
-it('admin module source never names a financial table', function () {
+it('admin and platform sources never name a financial table', function () {
     $tables = ['transactions', 'plan_entries', 'plan_revisions', 'categories', 'income_sources', 'goals',
         'goal_movements', 'goal_items', 'goal_funding_sources', 'scenarios', 'scenario_changes',
         'balance_adjustments', 'recurring_rules', 'merchant_rules', 'month_closures'];
 
-    $files = File::allFiles(app_path('Modules/Admin'));
+    // The encrypted backup (Platform\DatabaseBackup) dumps every table generically,
+    // without naming any: it is the documented exception for 2FA admins.
+    $files = array_merge(File::allFiles(app_path('Modules/Admin')), File::allFiles(app_path('Modules/Platform')));
     $views = File::allFiles(resource_path('views/admin'));
 
     foreach (array_merge($files, $views) as $file) {

@@ -16,6 +16,11 @@
         return trim($d);
     };
     $zero = round($y(0), 1);
+    // Admin-editable content (empty = built-in text).
+    $show = (array) settings('landing.sections') + ['how' => true, 'features' => true, 'couples' => true, 'privacy' => true, 'faq' => true];
+    $faq = localized_setting('landing.faq') ?: array_map(fn ($i) => ['q' => __('landing.faq.q'.$i), 'a' => __('landing.faq.a'.$i)], range(1, 6));
+    $canRegister = settings('access.registration') === 'open';
+    $maintenance = \App\Modules\Platform\Http\Middleware\MaintenanceMode::active();
     $bars = [
         ['landing.preview.groceries', 'cart', 612, 900, 'normal', 68],
         ['landing.preview.transport', 'car', 268, 320, 'warning', 84],
@@ -23,6 +28,11 @@
     ];
 @endphp
 <x-layouts.public>
+    @if ($maintenance)
+        <div class="border-b border-warning/40 bg-warning/15 px-4 py-3 text-center text-sm text-fg" role="status" data-testid="maintenance-banner">
+            <x-icon name="tool" class="mr-1 inline size-4 text-warning" /> {{ localized_setting('maintenance.message', __('admin_settings.maintenance_default')) }}
+        </div>
+    @endif
     {{-- Hero --}}
     <section class="relative overflow-hidden">
         <div class="pointer-events-none absolute inset-x-0 -top-40 h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(57,185,130,0.22),transparent_60%)]" aria-hidden="true"></div>
@@ -32,13 +42,15 @@
                     <x-icon name="sparkle" class="size-3.5" /> {{ __('landing.hero.eyebrow') }}
                 </p>
                 <h1 class="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-                    <span class="block text-fg">MyBudgetWay</span>
-                    <span class="mt-2 block bg-gradient-to-r from-accent to-mint bg-clip-text text-3xl text-transparent sm:text-4xl">{{ __('landing.hero.title') }}</span>
+                    <span class="block text-fg">{{ brand_name() }}</span>
+                    <span class="mt-2 block bg-gradient-to-r from-accent to-mint bg-clip-text text-3xl text-transparent sm:text-4xl">{{ localized_setting('landing.hero_title', __('landing.hero.title')) }}</span>
                 </h1>
-                <p class="mt-5 max-w-xl text-lg text-muted">{{ __('landing.hero.value') }}</p>
+                <p class="mt-5 max-w-xl text-lg text-muted">{{ localized_setting('landing.hero_value', __('landing.hero.value')) }}</p>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                    <x-button :href="route('register')" size="lg" data-testid="cta-register">{{ __('landing.hero.cta_primary') }}</x-button>
-                    <x-button :href="route('login')" variant="secondary" size="lg">{{ __('landing.hero.cta_secondary') }}</x-button>
+                    @if ($canRegister)
+                        <x-button :href="route('register')" size="lg" data-testid="cta-register">{{ localized_setting('landing.cta_primary', __('landing.hero.cta_primary')) }}</x-button>
+                    @endif
+                    <x-button :href="route('login')" variant="secondary" size="lg">{{ localized_setting('landing.cta_secondary', __('landing.hero.cta_secondary')) }}</x-button>
                 </div>
                 <p class="mt-4 flex items-center gap-2 text-xs text-muted"><x-icon name="shield" class="size-4 text-accent" /> {{ __('landing.hero.reassurance') }}</p>
             </div>
@@ -91,6 +103,7 @@
     </section>
 
     {{-- How it works --}}
+    @if ($show['how'])
     <section id="how" class="scroll-mt-20 border-t border-line/60 bg-surface/40">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <h2 class="text-2xl font-semibold sm:text-3xl">{{ __('landing.how.title') }}</h2>
@@ -110,7 +123,10 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Features --}}
+    @if ($show['features'])
     <section id="features" class="scroll-mt-20">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <h2 class="text-2xl font-semibold sm:text-3xl">{{ __('landing.features.title') }}</h2>
@@ -127,7 +143,10 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Couples and families --}}
+    @if ($show['couples'])
     <section class="border-y border-line/60 bg-surface/40">
         <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
             <div>
@@ -151,7 +170,10 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Privacy and security --}}
+    @if ($show['privacy'])
     <section id="privacy" class="scroll-mt-20">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <h2 class="text-2xl font-semibold sm:text-3xl">{{ __('landing.privacy.title') }}</h2>
@@ -168,26 +190,32 @@
         </div>
     </section>
 
+    @endif
+
     {{-- FAQ --}}
+    @if ($show['faq'] && $faq)
     <section id="faq" class="scroll-mt-20 border-t border-line/60 bg-surface/40">
         <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
             <h2 class="text-2xl font-semibold sm:text-3xl">{{ __('landing.faq.title') }}</h2>
             <div class="mt-8 divide-y divide-line rounded-[16px] border border-line bg-card" x-data="{ open: 1 }">
-                @foreach (range(1, 6) as $i)
+                @foreach ($faq as $n => $item)
+                    @php($i = $n + 1)
                     <div>
                         <h3>
                             <button type="button" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium"
                                     x-on:click="open = open === {{ $i }} ? null : {{ $i }}" x-bind:aria-expanded="open === {{ $i }}" aria-controls="faq-{{ $i }}">
-                                {{ __('landing.faq.q'.$i) }}
+                                {{ $item['q'] }}
                                 <x-icon name="chevron-down" class="size-5 shrink-0 text-muted transition-transform" x-bind:class="open === {{ $i }} ? 'rotate-180' : ''" />
                             </button>
                         </h3>
-                        <div id="faq-{{ $i }}" x-show="open === {{ $i }}" @if ($i !== 1) x-cloak @endif class="px-5 pb-5 text-sm text-muted">{{ __('landing.faq.a'.$i) }}</div>
+                        <div id="faq-{{ $i }}" x-show="open === {{ $i }}" @if ($i !== 1) x-cloak @endif class="px-5 pb-5 text-sm text-muted">{{ $item['a'] }}</div>
                     </div>
                 @endforeach
             </div>
         </div>
     </section>
+
+    @endif
 
     {{-- Final call to action --}}
     <section>
@@ -195,7 +223,7 @@
             <div class="rounded-[24px] border border-accent/30 bg-gradient-to-br from-accent/20 via-card to-card px-6 py-12 text-center">
                 <h2 class="text-2xl font-semibold sm:text-3xl">{{ __('landing.final.title') }}</h2>
                 <p class="mt-2 text-muted">{{ __('landing.final.text') }}</p>
-                <x-button :href="route('register')" size="lg" class="mt-6">{{ __('landing.final.cta') }}</x-button>
+                <x-button :href="route($canRegister ? 'register' : 'login')" size="lg" class="mt-6">{{ $canRegister ? localized_setting('landing.cta_primary', __('landing.final.cta')) : __('landing.nav.login') }}</x-button>
             </div>
         </div>
     </section>

@@ -110,5 +110,6 @@ return [
         'privacy' => 'Politique de confidentialité',
         'terms' => 'Conditions d’utilisation',
         'rights' => 'Fait avec soin. Aucun pistage.',
+        'contact' => 'Contact',
     ],
 ];

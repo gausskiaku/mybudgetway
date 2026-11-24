@@ -5,7 +5,7 @@
         @csrf
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
         <x-input name="email" type="email" :label="__('auth.email')" :value="$request->email" autocomplete="email" required />
-        <x-input name="password" type="password" :label="__('auth.new_password')" autocomplete="new-password" required autofocus :hint="__('auth.password_hint')" />
+        <x-input name="password" type="password" :label="__('auth.new_password')" autocomplete="new-password" required autofocus :hint="__('auth.password_hint', ['min' => settings('access.password_min')])" />
         <x-input name="password_confirmation" type="password" :label="__('auth.password_confirmation')" autocomplete="new-password" required />
         <x-button class="w-full" size="lg">{{ __('auth.reset_action') }}</x-button>
     </form>

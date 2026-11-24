@@ -1,24 +1,18 @@
 @extends('admin.layout')
 @section('content')
     <h1 class="mb-4 text-2xl font-semibold">{{ __('admin.nav.security') }}</h1>
-    <x-card padding="p-0">
-        <table class="w-full text-sm">
-            <thead class="text-left text-xs text-muted">
-                <tr><th class="px-4 py-2">{{ __('admin.when') }}</th><th class="px-4 py-2">{{ __('admin.event') }}</th><th class="px-4 py-2">{{ __('auth.email') }}</th><th class="px-4 py-2">{{ __('admin.ip_hash') }}</th></tr>
-            </thead>
-            <tbody class="divide-y divide-line">
-                @forelse ($events as $e)
-                    <tr>
-                        <td class="tabular px-4 py-2 whitespace-nowrap">{{ $e->created_at->format('Y-m-d H:i') }}</td>
-                        <td class="px-4 py-2">{{ __('admin.events.'.$e->type) }}</td>
-                        <td class="px-4 py-2">{{ $e->user?->email ?? '—' }}</td>
-                        <td class="px-4 py-2 font-mono text-xs text-muted">{{ $e->ip_hash ? substr($e->ip_hash, 0, 12).'…' : '—' }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="px-4 py-6 text-center text-muted">{{ __('admin.no_events') }}</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </x-card>
+    <ul class="space-y-2">
+        @forelse ($events as $e)
+            <li class="rounded-[16px] border border-line/60 bg-card px-4 py-3 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-medium">{{ __('admin.events.'.$e->type) }}</span>
+                    <span class="tabular text-xs text-muted">{{ $e->created_at->format('Y-m-d H:i') }}</span>
+                </div>
+                <p class="mt-1 truncate text-xs text-muted">{{ $e->user?->email ?? '—' }} · <span class="font-mono">{{ $e->ip_hash ? substr($e->ip_hash, 0, 12).'…' : '—' }}</span></p>
+            </li>
+        @empty
+            <li class="rounded-[16px] border border-line/60 bg-card px-4 py-6 text-center text-sm text-muted">{{ __('admin.no_events') }}</li>
+        @endforelse
+    </ul>
     <div class="mt-4">{{ $events->links() }}</div>
 @endsection

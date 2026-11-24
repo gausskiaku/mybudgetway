@@ -20,5 +20,5 @@
 {{ __('mail.invitation.ignore', [], 'fr') }}<br>
 {{ __('mail.invitation.ignore', [], 'en') }}
 
-MyBudgetWay
+{{ brand_name() }}
 </x-mail::message>

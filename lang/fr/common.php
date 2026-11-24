@@ -2,6 +2,8 @@
 
 return [
     'tagline' => 'Votre argent. Vos plans. À votre façon.',
+    'install' => 'Installer',
+    'install_text' => 'Installez :app sur cet appareil pour y accéder rapidement.',
     'save' => 'Enregistrer',
     'saved' => 'Enregistré.',
     'cancel' => 'Annuler',

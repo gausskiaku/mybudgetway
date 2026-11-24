@@ -2,40 +2,37 @@
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-semibold">{{ __('admin.nav.users') }}</h1>
-        <form method="GET" class="flex gap-2">
+        <form method="GET" class="flex w-full gap-2 sm:w-auto" role="search">
             <label for="q" class="sr-only">{{ __('common.search') }}</label>
-            <input id="q" name="q" value="{{ $search }}" class="h-10 rounded-[12px] border border-line bg-surface px-3 text-sm" placeholder="{{ __('common.search') }}">
-            <x-button size="sm" variant="secondary">{{ __('common.search') }}</x-button>
+            <input id="q" name="q" value="{{ $search }}" type="search" class="h-11 min-w-0 flex-1 rounded-[12px] border border-line bg-surface px-3 text-sm sm:w-64" placeholder="{{ __('admin.search_users') }}">
+            <x-button variant="secondary" icon="search">{{ __('common.search') }}</x-button>
         </form>
     </div>
-    <x-card padding="p-0">
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="text-left text-xs text-muted">
-                    <tr><th class="px-4 py-2">{{ __('auth.name') }}</th><th class="px-4 py-2">{{ __('auth.email') }}</th><th class="px-4 py-2">{{ __('admin.verified') }}</th><th class="px-4 py-2">{{ __('admin.workspaces_count') }}</th><th class="px-4 py-2">{{ __('admin.status') }}</th><th class="px-4 py-2"></th></tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @foreach ($users as $u)
-                        <tr>
-                            <td class="px-4 py-2">{{ $u->name }} @if ($u->isPlatformAdmin())<span class="text-xs text-warning">({{ __('admin.platform_admin') }})</span>@endif</td>
-                            <td class="px-4 py-2">{{ $u->email }}</td>
-                            <td class="px-4 py-2">{{ $u->email_verified_at ? __('common.yes') : __('common.no') }}</td>
-                            <td class="tabular px-4 py-2">{{ $u->workspaces_count }}</td>
-                            <td class="px-4 py-2">{{ $u->isSuspended() ? __('admin.suspended') : __('admin.active') }}</td>
-                            <td class="px-4 py-2 text-right">
-                                @if ($u->id !== auth()->id())
-                                    @if ($u->isSuspended())
-                                        <form method="POST" action="{{ route('admin.users.activate', $u) }}">@csrf <x-button size="sm" variant="secondary">{{ __('admin.activate') }}</x-button></form>
-                                    @else
-                                        <form method="POST" action="{{ route('admin.users.suspend', $u) }}">@csrf <x-button size="sm" variant="danger">{{ __('admin.suspend') }}</x-button></form>
-                                    @endif
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    </x-card>
+
+    <ul class="space-y-2" data-testid="admin-users">
+        @forelse ($users as $u)
+            <li>
+                <a href="{{ route('admin.users.show', $u) }}" class="flex min-h-16 items-center gap-3 rounded-[16px] border border-line/60 bg-card px-4 py-3 hover:bg-elevated">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-elevated text-sm font-semibold">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="flex flex-wrap items-center gap-2 font-medium">
+                            <span class="truncate">{{ $u->name }}</span>
+                            @if ($u->isPlatformAdmin())<span class="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-warning">{{ __('admin.platform_admin') }}</span>@endif
+                            @if ($u->isSuspended())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-[11px] text-danger">{{ __('admin.suspended') }}</span>@endif
+                            @if (! $u->email_verified_at)<span class="rounded-full bg-elevated px-2 py-0.5 text-[11px] text-muted">{{ __('admin.unverified') }}</span>@endif
+                        </span>
+                        <span class="block truncate text-sm text-muted">{{ $u->email }}</span>
+                    </span>
+                    <span class="hidden text-right text-xs text-muted sm:block">
+                        {{ trans_choice('admin.spaces_count', $u->workspaces_count, ['count' => $u->workspaces_count]) }}<br>
+                        {{ __('admin.created') }} {{ \App\Modules\Shared\Support\Format::date($u->created_at->toImmutable()) }}
+                    </span>
+                    <x-icon name="chevron-right" class="size-4 text-muted" />
+                </a>
+            </li>
+        @empty
+            <li class="rounded-[16px] border border-line/60 bg-card px-4 py-6 text-center text-sm text-muted">{{ __('admin.no_users') }}</li>
+        @endforelse
+    </ul>
     <div class="mt-4">{{ $users->links() }}</div>
 @endsection

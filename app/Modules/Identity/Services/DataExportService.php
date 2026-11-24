@@ -22,7 +22,7 @@ class DataExportService
     public function download(User $user): StreamedResponse
     {
         $book = new Spreadsheet;
-        $book->getProperties()->setCreator('MyBudgetWay');
+        $book->getProperties()->setCreator(brand_name());
 
         $sheet = $book->getActiveSheet()->setTitle(mb_substr(__('account.export.profile'), 0, 31));
         $this->rows($sheet, [
