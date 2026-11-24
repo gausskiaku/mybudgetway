@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Modules\Identity\Models\User;
+use App\Modules\Ledger\Livewire\QuickAdd;
 use App\Modules\Planning\Services\DefaultCategories;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -45,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TwoFactorAuthenticationDisabled::class, fn ($e) => SecurityLogger::event(SecurityEvent::TWO_FACTOR_DISABLED, $e->user->id));
 
         Event::listen(WorkspaceCreated::class, [DefaultCategories::class, 'handle']);
+
+        Livewire::component('quick-add', QuickAdd::class);
 
         // A personal workspace is created as soon as the email is verified.
         Event::listen(Verified::class, function (Verified $e) {

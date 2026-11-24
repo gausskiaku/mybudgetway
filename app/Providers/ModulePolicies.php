@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Ledger\Models\Transaction;
+use App\Modules\Ledger\Policies\TransactionPolicy;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Policies\WorkspacePolicy;
 
@@ -17,6 +19,7 @@ class ModulePolicies
     {
         return [
             Workspace::class => WorkspacePolicy::class,
+            Transaction::class => TransactionPolicy::class,
         ];
     }
 }

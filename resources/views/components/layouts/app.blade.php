@@ -75,6 +75,13 @@
             </div>
         @endif
 
+        @if ($ws)
+            <div class="px-3 pb-3">
+                <button type="button" x-on:click="$dispatch('open-sheet', 'quick-add')" class="flex w-full items-center justify-center gap-2 rounded-[12px] bg-accent px-3 py-2.5 text-sm font-semibold text-accent-contrast hover:brightness-110">
+                    <x-icon name="plus" class="size-4" /> <span x-show="!collapsed">{{ __('nav.add') }}</span>
+                </button>
+            </div>
+        @endif
         <nav class="flex-1 space-y-0.5 overflow-y-auto px-3">
             @foreach ($nav as [$name, $icon, $label])
                 <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif
@@ -142,15 +149,9 @@
                 </a>
             @endforeach
             <div class="flex justify-center">
-                @if (\Illuminate\Support\Facades\Route::has('workspace.transactions.store'))
-                    <button type="button" x-data x-on:click="$dispatch('open-sheet', 'quick-add')" class="-mt-5 flex size-14 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-lg shadow-accent/30" aria-label="{{ __('nav.add') }}">
-                        <x-icon name="plus" class="size-7" />
-                    </button>
-                @else
-                    <a href="{{ route('workspace.transactions', $ws) }}" class="-mt-5 flex size-14 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-lg shadow-accent/30" aria-label="{{ __('nav.add') }}">
-                        <x-icon name="plus" class="size-7" />
-                    </a>
-                @endif
+                <button type="button" x-data x-on:click="$dispatch('open-sheet', 'quick-add')" class="-mt-5 flex size-14 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-lg shadow-accent/30" aria-label="{{ __('nav.add') }}" data-testid="quick-add-button">
+                    <x-icon name="plus" class="size-7" />
+                </button>
             </div>
             @foreach ([['workspace.goals', 'target', __('nav.goals')], ['workspace.more', 'more', __('nav.more')]] as [$name, $icon, $label])
                 <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
@@ -159,6 +160,10 @@
             @endforeach
         </div>
     </nav>
+
+    <x-bottom-sheet name="quick-add" :title="__('nav.add')">
+        @livewire('quick-add', ['workspace' => $ws], key('quick-add-'.$ws->public_id))
+    </x-bottom-sheet>
 
     <x-bottom-sheet name="workspaces" :title="__('workspaces.switch')">
         <ul class="space-y-1" data-testid="workspace-sheet">
