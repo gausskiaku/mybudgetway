@@ -118,22 +118,27 @@
         </div>
     </aside>
 
-    <div class="min-w-0 flex-1">
-        {{-- Mobile header: current workspace always visible --}}
-        <header class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-bg/90 px-4 py-3 backdrop-blur lg:hidden">
+    {{-- overflow-x: clip keeps wide content (tables, charts) from widening the page on phones,
+         which would make the fixed bottom bar look like it scrolls away. Sticky still works. --}}
+    <div class="relative min-w-0 flex-1 overflow-x-clip">
+        {{-- Mobile header (sticky): menu button, current workspace, profile --}}
+        <header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-bg/95 px-3 py-2.5 lg:hidden" data-testid="mobile-header">
+            <button type="button" x-on:click="$dispatch('open-sheet', 'menu')" class="flex shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-2 text-sm font-semibold" aria-haspopup="dialog" data-testid="mobile-menu-button">
+                <x-icon name="menu" class="size-5" /> <span>{{ __('nav.menu') }}</span>
+            </button>
             @if ($ws)
-                <button type="button" x-on:click="$dispatch('open-sheet', 'workspaces')" class="flex min-w-0 items-center gap-2 rounded-full bg-card px-3 py-1.5" data-testid="workspace-pill">
+                <button type="button" x-on:click="$dispatch('open-sheet', 'workspaces')" class="flex min-w-0 items-center gap-2 rounded-full bg-card px-3 py-2" data-testid="workspace-pill" aria-label="{{ __('workspaces.switch') }} — {{ $ws->name }}">
                     <span class="size-2.5 shrink-0 rounded-full" style="background: {{ $ws->color }}"></span>
                     <span class="truncate text-sm font-semibold">{{ $ws->name }}</span>
-                    <x-icon name="chevron-down" class="size-4 text-muted" />
+                    <x-icon name="chevron-down" class="size-4 shrink-0 text-muted" />
                 </button>
             @else
-                <span class="font-semibold">MyBudgetWay</span>
+                <span class="truncate font-semibold">MyBudgetWay</span>
             @endif
-            <a href="{{ route('settings') }}" class="flex size-9 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent" aria-label="{{ __('nav.profile_settings') }}">{{ $user?->initials() }}</a>
+            <a href="{{ route('settings') }}" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent" aria-label="{{ __('nav.profile_settings') }}">{{ $user?->initials() }}</a>
         </header>
 
-        <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+        <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
             @if (isset($header))
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">{{ $header }}</div>
             @endif
@@ -156,11 +161,13 @@
                     <x-icon name="plus" class="size-7" />
                 </button>
             </div>
-            @foreach ([['workspace.goals', 'target', __('nav.goals')], ['workspace.more', 'more', __('nav.more')]] as [$name, $icon, $label])
-                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
-                    <x-icon :name="$icon" /> {{ $label }}
-                </a>
-            @endforeach
+            <a href="{{ route('workspace.goals', $ws) }}" @if ($isActive('workspace.goals')) aria-current="page" @endif class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive('workspace.goals') ? 'text-accent' : 'text-muted' }}">
+                <x-icon name="target" /> {{ __('nav.goals') }}
+            </a>
+            <button type="button" x-data x-on:click="$dispatch('open-sheet', 'menu')" aria-haspopup="dialog" data-testid="bottom-menu-button"
+                    class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive('workspace.more') ? 'text-accent' : 'text-fg' }}">
+                <x-icon name="menu" /> {{ __('nav.menu') }}
+            </button>
         </div>
     </nav>
 
@@ -187,11 +194,16 @@
     </x-bottom-sheet>
 @endif
 
+{{-- Full menu (mobile): every section in at most 2 taps --}}
+<x-bottom-sheet name="menu" :title="__('nav.menu')">
+    @include('components.layouts.partials.menu', ['ws' => $ws, 'wsList' => $wsList, 'user' => $user])
+</x-bottom-sheet>
+
 {{ $sheets ?? '' }}
 @stack('sheets')
 
 {{-- Toasts --}}
-<div class="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:items-end lg:pr-6">
+<div class="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:items-end lg:pr-6">
     @if (session('toast'))
         <x-toast :message="session('toast')" :undo-url="session('undo_url')" :undo-method="session('undo_method', 'POST')" />
     @endif

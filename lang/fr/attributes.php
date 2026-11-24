@@ -60,4 +60,6 @@ return [
     'q' => 'recherche',
     'min' => 'montant minimum',
     'max' => 'montant maximum',
+    'file' => 'fichier',
+    'mapping' => 'association des catégories',
 ];

@@ -7,6 +7,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\BalanceAdjustment;
 use App\Modules\Planning\Models\Category;
+use App\Modules\Planning\Models\ImportBatch;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
@@ -115,6 +116,16 @@ class Workspace extends Model
     public function balanceAdjustments(): HasMany
     {
         return $this->hasMany(BalanceAdjustment::class);
+    }
+
+    public function imports(): HasMany
+    {
+        return $this->hasMany(ImportBatch::class);
+    }
+
+    public function batches(): HasMany
+    {
+        return $this->imports();
     }
 
     public function entries(): HasMany

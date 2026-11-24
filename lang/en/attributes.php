@@ -60,4 +60,6 @@ return [
     'q' => 'search',
     'min' => 'minimum amount',
     'max' => 'maximum amount',
+    'file' => 'file',
+    'mapping' => 'category matching',
 ];

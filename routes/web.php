@@ -56,6 +56,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::put('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences');
+    Route::post('/settings/theme', [SettingsController::class, 'toggleTheme'])->name('settings.theme');
     Route::get('/settings/export', [AccountController::class, 'export'])->middleware('throttle:5,1')->name('account.export');
     Route::delete('/settings/account', [AccountController::class, 'destroy'])->middleware('throttle:5,1')->name('account.destroy');
 

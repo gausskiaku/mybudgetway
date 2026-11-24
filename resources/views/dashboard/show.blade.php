@@ -33,7 +33,7 @@
                 <a href="{{ route('workspace.dashboard', [$workspace, 'period' => 'year', 'year' => substr($to, 0, 4)]) }}" class="rounded-[10px] px-3 py-1.5 {{ $period === 'year' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_year') }}</a>
                 <button type="button" x-on:click="custom = !custom" class="rounded-[10px] px-3 py-1.5 {{ $period === 'custom' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_custom') }}</button>
             </nav>
-            <form method="GET" x-show="custom" x-cloak class="flex items-end gap-2">
+            <form method="GET" x-show="custom" x-cloak class="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="period" value="custom">
                 <label class="text-xs text-muted">{{ __('common.from') }}<input type="month" name="from" value="{{ $from }}" min="{{ $startMonth }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>
                 <label class="text-xs text-muted">{{ __('common.to') }}<input type="month" name="to" value="{{ $to }}" min="{{ $startMonth }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>

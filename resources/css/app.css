@@ -110,3 +110,9 @@ body {
 .progress-fill {
     width: var(--pct, 0%);
 }
+
+/* Absolutely positioned helpers (e.g. sr-only labels) inside horizontal
+   scrollers must be clipped by them, otherwise they widen the page on phones. */
+.overflow-x-auto {
+    position: relative;
+}

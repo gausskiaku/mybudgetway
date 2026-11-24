@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Planning\Http\Controllers\CategoryController;
+use App\Modules\Planning\Http\Controllers\ImportController;
 use App\Modules\Planning\Http\Controllers\IncomeSourceController;
 use App\Modules\Planning\Http\Controllers\PlanningController;
 use App\Modules\Planning\Http\Controllers\RecurringRuleController;
@@ -22,6 +23,14 @@ Route::post('/categories', [CategoryController::class, 'store'])->name('categori
 Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 Route::post('/categories/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
 Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+
+Route::get('/import', [ImportController::class, 'index'])->name('import');
+Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:10,1')->name('import.store');
+Route::get('/import/template', [ImportController::class, 'template'])->name('import.template');
+Route::get('/import/{batch}', [ImportController::class, 'show'])->name('import.show');
+Route::post('/import/{batch}/confirm', [ImportController::class, 'confirm'])->name('import.confirm');
+Route::post('/import/{batch}/undo', [ImportController::class, 'undo'])->name('import.undo');
+Route::delete('/import/{batch}', [ImportController::class, 'destroy'])->name('import.destroy');
 
 Route::get('/recurring', [RecurringRuleController::class, 'index'])->name('recurring');
 Route::post('/recurring', [RecurringRuleController::class, 'store'])->name('recurring.store');

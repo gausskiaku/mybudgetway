@@ -15,6 +15,17 @@ class SettingsController extends Controller
         return view('settings.show', ['user' => $request->user()]);
     }
 
+    /**
+     * One-tap dark/light switch from the menu.
+     */
+    public function toggleTheme(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $user->forceFill(['theme' => $user->theme === 'light' ? 'dark' : 'light'])->save();
+
+        return back();
+    }
+
     public function updatePreferences(Request $request): RedirectResponse
     {
         $data = $request->validate([

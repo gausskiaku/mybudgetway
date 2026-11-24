@@ -12,7 +12,7 @@
             <p class="text-sm capitalize text-muted">{{ Format::month($from.'-01') }} – {{ Format::month($to.'-01') }}</p>
         </div>
         <div class="flex flex-wrap items-end gap-2">
-            <form method="GET" class="flex items-end gap-2">
+            <form method="GET" class="flex flex-wrap items-end gap-2">
                 <label class="text-xs text-muted">{{ __('common.from') }}<input type="month" name="from" value="{{ $from }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>
                 <label class="text-xs text-muted">{{ __('common.to') }}<input type="month" name="to" value="{{ $to }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>
                 <x-button size="sm" variant="secondary">{{ __('common.apply') }}</x-button>
