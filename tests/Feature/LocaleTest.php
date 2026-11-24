@@ -55,7 +55,8 @@ it('has no empty translations', function () {
 it('every translation key used in views exists in both languages', function () {
     $missing = [];
     foreach (File::allFiles(resource_path('views')) as $file) {
-        preg_match_all("/__\\('([a-z_]+\\.[a-z0-9_.]+)'/", $file->getContents(), $m);
+        // Static keys only: a key followed by "." or "'.$x" is built at runtime.
+        preg_match_all("/__\\('([a-z_]+\\.[a-z0-9_.]+)'\\s*[,)]/", $file->getContents(), $m);
         foreach ($m[1] as $key) {
             if (str_ends_with($key, '.') || str_ends_with($key, '_')) {
                 continue; // dynamic key built at runtime (e.g. 'workspaces.types.'.$type)

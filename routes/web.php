@@ -9,8 +9,11 @@ use App\Modules\Workspaces\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return auth()->check() ? redirect()->route('app') : view('welcome');
+    return auth()->check() ? redirect()->route('app') : view('landing');
 })->name('home');
+
+Route::get('/privacy', fn () => view('legal', ['page' => 'privacy']))->name('privacy');
+Route::get('/terms', fn () => view('legal', ['page' => 'terms']))->name('terms');
 
 Route::post('/locale/{locale}', LocaleController::class)->name('locale.switch');
 
