@@ -60,8 +60,8 @@
                 <ul class="mt-4 space-y-2 text-sm">
                     @foreach ($report['categories'] as $c)
                         <li class="flex items-center justify-between gap-2">
-                            <span class="truncate">{{ $c->label }}</span>
-                            <span class="flex items-center gap-2"><span class="amount">{{ Format::money($c->actual, $cur) }}</span><x-status-badge :status="$c->status" /></span>
+                            <span class="min-w-0 flex-1 truncate">{{ $c->label }}</span>
+                            <span class="flex shrink-0 items-center gap-2"><span class="amount">{{ Format::money($c->actual, $cur) }}</span><x-status-badge :status="$c->status" /></span>
                         </li>
                     @endforeach
                 </ul>

@@ -1,0 +1,91 @@
+# Security and privacy
+
+## Workspace isolation — three layers
+
+1. **Routes + middleware.** Everything inside a workspace lives under `/w/{workspace:public_id}/...`
+   in the `auth + verified + workspace.member` group (`routes/web.php`, `routes/workspace.php`).
+   `EnsureWorkspaceMember` returns **404** to anyone who is not a member (the workspace's existence
+   is not revealed). Child records use scoped route bindings, so a valid id from another workspace
+   is also a 404. Unverified users are stopped before any route-model lookup (`EnsureEmailIsVerified`
+   is placed before `SubstituteBindings` in the middleware priority).
+2. **Model layer.** `App\Modules\Shared\Concerns\BelongsToWorkspace` (on every financial model)
+   adds a global scope on the current workspace, fills `workspace_id` on create, and refuses to
+   save or delete a row of another workspace (`WorkspaceMismatchException` → 404).
+3. **Policies.** `WorkspacePolicy` and `TransactionPolicy` are checked in every controller action
+   and Livewire action (Livewire components re-check membership on every request; their
+   workspace/scenario ids are `#[Locked]`).
+
+Tests: `tests/Feature/Workspaces/IsolationTest.php` loops over **every** `/w/...` route and method
+as a non-member and expects 404; `AcceptanceScenariosTest` (Scenario H) tries manipulated ids.
+
+## Roles
+
+| Action | Owner | Admin | Member |
+|---|---|---|---|
+| View, reports, export, add own transactions, goal contributions | yes | yes | yes |
+| Edit or delete others' transactions | yes | yes | no |
+| Edit plan, categories, income sources, recurring items, goals, scenarios | yes | yes | yes if "members can edit the plan" is on (default on) |
+| Invite / remove members, change roles (never on the owner, never to "owner") | yes | yes | no |
+| Workspace settings, delete workspace, transfer ownership | yes | no | no |
+| Leave the workspace | must transfer ownership first | yes | yes |
+
+Tested in `RoleMatrixTest`, `MembershipRulesTest`, the authorization sweep in `AcceptanceScenariosTest`.
+
+## Authentication (Laravel Fortify)
+
+- Registration (name, email, password ≥ 10 chars with letters and numbers, confirmation), bcrypt.
+- Mandatory email verification before any workspace route; resend link (throttled 6/min).
+- A personal workspace is created automatically when the email is verified.
+- Login throttled to 5 attempts per minute per email + IP (Fortify limiter, fires `Lockout`).
+- Registration: honeypot field + signed minimum fill time (3 s), 5 registrations / hour / IP.
+- Password reset: 5 requests / 10 min per email + IP; the response never reveals whether an
+  account exists.
+- Optional TOTP two-factor authentication with recovery codes.
+- Suspended users cannot log in, and are logged out on their next request.
+- Session regeneration on login, encrypted database sessions, `HttpOnly`, `SameSite=Lax`,
+  `Secure` cookie in production (`SESSION_SECURE_COOKIE=true`), CSRF on every form.
+- Invitations: random 64-char token, only its SHA-256 hash is stored, 7-day expiry, single use
+  (row lock), the logged-in email must match the invited email; 20 invitations / hour / user.
+
+## Headers (`SecurityHeaders` middleware)
+
+`Content-Security-Policy` with a per-request nonce: `default-src 'self'`, scripts only from the
+app (+ nonce; `'unsafe-eval'` is required by Alpine.js), `frame-ancestors 'none'`,
+`object-src 'none'`, `form-action 'self'`, no third-party origin at all. Also
+`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`,
+`Permissions-Policy`, `Cross-Origin-Opener-Policy`, HSTS over HTTPS, and `Cache-Control: no-store`
+for authenticated pages.
+
+## Platform administration
+
+Separate `/admin` route group and `platform.admin` middleware (404 for others). Admins see users
+(suspend/activate), workspace metadata (name, type, member count), security events and service
+health. They never see amounts, transactions, plans, goals or reports, and they cannot open any
+`/w/...` route (not members). An architecture test (`tests/Arch/ArchitectureTest.php`) fails if
+anything in `App\Modules\Admin` uses a financial module or names a financial table.
+
+## Logs, audit, privacy
+
+- `audit_logs` store the **names** of changed fields only; `security_events` store hashed IP and
+  user agent. Tests assert that amounts and descriptions never appear in audit logs or in
+  `laravel.log`.
+- Request bodies are never logged; passwords are never flashed back to forms.
+- Encrypted at rest (Laravel `encrypted` cast): transaction notes, category/goal/scenario
+  descriptions, goal movement notes, adjustment reasons. Amounts and transaction descriptions stay
+  plain so search and totals work (protect them with database/disk encryption at the host).
+- No external services: no CDN, no analytics, no AI, no bank connection. Fonts and Chart.js are
+  bundled locally.
+- Goal images: validated (jpg/png/webp, 2 MB, dimensions), random file names, stored on the
+  private disk and streamed only to members.
+- CSV/Excel exports neutralise spreadsheet formulas in text cells.
+- The PWA service worker caches only static build files and the offline page — never a page,
+  a Livewire response or any financial figure.
+- Users can export all their data (Excel) and delete their account (password + confirmation):
+  they leave shared spaces, their single-member spaces are soft deleted and erased after 30 days.
+
+## Production checklist
+
+`APP_ENV=production`, `APP_DEBUG=false`, HTTPS only, `SESSION_SECURE_COOKIE=true`, real SMTP,
+strong database password, `storage/` not web-accessible (only `public/` is the document root),
+`php artisan config:cache route:cache view:cache`, scheduler cron, encrypted backups
+(docs/backup.md).

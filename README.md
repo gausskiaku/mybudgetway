@@ -1,66 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MyBudgetWay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+*Your money. Your plans. Your way.*
 
-## About Laravel
+A personal and household budgeting PWA: plan each month, record what really happens,
+and see your planned, actual and projected cumulative balance at a glance.
+Laravel 12 · PHP 8.3 · MySQL 8+ · Blade · Tailwind CSS 4 · Alpine.js · Livewire 3 ·
+Fortify · brick/money · Chart.js · Pest. French and English.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Financial calculations: [docs/financial-engine.md](docs/financial-engine.md)
+- Database: [docs/database.md](docs/database.md)
+- Security and privacy: [docs/security.md](docs/security.md)
+- Production deployment: [docs/deployment.md](docs/deployment.md)
+- Backups and recovery: [docs/backup.md](docs/backup.md)
+- Excel migration strategy: [docs/excel-import-strategy.md](docs/excel-import-strategy.md)
+- Build reports: [docs/phase-2-report.md](docs/phase-2-report.md), [docs/final-report.md](docs/final-report.md)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Install on Windows with WAMP (step by step)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Requirements
 
-## Learning Laravel
+| Tool | Version | Where |
+|---|---|---|
+| PHP (CLI) | 8.3 or newer | WAMP ships `C:\wamp64\bin\php\php8.3.x`; put that folder first in your `PATH` (or call it by full path) |
+| PHP extensions | pdo_mysql, mbstring, openssl, intl, bcmath, fileinfo, zip, gd | Enable in WAMP: left-click the tray icon → PHP → PHP extensions. `sodium` is optional |
+| Composer | 2.x | https://getcomposer.org/download/ (Windows installer) |
+| Node.js + npm | 20 LTS or newer | https://nodejs.org |
+| MySQL | 8.0 or newer (WAMP's MySQL 9.1 works) | WAMP |
+| Git | optional | https://git-scm.com/download/win |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Check with:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```powershell
+php -v
+php -m
+composer --version
+node -v
+npm -v
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Start MySQL
 
-## Laravel Sponsors
+Start WAMP (tray icon turns green). If you prefer not to run all of WAMP, you can start only MySQL.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 3. Get the dependencies
 
-### Premium Partners
+```powershell
+cd C:\wamp64\www\budget
+composer install
+npm install
+npm run build
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+`npm run build` compiles CSS/JS and the self-hosted Inter font into `public/build`.
+Nothing is ever loaded from a CDN.
 
-## Contributing
+### 4. Configure `.env`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+copy .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+Defaults in `.env.example` match WAMP: MySQL on `127.0.0.1:3306`, user `root`, empty password,
+database `mybudgetway`, mail driver `log` (verification and invitation emails are written to
+`storage/logs/laravel.log` instead of being sent).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 5. Create the databases
 
-## Security Vulnerabilities
+In phpMyAdmin (http://localhost/phpmyadmin) or with the MySQL client:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```sql
+CREATE DATABASE mybudgetway CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE mybudgetway_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-## License
+### 6. Create the tables and the demo data
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```powershell
+php artisan migrate --seed
+```
+
+The seeder creates **invented** demo data only (no real person, amount or merchant):
+
+| Email | Password | What |
+|---|---|---|
+| `alex@demo.test` | `demo-password-1` | Personal space + owner of the household "Budget du ménage" (French UI) |
+| `sam@demo.test` | `demo-password-1` | Personal space + member of the household (English UI) |
+| `admin@demo.test` | `demo-password-1` | Platform administrator (`/admin`), no financial access |
+
+Use `php artisan migrate --force` (without `--seed`) on a real installation.
+
+### 7. Run it
+
+Simplest:
+
+```powershell
+php artisan serve
+```
+
+then open http://127.0.0.1:8000.
+
+Or with a WAMP virtual host: WAMP tray → Your VirtualHosts → VirtualHost Management, name
+`mybudgetway.test`, path `C:/wamp64/www/budget/public`, restart DNS, and set
+`APP_URL=http://mybudgetway.test` in `.env`.
+
+Scheduled jobs (recurring items for the next 12 months, purge of deleted spaces after 30 days,
+expired reset tokens) run with:
+
+```powershell
+php artisan schedule:work
+```
+
+(on a server: one cron line `* * * * * php artisan schedule:run`, see docs/deployment.md).
+
+### 8. Run the tests
+
+The tests use the separate `mybudgetway_test` database (see `phpunit.xml`). Xdebug slows them
+down a lot; turn it off for the run:
+
+```powershell
+$env:XDEBUG_MODE='off'; php vendor/bin/pest
+```
+
+Code style: `php vendor/bin/pint --test` (or `pint` to fix). Routes: `php artisan route:list`.
+
+## Project layout
+
+```
+app/Modules/
+  Shared/      tenancy (CurrentWorkspace, BelongsToWorkspace), audit, security headers, locale, money parsing
+  Identity/    user, Fortify actions, settings, account deletion, personal data export
+  Workspaces/  workspaces, members, roles, invitations, policies, isolation middleware
+  Engine/      pure financial engine (no Laravel): chains, alerts, variance, goals, warnings
+  Planning/    categories, income sources, plan entries + revisions, recurring rules, closing, adjustments
+  Ledger/      transactions, quick add (Livewire), income received, merchant memory
+  Goals/       goals, contributions, project items, funding sources
+  Scenarios/   what-if scenarios (Livewire builder), compare, apply
+  Insights/    LedgerReader (DB → engine), dashboard, reports, exports, onboarding
+  Admin/       platform administration (no financial access, arch-tested)
+resources/views, lang/{fr,en}, tests/{Unit,Feature,Arch}
+```
