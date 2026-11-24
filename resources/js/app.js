@@ -16,7 +16,9 @@ Alpine.data('sheet', (name) => ({
         this.open = true;
         document.documentElement.classList.add('overflow-hidden');
         this.$nextTick(() => {
-            const focusable = this.$el.querySelector('[autofocus], input, select, textarea, button');
+            const focusable =
+                this.$el.querySelector('[autofocus]') ||
+                this.$el.querySelector('input:not([type=hidden]), select, textarea, button');
             focusable?.focus();
         });
     },

@@ -155,7 +155,7 @@ class PlanningService
             $entries = PlanEntry::query()->withoutGlobalScopes()
                 ->where('workspace_id', $workspace->id)
                 ->whereDate('month', $from->startOfMonth()->toDateString())
-                ->whereNull('recurring_rule_id')
+                ->where('line_key', 'like', '%:m:0') // manual lines only; recurring items generate themselves
                 ->get();
 
             $count = 0;
@@ -288,7 +288,9 @@ class PlanningService
             ->whereDate('month', $month->toDateString())
             ->where('kind', $kind)
             ->where($column, $target->getKey())
-            ->whereNotNull('recurring_rule_id'));
+            // Every entry of the line except the manual one (recurring, or
+            // left behind by a cancelled recurring rule).
+            ->where('line_key', '!=', PlanEntry::lineKey($kind, $target->getKey(), null, null, 0)));
 
         return M::of($sum, $workspace->currency);
     }

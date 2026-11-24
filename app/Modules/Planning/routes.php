@@ -3,6 +3,7 @@
 use App\Modules\Planning\Http\Controllers\CategoryController;
 use App\Modules\Planning\Http\Controllers\IncomeSourceController;
 use App\Modules\Planning\Http\Controllers\PlanningController;
+use App\Modules\Planning\Http\Controllers\RecurringRuleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/planning', [PlanningController::class, 'index'])->name('planning');
@@ -21,6 +22,12 @@ Route::post('/categories', [CategoryController::class, 'store'])->name('categori
 Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 Route::post('/categories/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
 Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+
+Route::get('/recurring', [RecurringRuleController::class, 'index'])->name('recurring');
+Route::post('/recurring', [RecurringRuleController::class, 'store'])->name('recurring.store');
+Route::put('/recurring/{recurringRule}', [RecurringRuleController::class, 'update'])->name('recurring.update');
+Route::post('/recurring/{recurringRule}/pause', [RecurringRuleController::class, 'pause'])->name('recurring.pause');
+Route::delete('/recurring/{recurringRule}', [RecurringRuleController::class, 'destroy'])->name('recurring.destroy');
 
 Route::get('/income', [IncomeSourceController::class, 'index'])->name('income');
 Route::post('/income', [IncomeSourceController::class, 'store'])->name('income.store');

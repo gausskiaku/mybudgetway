@@ -85,7 +85,7 @@
                 <div><p class="text-xs text-muted">{{ __('finance.actual_expenses') }}</p><p class="amount font-semibold">{{ Format::money($totals['actualExpenses'], $cur) }}</p></div>
                 <div><p class="text-xs text-muted">{{ $isSingleMonth ? __('finance.monthly_result') : __('dashboard.period_result') }}</p><x-amount :value="$monthResult" :currency="$cur" size="sm" /></div>
                 <div><p class="text-xs text-muted">{{ __('dashboard.remaining_budget') }}</p><x-amount :value="(string) $remainingBudget" :currency="$cur" size="sm" :label="$remainingBudget->isNegative() ? __('dashboard.over_budget') : __('finance.remaining')" /></div>
-                <div><p class="text-xs text-muted">{{ __('finance.savings') }}</p><p class="amount font-semibold">{{ Format::money($totals['actualSavings'], $cur) }} <span class="text-xs font-normal text-muted">/ {{ Format::money($totals['plannedSavings'], $cur) }}</span></p></div>
+                <div><p class="text-xs text-muted">{{ __('planning.savings') }}</p><p class="amount font-semibold">{{ Format::money($totals['actualSavings'], $cur) }} <span class="text-xs font-normal text-muted">/ {{ Format::money($totals['plannedSavings'], $cur) }}</span></p></div>
                 <div><p class="text-xs text-muted">{{ __('finance.still_expected') }}</p><p class="amount font-semibold">{{ Format::money($isSingleMonth ? $focus->stillExpectedIncome : '0', $cur) }}</p></div>
             </div>
 

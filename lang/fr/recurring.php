@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'title' => 'Éléments récurrents',
+    'subtitle' => 'Salaire, hypothèque, abonnements : planifiés automatiquement, enregistrés quand ils arrivent.',
+    'kinds' => [
+        'income' => 'Revenu',
+        'expense' => 'Dépense',
+        'savings' => 'Épargne',
+    ],
+    'until' => 'jusqu’au :date',
+    'add' => 'Ajouter un élément récurrent',
+    'add_hint' => 'Crée les montants prévus pour les 12 prochains mois. Rien n’est payé automatiquement.',
+    'edit' => 'Modifier l’élément récurrent',
+    'label' => 'Libellé (facultatif)',
+    'label_placeholder' => 'ex. Forfait cellulaire',
+    'first_date' => 'Première date',
+    'end_date' => 'Date de fin (facultatif)',
+    'future_only' => 'Les changements s’appliquent à partir de ce mois. Les mois passés ne sont pas modifiés.',
+    'pause' => 'Pause',
+    'resume' => 'Reprendre',
+    'cancel' => 'Annuler l’élément récurrent',
+    'managed_by_goal' => 'Géré depuis l’objectif',
+    'created' => 'Élément récurrent ajouté au plan.',
+    'updated' => 'Élément récurrent mis à jour à partir de ce mois.',
+    'paused' => 'En pause : les montants prévus futurs ont été retirés.',
+    'resumed' => 'Repris.',
+    'deleted' => 'Élément récurrent annulé. Les mois passés sont conservés.',
+    'empty_title' => 'Aucun élément récurrent',
+    'empty_text' => 'Ajoutez vos frais fixes une fois et ils sont planifiés chaque mois.',
+];

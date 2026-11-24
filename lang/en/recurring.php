@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'title' => 'Recurring items',
+    'subtitle' => 'Salary, mortgage, subscriptions: planned automatically, recorded when they happen.',
+    'kinds' => [
+        'income' => 'Income',
+        'expense' => 'Expense',
+        'savings' => 'Savings',
+    ],
+    'until' => 'until :date',
+    'add' => 'Add a recurring item',
+    'add_hint' => 'Creates the planned amounts for the next 12 months. Nothing is paid automatically.',
+    'edit' => 'Edit the recurring item',
+    'label' => 'Label (optional)',
+    'label_placeholder' => 'e.g. Phone plan',
+    'first_date' => 'First date',
+    'end_date' => 'End date (optional)',
+    'future_only' => 'Changes apply from this month on. Past months are not modified.',
+    'pause' => 'Pause',
+    'resume' => 'Resume',
+    'cancel' => 'Cancel the recurring item',
+    'managed_by_goal' => 'Managed from the goal',
+    'created' => 'Recurring item added to the plan.',
+    'updated' => 'Recurring item updated from this month on.',
+    'paused' => 'Paused: future planned amounts were removed.',
+    'resumed' => 'Resumed.',
+    'deleted' => 'Recurring item cancelled. Past months are kept.',
+    'empty_title' => 'No recurring items',
+    'empty_text' => 'Add your fixed costs once and they are planned every month.',
+];

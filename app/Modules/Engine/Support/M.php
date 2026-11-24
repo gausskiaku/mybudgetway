@@ -4,6 +4,7 @@ namespace App\Modules\Engine\Support;
 
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Brick\Money\Context\CustomContext;
 use Brick\Money\Money;
 
 /**
@@ -12,14 +13,18 @@ use Brick\Money\Money;
  */
 final class M
 {
+    /**
+     * Every amount uses two decimals, whatever the currency's own precision
+     * (DECIMAL(15,2) in the database). More decimals throw instead of rounding.
+     */
     public static function of(string|int|BigDecimal|null $amount, string $currency): Money
     {
-        return Money::of($amount ?? '0', $currency);
+        return Money::of($amount ?? '0', $currency, new CustomContext(2));
     }
 
     public static function zero(string $currency): Money
     {
-        return Money::zero($currency);
+        return Money::zero($currency, new CustomContext(2));
     }
 
     public static function str(Money $money): string

@@ -15,7 +15,7 @@
 
         {{-- Month summary --}}
         <x-card>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <div>
                     <p class="text-xs text-muted">{{ __('finance.planned_income') }}</p>
                     <x-amount :value="$row->plannedIncome" :currency="$cur" kind="income" size="lg" :show-label="false" />
@@ -209,6 +209,7 @@
                                 </form>
                                 @unless ($isClosed)<p class="text-xs text-muted">{{ __('planning.close_hint') }}</p>@endunless
                             @endif
+                            <a href="{{ route('workspace.recurring', $workspace) }}" class="block pt-1 text-center text-sm text-mint hover:underline">{{ __('recurring.title') }}</a>
                             <a href="{{ route('workspace.planning.history', $workspace) }}" class="block pt-1 text-center text-sm text-mint hover:underline">{{ __('planning.history') }}</a>
                         </div>
                     </x-card>
