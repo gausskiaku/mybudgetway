@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Modules\Identity\Models\User;
+use App\Modules\Planning\Services\DefaultCategories;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
+use App\Modules\Workspaces\Events\WorkspaceCreated;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Services\WorkspaceService;
 use Illuminate\Auth\Events\Failed;
@@ -41,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Logout::class, fn (Logout $e) => SecurityLogger::event(SecurityEvent::LOGOUT, $e->user?->getAuthIdentifier()));
         Event::listen(TwoFactorAuthenticationConfirmed::class, fn ($e) => SecurityLogger::event(SecurityEvent::TWO_FACTOR_ENABLED, $e->user->id));
         Event::listen(TwoFactorAuthenticationDisabled::class, fn ($e) => SecurityLogger::event(SecurityEvent::TWO_FACTOR_DISABLED, $e->user->id));
+
+        Event::listen(WorkspaceCreated::class, [DefaultCategories::class, 'handle']);
 
         // A personal workspace is created as soon as the email is verified.
         Event::listen(Verified::class, function (Verified $e) {

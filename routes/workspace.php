@@ -6,4 +6,5 @@
 */
 
 require app_path('Modules/Workspaces/routes.php');
+require app_path('Modules/Planning/routes.php');
 require app_path('Modules/Insights/routes.php');

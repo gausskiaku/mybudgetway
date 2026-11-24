@@ -117,6 +117,11 @@ class Workspace extends Model
         return $this->hasMany(BalanceAdjustment::class);
     }
 
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(BalanceAdjustment::class);
+    }
+
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);

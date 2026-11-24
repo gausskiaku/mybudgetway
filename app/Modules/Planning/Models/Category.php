@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Modules\Planning\Models;
+
+use App\Modules\Shared\Concerns\Auditable;
+use App\Modules\Shared\Concerns\BelongsToWorkspace;
+use App\Modules\Shared\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Expense or income category. Subcategories use parent_id; plans are made
+ * on top-level categories and subcategory spending rolls up to the parent.
+ */
+class Category extends Model
+{
+    use Auditable, BelongsToWorkspace, HasPublicId;
+
+    public const ICONS = ['home', 'cart', 'utensils', 'car', 'bolt', 'wifi', 'heart', 'child', 'shirt', 'film', 'book', 'plane', 'shield', 'gift', 'wallet', 'piggy', 'phone', 'paw', 'tool', 'dots'];
+
+    public const COLORS = ['#39B982', '#9FE3C4', '#5B9BD5', '#E8B04A', '#C678DD', '#E5534B', '#56B6C2', '#D19A66', '#8C969E', '#7CB342'];
+
+    protected $fillable = [
+        'parent_id', 'kind', 'name', 'description', 'icon', 'color', 'is_essential',
+        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at',
+    ];
+
+    protected $hidden = ['id', 'workspace_id', 'parent_id'];
+
+    protected function casts(): array
+    {
+        return [
+            'description' => 'encrypted',
+            'is_essential' => 'boolean',
+            'annual_target' => 'decimal:2',
+            'warn_pct' => 'integer',
+            'exceed_pct' => 'integer',
+            'archived_at' => 'datetime',
+        ];
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('sort')->orderBy('name');
+    }
+
+    public function scopeActive(Builder $q): Builder
+    {
+        return $q->whereNull('archived_at');
+    }
+
+    public function scopeTopLevel(Builder $q): Builder
+    {
+        return $q->whereNull('parent_id');
+    }
+
+    public function scopeExpense(Builder $q): Builder
+    {
+        return $q->where('kind', 'expense');
+    }
+
+    public function rootId(): int
+    {
+        return $this->parent_id ?? $this->id;
+    }
+}

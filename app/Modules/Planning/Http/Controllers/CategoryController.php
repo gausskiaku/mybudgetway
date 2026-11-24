@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Modules\Planning\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Planning\Models\Category;
+use App\Modules\Shared\Support\Dec;
+use App\Modules\Workspaces\Models\Workspace;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class CategoryController extends Controller
+{
+    public function index(Request $request, Workspace $workspace): View
+    {
+        $this->authorize('view', $workspace);
+
+        $categories = Category::query()->topLevel()->with(['children' => fn ($q) => $q->orderBy('sort')])
+            ->orderByRaw('archived_at IS NOT NULL')->orderBy('kind')->orderBy('sort')->orderBy('name')->get();
+
+        return view('planning.categories', [
+            'workspace' => $workspace,
+            'categories' => $categories,
+            'canEdit' => $request->user()->can('editPlan', $workspace),
+        ]);
+    }
+
+    public function store(Request $request, Workspace $workspace): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+
+        $data = $this->validated($request);
+        $parent = null;
+        if (! empty($data['parent'])) {
+            $parent = Category::query()->topLevel()->where('public_id', $data['parent'])->firstOrFail();
+        }
+
+        Category::create([
+            'parent_id' => $parent?->id,
+            'kind' => $parent?->kind ?? $data['kind'],
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+            'icon' => $data['icon'],
+            'color' => $data['color'],
+            'is_essential' => $request->boolean('is_essential'),
+            'annual_target' => $this->annualTarget($data),
+            'warn_pct' => $data['warn_pct'] ?? null,
+            'exceed_pct' => $data['exceed_pct'] ?? null,
+            'sort' => (int) Category::query()->max('sort') + 1,
+        ]);
+
+        return back()->with('toast', __('planning.category_created'));
+    }
+
+    public function update(Request $request, Workspace $workspace, Category $category): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+
+        $data = $this->validated($request, $category);
+        $category->update([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+            'icon' => $data['icon'],
+            'color' => $data['color'],
+            'is_essential' => $request->boolean('is_essential'),
+            'annual_target' => $this->annualTarget($data),
+            'warn_pct' => $data['warn_pct'] ?? null,
+            'exceed_pct' => $data['exceed_pct'] ?? null,
+        ]);
+
+        return back()->with('toast', __('common.saved'));
+    }
+
+    /**
+     * Archiving hides the category from pickers; history is kept intact.
+     */
+    public function archive(Workspace $workspace, Category $category): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $category->update(['archived_at' => now()]);
+
+        return back()->with('toast', __('planning.category_archived'));
+    }
+
+    public function restore(Workspace $workspace, Category $category): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $category->update(['archived_at' => null]);
+
+        return back()->with('toast', __('planning.category_restored'));
+    }
+
+    private function validated(Request $request, ?Category $category = null): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'kind' => [$category ? 'nullable' : 'required', Rule::in(['expense', 'income'])],
+            'parent' => ['nullable', 'string', 'size:26'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'icon' => ['required', Rule::in(Category::ICONS)],
+            'color' => ['required', Rule::in(Category::COLORS)],
+            'annual_target' => ['nullable', 'string', 'max:60'],
+            'warn_pct' => ['nullable', 'integer', 'between:1,99'],
+            'exceed_pct' => ['nullable', 'integer', 'between:50,200'],
+        ]);
+
+        $warn = $data['warn_pct'] ?? null;
+        $exceed = $data['exceed_pct'] ?? null;
+        if ($warn !== null && $exceed !== null && (int) $exceed <= (int) $warn) {
+            $request->validate(['exceed_pct' => ['gt:warn_pct']]);
+        }
+
+        return $data;
+    }
+
+    private function annualTarget(array $data): ?string
+    {
+        $raw = $data['annual_target'] ?? null;
+
+        return $raw === null || trim($raw) === '' ? null : Dec::parseUserAmount($raw, 'annual_target', allowZero: true);
+    }
+}

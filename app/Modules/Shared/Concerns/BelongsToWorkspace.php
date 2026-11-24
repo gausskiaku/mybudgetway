@@ -27,15 +27,12 @@ trait BelongsToWorkspace
             }
         });
 
-        static::creating(function ($model) {
-            $current = app(CurrentWorkspace::class);
-            if (empty($model->workspace_id) && $current->has()) {
-                $model->workspace_id = $current->id();
-            }
-        });
-
+        // "saving" fires before "creating", so the current workspace is filled here.
         $guard = function ($model) {
             $current = app(CurrentWorkspace::class);
+            if (empty($model->workspace_id) && $current->has() && ! $model->exists) {
+                $model->workspace_id = $current->id();
+            }
             if ($current->has() && (int) $model->workspace_id !== (int) $current->id()) {
                 throw new WorkspaceMismatchException;
             }

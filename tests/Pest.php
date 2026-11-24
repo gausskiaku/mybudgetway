@@ -65,3 +65,4 @@ function actingInWorkspace(Workspace $workspace): void
 }
 
 require_once __DIR__.'/Helpers/engine.php';
+require_once __DIR__.'/Helpers/finance.php';

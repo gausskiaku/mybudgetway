@@ -44,12 +44,21 @@ final class FinancialEngine
             $pi = M::zero($cur);
             $aiLines = M::zero($cur);
             $stillExpected = M::zero($cur);
+            $incomeOut = [];
             foreach ($month->incomeLines as $line) {
                 $pi = $pi->plus(M::of($line->planned, $cur));
                 $aiLines = $aiLines->plus(M::of($line->actual, $cur));
                 if ($line->status === IncomeLine::EXPECTED) {
                     $stillExpected = $stillExpected->plus(M::of($line->planned, $cur));
                 }
+                $incomeOut[$line->key] = [
+                    'key' => $line->key,
+                    'label' => $line->label,
+                    'planned' => M::str(M::of($line->planned, $cur)),
+                    'actual' => M::str(M::of($line->actual, $cur)),
+                    'status' => $line->status,
+                    'expected_date' => $line->expectedDate,
+                ];
             }
             $ai = $aiLines->plus(M::of($month->otherIncome, $cur));
 
@@ -81,9 +90,16 @@ final class FinancialEngine
             // Savings (a separate flow, never counted as spending)
             $ps = M::zero($cur);
             $as = M::zero($cur);
-            foreach ($month->savingsLines as $line) {
+            $savingsOut = [];
+            foreach ($month->savingsLines as $key => $line) {
                 $ps = $ps->plus(M::of($line->planned, $cur));
                 $as = $as->plus(M::of($line->actual, $cur));
+                $savingsOut[(string) $key] = [
+                    'key' => (string) $key,
+                    'label' => $line->label,
+                    'planned' => M::str(M::of($line->planned, $cur)),
+                    'actual' => M::str(M::of($line->actual, $cur)),
+                ];
             }
 
             $adj = M::of($month->adjustments, $cur);
@@ -133,6 +149,8 @@ final class FinancialEngine
                 projectedOpening: M::str($fcOpening),
                 projectedClosing: M::str($fc),
                 categories: $categories,
+                incomeLines: $incomeOut,
+                savingsLines: $savingsOut,
             );
         }
 

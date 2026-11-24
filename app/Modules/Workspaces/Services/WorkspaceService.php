@@ -5,6 +5,7 @@ namespace App\Modules\Workspaces\Services;
 use App\Modules\Identity\Models\User;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
+use App\Modules\Workspaces\Events\WorkspaceCreated;
 use App\Modules\Workspaces\Mail\WorkspaceInvitationMail;
 use App\Modules\Workspaces\Models\Invitation;
 use App\Modules\Workspaces\Models\Workspace;
@@ -37,6 +38,8 @@ class WorkspaceService
                 'role' => WorkspaceMember::OWNER,
                 'joined_at' => now(),
             ]);
+
+            WorkspaceCreated::dispatch($workspace, $owner);
 
             return $workspace;
         });

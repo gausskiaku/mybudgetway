@@ -34,6 +34,10 @@ final class MonthResult
         public readonly string $projectedOpening,
         public readonly string $projectedClosing,   // FC
         public readonly array $categories,
+        /** @var array<string, array{key: string, label: string, planned: string, actual: string, status: string, expected_date: ?string}> */
+        public readonly array $incomeLines = [],
+        /** @var array<string, array{key: string, label: string, planned: string, actual: string}> */
+        public readonly array $savingsLines = [],
     ) {}
 
     public function isPast(): bool
