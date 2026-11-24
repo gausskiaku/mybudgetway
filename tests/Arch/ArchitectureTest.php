@@ -43,3 +43,13 @@ arch('modules do not depend on the admin module')
 arch('no debugging statements')
     ->expect(['dd', 'dump', 'ray', 'var_dump', 'print_r'])
     ->not->toBeUsed();
+
+arch('the financial engine is framework-free')
+    ->expect('App\Modules\Engine')
+    ->not->toUse(['Illuminate', 'App\Modules\Planning', 'App\Modules\Ledger', 'App\Modules\Goals', 'App\Modules\Scenarios', 'App\Modules\Workspaces', 'App\Modules\Insights', 'DB', 'Carbon']);
+
+it('the engine never casts money to float', function () {
+    foreach (File::allFiles(app_path('Modules/Engine')) as $file) {
+        expect(preg_match('/\(float\)|floatval\(|round\(/', $file->getContents()))->toBe(0, $file->getFilename());
+    }
+});

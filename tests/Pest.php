@@ -63,3 +63,5 @@ function actingInWorkspace(Workspace $workspace): void
 {
     app(CurrentWorkspace::class)->set($workspace);
 }
+
+require_once __DIR__.'/Helpers/engine.php';
