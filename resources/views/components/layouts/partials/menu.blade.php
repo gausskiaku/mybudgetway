@@ -8,15 +8,17 @@
                     ['workspace.dashboard', 'home', __('nav.overview')],
                     ['workspace.planning', 'calendar', __('nav.planning')],
                     ['workspace.transactions', 'list', __('nav.transactions')],
-                    ['workspace.goals', 'target', __('nav.goals')],
+                    feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')] : null,
                     ['workspace.reports', 'chart', __('nav.reports')],
-                    ['workspace.whatif', 'whatif', __('nav.whatif')],
+                    feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : null,
                     ['workspace.recurring', 'repeat', __('recurring.title')],
-                    ['workspace.allowances', 'wallet', __('allowance.title')],
-                    ['workspace.import', 'download', __('import.title')],
+                    feature_enabled('allowance') && $ws->type !== 'personal' ? ['workspace.allowances', 'wallet', __('allowance.title')] : null,
+                    feature_enabled('import') ? ['workspace.import', 'upload', __('import.title')] : null,
                     ['workspace.members', 'users', __('workspaces.members.title')],
                     ['workspace.settings', 'settings', __('nav.workspace_settings')],
-                ] as [$name, $icon, $label])
+                ] as $item)
+                    @continue($item === null)
+                    @php([$name, $icon, $label] = $item)
                     <li>
                         <a href="{{ route($name, $ws) }}" data-menu-item="{{ $name }}" class="flex items-center gap-2.5 rounded-[12px] bg-card px-3 py-3 text-sm font-medium hover:bg-elevated">
                             <x-icon :name="$icon" class="size-5 shrink-0 text-accent" /> <span class="truncate">{{ $label }}</span>

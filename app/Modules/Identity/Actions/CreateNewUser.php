@@ -6,6 +6,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Support\RegistrationGuard;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
+use App\Modules\Workspaces\Services\WorkspaceService;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -37,11 +38,19 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
+        $user = User::create([
             'name' => trim($input['name']),
             'email' => mb_strtolower(trim($input['email'])),
             'password' => Hash::make($input['password']),
             'locale' => App::getLocale(),
         ]);
+
+        // Email verification switched off by the platform admin (not recommended).
+        if (! settings('access.require_verification')) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+            app(WorkspaceService::class)->ensurePersonalWorkspace($user);
+        }
+
+        return $user;
     }
 }

@@ -5,15 +5,18 @@
     $wsList = $user ? \App\Modules\Workspaces\Models\Workspace::query()->forUser($user)->orderByRaw("FIELD(type, 'personal') DESC")->orderBy('name')->get(['id', 'public_id', 'name', 'type', 'color']) : collect();
     if ($ws && ! $wsList->contains('id', $ws->id)) { $ws = $wsList->first(); }
     $route = request()->route()?->getName() ?? '';
-    $nav = $ws ? [
+    $nav = $ws ? array_values(array_filter([
         ['workspace.dashboard', 'home', __('nav.overview')],
         ['workspace.planning', 'calendar', __('nav.planning')],
         ['workspace.transactions', 'list', __('nav.transactions')],
-        ['workspace.goals', 'target', __('nav.goals')],
+        feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')] : null,
         ['workspace.reports', 'chart', __('nav.reports')],
-        ['workspace.whatif', 'whatif', __('nav.whatif')],
+        feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : null,
         ['workspace.settings', 'settings', __('nav.workspace_settings')],
-    ] : [];
+    ])) : [];
+    // Mobile bottom bar: Overview, Planning, +, Transactions, then Goals (or What-if, or Reports when switched off).
+    $bottomLast = feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')]
+        : (feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : ['workspace.reports', 'chart', __('nav.reports')]);
     $isActive = fn (string $name) => $route === $name || str_starts_with($route, $name.'.');
 @endphp
 <!DOCTYPE html>
@@ -23,13 +26,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B0D0F">
-    <title>{{ $title ? $title.' · ' : '' }}MyBudgetWay</title>
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="MyBudgetWay">
+    <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
+    @include('components.layouts.partials.head-brand')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -42,7 +40,7 @@
            x-bind:class="collapsed ? 'w-[76px]' : 'w-64'" aria-label="{{ __('nav.main') }}">
         <div class="flex items-center justify-between gap-2 px-4 pt-5 pb-3">
             <a href="{{ route('app') }}" class="flex items-center gap-2 font-semibold" x-show="!collapsed">
-                <img src="/icons/icon.svg" alt="" class="size-7"> <span>MyBudgetWay</span>
+                <img src="{{ brand_icon_url() }}" alt="" class="size-7 rounded-md object-contain"> <span class="truncate">{{ brand_name() }}</span>
             </a>
             <button type="button" x-on:click="collapsed = !collapsed" class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-fg"
                     x-bind:aria-label="collapsed ? @js(__('nav.expand')) : @js(__('nav.collapse'))">
@@ -133,7 +131,7 @@
                     <x-icon name="chevron-down" class="size-4 shrink-0 text-muted" />
                 </button>
             @else
-                <span class="truncate font-semibold">MyBudgetWay</span>
+                <span class="truncate font-semibold">{{ brand_name() }}</span>
             @endif
             <a href="{{ route('settings') }}" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent" aria-label="{{ __('nav.profile_settings') }}">{{ $user?->initials() }}</a>
         </header>
@@ -152,7 +150,7 @@
     <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden safe-bottom" aria-label="{{ __('nav.main') }}">
         <div class="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5 pb-1.5">
             @foreach ([['workspace.dashboard', 'home', __('nav.overview')], ['workspace.planning', 'calendar', __('nav.planning')]] as [$name, $icon, $label])
-                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
+                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
                     <x-icon :name="$icon" /> {{ $label }}
                 </a>
             @endforeach
@@ -161,13 +159,11 @@
                     <x-icon name="plus" class="size-7" />
                 </button>
             </div>
-            <a href="{{ route('workspace.goals', $ws) }}" @if ($isActive('workspace.goals')) aria-current="page" @endif class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive('workspace.goals') ? 'text-accent' : 'text-muted' }}">
-                <x-icon name="target" /> {{ __('nav.goals') }}
-            </a>
-            <button type="button" x-data x-on:click="$dispatch('open-sheet', 'menu')" aria-haspopup="dialog" data-testid="bottom-menu-button"
-                    class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive('workspace.more') ? 'text-accent' : 'text-fg' }}">
-                <x-icon name="menu" /> {{ __('nav.menu') }}
-            </button>
+            @foreach ([['workspace.transactions', 'list', __('nav.transactions')], $bottomLast] as [$name, $icon, $label])
+                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
+                    <x-icon :name="$icon" /> {{ $label }}
+                </a>
+            @endforeach
         </div>
     </nav>
 

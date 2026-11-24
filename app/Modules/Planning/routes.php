@@ -25,18 +25,18 @@ Route::put('/categories/{category}', [CategoryController::class, 'update'])->nam
 Route::post('/categories/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
 Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
 
-Route::get('/import', [ImportController::class, 'index'])->name('import');
-Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:10,1')->name('import.store');
-Route::get('/import/template', [ImportController::class, 'template'])->name('import.template');
-Route::get('/import/{batch}', [ImportController::class, 'show'])->name('import.show');
-Route::post('/import/{batch}/confirm', [ImportController::class, 'confirm'])->name('import.confirm');
-Route::post('/import/{batch}/undo', [ImportController::class, 'undo'])->name('import.undo');
-Route::delete('/import/{batch}', [ImportController::class, 'destroy'])->name('import.destroy');
+Route::get('/import', [ImportController::class, 'index'])->middleware('feature:import')->name('import');
+Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:10,1')->middleware('feature:import')->name('import.store');
+Route::get('/import/template', [ImportController::class, 'template'])->middleware('feature:import')->name('import.template');
+Route::get('/import/{batch}', [ImportController::class, 'show'])->middleware('feature:import')->name('import.show');
+Route::post('/import/{batch}/confirm', [ImportController::class, 'confirm'])->middleware('feature:import')->name('import.confirm');
+Route::post('/import/{batch}/undo', [ImportController::class, 'undo'])->middleware('feature:import')->name('import.undo');
+Route::delete('/import/{batch}', [ImportController::class, 'destroy'])->middleware('feature:import')->name('import.destroy');
 
-Route::get('/allowances', [AllowanceController::class, 'index'])->name('allowances');
-Route::post('/allowances', [AllowanceController::class, 'store'])->name('allowances.store');
-Route::put('/allowances/{link}', [AllowanceController::class, 'plan'])->where('link', '[0-9A-Za-z]{26}')->name('allowances.plan');
-Route::delete('/allowances/{link}', [AllowanceController::class, 'destroy'])->where('link', '[0-9A-Za-z]{26}')->name('allowances.destroy');
+Route::get('/allowances', [AllowanceController::class, 'index'])->middleware('feature:allowance')->name('allowances');
+Route::post('/allowances', [AllowanceController::class, 'store'])->middleware('feature:allowance')->name('allowances.store');
+Route::put('/allowances/{link}', [AllowanceController::class, 'plan'])->where('link', '[0-9A-Za-z]{26}')->middleware('feature:allowance')->name('allowances.plan');
+Route::delete('/allowances/{link}', [AllowanceController::class, 'destroy'])->where('link', '[0-9A-Za-z]{26}')->middleware('feature:allowance')->name('allowances.destroy');
 
 Route::get('/recurring', [RecurringRuleController::class, 'index'])->name('recurring');
 Route::post('/recurring', [RecurringRuleController::class, 'store'])->name('recurring.store');

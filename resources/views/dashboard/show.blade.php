@@ -175,6 +175,7 @@
         </x-card>
 
         {{-- Goals --}}
+        @if (feature_enabled('goals'))
         <x-card :title="__('nav.goals')">
             @forelse ($goals as $g)
                 <div class="mb-4">
@@ -190,6 +191,7 @@
                 <a href="{{ route('workspace.goals', $workspace) }}" class="block text-center text-sm text-mint hover:underline">{{ __('dashboard.see_goals') }}</a>
             @endif
         </x-card>
+        @endif
 
         {{-- Recent activity --}}
         <x-card :title="__('dashboard.recent_activity')">

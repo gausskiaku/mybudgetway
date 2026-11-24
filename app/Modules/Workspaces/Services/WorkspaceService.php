@@ -25,7 +25,7 @@ class WorkspaceService
         return DB::transaction(function () use ($owner, $attributes) {
             $workspace = new Workspace(array_merge([
                 'type' => 'personal',
-                'currency' => 'CAD',
+                'currency' => settings('locale.currency') ?: 'CAD',
                 'start_month' => now()->startOfMonth()->toDateString(),
                 'opening_balance' => '0.00',
             ], $attributes));

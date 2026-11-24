@@ -69,6 +69,12 @@ class Format
         }
         $d = $date instanceof CarbonImmutable ? $date : CarbonImmutable::parse($date);
 
-        return $d->locale(app()->getLocale())->translatedFormat(app()->getLocale() === 'fr' ? 'j M Y' : 'M j, Y');
+        $format = match (settings('locale.date_format')) {
+            'dmy' => 'd/m/Y',
+            'ymd' => 'Y-m-d',
+            default => app()->getLocale() === 'fr' ? 'j M Y' : 'M j, Y',
+        };
+
+        return $d->locale(app()->getLocale())->translatedFormat($format);
     }
 }

@@ -11,6 +11,6 @@ trait PasswordValidationRules
      */
     protected function passwordRules(): array
     {
-        return ['required', 'string', Password::min(10)->letters()->numbers(), 'confirmed', 'max:255'];
+        return ['required', 'string', Password::min(max(8, min(64, (int) settings('access.password_min'))))->letters()->numbers(), 'confirmed', 'max:255'];
     }
 }

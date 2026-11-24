@@ -7,11 +7,11 @@ beforeEach(function () {
     $this->ws = workspaceFor($this->user, ['name' => 'Home budget']);
 });
 
-it('shows a Menu button in the mobile header and in the bottom bar', function () {
+it('shows a Menu button in the mobile header only', function () {
     $html = $this->actingAs($this->user)->get(route('workspace.dashboard', $this->ws))->assertOk()->getContent();
 
     expect($html)->toContain('data-testid="mobile-menu-button"')
-        ->toContain('data-testid="bottom-menu-button"')
+        ->not->toContain('data-testid="bottom-menu-button"')
         ->toContain('data-testid="mobile-header"')
         ->toContain('data-testid="mobile-menu"')
         ->toContain(__('nav.menu'));
@@ -56,4 +56,28 @@ it('switches the theme in one tap and keeps the same page', function () {
 
 it('also offers the full menu as a page', function () {
     $this->actingAs($this->user)->get(route('workspace.more', $this->ws))->assertOk()->assertSee('data-testid="mobile-menu"', false);
+});
+
+it('orders the bottom bar: Overview, Planning, +, Transactions, Goals', function () {
+    $html = $this->actingAs($this->user)->get(route('workspace.transactions', $this->ws))->getContent();
+    preg_match_all('/data-bottom-item="([^"]+)"/', $html, $m);
+
+    expect($m[1])->toBe(['workspace.dashboard', 'workspace.planning', 'workspace.transactions', 'workspace.goals'])
+        ->and($html)->toMatch('/aria-current="page"\s+data-bottom-item="workspace.transactions"/')
+        ->and(strpos($html, 'data-testid="quick-add-button"'))->toBeGreaterThan(strpos($html, 'data-bottom-item="workspace.planning"'))
+        ->and(strpos($html, 'data-testid="quick-add-button"'))->toBeLessThan(strpos($html, 'data-bottom-item="workspace.transactions"'));
+});
+
+it('replaces Goals in the bottom bar when the admin switches features off', function () {
+    settings()->set('features.goals', false);
+    $html = $this->actingAs($this->user)->get(route('workspace.dashboard', $this->ws))->getContent();
+    expect($html)->toContain('data-bottom-item="workspace.whatif"')->not->toContain('data-bottom-item="workspace.goals"');
+
+    settings()->set('features.whatif', false);
+    $html = $this->actingAs($this->user)->get(route('workspace.dashboard', $this->ws))->getContent();
+    expect($html)->toContain('data-bottom-item="workspace.reports"')
+        ->not->toContain('data-menu-item="workspace.whatif"')
+        ->not->toContain('data-menu-item="workspace.goals"');
+    $this->actingAs($this->user)->get(route('workspace.goals', $this->ws))->assertNotFound();
+    $this->actingAs($this->user)->get(route('workspace.whatif', $this->ws))->assertNotFound();
 });

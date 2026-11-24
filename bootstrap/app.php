@@ -1,6 +1,10 @@
 <?php
 
 use App\Modules\Admin\Http\Middleware\EnsurePlatformAdmin;
+use App\Modules\Platform\Http\Middleware\EnsureEmailIsVerifiedIfRequired;
+use App\Modules\Platform\Http\Middleware\MaintenanceMode;
+use App\Modules\Platform\Http\Middleware\RegistrationGate;
+use App\Modules\Platform\Http\Middleware\RequireFeature;
 use App\Modules\Shared\Http\Middleware\EnsureNotSuspended;
 use App\Modules\Shared\Http\Middleware\ResetCurrentWorkspace;
 use App\Modules\Shared\Http\Middleware\SecurityHeaders;
@@ -8,7 +12,6 @@ use App\Modules\Shared\Http\Middleware\SetLocale;
 use App\Modules\Shared\Http\Middleware\ThrottleSensitiveEndpoints;
 use App\Modules\Shared\Tenancy\WorkspaceMismatchException;
 use App\Modules\Workspaces\Http\Middleware\EnsureWorkspaceMember;
-use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,12 +30,16 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             EnsureNotSuspended::class,
             ThrottleSensitiveEndpoints::class,
+            RegistrationGate::class,
+            MaintenanceMode::class,
             SecurityHeaders::class,
         ]);
 
         $middleware->alias([
             'workspace.member' => EnsureWorkspaceMember::class,
             'platform.admin' => EnsurePlatformAdmin::class,
+            'feature' => RequireFeature::class,
+            'verified' => EnsureEmailIsVerifiedIfRequired::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
@@ -40,7 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Unverified users are stopped before any route-model lookup happens.
         $middleware->prependToPriorityList(
             before: SubstituteBindings::class,
-            prepend: EnsureEmailIsVerified::class,
+            prepend: EnsureEmailIsVerifiedIfRequired::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {
