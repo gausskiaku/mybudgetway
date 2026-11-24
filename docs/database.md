@@ -60,6 +60,16 @@ Migrations: `database/migrations` (`0001_*` users/cache/jobs, `2026_01_01_000100
 | `audit_logs` | workspace_id, user_id, action, subject_type, subject_id, changed_fields (JSON, **names only**), ip_hash, created_at | Never values, amounts or descriptions |
 | `security_events` | user_id, type, ip_hash, user_agent_hash, created_at | Login success/failure, lockout, role change, invitation accepted, suspension, 2FA, account deletion. IP and user agent are HMAC-SHA256 hashed with the app key |
 
+## Import, allowance link, platform (round 2)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `import_batches` | public_id, workspace_id, kind (plan/actual), source, status (preview/done/undone), payload (encrypted JSON), summary, created_by, applied_at, undone_at | One spreadsheet import; `transactions.import_batch_id` points to it so it can be undone |
+| `allowance_links` | public_id, workspace_id (household), category_id, member_id, personal_workspace_id, income_source_id | Links a household allowance line to the member's personal space; `plan_entries.linked_entry_id` and `transactions.linked_transaction_id` keep both sides in sync |
+| `platform_settings` | key, value, updated_by | Admin settings; secret values encrypted with the app key |
+| `announcements` | public_id, title_fr/en, body_fr/en, type, display, audience, starts_at, ends_at, dismissible, once, active, created_by | Banners and popups |
+| `announcement_dismissals` | announcement_id, user_id, dismissed_at | Unique per user |
+
 ## Relationships
 
 - A user belongs to many workspaces through `workspace_members` (role on the pivot).

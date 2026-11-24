@@ -137,6 +137,26 @@ app/Modules/
   Goals/       goals, contributions, project items, funding sources
   Scenarios/   what-if scenarios (Livewire builder), compare, apply
   Insights/    LedgerReader (DB → engine), dashboard, reports, exports, onboarding
-  Admin/       platform administration (no financial access, arch-tested)
+  Admin/       platform administration: users, settings forms, announcements, system (no financial access, arch-tested)
+  Platform/    platform settings store, branding (translator, logo/icon), maintenance, registration gate,
+               feature toggles, announcements, encrypted DB backup
 resources/views, lang/{fr,en}, tests/{Unit,Feature,Arch}
 ```
+
+## Platform administration
+
+Log in with a platform admin account (demo: `admin@demo.test`) and open **/admin**. On a phone
+the admin area has a Menu button (top left) and a fixed bottom bar (Overview, Users, Settings,
+System).
+
+- **Settings**: branding (name, tagline, logo, app icon, accent colour, support email), email
+  (SMTP + test email), maintenance mode (with a one-time bypass link), registration & access,
+  languages & formats, feature toggles, legal pages (Markdown), landing page content.
+  Saved values override `.env`; secrets are stored encrypted and never shown again.
+- **Announcements**: banners or popups with dates, audience and "show once".
+- **Users**: search, suspend, resend verification, force a new password, promote/demote, delete.
+- **System**: health, scheduler heartbeat, disk space, caches, encrypted database backup
+  (requires two-step verification), security events, admin log.
+
+The admin area never shows budgets, amounts or transactions (see docs/security.md).
+The "install the app" prompt and the service worker need HTTPS (or `localhost`).

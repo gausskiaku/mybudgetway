@@ -62,7 +62,22 @@ Separate `/admin` route group and `platform.admin` middleware (404 for others). 
 (suspend/activate), workspace metadata (name, type, member count), security events and service
 health. They never see amounts, transactions, plans, goals or reports, and they cannot open any
 `/w/...` route (not members). An architecture test (`tests/Arch/ArchitectureTest.php`) fails if
-anything in `App\Modules\Admin` uses a financial module or names a financial table.
+anything in `App\Modules\Admin` or `App\Modules\Platform` uses a financial module or names a
+financial table.
+
+Admin settings (`platform_settings`): secrets (SMTP password, maintenance bypass code) are
+encrypted with the application key, never rendered back (only "a value is saved"), and every
+change is audited with the key name only. Uploaded SVG logos are sanitised (no scripts, event
+handlers, `<use>`/`<image>`/`foreignObject`, external links, entities) and served with
+`Content-Security-Policy: default-src 'none'; sandbox`; PNG files are decoded and re-encoded.
+Legal pages written by the admin are Markdown with raw HTML stripped and unsafe links removed.
+Optionally, admins must have two-step verification to open `/admin`.
+
+**The one exception to "admins never see finances":** the encrypted database backup on the
+System page dumps every table (it does so generically, without naming any). It is limited to
+admins with two-step verification, asks for their current password, is encrypted with AES-256
+using an archive password chosen at download time (never stored), is throttled, and each
+download is written to the admin audit log.
 
 ## Logs, audit, privacy
 
