@@ -1,0 +1,176 @@
+# Mise en ligne chez HostPapa, seulement quand « Tests » réussit sur main (ou par le bouton « Run workflow » sur main).
+#  1. construit la version complète (vendor sans outils de dev, interface compilée), sur le commit testé exact ;
+#  2. la garde dans la branche « production » ;
+#  3. envoie par FTPS seulement les fichiers modifiés dans le dossier du site ;
+#  4. appelle POST {SITE_URL}/api/deploy (migrations, caches) puis vérifie {SITE_URL}/up.
+# Sans secrets FTP, seules les étapes 1 et 2 sont faites. Guide : docs/mise-en-ligne-automatique.md
+name: Production
+
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  production:
+    name: Construire et mettre en ligne
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      HAS_FTP: ${{ secrets.FTP_SERVER != '' && secrets.FTP_USERNAME != '' && secrets.FTP_PASSWORD != '' }}
+      SITE_URL: ${{ secrets.SITE_URL || 'https://budget.surmyway.com' }}
+      SITE_IP: ${{ secrets.SITE_IP }}
+
+    steps:
+      - name: Version testée exacte
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, intl, bcmath, gd, zip, fileinfo, sodium, dom, curl
+          coverage: none
+          tools: composer:v2
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Interface (npm run build)
+        run: npm ci && npm run build
+
+      - name: Version complète (dossier build)
+        run: |
+          mkdir build
+          git archive "$SHA" | tar -x -C build
+          cd build
+          # Inutile sur le serveur.
+          rm -rf tests phpunit.xml .github .claude node_modules scripts docs/agents docs/rapport-tests-utilisateur.md \
+                 package.json package-lock.json vite.config.js .editorconfig .gitattributes .gitignore .env.example
+          find . \( -name '*.xlsx' -o -name '*.xls' -o -name '*.xlsm' -o -name 'context.txt' -o -name '.env' \) -delete
+          # Racine du site : seul public/ est servi (remplace le .htaccess « tout refuser » du dépôt).
+          cp deploy/htaccess-racine .htaccess
+          # Fichiers publiés : l'interface compilée.
+          cp -R ../public/build public/build
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist --no-scripts
+          rm -f bootstrap/cache/*.php
+          for d in storage/app/public storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; do mkdir -p "$d"; done
+          echo "$SHA" > public/version.txt
+          du -sh . vendor
+
+      - name: Branche « production »
+        env:
+          TITLE: ${{ github.event.workflow_run.display_title || 'lancement manuel' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/production.index"
+          rm -f "$GIT_INDEX_FILE"
+          git -C build --git-dir="$GITHUB_WORKSPACE/.git" --work-tree="$GITHUB_WORKSPACE/build" add --all --force .
+          tree=$(git write-tree)
+          parent=""
+          if git fetch --depth=1 origin production 2>/dev/null; then parent=$(git rev-parse FETCH_HEAD); fi
+          if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
+            echo "Branche production déjà à jour."
+          else
+            commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Production : ${SHA::7} ($TITLE)")
+            git push origin "$commit:refs/heads/production"
+            echo "Branche production : $commit"
+          fi
+
+      - name: Secrets FTP absents
+        if: env.HAS_FTP != 'true'
+        run: |
+          echo "::notice title=Pas de mise en ligne::Secrets FTP_SERVER, FTP_USERNAME et FTP_PASSWORD absents. Seule la branche production a été construite."
+          echo "**Pas de mise en ligne :** secrets FTP absents, seule la branche \`production\` a été construite (voir docs/mise-en-ligne-automatique.md)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Jeton de mise en ligne
+        if: env.HAS_FTP == 'true'
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ ${#DEPLOY_TOKEN} -lt 32 ]; then
+            echo "::error title=DEPLOY_TOKEN::Le secret DEPLOY_TOKEN est absent ou fait moins de 32 caractères. Créez-le dans Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Envoi FTPS (fichiers modifiés seulement)
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          security: loose
+          local-dir: ./build/
+          server-dir: ${{ secrets.FTP_DIR || 'public_html/budget.surmyway.com/' }}
+          log-level: standard
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .env
+            **/.env
+            bootstrap/cache/*.php
+
+      - name: Migrations et caches (POST /api/deploy)
+        if: env.HAS_FTP == 'true'
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          url="${SITE_URL%/}"
+          resolve=()
+          if [ -n "$SITE_IP" ]; then
+            host=$(echo "$url" | sed -E 's#^https?://([^/:]+).*#\1#')
+            resolve=(--resolve "$host:443:$SITE_IP" --resolve "$host:80:$SITE_IP" -k)
+            echo "Domaine $host joint directement à l'adresse du serveur (secret SITE_IP)."
+          fi
+          : > "$RUNNER_TEMP/resolve"
+          if [ ${#resolve[@]} -gt 0 ]; then printf '%s\n' "${resolve[@]}" > "$RUNNER_TEMP/resolve"; fi
+          code=$(curl -sS --max-time 300 -o response.json -w '%{http_code}' "${resolve[@]}" \
+                 -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" -H 'Accept: application/json' "$url/api/deploy" || true)
+          code=${code:-000}
+          echo "Réponse HTTP : $code"
+          echo "----- Journal du site -----"
+          php -r '$r = (string) @file_get_contents("response.json"); $j = json_decode($r, true); if (is_array($j) && isset($j["log"])) { foreach ($j["log"] as $l) { echo $l, PHP_EOL; } } else { echo substr(strip_tags($r), 0, 3000), PHP_EOL; }' | tee journal.txt
+          echo "---------------------------"
+          { echo "### Journal de /api/deploy (HTTP $code)"; echo '```'; cat journal.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          case "$code" in
+            200) echo "Migrations et caches : terminé." ;;
+            202) echo "::error title=Premier envoi : il reste DB_PASSWORD::Le fichier .env a été créé sur le serveur. Écrivez DB_PASSWORD (et vérifiez DB_DATABASE, DB_USERNAME) dans public_html/budget.surmyway.com/.env, puis relancez Production (Run workflow)."; exit 1 ;;
+            404) echo "::error title=Jeton refusé (404)::DEPLOY_TOKEN de GitHub différent de celui du .env du serveur, ou fichiers envoyés dans un autre dossier que celui du domaine."; exit 1 ;;
+            000) echo "::error title=Site injoignable::Pas de réponse de $url. Le domaine pointe-t-il sur HostPapa ? Sinon, ajoutez le secret SITE_IP."; exit 1 ;;
+            *) echo "::error title=Mise en ligne en échec (HTTP $code)::Lisez le journal ci-dessus, puis storage/logs sur le serveur."; exit 1 ;;
+          esac
+
+      - name: Le site répond (/up)
+        if: env.HAS_FTP == 'true'
+        run: |
+          mapfile -t resolve < "$RUNNER_TEMP/resolve"
+          code=$(curl -sS --max-time 60 -o /dev/null -w '%{http_code}' "${resolve[@]}" "${SITE_URL%/}/up" || true)
+          code=${code:-000}
+          echo "/up : HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error title=/up en échec (HTTP $code)::Les fichiers sont en ligne mais le site ne démarre pas. Voir storage/logs/laravel-*.log sur le serveur."
+            exit 1
+          fi
+          echo "**En ligne :** ${SITE_URL%/} (commit ${SHA::7})" >> "$GITHUB_STEP_SUMMARY"

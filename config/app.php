@@ -18,6 +18,9 @@ return [
     // One-time web installer (shared hosting without SSH): random, 32+ characters.
     'install_token' => env('INSTALL_TOKEN'),
 
+    // Automatic deployment: secret sent by GitHub Actions to POST /api/deploy (32+ characters).
+    'deploy_token' => env('DEPLOY_TOKEN'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

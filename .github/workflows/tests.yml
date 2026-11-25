@@ -1,0 +1,87 @@
+# Tests : à chaque envoi sur main, sur chaque pull request, et par le bouton « Run workflow ».
+# Si un test échoue, la liste des tests en erreur s'affiche en haut de la page du lancement (onglet Actions).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: php artisan test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: mybudgetway_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, intl, bcmath, gd, zip, fileinfo, sodium, dom, curl
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Dépendances PHP
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Interface (npm run build)
+        run: npm ci && npm run build
+
+      - name: Fichier .env et clé
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: php artisan test
+        run: php artisan test --log-junit junit.xml
+
+      - name: Tests en erreur (résumé)
+        if: failure()
+        run: |
+          php -r '
+            if (! is_file("junit.xml")) { echo "::error::Les tests n ont pas pu démarrer : voir le détail de l étape « php artisan test ».\n"; exit; }
+            $xml = simplexml_load_file("junit.xml");
+            $out = "## Tests en erreur\n\n| Test | Fichier | Message |\n|---|---|---|\n"; $n = 0;
+            foreach ($xml->xpath("//testcase[failure or error]") as $case) {
+              $n++;
+              $node = $case->failure ?: $case->error;
+              $msg = trim(strtok((string) $node, "\n"));
+              $file = (string) $case["file"]; $line = (string) $case["line"];
+              $short = str_replace(getcwd()."/", "", $file);
+              echo "::error file={$short},line={$line},title=".addcslashes((string) $case["name"], ",:")."::".str_replace(["%", "\r", "\n"], ["%25", "", " "], $msg)."\n";
+              $out .= "| ".$case["name"]." | {$short}:{$line} | ".str_replace("|", "\|", mb_strimwidth($msg, 0, 200, "…"))." |\n";
+            }
+            if ($n === 0) { $out .= "| (aucun test identifié) | | voir l étape « php artisan test » |\n"; }
+            file_put_contents(getenv("GITHUB_STEP_SUMMARY"), "**{$n} test(s) en erreur.**\n\n".$out, FILE_APPEND);
+          '

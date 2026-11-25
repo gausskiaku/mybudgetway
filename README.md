@@ -114,8 +114,12 @@ php artisan schedule:work
 emails only happen while `php artisan schedule:work` runs**: keep it open in a second terminal next
 to `php artisan serve`. In production the same jobs run from one cron line (below).
 
+**Automatic deployment (GitHub → tests → HostPapa, no terminal on the host):** see
+[docs/mise-en-ligne-automatique.md](docs/mise-en-ligne-automatique.md) (GitHub secrets, first upload, what to do
+when it fails).
+
 On a server: one cron line `* * * * * php artisan schedule:run` (see docs/deployment.md and,
-for HostPapa, docs/deploiement-hostpapa.md, step 9). **Without it, these do not happen:**
+for HostPapa, docs/mise-en-ligne-automatique.md, section 3). **Without it, these do not happen:**
 
 | Job | When | Without the scheduler |
 |---|---|---|

@@ -1,5 +1,7 @@
 # Mettre MyBudgetWay en ligne chez HostPapa (budget.surmyway.com)
 
+> **Nouveau : mise en ligne automatique depuis GitHub** (tests, envoi FTPS, base mise à jour, sans terminal) : voir [mise-en-ligne-automatique.md](mise-en-ligne-automatique.md). Le zip manuel ci-dessous reste possible.
+
 Ce guide est pour quelqu'un qui n'est pas développeur. Il suit l'ordre exact des écrans de cPanel. Comptez environ une heure la première fois.
 
 **Ce qu'il vous faut :**
