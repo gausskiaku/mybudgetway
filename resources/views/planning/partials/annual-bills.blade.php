@@ -18,7 +18,7 @@
                         <div class="mt-1 grid grid-cols-3 gap-2 text-xs text-muted">
                             <span>{{ __('planner.sinking_monthly') }}<br><span class="amount text-fg">{{ Format::money($f['monthly'], $cur) }}</span></span>
                             <span>{{ __('planner.sinking_planned_reserve') }}<br><span class="amount text-fg">{{ Format::money($f['reserve'], $cur) }}</span></span>
-                            <span>{{ __('planner.sinking_actual_reserve') }}<br><span class="amount {{ str_starts_with($f['actual_reserve'], '-') ? 'text-danger' : 'text-fg' }}">{{ Format::money($f['actual_reserve'], $cur) }}</span></span>
+                            <span data-testid="actual-reserve">{{ __('planner.sinking_actual_reserve') }}<br>@if ($f['actual_reserve'] === null)<span class="text-fg" title="{{ __('planner.sinking_actual_future') }}">—</span>@else<span class="amount {{ str_starts_with($f['actual_reserve'], '-') ? 'text-danger' : 'text-fg' }}">{{ Format::money($f['actual_reserve'], $cur) }}</span>@endif</span>
                         </div>
                     </li>
                 @endforeach

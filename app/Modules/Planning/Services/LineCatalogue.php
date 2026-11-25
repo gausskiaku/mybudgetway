@@ -90,21 +90,16 @@ final class LineCatalogue
     ];
 
     /**
-     * The default categories (DefaultCategories::SET) a catalogue item
-     * probably duplicates: "Rent" is probably already planned as "Housing".
+     * Default categories (DefaultCategories::SET) that ARE the same line as a
+     * catalogue item (same thing under another name): "Loyer ou hypothèque" is
+     * the default "Logement". Only true equivalents: a broader group (property
+     * tax, home insurance… under Logement) is not a duplicate.
      */
     public const MATCHES = [
-        'rent' => ['housing'], 'property_tax' => ['housing'], 'condo_fees' => ['housing'], 'home_maintenance' => ['housing'],
-        'home_insurance' => ['insurance'], 'car_insurance' => ['insurance', 'transportation'], 'health_insurance' => ['insurance', 'health'],
-        'electricity' => ['utilities'], 'heating' => ['utilities'], 'water' => ['utilities'],
+        'rent' => ['housing'],
+        'electricity' => ['utilities'], 'water' => ['utilities'],
         'internet' => ['internet_phone'], 'mobile_phone' => ['internet_phone'],
-        'car_loan' => ['transportation'], 'fuel' => ['transportation'], 'car_maintenance' => ['transportation'], 'registration' => ['transportation'],
-        'public_transit' => ['transportation'], 'parking' => ['transportation'],
-        'coffee' => ['restaurants'],
-        'childcare' => ['children'], 'school' => ['children'], 'kids_activities' => ['children'], 'child_support' => ['children'],
-        'pharmacy' => ['health'], 'dental' => ['health'], 'optical' => ['health'],
-        'haircare' => ['clothing'], 'personal_allowance' => ['personal_amount'],
-        'subscriptions' => ['entertainment'], 'outings' => ['entertainment'], 'sports' => ['entertainment'], 'hobbies' => ['entertainment'],
+        'personal_allowance' => ['personal_amount'],
     ];
 
     /**
@@ -112,7 +107,7 @@ final class LineCatalogue
      * name of a category the user created or renamed.
      */
     public const SYNONYMS = [
-        'rent' => ['loyer', 'hypotheque', 'logement', 'rent', 'mortgage', 'housing'],
+        'rent' => ['loyer', 'hypotheque', 'rent', 'mortgage'],
         'property_tax' => ['taxe fonciere', 'taxes foncieres', 'property tax'],
         'home_insurance' => ['assurance habitation', 'home insurance'],
         'condo_fees' => ['copropriete', 'condo'],
@@ -138,7 +133,7 @@ final class LineCatalogue
         'credit_card' => ['carte de credit', 'credit card'],
         'loans' => ['pret', 'credit', 'loan'],
         'bank_fees' => ['frais bancaires', 'bank fees'],
-        'taxes' => ['impot', 'taxes', 'tax'],
+        'taxes' => ['impot', 'impots', 'income tax'],
         'donations' => ['don', 'donation', 'charity'],
         'gifts' => ['cadeau', 'gift'],
         'pets' => ['animal', 'animaux', 'chien', 'chat', 'veterinaire', 'pet', 'dog', 'cat', 'vet'],

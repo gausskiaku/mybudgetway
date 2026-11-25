@@ -144,3 +144,7 @@ button.is-submitting::after {
 }
 [data-sheet-panel]::-webkit-scrollbar { width: 6px; }
 [data-sheet-panel]::-webkit-scrollbar-thumb { background: var(--c-line); border-radius: 9999px; }
+
+/* Tab bars scroll sideways on small screens without showing a scrollbar. */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

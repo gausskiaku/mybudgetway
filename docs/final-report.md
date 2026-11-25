@@ -3,7 +3,7 @@
 All work is in `C:\wamp64\www\budget`, committed to a **local** git repository (no remote, nothing
 pushed). All data used in seeders and tests is invented.
 
-## Results (after round 2 — see round 5 below for the current numbers)
+## Results (after round 2 — see round 6 below for the current numbers)
 
 - `php vendor/bin/pest` (MySQL `mybudgetway_test`): **281 passed, 0 failed, 2355 assertions**.
 - `php vendor/bin/pint`: clean.
@@ -11,6 +11,25 @@ pushed). All data used in seeders and tests is invented.
 - `php artisan route:list --except-vendor`: 129 application routes (163 with Fortify/Livewire).
 - Checked in a browser at 390 × 844: app pages and every admin page, no horizontal widening,
   bottom bars stay fixed while scrolling.
+
+## Round 6 — admin statistics and user test round 4 (18/20)
+
+After round 6: `php vendor/bin/pest --parallel` and `php artisan test --parallel` **437 passed, 0 failed
+(4,059 assertions)**, Pint clean, `npm run build` OK. Both runs left the app database
+`mybudgetway` unchanged (same row counts before and after, the tester accounts sofia / ines / noah
+@test.test kept). No `migrate:fresh` or seeder was run on the app database in this round (normal
+migrations only).
+
+| # | Finding / request | Fix | Test |
+|---|---|---|---|
+| Stats | Fuller admin statistics, counts only | Admin → Statistics (FR/EN, mobile first): accounts, active today / 7 / 30 days and stickiness, sign-ups per day / week / month with the trend, spaces by type, average members per shared space, invitations and acceptance rate, usage counts, feature adoption among active people, languages, currencies, contact messages, retention by sign-up month; period 7 / 30 / 90 days / 12 months; CSV export. `users.last_active_at` (at most every 5 min) and `user_activity_days` (user, day; no IP). Feature usage comes through a counts-only contract implemented on the financial side; the admin module still never names a financial table | `AdminStatisticsTest` (4), `ArchitectureTest` "admin statistics only receive counts…" |
+| 1 | "Réserve réelle" 2 400 € in October 2027 for a 1 200 € bill | The planned release was added back on top of the reserve (bill counted twice). Actual reserve to date = set aside so far − really paid for the bill in the cycle; a future month shows "—" ("Réserve réelle à ce jour") | `Round6Test` "#1 …" (future month, current month, due month before/after payment), `Round5PlanningTest` updated |
+| 2 | Personal amount stopped in December | Default "Every month from this month on" (a recurring item on the household line, mirrored into the member's income; a later change splits it from that month); other options kept; "Extend every month" on allowances planned only for some months | `Round6Test` "#2 …" (2 tests) |
+| 3 | "Taxes foncières" flagged as a duplicate of "Logement" | Only true equivalents are matched to default categories (rent ↔ Logement, electricity / water ↔ Électricité et eau, internet / phone, personal amount); names matched by specific synonyms only | `Round6Test` "#3 …" |
+| 4 | Onboarding showed "(CAD)" after choosing EUR | Every amount after the currency step shows the chosen currency, live | `Round6Test` "#4 …" |
+| 5 | Texts / UI | Self-proposal: "Vous avez proposé…" (household wording when no proposer); an income that starts later is not listed with 0,00 before it starts; tab bars scroll without a visible scrollbar | `Round6Test` "#5 …" |
+| 6 | Local database emptied | Cause in round 5: my own `migrate:fresh --seed`, not the tests. Guard re-checked: `phpunit.xml` forces the test database, no `.env.testing`, the guard runs in `createApplication()` (before `RefreshDatabase` migrates) and again on the live connection, a cached config stops the run; covered for `php artisan test` and `vendor/bin/pest`, proved by row counts | `TestDatabaseGuardTest` (2) |
+| 7 | Scheduler locally | README: automatic payments, ECB rates, recurring extension and queued emails only happen while `php artisan schedule:work` runs locally (cron in production) | `Round6Test` "#7 …" |
 
 ## Round 5 — third user test (16/20): every finding fixed
 

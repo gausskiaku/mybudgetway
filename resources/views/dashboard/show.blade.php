@@ -174,7 +174,7 @@
                     <p class="mt-2 flex items-start gap-2 text-sm text-warning" data-testid="goal-behind"><x-icon name="alert" class="mt-0.5 size-4" /> {{ __('planner.goal_behind', ['goal' => $b['goal']->name, 'missing' => Format::money($b['missing'], $cur)]) }}</p>
                 @endforeach
                 @foreach ($planner['sinking'] as $f)
-                    <p class="mt-2 flex items-start gap-2 text-sm text-warning" data-testid="sinking-alert"><x-icon name="clock" class="mt-0.5 size-4" /> {{ __('planner.bill_soon', ['name' => $f['category']->name, 'amount' => Format::money($f['annual'], $cur), 'month' => Format::month($f['due'].'-01'), 'reserve' => Format::money($f['actual_reserve'], $cur)]) }}</p>
+                    <p class="mt-2 flex items-start gap-2 text-sm text-warning" data-testid="sinking-alert"><x-icon name="clock" class="mt-0.5 size-4" /> {{ __('planner.bill_soon', ['name' => $f['category']->name, 'amount' => Format::money($f['annual'], $cur), 'month' => Format::month($f['due'].'-01'), 'reserve' => Format::money($f['actual_reserve'] ?? $f['reserve'], $cur)]) }}</p>
                 @endforeach
             </x-card>
 

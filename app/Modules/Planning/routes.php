@@ -44,6 +44,7 @@ Route::delete('/import/{batch}', [ImportController::class, 'destroy'])->middlewa
 Route::get('/allowances', [AllowanceController::class, 'index'])->middleware('feature:allowance')->name('allowances');
 Route::post('/allowances', [AllowanceController::class, 'store'])->middleware('feature:allowance')->name('allowances.store');
 Route::put('/allowances/{link}', [AllowanceController::class, 'plan'])->where('link', '[0-9A-Za-z]{26}')->middleware('feature:allowance')->name('allowances.plan');
+Route::post('/allowances/{link}/extend', [AllowanceController::class, 'extend'])->where('link', '[0-9A-Za-z]{26}')->middleware('feature:allowance')->name('allowances.extend');
 Route::delete('/allowances/{link}', [AllowanceController::class, 'destroy'])->where('link', '[0-9A-Za-z]{26}')->middleware('feature:allowance')->name('allowances.destroy');
 
 Route::get('/recurring', [RecurringRuleController::class, 'index'])->name('recurring');

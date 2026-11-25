@@ -110,6 +110,10 @@ Scheduled jobs run with:
 php artisan schedule:work
 ```
 
+**Locally, automatic payments, ECB exchange rates, the extension of recurring items and queued
+emails only happen while `php artisan schedule:work` runs**: keep it open in a second terminal next
+to `php artisan serve`. In production the same jobs run from one cron line (below).
+
 On a server: one cron line `* * * * * php artisan schedule:run` (see docs/deployment.md and,
 for HostPapa, docs/deploiement-hostpapa.md, step 9). **Without it, these do not happen:**
 

@@ -22,7 +22,7 @@
     </div>
 
     {{-- Period --}}
-    <nav class="mb-5 flex gap-1 overflow-x-auto rounded-[12px] bg-elevated p-1 text-sm" aria-label="{{ __('admin_stats.period') }}" data-testid="stats-period">
+    <nav class="no-scrollbar mb-5 flex gap-1 overflow-x-auto rounded-[12px] bg-elevated p-1 text-sm" aria-label="{{ __('admin_stats.period') }}" data-testid="stats-period">
         @foreach (array_keys(\App\Modules\Admin\Statistics::PERIODS) as $p)
             <a href="{{ route('admin.statistics', ['period' => $p]) }}" class="min-h-11 flex-1 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-center {{ $s['period'] === $p ? 'bg-card font-semibold' : 'text-muted' }}" @if ($s['period'] === $p) aria-current="page" @endif>{{ __('admin_stats.periods.'.$p) }}</a>
         @endforeach

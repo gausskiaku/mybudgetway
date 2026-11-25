@@ -13,6 +13,7 @@ use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\PlanRevision;
+use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
@@ -86,6 +87,10 @@ class PlanningController extends Controller
             'sinkingFunds' => app(PlannerInsights::class)->sinkingFunds($workspace, $month, $result),
             'needsReview' => MonthClosure::query()->whereDate('month', $month->toDateString())->where('needs_review', true)->exists(),
             'isCurrent' => $ym === now()->format('Y-m'),
+            // Incomes whose recurring items all start after this month (no "Prime 0,00" before it starts).
+            'startsLater' => RecurringRule::query()->where('kind', PlanEntry::INCOME)->whereIn('income_source_id', $sources->pluck('id'))
+                ->get(['income_source_id', 'anchor_date'])->groupBy('income_source_id')
+                ->filter(fn ($rules) => $rules->min('anchor_date')->gt($month->endOfMonth()))->keys()->all(),
         ]);
     }
 

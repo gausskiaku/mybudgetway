@@ -157,12 +157,13 @@ it('#5 Planning shows the annual bills with planned and actual reserve, and adds
     $this->get(route('workspace.planning', [$this->ws, 'month' => '2026-12']))
         ->assertSee('data-testid="annual-bill"', false)->assertSee('Réserve prévue')->assertSee('Réserve réelle');
     $funds = app(PlannerInsights::class)->sinkingFunds($this->ws, CarbonImmutable::parse('2026-12-01'));
-    expect($funds[0]['monthly'])->toBe('100.00')->and($funds[0]['reserve'])->toBe('200.00')->and($funds[0]['actual_reserve'])->toBe('200.00');
+    expect($funds[0]['monthly'])->toBe('100.00')->and($funds[0]['reserve'])->toBe('200.00')->and($funds[0]['actual_reserve'])->toBeNull();   // Round 6: a future month has no actual reserve yet
+    expect(app(PlannerInsights::class)->sinkingFunds($this->ws, CarbonImmutable::parse('2026-11-01'))[0]['actual_reserve'])->toBe('100.00');
 
     // Paid early in part: the actual reserve goes down, the planned one does not.
-    spend($this->ws, $cat, '50', '2026-12-10');
-    $funds = app(PlannerInsights::class)->sinkingFunds($this->ws, CarbonImmutable::parse('2026-12-01'));
-    expect($funds[0]['actual_reserve'])->toBe('150.00')->and($funds[0]['reserve'])->toBe('200.00');
+    spend($this->ws, $cat, '50', '2026-11-20');
+    $funds = app(PlannerInsights::class)->sinkingFunds($this->ws, CarbonImmutable::parse('2026-11-01'));
+    expect($funds[0]['actual_reserve'])->toBe('50.00')->and($funds[0]['reserve'])->toBe('100.00');
 
     // A yearly bill needs its amount.
     $this->post(route('workspace.planning.lines.store', $this->ws), ['type' => 'expense', 'name' => 'Taxe', 'scope' => 'recurring', 'frequency' => 'annual', 'month' => '2026-11'])

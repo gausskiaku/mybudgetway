@@ -26,7 +26,7 @@
     @endphp
     <div x-data="{ tab: @js($errorTab) || sessionStorage.getItem('goal-tab-{{ $g->public_id }}') || 'overview' }"
          x-effect="sessionStorage.setItem('goal-tab-{{ $g->public_id }}', tab)" class="space-y-4">
-        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="{{ $g->name }}">
+        <div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="{{ $g->name }}">
             <button type="button" role="tab" id="goal-tab-overview" aria-controls="goal-panel-overview" x-on:click="tab = 'overview'" x-bind:aria-selected="tab === 'overview'" data-testid="goal-tab-overview"
                     class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.overview') }}</button>
             <button type="button" role="tab" id="goal-tab-items" aria-controls="goal-panel-items" x-on:click="tab = 'items'" x-bind:aria-selected="tab === 'items'" data-testid="goal-tab-items"

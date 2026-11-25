@@ -24,12 +24,21 @@ abstract class TestCase extends BaseTestCase
         $connection = $app['config']->get('database.default');
         $database = (string) $app['config']->get("database.connections.{$connection}.database");
         // mybudgetway_test, or the parallel copies mybudgetway_test_test_1, _2…
-        if (! preg_match('/_test(_test)?(_\d+)?$/', $database) && $database !== ':memory:') {
+        if (! self::isTestDatabase($database)) {
             fwrite(STDERR, "\nTests aborted: the database \"{$database}\" is not a test database (its name must end in _test).\n");
             exit(1);
         }
 
         return $app;
+    }
+
+    /**
+     * mybudgetway_test, or its parallel copies mybudgetway_test_test_1, _2…;
+     * never the app database (mybudgetway).
+     */
+    public static function isTestDatabase(string $name): bool
+    {
+        return $name === ':memory:' || preg_match('/_test(_test)?(_\d+)?$/', $name) === 1;
     }
 
     protected function setUp(): void
@@ -38,7 +47,7 @@ abstract class TestCase extends BaseTestCase
 
         // Second check on the live connection (what the tests really talk to).
         $name = (string) DB::connection()->getDatabaseName();
-        if (! preg_match('/_test(_test)?(_\d+)?$/', $name) && $name !== ':memory:') {
+        if (! self::isTestDatabase($name)) {
             fwrite(STDERR, "\nTests aborted: connected to \"{$name}\", which is not a test database.\n");
             exit(1);
         }

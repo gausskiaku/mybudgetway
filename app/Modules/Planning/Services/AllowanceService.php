@@ -8,6 +8,7 @@ use App\Modules\Planning\Models\AllowanceLink;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
+use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Notifications\AllowanceProposed;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
@@ -131,11 +132,20 @@ class AllowanceService
         $link->delete();
     }
 
+    /** Every month from the chosen month on (a recurring item): the default for an allowance. */
+    public const SCOPE_RECURRING = 'recurring';
+
     /**
-     * Planned allowance for a member for the months covered by $scope.
+     * Planned allowance for a member for the months covered by $scope, or every
+     * month from $month on (recurring).
      */
     public function setPlanned(AllowanceLink $link, CarbonImmutable $month, string $amount, string $scope, ?User $by = null): void
     {
+        if ($scope === self::SCOPE_RECURRING) {
+            $this->planRecurring($link, $month, $amount, $by);
+
+            return;
+        }
         $household = Workspace::query()->findOrFail($link->workspace_id);
         $category = Category::query()->withoutGlobalScope('workspace')->findOrFail($link->category_id);
 
@@ -145,6 +155,84 @@ class AllowanceService
                 app(CurrentWorkspace::class)->runAs($household, fn () => $this->planning->writeManual($household, PlanEntry::EXPENSE, $category, $m, $amount, $by, 'manual', memberId: $link->member_id));
             }
         });
+    }
+
+    /**
+     * The allowance repeats every month from $month on: a recurring item on the
+     * household line (category + member); its entries are mirrored into the
+     * member's linked income like any other planned amount. An existing item
+     * changes its amount from $month on (earlier months unchanged).
+     */
+    public function planRecurring(AllowanceLink $link, CarbonImmutable $month, string $amount, ?User $by = null): ?RecurringRule
+    {
+        $household = Workspace::query()->findOrFail($link->workspace_id);
+        $month = $month->startOfMonth()->max($household->startMonth());
+        $generator = app(RecurringGenerator::class);
+
+        return DB::transaction(fn () => app(CurrentWorkspace::class)->runAs($household, function () use ($link, $household, $month, $amount, $by, $generator) {
+            $existing = $this->recurringRule($link, $month);
+            if ($existing) {
+                if (BigDecimal::of($amount)->isZero()) {
+                    // 0 from this month: the item stops.
+                    $existing->update(['end_date' => $month->subDay()->max($existing->anchor_date)->toDateString()]);
+                    $generator->deleteFuture($existing, $month);
+
+                    return null;
+                }
+
+                return $generator->changeFrom($existing, $month, $amount);
+            }
+            if (BigDecimal::of($amount)->isZero()) {
+                return null;
+            }
+            $rule = new RecurringRule([
+                'kind' => PlanEntry::EXPENSE,
+                'category_id' => $link->category_id,
+                'member_id' => $link->member_id,
+                'amount' => $amount,
+                'frequency' => 'monthly',
+                'interval' => 1,
+                'anchor_date' => $month->toDateString(),
+                'created_by' => $by?->id,
+            ]);
+            $rule->workspace_id = $household->id;
+            // The amounts planned by hand on that line are replaced (no double counting).
+            $conflicts = $generator->manualConflicts($rule);
+            $rule->save();
+            $generator->replaceManual($rule, $conflicts, $by);
+            $generator->generate($rule);
+
+            return $rule;
+        }));
+    }
+
+    /**
+     * "Extend monthly" for an allowance planned only up to some month (e.g. the
+     * old "this month and the following months of the year"): from the month
+     * after the last planned one, with its amount, every month.
+     */
+    public function extendMonthly(AllowanceLink $link, ?User $by = null): ?RecurringRule
+    {
+        $last = PlanEntry::query()->withoutGlobalScope('workspace')->where('workspace_id', $link->workspace_id)
+            ->where('kind', PlanEntry::EXPENSE)->where('category_id', $link->category_id)->where('member_id', $link->member_id)
+            ->where('amount', '>', 0)->orderByDesc('month')->first();
+        if (! $last) {
+            return null;
+        }
+        $from = $last->month->startOfMonth()->addMonth()->max(CarbonImmutable::now()->startOfMonth());
+
+        return $this->planRecurring($link, $from, (string) $last->amount, $by);
+    }
+
+    /** The recurring item planning this allowance (still running at $month), if any. */
+    public function recurringRule(AllowanceLink $link, ?CarbonImmutable $month = null): ?RecurringRule
+    {
+        $month ??= CarbonImmutable::now()->startOfMonth();
+
+        return RecurringRule::query()->withoutGlobalScopes()->where('workspace_id', $link->workspace_id)
+            ->where('kind', PlanEntry::EXPENSE)->where('category_id', $link->category_id)->where('member_id', $link->member_id)
+            ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $month->toDateString()))
+            ->orderByDesc('anchor_date')->first();
     }
 
     // ---- Conversion ---------------------------------------------------------

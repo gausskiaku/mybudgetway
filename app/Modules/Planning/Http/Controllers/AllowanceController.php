@@ -40,6 +40,8 @@ class AllowanceController extends Controller
             'workspace' => $workspace,
             'links' => $links,
             'planned' => $planned,
+            // Links whose allowance is not (or no longer) repeated every month.
+            'notRecurring' => $links->filter(fn ($l) => $l->status !== AllowanceLink::DECLINED && ! $this->allowances->recurringRule($l))->pluck('id')->all(),
             // Owners and admins may propose for anyone; a member only for themself.
             'members' => $manager
                 ? User::query()->whereIn('id', WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))->orderBy('name')->pluck('name', 'public_id')->all()
@@ -78,12 +80,23 @@ class AllowanceController extends Controller
         $data = $request->validate([
             'month' => ['required', 'date_format:Y-m'],
             'amount' => ['required', 'string', 'max:60'],
-            'scope' => ['required', Rule::in([PlanningService::SCOPE_MONTH, PlanningService::SCOPE_FORWARD, PlanningService::SCOPE_YEAR])],
+            'scope' => ['required', Rule::in([AllowanceService::SCOPE_RECURRING, PlanningService::SCOPE_MONTH, PlanningService::SCOPE_FORWARD, PlanningService::SCOPE_YEAR])],
         ]);
 
         $this->allowances->setPlanned($model, CarbonImmutable::parse($data['month'].'-01'), Dec::parseUserAmount($data['amount'], allowZero: true), $data['scope'], $request->user());
 
         return back()->with('toast', __('planning.saved'));
+    }
+
+    /**
+     * An allowance planned only up to some month continues every month.
+     */
+    public function extend(Request $request, Workspace $workspace, string $link): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $rule = $this->allowances->extendMonthly($this->resolve($workspace, $link), $request->user());
+
+        return back()->with('toast', $rule ? __('allowance.extended') : __('allowance.nothing_to_extend'));
     }
 
     public function destroy(Request $request, Workspace $workspace, string $link): RedirectResponse

@@ -185,7 +185,7 @@
                                     $lines = $incomeEntries->where('income_source_id', $source->id);
                                     $sourcePlanned = $lines->reduce(fn ($carry, $e) => $carry->plus($e->amount), \Brick\Math\BigDecimal::zero());
                                 @endphp
-                                @continue(! $source->active && $lines->isEmpty())
+                                @continue((! $source->active || in_array($source->id, $startsLater ?? [], true)) && $lines->isEmpty())
                                 <li class="rounded-[12px] bg-surface p-3">
                                     <div class="flex items-center justify-between gap-2">
                                         <button type="button" class="truncate text-left font-medium hover:underline disabled:no-underline" @disabled(! $canEdit)

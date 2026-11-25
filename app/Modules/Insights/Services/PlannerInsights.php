@@ -127,7 +127,7 @@ class PlannerInsights
      * cycle). A warning shows 60 days before the bill when the planned
      * reserve will not cover it.
      *
-     * @return list<array{category: Category, annual: string, monthly: string, reserve: string, actual_reserve: string, due: string, months_left: int, alert: bool}>
+     * @return list<array{category: Category, annual: string, monthly: string, reserve: string, actual_reserve: ?string, due: string, months_left: int, alert: bool}>
      */
     public function sinkingFunds(Workspace $workspace, CarbonImmutable $month, ?EngineResult $result = null): array
     {
@@ -148,8 +148,12 @@ class PlannerInsights
             $spent = Dec::sum(DB::table('transactions')->where('workspace_id', $workspace->id)->whereNull('deleted_at')->where('type', 'expense')
                 ->whereIn('category_id', Category::query()->where('parent_id', $c->id)->pluck('id')->push($c->id))
                 ->whereBetween('occurred_on', [$cycleStart->toDateString(), $month->endOfMonth()->toDateString()]));
-            $reserve = BigDecimal::of($line['reserve']);
-            $actual = $reserve->minus(BigDecimal::of($spent)->minus($line['release']))->toScale(2);
+            // Actual reserve, to date: what the plan has set aside so far (end of this month, before the
+            // bill) minus what was really paid for the bill in this cycle. The planned release is NOT added
+            // back (that counted the bill twice). A future month has no actual reserve yet.
+            $actual = $month->startOfMonth()->gt(CarbonImmutable::now()->startOfMonth())
+                ? null
+                : BigDecimal::of($line['reserve'])->minus($spent)->toScale(2);
             $daysToDue = (int) CarbonImmutable::now()->startOfDay()->diffInDays($due, false);
             // Close to the bill, warn when the plan has to catch up (more than a twelfth a month) or the real reserve is behind the plan.
             $catchUp = BigDecimal::of($line['set_aside'])->isGreaterThan(BigDecimal::of($line['target'])->dividedBy(12, 2, RoundingMode::HALF_UP));
@@ -158,10 +162,10 @@ class PlannerInsights
                 'annual' => $line['target'],
                 'monthly' => $line['set_aside'],
                 'reserve' => $line['reserve'],
-                'actual_reserve' => (string) $actual,
+                'actual_reserve' => $actual === null ? null : (string) $actual,
                 'due' => $line['due'],
                 'months_left' => $line['months_left'],
-                'alert' => $daysToDue >= 0 && $daysToDue <= 60 && ($catchUp || $actual->isLessThan($line['reserve'])),
+                'alert' => $daysToDue >= 0 && $daysToDue <= 60 && ($catchUp || ($actual !== null && $actual->isLessThan($line['reserve']))),
             ];
         }
 

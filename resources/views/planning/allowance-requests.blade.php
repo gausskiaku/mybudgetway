@@ -12,7 +12,9 @@
             <x-card>
                 <p class="font-semibold">{{ $link->household->name }} · {{ $link->category->name }}</p>
                 @if ($link->status === AllowanceLink::PENDING)
-                    <p class="mt-1 text-sm text-muted">{{ __('allowance.request_text', ['name' => $link->proposer?->name ?? '—', 'household' => $link->household->name]) }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ $link->proposed_by === auth()->id()
+                        ? __('allowance.request_text_self', ['household' => $link->household->name])
+                        : ($link->proposer ? __('allowance.request_text', ['name' => $link->proposer->name, 'household' => $link->household->name]) : __('allowance.request_text_household', ['household' => $link->household->name])) }}</p>
                     @if ($personalSpaces->isEmpty())
                         <p class="mt-3 text-sm text-warning">{{ __('allowance.no_personal_space') }}</p>
                         <x-button :href="route('workspaces.create')" variant="secondary" class="mt-2" icon="plus">{{ __('workspaces.create_new') }}</x-button>
