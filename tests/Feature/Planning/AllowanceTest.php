@@ -20,6 +20,9 @@ beforeEach(function () {
         'member' => $this->sam->public_id, 'category' => $this->allowanceCat->public_id,
     ])->assertSessionHasNoErrors();
     $this->link = AllowanceLink::query()->sole();
+    // Consent: Sam accepts the proposal from their own account.
+    $this->actingAs($this->sam)->post(route('allowance-requests.accept', $this->link->public_id), ['personal' => $this->samPersonal->public_id])->assertSessionHasNoErrors();
+    $this->link->refresh();
 });
 
 it('creates an income source in the member\'s own personal space', function () {

@@ -138,6 +138,13 @@
 
         <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
             @include('components.layouts.partials.announcements')
+            @if ($ws?->type === 'personal' && feature_enabled('allowance') && ($pendingAllowances = \App\Modules\Planning\Models\AllowanceLink::query()->where('member_id', $user->id)->where('status', 'pending')->count()))
+                <a href="{{ route('allowance-requests') }}" class="mb-4 flex items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="allowance-request-card">
+                    <x-icon name="wallet" class="size-5 shrink-0 text-accent" />
+                    <span class="flex-1">{{ trans_choice('allowance.pending_card', $pendingAllowances, ['count' => $pendingAllowances]) }}</span>
+                    <x-icon name="chevron-right" class="size-4 text-muted" />
+                </a>
+            @endif
             @if (feature_enabled('pwa_prompt'))
                 <div x-data="installPrompt" x-show="available" x-cloak class="mb-4 flex items-center gap-3 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="install-prompt">
                     <x-icon name="phone" class="size-5 shrink-0 text-mint" />

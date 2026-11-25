@@ -7,6 +7,7 @@ use App\Modules\Admin\Http\Controllers\SystemController;
 use App\Modules\Identity\Http\Controllers\AccountController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
+use App\Modules\Planning\Http\Controllers\AllowanceRequestController;
 use App\Modules\Platform\Http\Controllers\PlatformController;
 use App\Modules\Workspaces\Http\Controllers\InvitationController;
 use App\Modules\Workspaces\Http\Controllers\WorkspaceController;
@@ -67,6 +68,15 @@ Route::get('/invitations/{token}', [InvitationController::class, 'show'])
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/app', [WorkspaceController::class, 'enter'])->name('app');
     Route::post('/announcements/{announcement}/dismiss', [PlatformController::class, 'dismiss'])->name('announcements.dismiss');
+
+    // Allowance links that concern me (consent: only I can accept them).
+    Route::middleware('feature:allowance')->prefix('allowance-requests')->group(function () {
+        Route::get('/', [AllowanceRequestController::class, 'index'])->name('allowance-requests');
+        Route::post('/{link}/accept', [AllowanceRequestController::class, 'accept'])->where('link', '[0-9A-Za-z]{26}')->name('allowance-requests.accept');
+        Route::post('/{link}/decline', [AllowanceRequestController::class, 'decline'])->where('link', '[0-9A-Za-z]{26}')->name('allowance-requests.decline');
+        Route::put('/{link}/rate', [AllowanceRequestController::class, 'rate'])->where('link', '[0-9A-Za-z]{26}')->name('allowance-requests.rate');
+        Route::delete('/{link}', [AllowanceRequestController::class, 'unlink'])->where('link', '[0-9A-Za-z]{26}')->name('allowance-requests.unlink');
+    });
 
     Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])
         ->middleware('throttle:10,1')

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Identity\Models\User;
 use App\Modules\Planning\Models\AllowanceLink;
 use App\Modules\Planning\Models\Category;
+use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Services\AllowanceService;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Shared\Support\Dec;
@@ -25,15 +26,26 @@ class AllowanceController extends Controller
     {
         $this->authorize('view', $workspace);
 
-        $links = AllowanceLink::query()->with(['member:id,public_id,name', 'category:id,name,icon,color'])
+        $links = AllowanceLink::query()->with(['member:id,public_id,name', 'category', 'personal:id,currency'])
             ->where('workspace_id', $workspace->id)->get();
+        $month = CarbonImmutable::now()->startOfMonth()->toDateString();
+        $planned = PlanEntry::query()->where('kind', PlanEntry::EXPENSE)->whereDate('month', $month)
+            ->whereIn('category_id', $links->pluck('category_id'))->get()
+            ->mapWithKeys(fn ($e) => [$e->category_id.'-'.$e->member_id => (string) $e->amount]);
+
+        $user = $request->user();
+        $manager = in_array($user->roleIn($workspace), [WorkspaceMember::OWNER, WorkspaceMember::ADMIN], true);
 
         return view('planning.allowances', [
             'workspace' => $workspace,
             'links' => $links,
-            'members' => User::query()->whereIn('id', WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))->orderBy('name')->pluck('name', 'public_id')->all(),
+            'planned' => $planned,
+            // Owners and admins may propose for anyone; a member only for themself.
+            'members' => $manager
+                ? User::query()->whereIn('id', WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))->orderBy('name')->pluck('name', 'public_id')->all()
+                : [$user->public_id => $user->name],
             'categories' => Category::query()->active()->topLevel()->expense()->orderBy('name')->get(),
-            'canEdit' => $request->user()->can('editPlan', $workspace),
+            'canEdit' => $user->can('editPlan', $workspace),
         ]);
     }
 
@@ -51,9 +63,11 @@ class AllowanceController extends Controller
             ->whereIn('id', WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))->firstOrFail();
         $category = Category::query()->where('public_id', $data['category'])->firstOrFail();
 
-        $this->allowances->link($workspace, $category, $member);
+        $link = $this->allowances->propose($workspace, $category, $member, $request->user());
 
-        return back()->with('toast', __('allowance.linked', ['name' => $member->name]));
+        return back()->with('toast', $link->status === AllowanceLink::ACTIVE
+            ? __('allowance.already_linked', ['name' => $member->name])
+            : __('allowance.proposed', ['name' => $member->name]));
     }
 
     public function plan(Request $request, Workspace $workspace, string $link): RedirectResponse
@@ -72,10 +86,12 @@ class AllowanceController extends Controller
         return back()->with('toast', __('planning.saved'));
     }
 
-    public function destroy(Workspace $workspace, string $link): RedirectResponse
+    public function destroy(Request $request, Workspace $workspace, string $link): RedirectResponse
     {
-        $this->authorize('editPlan', $workspace);
-        $this->allowances->unlink($this->resolve($workspace, $link));
+        $model = $this->resolve($workspace, $link);
+        // Household editors, or the member themself, may stop the link.
+        abort_unless($request->user()->can('editPlan', $workspace) || $model->member_id === $request->user()->id, 403);
+        $this->allowances->unlink($model);
 
         return back()->with('toast', __('allowance.unlinked'));
     }

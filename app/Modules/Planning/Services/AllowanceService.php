@@ -8,10 +8,14 @@ use App\Modules\Planning\Models\AllowanceLink;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
+use App\Modules\Planning\Notifications\AllowanceProposed;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
-use App\Modules\Workspaces\Services\WorkspaceService;
+use App\Modules\Workspaces\Models\WorkspaceMember;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -19,31 +23,67 @@ use Illuminate\Validation\ValidationException;
  * Household allowance ↔ personal income.
  *
  * A household expense line "personal allowance" for one member (category +
- * member) is mirrored in that member's personal workspace as an income
- * source: planned amounts and actual payments are kept in sync both ways.
- * Only the member (the only member of their personal space) sees the mirror.
+ * member) can be mirrored in that member's personal workspace as an income
+ * source. Consent first: a link starts as a *proposal*; nothing is written
+ * in a personal workspace until the member accepts it from their own
+ * account, choosing which personal space receives it and, when the
+ * currencies differ, the exchange rate. The member can decline or unlink
+ * at any time. Amounts are converted with the stored rate (half-up cents).
  */
 class AllowanceService
 {
     private static bool $syncing = false;
 
-    public function __construct(private PlanningService $planning, private WorkspaceService $workspaces) {}
+    public function __construct(private PlanningService $planning) {}
 
-    public function link(Workspace $household, Category $category, User $member): AllowanceLink
+    /**
+     * Proposes a link. Only the member themself, or an owner/admin of the
+     * household, may propose. No row is written in any personal workspace.
+     */
+    public function propose(Workspace $household, Category $category, User $member, User $by): AllowanceLink
     {
         if ($household->type === 'personal' || $category->workspace_id !== $household->id || $category->kind !== 'expense' || ! $member->isMemberOf($household)) {
             throw ValidationException::withMessages(['member' => __('allowance.errors.invalid')]);
         }
-
-        $existing = AllowanceLink::query()->where('workspace_id', $household->id)
-            ->where('category_id', $category->id)->where('member_id', $member->id)->first();
-        if ($existing) {
-            return $existing;
+        if ($by->id !== $member->id && ! in_array($by->roleIn($household), [WorkspaceMember::OWNER, WorkspaceMember::ADMIN], true)) {
+            throw new AuthorizationException(__('allowance.errors.not_allowed'));
         }
 
-        $personal = $this->workspaces->ensurePersonalWorkspace($member);
+        $link = AllowanceLink::query()->where('workspace_id', $household->id)
+            ->where('category_id', $category->id)->where('member_id', $member->id)->first();
+        if ($link && $link->status !== AllowanceLink::DECLINED) {
+            return $link;
+        }
 
-        return DB::transaction(function () use ($household, $category, $member, $personal) {
+        $link ??= new AllowanceLink(['workspace_id' => $household->id, 'category_id' => $category->id, 'member_id' => $member->id]);
+        $link->fill(['status' => AllowanceLink::PENDING, 'proposed_by' => $by->id, 'accepted_at' => null, 'exchange_rate' => '1.000000'])->save();
+
+        if ($by->id !== $member->id) {
+            $member->notify(new AllowanceProposed($link, $household, $by));
+        }
+
+        return $link;
+    }
+
+    /**
+     * The member accepts, from their own account, into one of their own
+     * personal workspaces. A rate is required when the currencies differ.
+     */
+    public function accept(AllowanceLink $link, User $member, Workspace $personal, ?string $rate): AllowanceLink
+    {
+        if ($link->member_id !== $member->id) {
+            throw new AuthorizationException;
+        }
+        if ($link->status !== AllowanceLink::PENDING) {
+            throw ValidationException::withMessages(['link' => __('allowance.errors.not_pending')]);
+        }
+        if ($personal->type !== 'personal' || $personal->owner_id !== $member->id) {
+            throw ValidationException::withMessages(['personal' => __('allowance.errors.personal_only')]);
+        }
+        $household = Workspace::query()->findOrFail($link->workspace_id);
+        $rate = $this->validRate($household, $personal, $rate);
+
+        return DB::transaction(function () use ($link, $household, $personal, $member, $rate) {
             $source = app(CurrentWorkspace::class)->runAs($personal, fn () => IncomeSource::create([
                 'name' => __('allowance.source_name', ['household' => $household->name], $member->preferredLocale()),
                 'member_id' => $member->id,
@@ -51,25 +91,39 @@ class AllowanceService
                 'active' => true,
             ]));
 
-            $link = AllowanceLink::create([
-                'workspace_id' => $household->id,
-                'category_id' => $category->id,
-                'member_id' => $member->id,
+            $link->forceFill([
+                'status' => AllowanceLink::ACTIVE,
+                'accepted_at' => now(),
                 'personal_workspace_id' => $personal->id,
                 'income_source_id' => $source->id,
-            ]);
+                'exchange_rate' => $rate,
+            ])->save();
 
             // Existing allowance entries and payments from this month on are mirrored now.
-            $from = CarbonImmutable::now()->startOfMonth()->toDateString();
-            PlanEntry::query()->withoutGlobalScope('workspace')->where('workspace_id', $household->id)
-                ->where('category_id', $category->id)->where('member_id', $member->id)->whereDate('month', '>=', $from)
-                ->get()->each(fn ($e) => $this->entrySaved($e));
-            Transaction::query()->withoutGlobalScope('workspace')->where('workspace_id', $household->id)
-                ->where('type', 'expense')->where('category_id', $category->id)->where('member_id', $member->id)
-                ->whereDate('occurred_on', '>=', $from)->get()->each(fn ($t) => $this->transactionSaved($t));
+            $this->resyncFrom($link, CarbonImmutable::now()->startOfMonth(), withPayments: true);
 
             return $link;
         });
+    }
+
+    public function decline(AllowanceLink $link, User $member): void
+    {
+        if ($link->member_id !== $member->id) {
+            throw new AuthorizationException;
+        }
+        $link->forceFill(['status' => AllowanceLink::DECLINED])->save();
+    }
+
+    /**
+     * New rate: planned entries from the current month on are re-synced.
+     * Past months and recorded payments keep their converted amounts.
+     */
+    public function updateRate(AllowanceLink $link, string $rate): void
+    {
+        $household = Workspace::query()->findOrFail($link->workspace_id);
+        $personal = Workspace::query()->findOrFail($link->personal_workspace_id);
+        $link->forceFill(['exchange_rate' => $this->validRate($household, $personal, $rate)])->save();
+        $this->resyncFrom($link, CarbonImmutable::now()->startOfMonth(), withPayments: false);
     }
 
     public function unlink(AllowanceLink $link): void
@@ -93,6 +147,45 @@ class AllowanceService
         });
     }
 
+    // ---- Conversion ---------------------------------------------------------
+
+    /** Household amount → personal currency. */
+    public static function toPersonal(string $amount, string $rate): string
+    {
+        return (string) BigDecimal::of($amount)->multipliedBy($rate)->toScale(2, RoundingMode::HALF_UP);
+    }
+
+    /** Personal amount → household currency. */
+    public static function toHousehold(string $amount, string $rate): string
+    {
+        return (string) BigDecimal::of($amount)->dividedBy($rate, 2, RoundingMode::HALF_UP);
+    }
+
+    private function validRate(Workspace $household, Workspace $personal, ?string $rate): string
+    {
+        if ($household->currency === $personal->currency) {
+            return '1.000000';
+        }
+        $clean = str_replace([' ', "\u{00A0}", ','], ['', '', '.'], trim((string) $rate));
+        if (! preg_match('/^\d{1,12}(\.\d{1,12})?$/', $clean) || BigDecimal::of($clean)->isZero()) {
+            throw ValidationException::withMessages(['exchange_rate' => __('allowance.errors.rate')]);
+        }
+
+        return (string) BigDecimal::of($clean)->toScale(6, RoundingMode::HALF_UP);
+    }
+
+    private function resyncFrom(AllowanceLink $link, CarbonImmutable $from, bool $withPayments): void
+    {
+        PlanEntry::query()->withoutGlobalScope('workspace')->where('workspace_id', $link->workspace_id)
+            ->where('category_id', $link->category_id)->where('member_id', $link->member_id)->whereDate('month', '>=', $from->toDateString())
+            ->get()->each(fn ($e) => $this->entrySaved($e));
+        if ($withPayments) {
+            Transaction::query()->withoutGlobalScope('workspace')->where('workspace_id', $link->workspace_id)
+                ->where('type', 'expense')->where('category_id', $link->category_id)->where('member_id', $link->member_id)
+                ->whereDate('occurred_on', '>=', $from->toDateString())->get()->each(fn ($t) => $this->transactionSaved($t));
+        }
+    }
+
     // ---- Synchronisation (called by model observers) ----------------------
 
     public function entrySaved(PlanEntry $entry): void
@@ -107,8 +200,9 @@ class AllowanceService
             if (! $personal || ! $source || $entry->month->lt($personal->startMonth())) {
                 return;
             }
-            $this->guarded(function () use ($personal, $source, $entry) {
-                $mirror = app(CurrentWorkspace::class)->runAs($personal, fn () => $this->planning->writeManual($personal, PlanEntry::INCOME, $source, $entry->month, (string) $entry->amount, null, 'manual'));
+            $amount = self::toPersonal((string) $entry->amount, (string) $link->exchange_rate);
+            $this->guarded(function () use ($personal, $source, $entry, $amount) {
+                $mirror = app(CurrentWorkspace::class)->runAs($personal, fn () => $this->planning->writeManual($personal, PlanEntry::INCOME, $source, $entry->month, $amount, null, 'manual'));
                 $this->crossLink($entry, $mirror);
             });
 
@@ -121,8 +215,9 @@ class AllowanceService
             if (! $household || ! $category || $entry->month->lt($household->startMonth())) {
                 return;
             }
-            $this->guarded(function () use ($household, $category, $link, $entry) {
-                $mirror = app(CurrentWorkspace::class)->runAs($household, fn () => $this->planning->writeManual($household, PlanEntry::EXPENSE, $category, $entry->month, (string) $entry->amount, null, 'manual', memberId: $link->member_id));
+            $amount = self::toHousehold((string) $entry->amount, (string) $link->exchange_rate);
+            $this->guarded(function () use ($household, $category, $link, $entry, $amount) {
+                $mirror = app(CurrentWorkspace::class)->runAs($household, fn () => $this->planning->writeManual($household, PlanEntry::EXPENSE, $category, $entry->month, $amount, null, 'manual', memberId: $link->member_id));
                 $this->crossLink($entry, $mirror);
             });
         }
@@ -159,7 +254,7 @@ class AllowanceService
                         ->where('linked_transaction_id', $tx->id)->first() ?? new Transaction;
                     $mirror->fill([
                         'type' => Transaction::INCOME,
-                        'amount' => (string) $tx->amount,
+                        'amount' => self::toPersonal((string) $tx->amount, (string) $link->exchange_rate),
                         'occurred_on' => $tx->occurred_on->toDateString(),
                         'member_id' => $link->member_id,
                         'description' => IncomeSource::query()->withoutGlobalScope('workspace')->whereKey($link->income_source_id)->value('name'),
@@ -179,13 +274,16 @@ class AllowanceService
         }
 
         // The mirror was edited in the personal space: update the household payment.
-        if ($tx->type === Transaction::INCOME && $tx->linked_transaction_id && $this->isPersonalMirror($tx)) {
-            $this->guarded(function () use ($tx) {
+        if ($tx->type === Transaction::INCOME && $tx->linked_transaction_id && ($link = $this->linkForPersonalMirror($tx))) {
+            $this->guarded(function () use ($tx, $link) {
                 $source = Transaction::withTrashed()->withoutGlobalScope('workspace')->find($tx->linked_transaction_id);
                 if ($source) {
                     $ws = Workspace::query()->find($source->workspace_id);
-                    app(CurrentWorkspace::class)->runAs($ws, function () use ($source, $tx) {
-                        $source->forceFill(['amount' => (string) $tx->amount, 'occurred_on' => $tx->occurred_on->toDateString()])->save();
+                    app(CurrentWorkspace::class)->runAs($ws, function () use ($source, $tx, $link) {
+                        $source->forceFill([
+                            'amount' => self::toHousehold((string) $tx->amount, (string) $link->exchange_rate),
+                            'occurred_on' => $tx->occurred_on->toDateString(),
+                        ])->save();
                     });
                 }
             });
@@ -246,13 +344,18 @@ class AllowanceService
         $b->forceFill(['linked_entry_id' => $a->id])->saveQuietly();
     }
 
+    private function active()
+    {
+        return AllowanceLink::query()->where('status', AllowanceLink::ACTIVE);
+    }
+
     private function linkForHouseholdEntry(PlanEntry $entry): ?AllowanceLink
     {
         if ($entry->kind !== PlanEntry::EXPENSE || ! $entry->member_id || ! $entry->category_id) {
             return null;
         }
 
-        return AllowanceLink::query()->where('workspace_id', $entry->workspace_id)
+        return $this->active()->where('workspace_id', $entry->workspace_id)
             ->where('category_id', $entry->category_id)->where('member_id', $entry->member_id)->first();
     }
 
@@ -262,7 +365,7 @@ class AllowanceService
             return null;
         }
 
-        return AllowanceLink::query()->where('personal_workspace_id', $entry->workspace_id)
+        return $this->active()->where('personal_workspace_id', $entry->workspace_id)
             ->where('income_source_id', $entry->income_source_id)->first();
     }
 
@@ -273,13 +376,18 @@ class AllowanceService
         }
         $root = Category::query()->withoutGlobalScope('workspace')->whereKey($tx->category_id)->value('parent_id') ?? $tx->category_id;
 
-        return AllowanceLink::query()->where('workspace_id', $tx->workspace_id)
+        return $this->active()->where('workspace_id', $tx->workspace_id)
             ->where('category_id', $root)->where('member_id', $tx->member_id)->first();
     }
 
-    private function isPersonalMirror(Transaction $tx): bool
+    private function linkForPersonalMirror(Transaction $tx): ?AllowanceLink
     {
-        return AllowanceLink::query()->where('personal_workspace_id', $tx->workspace_id)->exists();
+        $source = Transaction::withTrashed()->withoutGlobalScope('workspace')->find($tx->linked_transaction_id);
+        if (! $source) {
+            return null;
+        }
+
+        return $this->active()->where('personal_workspace_id', $tx->workspace_id)->where('workspace_id', $source->workspace_id)->first();
     }
 
     private function personalEntryId(AllowanceLink $link, CarbonImmutable $date): ?int
