@@ -18,6 +18,7 @@
                 'disk' => $health['disk_free_gb'] !== null ? __('admin_settings.system.disk_value', ['free' => $health['disk_free_gb'], 'total' => $health['disk_total_gb']]) : '—',
                 'mailer' => $health['mailer'],
                 'environment' => $health['environment'].($health['debug'] ? ' · debug' : ''),
+                'rates' => $health['rates'] === false ? __('admin_settings.system.rates_off') : ($health['rates'] ? \Carbon\CarbonImmutable::parse($health['rates'])->diffForHumans() : __('admin_settings.system.never')),
             ] as $key => $value)
                 <div class="flex justify-between gap-4 px-4 py-2.5 sm:px-5">
                     <dt class="text-muted">{{ __('admin_settings.system.'.$key) }}</dt>
@@ -35,6 +36,9 @@
             <div class="grid gap-2">
                 <form method="POST" action="{{ route('admin.settings.mail.test') }}">@csrf <x-button variant="secondary" icon="globe" class="w-full">{{ __('admin_settings.test_mail_send') }}</x-button></form>
                 <form method="POST" action="{{ route('admin.system.caches') }}">@csrf <x-button variant="secondary" icon="repeat" class="w-full">{{ __('admin_settings.system.clear_caches') }}</x-button></form>
+                @if ($health['rates'] !== false)
+                    <form method="POST" action="{{ route('admin.system.rates') }}" data-testid="rates-refresh">@csrf <x-button variant="secondary" icon="globe" class="w-full">{{ __('admin_settings.system.rates_refresh') }}</x-button></form>
+                @endif
                 <x-button :href="route('admin.security')" variant="ghost" icon="shield" class="w-full">{{ __('admin.nav.security') }}</x-button>
                 <x-button :href="route('admin.audit')" variant="ghost" icon="list" class="w-full">{{ __('admin.nav.audit') }}</x-button>
             </div>

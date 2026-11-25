@@ -50,6 +50,7 @@ return [
         'features_import' => ['label' => 'Import Excel/CSV'],
         'features_allowance' => ['label' => 'Lien d’allocation du ménage'],
         'features_pwa_prompt' => ['label' => 'Invitation à installer l’app'],
+        'features_exchange_rates' => ['label' => 'Taux de change automatiques (BCE, chaque jour)', 'help' => 'Seuls des codes de devise sont envoyés au service Frankfurter, jamais de données des utilisateurs. Désactivé = les taux sont saisis à la main.'],
         'legal_privacy_fr' => ['label' => 'Politique de confidentialité (français)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
         'legal_privacy_en' => ['label' => 'Politique de confidentialité (anglais)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
         'legal_terms_fr' => ['label' => 'Conditions d’utilisation (français)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
@@ -121,6 +122,7 @@ return [
     'registration_closed_text' => 'Il n’est pas possible de créer un compte pour le moment.',
     'registration_invite_text' => 'L’inscription se fait sur invitation seulement. Ouvrez le lien d’invitation reçu pour créer votre compte.',
     'system' => [
+        'rates' => 'Taux de change (BCE), dernière mise à jour', 'rates_off' => 'désactivés (taux manuels)', 'rates_refresh' => 'Actualiser les taux de change', 'rates_ok' => ':count taux de change mis à jour (BCE).', 'rates_failed' => 'Les taux n’ont pas pu être récupérés pour le moment. Les taux manuels fonctionnent toujours.',
         'php' => 'Version de PHP', 'laravel' => 'Version de Laravel', 'database' => 'Base de données',
         'pending_jobs' => 'Tâches en attente', 'failed_jobs' => 'Tâches échouées',
         'scheduler' => 'Dernière exécution du planificateur', 'never' => 'Jamais',

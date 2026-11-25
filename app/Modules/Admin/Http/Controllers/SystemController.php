@@ -4,6 +4,7 @@ namespace App\Modules\Admin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Platform\DatabaseBackup;
+use App\Modules\Platform\ExchangeRates;
 use App\Modules\Platform\Settings;
 use App\Modules\Shared\Audit\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +35,7 @@ class SystemController extends Controller
                 'mailer' => config('mail.default'),
                 'environment' => app()->environment(),
                 'debug' => (bool) config('app.debug'),
+                'rates' => settings('features.exchange_rates') ? (settings('rates.last_update') ?: null) : false,
             ],
         ]);
     }
@@ -46,6 +48,14 @@ class SystemController extends Controller
         SecurityLogger::audit('admin.system.caches_cleared', null, [], null);
 
         return back()->with('toast', __('admin_settings.caches_cleared'));
+    }
+
+    public function refreshRates(ExchangeRates $rates): RedirectResponse
+    {
+        $count = $rates->refresh();
+        SecurityLogger::audit('admin.system.rates_refreshed', null, [], null);
+
+        return back()->with('toast', $count > 0 ? __('admin_settings.system.rates_ok', ['count' => $count]) : __('admin_settings.system.rates_failed'));
     }
 
     /**

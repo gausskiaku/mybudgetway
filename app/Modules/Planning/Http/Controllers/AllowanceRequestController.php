@@ -5,7 +5,11 @@ namespace App\Modules\Planning\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Planning\Models\AllowanceLink;
 use App\Modules\Planning\Services\AllowanceService;
+use App\Modules\Platform\ExchangeRates;
+use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +30,9 @@ class AllowanceRequestController extends Controller
         return view('planning.allowance-requests', [
             'links' => AllowanceLink::query()->with(['household:id,public_id,name,currency', 'personal:id,public_id,name,currency', 'proposer:id,name', 'category'])
                 ->where('member_id', $user->id)->whereIn('status', [AllowanceLink::PENDING, AllowanceLink::ACTIVE])->latest('id')->get(),
-            'personalSpaces' => Workspace::query()->where('owner_id', $user->id)->where('type', 'personal')->orderBy('id')->get(['id', 'public_id', 'name', 'currency']),
+            'personalSpaces' => $spaces = Workspace::query()->where('owner_id', $user->id)->where('type', 'personal')->orderBy('id')->get(['id', 'public_id', 'name', 'currency']),
+            // Latest reference rate per household → personal currency pair (null = type it).
+            'rates' => $this->suggestedRates($user, $spaces),
         ]);
     }
 
@@ -66,6 +72,27 @@ class AllowanceRequestController extends Controller
         $this->allowances->unlink($this->mine($request, $link));
 
         return back()->with('toast', __('allowance.unlinked'));
+    }
+
+    /**
+     * @return array<string, array<string, array{rate: string, label: string}|null>> household currency => personal currency => suggestion
+     */
+    private function suggestedRates($user, $spaces): array
+    {
+        $rates = app(ExchangeRates::class);
+        $out = [];
+        $from = AllowanceLink::query()->with('household:id,currency')->where('member_id', $user->id)->where('status', AllowanceLink::PENDING)->get()->pluck('household.currency')->filter()->unique();
+        foreach ($from as $f) {
+            foreach ($spaces->pluck('currency')->unique() as $t) {
+                $r = $rates->rate($f, $t);
+                $out[$f][$t] = $r && $r['source'] !== 'same' ? [
+                    'rate' => (string) BigDecimal::of($r['rate'])->toScale(6, RoundingMode::HALF_UP),
+                    'label' => $r['source'] === 'peg' ? __('allowance.rate_peg') : __('allowance.rate_ecb', ['date' => Format::date($r['date'])]),
+                ] : null;
+            }
+        }
+
+        return $out;
     }
 
     private function mine(Request $request, string $publicId): AllowanceLink

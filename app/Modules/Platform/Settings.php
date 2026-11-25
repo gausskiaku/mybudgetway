@@ -66,6 +66,8 @@ class Settings
         'features.import' => ['bool', true, false],
         'features.allowance' => ['bool', true, false],
         'features.pwa_prompt' => ['bool', true, false],
+        'features.exchange_rates' => ['bool', true, false],
+        'rates.last_update' => ['string', '', false],
         // Legal pages (Markdown; empty = built-in text)
         'legal.privacy_fr' => ['text', '', false],
         'legal.privacy_en' => ['text', '', false],

@@ -59,4 +59,6 @@ return [
         'rate' => 'Enter an exchange rate greater than 0, with up to 6 decimals.',
     ],
     'pending_badge' => '{1} 1 allowance proposal to review|[2,*] :count allowance proposals to review',
+    'rate_ecb' => 'ECB reference rate of :date — you can change it.',
+    'rate_peg' => 'Fixed parity to the euro — you can change it.',
 ];

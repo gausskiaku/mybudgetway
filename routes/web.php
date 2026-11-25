@@ -142,6 +142,7 @@ Route::prefix('admin')
         Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
         Route::get('/system', [SystemController::class, 'show'])->name('system');
         Route::post('/system/caches', [SystemController::class, 'clearCaches'])->name('system.caches');
+        Route::post('/system/rates', [SystemController::class, 'refreshRates'])->middleware('throttle:admin-rates')->name('system.rates');
         Route::post('/system/backup', [SystemController::class, 'backup'])->middleware('throttle:admin-backup')->name('system.backup');
         Route::get('/security', [AdminController::class, 'securityEvents'])->name('security');
     });

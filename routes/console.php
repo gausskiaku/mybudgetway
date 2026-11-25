@@ -3,6 +3,7 @@
 use App\Modules\Identity\Services\AccountService;
 use App\Modules\Ledger\Services\AutoPayService;
 use App\Modules\Planning\Services\RecurringGenerator;
+use App\Modules\Platform\ExchangeRates;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
@@ -21,8 +22,13 @@ Artisan::command('mybudgetway:autopay', function (AutoPayService $autopay) {
     $this->info('Automatic payments recorded: '.$autopay->run());
 })->purpose('Record the transactions of recurring items set to automatic payment');
 
+Artisan::command('mybudgetway:rates', function (ExchangeRates $rates) {
+    $this->info('Exchange rates stored: '.$rates->refresh());
+})->purpose('Fetch the daily ECB reference rates (Frankfurter); silent on failure');
+
 Schedule::command('mybudgetway:recurring')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('mybudgetway:autopay')->dailyAt('06:00')->withoutOverlapping();
+Schedule::command('mybudgetway:rates')->dailyAt('17:00')->withoutOverlapping();
 Schedule::command('mybudgetway:purge')->dailyAt('03:00')->withoutOverlapping();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
 

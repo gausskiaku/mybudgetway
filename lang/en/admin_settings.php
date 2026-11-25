@@ -50,6 +50,7 @@ return [
         'features_import' => ['label' => 'Excel/CSV import'],
         'features_allowance' => ['label' => 'Household allowance link'],
         'features_pwa_prompt' => ['label' => 'Install app prompt'],
+        'features_exchange_rates' => ['label' => 'Automatic exchange rates (ECB, daily)', 'help' => 'Only currency codes are sent to the Frankfurter service, never any user data. Off = rates are typed by hand.'],
         'legal_privacy_fr' => ['label' => 'Privacy policy (French)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
         'legal_privacy_en' => ['label' => 'Privacy policy (English)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
         'legal_terms_fr' => ['label' => 'Terms of use (French)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
@@ -121,6 +122,7 @@ return [
     'registration_closed_text' => 'New accounts cannot be created at the moment.',
     'registration_invite_text' => 'Registration is by invitation only. Open the invitation link you received to create your account.',
     'system' => [
+        'rates' => 'Exchange rates (ECB) last update', 'rates_off' => 'switched off (manual rates)', 'rates_refresh' => 'Refresh exchange rates now', 'rates_ok' => ':count exchange rates updated (ECB).', 'rates_failed' => 'The rates could not be fetched right now. Manual rates still work.',
         'php' => 'PHP version', 'laravel' => 'Laravel version', 'database' => 'Database',
         'pending_jobs' => 'Pending jobs', 'failed_jobs' => 'Failed jobs',
         'scheduler' => 'Scheduler last run', 'never' => 'Never',

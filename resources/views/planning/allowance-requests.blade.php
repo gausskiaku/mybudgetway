@@ -17,12 +17,13 @@
                         <p class="mt-3 text-sm text-warning">{{ __('allowance.no_personal_space') }}</p>
                         <x-button :href="route('workspaces.create')" variant="secondary" class="mt-2" icon="plus">{{ __('workspaces.create_new') }}</x-button>
                     @else
-                        <form method="POST" action="{{ route('allowance-requests.accept', $link->public_id) }}" class="mt-4 space-y-3" x-data="{ personal: @js($personalSpaces->first()->public_id), currencies: @js($personalSpaces->pluck('currency', 'public_id')) }">
+                        <form method="POST" action="{{ route('allowance-requests.accept', $link->public_id) }}" class="mt-4 space-y-3" x-data="{ personal: @js($personalSpaces->first()->public_id), currencies: @js($personalSpaces->pluck('currency', 'public_id')), suggestions: @js($rates[$link->household->currency] ?? []), get suggestion() { return this.suggestions[this.currencies[this.personal]] ?? null } }">
                             @csrf
                             <x-select name="personal" :id="'ar_personal_'.$link->public_id" :label="__('allowance.into_space')" :options="$personalSpaces->mapWithKeys(fn ($w) => [$w->public_id => $w->name.' ('.$w->currency.')'])->all()" x-model="personal" />
                             <div x-show="currencies[personal] !== @js($link->household->currency)" x-cloak class="space-y-2 rounded-[12px] border border-warning/40 bg-warning/10 p-3">
                                 <p class="text-sm text-warning" role="alert">{{ __('allowance.rate_warning', ['from' => $link->household->currency]) }}</p>
-                                <x-input name="exchange_rate" :id="'ar_rate_'.$link->public_id" inputmode="decimal" value="1.000000" :label="__('allowance.rate_field', ['from' => $link->household->currency])" :hint="__('allowance.rate_hint')" />
+                                <x-input name="exchange_rate" :id="'ar_rate_'.$link->public_id" inputmode="decimal" value="1.000000" x-bind:value="suggestion ? suggestion.rate : '1.000000'" :label="__('allowance.rate_field', ['from' => $link->household->currency])" :hint="__('allowance.rate_hint')" />
+                                <p class="text-xs text-mint" x-show="suggestion" x-text="suggestion ? suggestion.label : ''" data-testid="rate-source"></p>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <x-button icon="check">{{ __('allowance.accept') }}</x-button>

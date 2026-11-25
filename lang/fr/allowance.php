@@ -59,4 +59,6 @@ return [
         'rate' => 'Saisissez un taux de change supérieur à 0, avec au plus 6 décimales.',
     ],
     'pending_badge' => '{1} 1 proposition de montant personnel à examiner|[2,*] :count propositions de montant personnel à examiner',
+    'rate_ecb' => 'Taux de référence BCE du :date — vous pouvez le modifier.',
+    'rate_peg' => 'Parité fixe avec l’euro — vous pouvez la modifier.',
 ];
