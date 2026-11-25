@@ -121,7 +121,7 @@
                         <dd><x-amount :value="$status['diff']" :currency="$cur" size="sm" :label="__('dashboard.status.'.$status['status'])" /></dd>
                     </div>
                     @if ($status['basis'] === 'projected')
-                        <div class="flex justify-between text-xs"><dt class="text-muted">{{ __('dashboard.so_far_vs_plan') }}<span class="block">{{ __('dashboard.so_far_hint') }}</span></dt><dd><x-amount :value="$variance['gap']" :currency="$cur" size="sm" :show-label="false" /></dd></div>
+                        <div class="flex justify-between text-xs"><dt class="text-muted">{{ __('dashboard.so_far_vs_plan') }}<span class="block">{{ __('dashboard.so_far_hint') }}</span></dt><dd class="shrink-0"><x-amount :value="$variance['gap']" :currency="$cur" size="sm" :show-label="false" /></dd></div>
                     @endif
                 </dl>
                 @if (! $gap->isZero())
@@ -132,7 +132,7 @@
                                 'overspent' => __('dashboard.variance.overspent', ['category' => $item['label']]),
                                 'underspent' => __('dashboard.variance.underspent', ['category' => $item['label']]),
                                 default => __('dashboard.variance.'.$item['type']),
-                            } }}</span><x-amount :value="$item['amount']" :currency="$cur" size="sm" :show-label="false" /></li>
+                            } }}</span><x-amount :value="$item['amount']" :currency="$cur" size="sm" :show-label="false" class="shrink-0" /></li>
                         @endforeach
                     </ul>
                     <p class="mt-2 text-xs text-muted">{{ __('dashboard.variance_hint') }}</p>

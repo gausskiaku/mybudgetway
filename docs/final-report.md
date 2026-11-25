@@ -3,7 +3,7 @@
 All work is in `C:\wamp64\www\budget`, committed to a **local** git repository (no remote, nothing
 pushed). All data used in seeders and tests is invented.
 
-## Results (after round 2)
+## Results (after round 2 — see round 3 above for the current numbers)
 
 - `php vendor/bin/pest` (MySQL `mybudgetway_test`): **281 passed, 0 failed, 2355 assertions**.
 - `php vendor/bin/pint`: clean.
@@ -11,6 +11,54 @@ pushed). All data used in seeders and tests is invented.
 - `php artisan route:list --except-vendor`: 129 application routes (163 with Fortify/Livewire).
 - Checked in a browser at 390 × 844: app pages and every admin page, no horizontal widening,
   bottom bars stay fixed while scrolling.
+
+## Round 3 — fixes for the 32 findings of the user test (13/20)
+
+Report of the test: `docs/rapport-tests-utilisateur.md`. After round 3:
+`php vendor/bin/pest` **340 passed, 0 failed (3,153 assertions)**, Pint clean, `npm run build` OK,
+134 application routes. Every page of the app checked at 375 × 812 (no page wider than the
+screen; simulation, apply preview and annual grid fit). Each finding has a regression test.
+
+| # | Fix | Test |
+|---|---|---|
+| 1 | Allowance links are proposals: only the member, or an owner/admin, can propose; nothing is written in a personal space until the member accepts from their own account (mail + card in their personal space), choosing one of their own personal spaces; decline or unlink any time | `Planning/AllowanceConsentTest`: "a plain member cannot propose…", "nothing is written… until the member accepts", "the member can decline or unlink…" |
+| 2 | Different currencies need an exchange rate at acceptance (prefilled 1.000000 with a warning, 6 decimals stored); amounts converted with brick/math half-up both ways; both amounts shown; rate editable later (future planned months re-synced, payments unchanged) | `AllowanceConsentTest`: "converts amounts with the accepted exchange rate…", "converts both ways with half-up rounding" |
+| 3 | Onboarding creates open-ended monthly recurring items for income and every expense; horizon 24 months, extended daily by the scheduler | `Planning/ProjectionReliabilityTest`: "after onboarding, each of the next 24 months has income and expenses", "the scheduler extends the onboarding lines…" |
+| 4 | "Why" list shows the top items plus an "Other differences" line so it always sums to the gap; engine sum checked with random data | `Unit/Engine/VarianceBreakdownPropertyTest` (150 random runs), `Insights/Round3DisplayTest` "finding 4…" |
+| 5 | A recurring item on an already planned line asks "Replace the existing planned amount" (default) or "Add on top" (create and edit); replace removes manual entries with revisions or ends the other rule; onboarding re-run updates instead of duplicating; generation idempotent per rule and month | `ProjectionReliabilityTest`: five "finding 5" tests |
+| 6 | Default categories keep a `system_key` and show in the viewer's language until renamed; existing defaults migrated | `Round3DisplayTest` "finding 6…" |
+| 7 | Currency step in onboarding and in "Create space" (17 currencies, names in the user's language); CAD shown as "CA$" / "$ CA", USD as "US$"; changing the currency of a space with data needs a confirmation (amounts are not converted) | `Round3DisplayTest`: two "finding 7" tests |
+| 8 | One money parser for every field (spaces, non-breaking spaces, comma or dot decimal, "1.234,56", leading minus or "−") | `Round3DisplayTest`: "finding 8" dataset (10 cases) + "Create workspace accepts -250,00" |
+| 9 | Headline compares the projected month end with the planned month end ("Projected month end vs plan"); "actual so far" kept as a secondary line; planning figures get short sub-labels | `Round3DisplayTest`: two "finding 9" tests |
+| 10 | Report status judged month by month (worst month + months listed); screen and CSV show the same actual balance (open and future months: actual so far) | `Insights/ReportsRound3Test`: two "finding 10" tests |
+| 11 | Activity log in sentences (FR/EN), in the user's time zone (from the browser), grouped by day, repeats merged, paginated, filters by member and type; still no amounts | `Round3MediumTest`: two "finding 11" tests; `Identity/AccountTest` updated |
+| 12 | Sign-ups: 20 per hour per network by default (admin setting) + 3 per hour per address; wait time in minutes | `Auth/RegistrationTest`: two "finding 12" tests |
+| 13 | Simulation: one card per month on phones, wide table from 640 px; apply preview as cards too; all pages checked at 375 px | `Round3MediumTest` "finding 13…" |
+| 14 | Import templates generated from the space's categories (user's language), real members and months from the start month | `Round3MediumTest` "finding 14…"; `Planning/ImportTest` updated |
+| 15 | Quick-add category radios labelled with the category name; honeypot `display:none`, aria-hidden, tabindex −1, autocomplete off | `Round3UxTest` "finding 15…" |
+| 16 | No "Shared" choice in personal spaces; recurring items belong to the owner | `ProjectionReliabilityTest` "finding 16…" |
+| 17 | Quick-add total computed in the browser as you type; an error replaces it when the input is invalid | `Round3UxTest` "finding 17…"; `Ledger/TransactionTest` updated |
+| 18 | Annual view hides months before the start, opens on the current month (sticky first column), save bar only after a change and with extra bottom space | `Round3UxTest` "finding 18/19…" |
+| 19 | "Copy last month" only when that month exists (and refused by the server otherwise); "copy last year" likewise | `Round3UxTest` "finding 18/19…" |
+| 20 | "Balance turns negative" banner keeps the minus sign | `Round3UxTest` "finding 20…" |
+| 21 | Choosing a simulation template fills the name (browser) and the server names it after the template if left empty | `Round3UxTest` "finding 21…" |
+| 22 | Invitation page says who invites, prefills the email on sign-up / login, and shows "signed in as" when logged in | `Round3UxTest` "finding 22/32…" |
+| 23 | Language kept in a one-year cookie, used on guest pages after logout | `Round3MediumTest` "finding 23…" |
+| 24 | Overview "Plan changes" merges consecutive changes by person/month/line and names the line | `Round3MediumTest` "finding 24…" |
+| 25 | PDF with font subsetting: ~20 KB instead of 880 KB | `ReportsRound3Test` "the PDF export stays small" (< 150 KB) |
+| 26 | Read-only notice on planning pages when plan changes are off for members | `Round3UxTest` "finding 26…" |
+| 27 | Applying an open-ended change on a recurring line splits the rule (old amount until the month before, new from the start month) and regenerates future entries; changes with an end month only touch those months; preview and summary list rule changes; transactions untouched | `Scenarios/ScenarioRuleApplyTest` (4 tests incl. the month after the horizon and a scheduler run) |
+| 28 | Closing the current month asks for confirmation; a transaction in a closed month warns and offers "Reopen and save" or "Save anyway" (month marked "to review") — forms and quick add | `Round3UxTest`: two "finding 28" tests; `Planning/PlanningTest` updated |
+| 29 | Home page confirms the deletion; the "you own a shared space" block links to each space's Members page (transfer ownership) | `Round3UxTest` "finding 29…" |
+| 30 | Platform admins land on /admin and get no automatic budget; "App" opens their spaces or "Create a space" | `Round3UxTest` "finding 30…" |
+| 31 | Suspension message shows the support email from the admin settings (fallback text without one) | `Round3UxTest` "finding 31…"; `Auth/LoginTest` updated |
+| 32 | An accepted invitation shows "Open the space" to its acceptor (or any member) | `Round3UxTest` "finding 22/32…" |
+
+Known limits after round 3: the exchange rate is entered by hand (no rate feed, by design: no
+external services); a set/add what-if change updates the recurring item only when one monthly
+item drives the line (percentages work with any frequency and several items) — other cases still
+change the months of the horizon only; the scenario name is prefilled in the browser (and
+server-side when left empty).
 
 ## Round 2 (owner requests after the first build)
 

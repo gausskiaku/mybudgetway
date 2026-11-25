@@ -19,8 +19,8 @@
     <form method="POST" action="{{ route('workspace.planning.annual', $workspace) }}" x-data="{ dirty: 0 }" x-on:input="dirty++" x-bind:class="dirty > 0 ? 'pb-28 lg:pb-16' : ''">
         @csrf @method('PUT')
         <x-card padding="p-0">
-            <div class="overflow-x-auto" x-data x-init="$nextTick(() => { const c = $el.querySelector('[data-current-month]'); if (c) { $el.scrollLeft = Math.max(0, c.offsetLeft - 180); } })">
-                <table class="w-full min-w-[600px] text-sm">
+            <div class="overflow-x-auto" x-data x-init="$nextTick(() => { const c = $el.querySelector('[data-current-month]'); if (c) { $el.scrollLeft = Math.max(0, c.offsetLeft - ($el.querySelector('thead th')?.offsetWidth ?? 0)); } })">
+                <table class="w-full text-sm" style="min-width: {{ 300 + count(array_filter($monthKeys, fn ($mk) => $mk >= $startMonth)) * 96 }}px">
                     <thead class="sticky top-0 bg-card text-xs text-muted">
                         <tr>
                             <th scope="col" class="sticky left-0 z-10 bg-card px-3 py-2 text-left">{{ __('planning.line') }}</th>
