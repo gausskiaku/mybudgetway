@@ -77,9 +77,10 @@ it('provisions yearly bills monthly, keeps a reserve and warns before the due mo
     $this->actingAs($this->owner)->get(route('workspace.planning', [$this->ws, 'month' => '2026-11']))->assertSee('data-testid="sinking-funds"', false);
     $this->get(route('workspace.dashboard', $this->ws))->assertSee('data-testid="sinking-alert"', false);
 
+    // Round 5: an annual amount without a due month is only an indication (planned month by month), not a yearly bill.
     $plain = makeCategory($this->ws, 'Gifts', ['annual_target' => '600']);
     $g = collect(app(PlannerInsights::class)->sinkingFunds($this->ws, CarbonImmutable::parse('2026-11-01')))->firstWhere(fn ($x) => $x['category']->id === $plain->id);
-    expect($g['monthly'])->toBe('50.00')->and($g['alert'])->toBeFalse();
+    expect($g)->toBeNull();
 });
 
 it('warns when a goal is behind schedule', function () {

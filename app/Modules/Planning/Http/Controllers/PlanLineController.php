@@ -23,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -46,7 +47,14 @@ class PlanLineController extends Controller
             'amount' => ['nullable', 'string', 'max:60'],
             'scope' => ['required', Rule::in([LineBuilder::SCOPE_MONTH, LineBuilder::SCOPE_RECURRING, LineBuilder::SCOPE_YEAR])],
             'month' => ['required', 'date_format:Y-m'],
+            // A yearly bill: paid in its due month, provisioned every month.
+            'frequency' => ['nullable', Rule::in(['monthly', 'annual'])],
+            'due_month' => ['nullable', 'integer', 'between:1,12'],
         ]);
+        $annual = ($data['frequency'] ?? 'monthly') === 'annual' && $data['type'] === 'expense';
+        if ($annual && ! filled($data['amount'] ?? null)) {
+            throw ValidationException::withMessages(['amount' => __('planning.annual_needs_amount')]);
+        }
 
         $parentId = ! empty($data['parent']) && $data['type'] === 'expense'
             ? Category::query()->where('public_id', $data['parent'])->whereNull('parent_id')->firstOrFail()->id : null;
@@ -59,7 +67,10 @@ class PlanLineController extends Controller
             'color' => $data['color'] ?? null,
             'essential' => $request->boolean('essential'),
             'amount' => filled($data['amount'] ?? null) ? Dec::parseUserAmount($data['amount'], 'amount', allowZero: true) : null,
-            'scope' => $data['scope'],
+            'scope' => $annual ? LineBuilder::SCOPE_RECURRING : $data['scope'],
+            'frequency' => $annual ? 'annual' : 'monthly',
+            'due_month' => $annual ? ($data['due_month'] ?? null) : null,
+            'provision' => true,
             'month' => CarbonImmutable::parse($data['month'].'-01'),
         ]);
 
@@ -70,12 +81,45 @@ class PlanLineController extends Controller
     public function catalogue(Request $request, Workspace $workspace): View
     {
         $this->authorize('editPlan', $workspace);
-        $keys = Category::query()->whereNotNull('system_key')->pluck('system_key')->all();
+        $categories = Category::query()->active()->topLevel()->expense()->get()
+            ->map(fn ($c) => (object) ['system_key' => $c->system_key, 'name' => $c->name]);
+        $names = $categories->map(fn ($c) => LineCatalogue::normalize($c->name))->all();
+        $goals = Goal::query()->where('status', '!=', 'completed')->get(['name', 'type']);
+        $goalNames = $goals->map(fn ($g) => LineCatalogue::normalize($g->name))->all();
+
+        $existing = [];
+        $probable = [];
+        foreach (LineCatalogue::GROUPS as $items) {
+            foreach ($items as $key => [, , , $kind]) {
+                $default = LineCatalogue::normalize(__('catalogue.items.'.$key));
+                if ($kind === 'savings') {
+                    // One emergency fund only: hidden when one exists.
+                    if (in_array($default, $goalNames, true) || ($key === 'emergency_fund' && $goals->contains('type', 'emergency'))) {
+                        $existing[$key] = true;
+                    }
+
+                    continue;
+                }
+                if ($categories->contains('system_key', $key) || in_array($default, $names, true)) {
+                    $existing[$key] = true;
+                } elseif ($match = LineCatalogue::probableMatch($key, $categories)) {
+                    $probable[$key] = $match;
+                }
+            }
+        }
+
+        // Pre-check common lines only on a brand-new, empty plan.
+        $emptyPlan = ! PlanEntry::query()->exists() && ! RecurringRule::query()->exists();
+        $month = CarbonImmutable::parse($request->query('month', now()->format('Y-m')).'-01');
 
         return view('planning.catalogue', [
             'workspace' => $workspace,
-            'existing' => array_flip($keys),
-            'month' => $request->query('month', now()->format('Y-m')),
+            'existing' => $existing,
+            'probable' => $probable,
+            'precheck' => $emptyPlan,
+            'month' => $month->format('Y-m'),
+            // A yearly bill is due 12 months from now by default (12 monthly provisions).
+            'defaultDue' => (int) $month->addMonths(11)->month,
         ]);
     }
 
@@ -87,21 +131,34 @@ class PlanLineController extends Controller
             'items.*.on' => ['nullable', 'boolean'],
             'items.*.name' => ['nullable', 'string', 'max:60'],
             'items.*.amount' => ['nullable', 'string', 'max:60'],
+            'items.*.due_month' => ['nullable', 'integer', 'between:1,12'],
             'custom' => ['array', 'max:10'],
             'custom.*.name' => ['nullable', 'string', 'max:60'],
             'custom.*.amount' => ['nullable', 'string', 'max:60'],
             'month' => ['required', 'date_format:Y-m'],
+            // Checked lines without an amount: not created unless confirmed.
+            'empty_lines' => ['nullable', 'in:skip,create'],
         ]);
         $month = CarbonImmutable::parse($data['month'].'-01');
         $count = 0;
+        $skipped = 0;
+        $createEmpty = ($data['empty_lines'] ?? 'skip') === 'create';
 
-        DB::transaction(function () use ($data, $workspace, $request, $month, &$count) {
+        DB::transaction(function () use ($data, $workspace, $request, $month, $createEmpty, &$count, &$skipped) {
             foreach ($data['items'] ?? [] as $key => $item) {
                 $def = LineCatalogue::item((string) $key);
                 if (! $def || empty($item['on'])) {
                     continue;
                 }
                 [$icon, $essential, $frequency, $kind] = $def;
+                $amount = filled($item['amount'] ?? null) ? Dec::parseUserAmount($item['amount'], "items.{$key}.amount", allowZero: true) : null;
+                $hasAmount = $amount !== null && BigDecimal::of($amount)->isPositive();
+                // A savings goal needs an amount (never a goal of 0); other lines only when confirmed.
+                if (! $hasAmount && (! $createEmpty || $kind === 'savings')) {
+                    $skipped++;
+
+                    continue;
+                }
                 $default = __('catalogue.items.'.$key);
                 $name = trim((string) ($item['name'] ?? '')) ?: $default;
                 $result = $this->builder->add($workspace, $request->user(), [
@@ -111,10 +168,13 @@ class PlanLineController extends Controller
                     'system_key' => $name === $default ? (string) $key : null,
                     'icon' => $icon,
                     'essential' => $essential,
-                    'amount' => filled($item['amount'] ?? null) ? Dec::parseUserAmount($item['amount'], "items.{$key}.amount", allowZero: true) : null,
+                    'amount' => $amount,
                     'scope' => LineBuilder::SCOPE_RECURRING,
                     'frequency' => $frequency,
                     'month' => $month,
+                    // A yearly bill: paid in its due month and provisioned monthly.
+                    'due_month' => $frequency === 'annual' ? ((int) ($item['due_month'] ?? 0) ?: null) : null,
+                    'provision' => true,
                 ]);
                 $count += $result['created'] ? 1 : 0;
             }
@@ -122,10 +182,16 @@ class PlanLineController extends Controller
                 if (trim((string) ($item['name'] ?? '')) === '') {
                     continue;
                 }
+                $amount = filled($item['amount'] ?? null) ? Dec::parseUserAmount($item['amount'], "custom.{$i}.amount", allowZero: true) : null;
+                if (($amount === null || ! BigDecimal::of($amount)->isPositive()) && ! $createEmpty) {
+                    $skipped++;
+
+                    continue;
+                }
                 $result = $this->builder->add($workspace, $request->user(), [
                     'type' => 'expense',
                     'name' => $item['name'],
-                    'amount' => filled($item['amount'] ?? null) ? Dec::parseUserAmount($item['amount'], "custom.{$i}.amount", allowZero: true) : null,
+                    'amount' => $amount,
                     'scope' => LineBuilder::SCOPE_RECURRING,
                     'month' => $month,
                 ]);
@@ -134,7 +200,8 @@ class PlanLineController extends Controller
         });
 
         return redirect()->route('workspace.planning', [$workspace, 'month' => $data['month']])
-            ->with('toast', trans_choice('catalogue.created', $count, ['count' => $count]));
+            ->with('toast', trans_choice('catalogue.created', $count, ['count' => $count])
+                .($skipped > 0 ? ' '.trans_choice('catalogue.skipped', $skipped, ['count' => $skipped]) : ''));
     }
 
     /**
@@ -147,7 +214,7 @@ class PlanLineController extends Controller
         $month = CarbonImmutable::parse($data['month'].'-01');
         $goal = Goal::query()->where('public_id', $data['goal'])->firstOrFail();
         $row = app(LedgerReader::class)->result($workspace, $data['month'])->month($data['month']);
-        $left = PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency);
+        $left = PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease);
         if (! BigDecimal::of($left)->isPositive()) {
             return back();
         }

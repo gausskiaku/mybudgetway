@@ -26,6 +26,7 @@ return [
         'income_difference' => 'Income received vs plan',
         'income_delayed' => 'Income delayed (not received yet)',
         'savings' => 'Savings vs plan',
+        'provisions' => 'Annual bills reserve (set aside)',
         'overspent' => 'Higher spending: :category',
         'underspent' => 'Lower spending: :category',
         'other' => 'Other differences',

@@ -34,9 +34,11 @@ final class GoalMath
         if ($remaining->isNegative()) {
             $remaining = M::zero($currency);
         }
-        $reached = $remaining->isZero();
+        // A goal without a target (0) is never "reached" and never shows 100 %.
+        $noTarget = ! $t->isPositive();
+        $reached = ! $noTarget && $remaining->isZero();
 
-        $progress = $t->isZero() ? BigDecimal::of('100.00') : $s->getAmount()->multipliedBy(100)
+        $progress = $noTarget ? BigDecimal::of('0.00') : $s->getAmount()->multipliedBy(100)
             ->dividedBy($t->getAmount(), 2, RoundingMode::DOWN);
         if ($progress->isGreaterThan(100)) {
             $progress = BigDecimal::of('100.00');
@@ -47,7 +49,9 @@ final class GoalMath
 
         $monthsNeeded = null;
         $eta = null;
-        if ($reached) {
+        if ($noTarget) {
+            // Nothing to compute without a target.
+        } elseif ($reached) {
             $monthsNeeded = 0;
             $eta = $fromMonth;
         } elseif ($monthly !== null && M::of($monthly, $currency)->isPositive()) {
@@ -56,7 +60,7 @@ final class GoalMath
         }
 
         $required = null;
-        if ($targetMonth !== null && ! $reached) {
+        if ($targetMonth !== null && ! $reached && ! $noTarget) {
             $left = Months::diff($fromMonth, $targetMonth) + 1; // includes the current month
             $required = $left > 0
                 ? (string) $remaining->getAmount()->dividedBy($left, 2, RoundingMode::UP)
@@ -72,6 +76,7 @@ final class GoalMath
             'eta_month' => $eta,
             'required_monthly' => $required,
             'reached' => $reached,
+            'no_target' => $noTarget,
         ];
     }
 

@@ -37,4 +37,11 @@ return [
     'auto_pay' => 'Automatic payment',
     'auto_pay_help' => 'On its date, the payment is recorded by itself (labelled “auto”). Handy for rent, phone, insurance, salary. You can still edit or delete it.',
     'auto_badge' => 'automatic payment',
+    'tab_active' => 'Active',
+    'tab_ended' => 'Ended',
+    'no_ended' => 'No ended items.',
+    'ended_on' => 'Ended on :date',
+    'next' => 'Next date: :date',
+    'spread' => 'Spread with a monthly provision',
+    'spread_help' => 'A share is set aside every month and the bill is paid from that reserve when it is due.',
 ];

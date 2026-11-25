@@ -7,6 +7,7 @@ use App\Modules\Engine\Input\EngineInput;
 use App\Modules\Engine\Input\ExpenseLine;
 use App\Modules\Engine\Input\IncomeLine;
 use App\Modules\Engine\Input\MonthInput;
+use App\Modules\Engine\Input\ProvisionLine;
 use App\Modules\Engine\Input\SavingsLine;
 use App\Modules\Engine\Result\EngineResult;
 use App\Modules\Engine\Support\Months;
@@ -194,7 +195,26 @@ class LedgerReader
             warnPct: (int) $workspace->warn_pct,
             exceedPct: (int) $workspace->exceed_pct,
             today: $today->toDateString(),
+            provisions: $this->provisions($workspace->id),
         );
+    }
+
+    /**
+     * Categories with a yearly amount are provisioned monthly (sinking funds).
+     * Only categories with a due month are yearly bills; an annual amount
+     * without a due month stays an indication (it is planned month by month).
+     *
+     * @return array<string, ProvisionLine>
+     */
+    private function provisions(int $workspaceId): array
+    {
+        $out = [];
+        foreach (DB::table('categories')->where('workspace_id', $workspaceId)->whereNull('parent_id')->whereNull('archived_at')
+            ->where('annual_target', '>', 0)->whereNotNull('due_month')->get(['id', 'name', 'system_key', 'annual_target', 'due_month']) as $c) {
+            $out[(string) $c->id] = new ProvisionLine((string) $c->id, Dec::normalize($c->annual_target), (int) $c->due_month, Category::displayName($c->system_key, $c->name));
+        }
+
+        return $out;
     }
 
     /**

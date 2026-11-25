@@ -41,6 +41,7 @@ return [
     'saved' => 'Saved',
     'estimate' => 'Estimated completion',
     'reached' => 'Goal reached',
+    'no_target' => 'No target amount yet: add one in Settings.',
     'no_monthly' => 'Set a monthly contribution to see an estimate.',
     'months' => '{1} :count month|[2,*] :count months',
     'required_monthly' => 'To reach it by :date, set aside :amount per month.',

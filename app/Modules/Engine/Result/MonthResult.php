@@ -38,6 +38,10 @@ final class MonthResult
         public readonly array $incomeLines = [],
         /** @var array<string, array{key: string, label: string, planned: string, actual: string}> */
         public readonly array $savingsLines = [],
+        public readonly string $plannedProvisions = '0.00',  // PROV: set aside for yearly bills
+        public readonly string $provisionRelease = '0.00',   // REL: reserve released in the due month
+        /** @var array<string, array{key: string, label: string, target: string, set_aside: string, reserve: string, release: string, due: string, months_left: int}> */
+        public readonly array $provisionLines = [],
     ) {}
 
     public function isPast(): bool

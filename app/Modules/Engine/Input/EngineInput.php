@@ -25,6 +25,8 @@ final class EngineInput
         public readonly int $warnPct = 80,
         public readonly int $exceedPct = 100,
         public readonly ?string $today = null, // Y-m-d, used for delayed income
+        /** @var array<string, ProvisionLine> yearly bills provisioned monthly */
+        public readonly array $provisions = [],
     ) {
         foreach ([$startMonth, $endMonth, $currentMonth] as $m) {
             if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $m)) {
@@ -61,6 +63,7 @@ final class EngineInput
             $this->warnPct,
             $this->exceedPct,
             $this->today,
+            $this->provisions,
         );
     }
 }

@@ -40,12 +40,13 @@
                         <div>
                             <p class="text-xs text-muted">{{ __('goals.estimate') }}</p>
                             <p class="font-semibold">
-                                @if ($m['reached']) {{ __('goals.reached') }}
+                                @if ($m['no_target'] ?? false) {{ __('goals.no_target') }}
+                                @elseif ($m['reached']) {{ __('goals.reached') }}
                                 @elseif ($m['eta_month']) <span class="capitalize">{{ Format::month($m['eta_month'].'-01') }}</span> <span class="text-xs font-normal text-muted">({{ trans_choice('goals.months', $m['months_needed'], ['count' => $m['months_needed']]) }})</span>
                                 @else <span class="text-sm font-normal text-muted">{{ __('goals.no_monthly') }}</span> @endif
                             </p>
                         </div>
-                        @if ($g->target_date && ! $m['reached'])
+                        @if ($g->target_date && ! $m['reached'] && $m['required_monthly'])
                             <div class="col-span-2 rounded-[12px] bg-surface px-3 py-2 text-sm">
                                 {{ __('goals.required_monthly', ['amount' => Format::money($m['required_monthly'], $cur), 'date' => Format::date($g->target_date)]) }}
                             </div>

@@ -41,6 +41,83 @@ Tests faits dans le navigateur à taille téléphone (375×812), avec des compte
 
 Inscription et vérification d'e-mail, retour sur l'invitation après inscription, calculs exacts (report du déficit vers le mois suivant, maximum entre prévu et réel, revenu reçu partiel, paie toutes les deux semaines), alertes à 80 % et 100 %, objectif avec date estimée, simulation +5 %, import CSV « à la française » (point-virgule, « Fév », virgule décimale), exports CSV (avec BOM), XLSX et PDF. Isolation entre espaces : 404 sur tous les accès croisés (y compris objectifs, scénarios et imports d'autres espaces, et /admin). Rôles : le membre reçoit un 403 sur les réglages et, quand l'édition est désactivée, sur plan, objectifs, scénarios, catégories, récurrents, ajustements, clôture et import. Une invitation renvoyée annule l'ancien lien. Une invitation ne peut pas être acceptée par un autre compte.
 
+## Tour 3 (25/11/2026) : note 16/20, avec revue « point de vue humain »
+
+Tests faits sur téléphone (390×844), avec Sofia (budget perso EUR), Noah (perso CAD et famille), Inès (famille) et l'admin. Le sélecteur d'icône et de couleur était encore en cours de travail (fichiers non enregistrés dans git) : je ne l'ai pas noté.
+
+### Points A à H du tour 2
+
+| Point | Résultat |
+|---|---|
+| A. Simulation réappliquée | ✓ Elle est marquée « Appliquée le 25 nov. 2026 » et ne peut plus être réappliquée (bouton « Dupliquer »). Il reste un détail : « Appliquée … par — » n'affiche pas le nom. |
+| B. Bandeau contradictoire | ✓ Le bandeau « La réalité s'écarte… » a disparu. |
+| C. « Partagé » en perso | ✓ L'ajout rapide ne propose plus « Qui » en perso. Le bouton Enregistrer a un nom. |
+| D. Vue annuelle | ✓ Les montants sont au format français. |
+| E. Page 429 | ✓ Les limites sont distinctes (non reproduit). |
+| F. Proposition signalée | ✓ Le bandeau « Un foyer propose de lier votre montant personnel » s'affiche dans tous les espaces. |
+| G. Textes | ✓ « 24 prochains mois ». |
+| H. E-mail dans l'URL | ✓ Non retrouvé. |
+
+### Nouveautés testées
+
+| Fonction | Résultat |
+|---|---|
+| Coche dans le sélecteur d'espace | ✓ Petite coche à droite (le gros ✓ de la capture a disparu). |
+| « + Ajouter un poste » | ✓ Nom et montant en une étape, récurrent par défaut. Un double tapotement ne crée qu'un seul poste. |
+| Catalogue des postes courants | ⚠ Voir constats 1 et 2. |
+| « Changer le montant à partir d'un mois » | ✓ Le loyer passe de 820 à 850 € à partir d'avril 2027, et le récurrent est coupé proprement. |
+| Paiement automatique | ✓ Transaction « Box internet · auto » créée par la tâche quotidienne (6 h). Il faut que la tâche planifiée tourne : en local, rien ne se passe avant le lendemain. |
+| « Mettre de côté » (ajout rapide) | ✓ 50 € dans l'objectif « Nouvel ordinateur ». ⚠ Voir constat 4. |
+| Reste à attribuer | ✓ 990 € = revenus − dépenses − épargne. |
+| Fonds d'urgence | ✓ Suggestion « 4 035 € (1 345 € × 3 mois) ». ⚠ Voir constat 2. |
+| 50/30/20 dans les rapports | ✓ Besoins 56 %, envies 4 %, épargne 4 %, avec la note « 60/20/20 est normal en ville chère ». |
+| Provisions pour factures annuelles | ⚠ Elles marchent depuis la fiche catégorie (taxes foncières 1 200 € en octobre, réserve de 100 €/mois). Voir constats 3 et 5. |
+| Formulaire de contact et boîte admin | ✓ Le message arrive une seule fois malgré un double clic, avec « Marquer comme traité » et « Supprimer ». ⚠ Voir constat 7. |
+| Taux BCE pré-rempli | ✓ « 1,570700 — Taux de référence BCE du 24 nov. 2026 », après « Actualiser les taux » (29 taux). Petit défaut : le texte dit encore « 1,000000 n'est qu'une valeur de départ ». |
+| Revenus : montant obligatoire, archiver, supprimer | ✓ Le montant est exigé et l'archivage à partir d'un mois fonctionne. ⚠ Voir constat 6. |
+| Choix du nombre par page | ✓ 25, 50 ou 100, et le choix est mémorisé. |
+| Doubles envois | ✓ 3 clics rapides sur « Créer l'objectif » et 2 sur « Ajouter les postes cochés » ne créent qu'un seul élément. |
+
+### Nouveaux constats
+
+1. **Majeur : le catalogue coche d'avance 9 postes, dont des doublons de postes existants.** Il coche « Loyer ou hypothèque », « Électricité », « Internet »… alors que « Logement », « Électricité et eau » et « Internet et téléphone » sont déjà planifiés. Seuls les postes ayant exactement le même nom sont reconnus comme « déjà dans votre plan ». En validant sans tout décocher, on obtient 8 catégories vides à 0 € qui encombrent le plan, l'ajout rapide et les filtres. *Reproduction :* Planification > Choisir dans la liste > saisir seulement « Téléphone mobile 35 » > Ajouter les postes cochés.
+2. **Moyen : le fonds d'urgence coché d'avance crée un objectif vide « 0 € / 0 € — Objectif atteint 100 % ».** Il reste coché dans le catalogue même quand l'objectif existe déjà, et les rapports affichent « Fonds d'urgence 100 % ».
+3. **Moyen : un montant annuel saisi dans le catalogue est perdu.** « Taxes foncières 1 200 par an » crée la catégorie, mais aucun montant n'est planifié : 0 € partout, aucun récurrent, aucune provision. Un récurrent « Chaque année » met bien 1 200 € en octobre, mais ne crée pas de provision mensuelle. Les provisions ne marchent que depuis la fiche catégorie (« Objectif annuel » + « Mois de l'échéance »), et l'aide de ce champ dit même « les montants mensuels ne sont jamais divisés automatiquement ».
+4. **Moyen : le premier « Enregistrer » de l'ajout rapide peut échouer avec « Le champ montant est obligatoire »** alors que « 50 » est affiché (mode « Mettre de côté », juste après avoir choisi l'objectif puis tapé le montant). Le 2e clic marche. Le même cas a été vu au tour 1 : l'envoi part avant que le montant soit synchronisé.
+5. **Moyen : provisions incohérentes et non comptées.** En avril 2027, l'écran dit « 171,43 € à mettre de côté ce mois-ci · réserve 600 € », et en septembre « 600 € à mettre de côté · réserve 1 100 € ». Le montant du mois est calculé sur la réserve réelle (0 €), mais la réserve affichée est la réserve prévue. La provision ne réduit ni le « Reste à attribuer » ni les dépenses prévues, et les 1 200 € tombent d'un coup en octobre.
+6. **Moyen : réactiver un revenu archivé ne le replanifie pas.** Si on recoche « Active » sur le salaire archivé, il est affiché actif mais reste à 0 € prévu jusqu'à la fin (le récurrent reste terminé). Le bouton « Archiver » est à côté de « Supprimer », sans confirmation visible. J'ai archivé le salaire par erreur, puis je l'ai remis avec un nouveau récurrent.
+7. **Moyen : contact.** (a) Après l'envoi, la page revient en haut, et le message « Merci, votre message a été envoyé » est 6 400 px plus bas : on ne le voit pas, et on risque de renvoyer. (b) Il n'y a aucun lien « Contact » ou « Aide » dans l'application une fois connecté : un utilisateur connecté est redirigé hors de la page d'accueil. (c) La boîte admin indique « email not sent ».
+8. **Moyen (ergonomie mobile) : les éléments récurrents sont illisibles sur téléphone.** Les noms sont coupés (« Loge… », « Électri… »), et la description tient en colonne étroite sur 6 lignes. Les récurrents terminés (« jusqu'au 30 nov. 2026 ») restent mélangés aux actifs.
+9. **Mineur (ergonomie) : la page d'un objectif est très longue.** Elle empile 4 formulaires : postes du projet, financement, ajouter ou retirer, modifier. On y trouve le libellé « statut » en minuscule et des montants pré-remplis « 100.00 » avec un point. « + Ajouter un poste » montre 20 icônes et 10 couleurs avant le champ montant : il faut défiler pour trouver l'essentiel.
+10. **Mineur :**
+    - Les erreurs du formulaire revenu s'affichent 4 fois (« Le champ montant est obligatoire » ×4).
+    - Dans le mode « Mettre de côté », « Marchand » et « Moyen de paiement » sont inutiles.
+    - L'argent mis de côté n'apparaît pas dans Transactions.
+    - Les montants dans les sheets s'affichent avec un point (« 820.00 »), et l'axe du graphique est en format anglais (« 8,000 »).
+    - Le texte « chaque euro ou dollar » s'affiche quelle que soit la devise.
+    - « Rechercher une descriptio… » est coupé.
+    - Une transaction sans marchand affiche « Loisirs / Loisirs ».
+
+### Revue « point de vue humain » (comme un vrai utilisateur sur son téléphone)
+
+- **Ce qui fait professionnel :** thème sombre soigné et cohérent, barre du bas claire, sheets avec en-tête fixe et bouton Enregistrer toujours visible, toasts « Annuler l'action », messages d'erreur en français clair, et protection contre les doubles envois (le problème de l'objectif enregistré 6 fois ne se reproduit plus). L'aperçu se lit bien, et les montants « $ CA » et « € » sont nets.
+- **Ce qui fait encore amateur :** les pages trop longues (objectif, planification avec 30 catégories dont beaucoup à 0 € « Sans budget »), la liste des récurrents écrasée, le catalogue qui coche à la place de l'utilisateur, et deux chiffres « Fin de mois projetée » et « Fin de mois prévue » côte à côte que peu de gens sauront distinguer. Masquer les catégories sans budget (avec « Afficher tout ») rendrait la planification beaucoup plus calme.
+- **Clarté pour un débutant :** « Reste à attribuer », l'explication de l'épargne (« ce n'est pas une dépense ») et le 50/30/20 aident vraiment. En revanche, les provisions sont introuvables : elles sont cachées dans la modification d'une catégorie.
+
+### Note du tour 3 : 16/20
+
+| Critère | Tour 2 | Tour 3 |
+|---|---|---|
+| Justesse des calculs | 18 | 17 (provisions incohérentes) |
+| Fiabilité de la projection | 17 | 16 (montant annuel du catalogue perdu, revenu réactivé à 0) |
+| Sécurité et isolation | 18 | 18 |
+| Foyer et famille | 17 | 18 (taux BCE, bandeau partout) |
+| Ergonomie mobile / aspect pro | 15 | 14 (catalogue, récurrents, pages longues) |
+| Langues FR/EN | 17 | 17 |
+| Administration | 18 | 18 (boîte de messages, taux) |
+
+Les points A à H sont tous corrigés et les nouveautés sont utiles. Mais le catalogue et les provisions, ajoutés en même temps, apportent de nouveaux défauts visibles dès la première utilisation, d'où la note un peu plus basse qu'au tour 2. Corriger les constats 1 à 5 et 8 ferait passer la note à 18/20.
+
 ## Tour 2 après corrections (25/11/2026) : note 17/20 (contre 13/20)
 
 Nouveaux comptes : Sofia (sofia@test.test, budget perso en EUR et colocation « Coloc Benali »). Tom (tom@test.test) s'est inscrit par invitation, puis j'ai supprimé son compte pendant le test. J'ai repris Noah, Inès et Camille.

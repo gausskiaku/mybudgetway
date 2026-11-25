@@ -8,6 +8,7 @@ use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Planning\Services\LineBuilder;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
@@ -32,10 +33,21 @@ class RecurringRuleController extends Controller
     {
         $this->authorize('view', $workspace);
 
+        $rules = RecurringRule::query()->with(['category:id,name,icon,color,system_key', 'incomeSource:id,name', 'goal:id,name', 'member:id,name'])
+            ->orderByRaw('paused_at IS NOT NULL')->orderBy('kind')->orderBy('anchor_date')->get();
+        $today = CarbonImmutable::today();
+        // Next date of each rule (within two years), for the cards.
+        $next = [];
+        foreach ($rules as $rule) {
+            $next[$rule->id] = $this->generator->occurrences($rule, $today, $today->addYears(2))[0] ?? null;
+        }
+        [$ended, $active] = $rules->partition(fn ($r) => $r->end_date !== null && $r->end_date->lt($today));
+
         return view('planning.recurring', [
             'workspace' => $workspace,
-            'rules' => RecurringRule::query()->with(['category:id,name,icon,color', 'incomeSource:id,name', 'goal:id,name', 'member:id,name'])
-                ->orderByRaw('paused_at IS NOT NULL')->orderBy('kind')->orderBy('anchor_date')->get(),
+            'rules' => $active->values(),
+            'ended' => $ended->values(),
+            'next' => $next,
             'categories' => Category::query()->active()->topLevel()->expense()->orderBy('name')->get(),
             'sources' => IncomeSource::query()->where('active', true)->orderBy('name')->get(),
             'members' => User::query()->whereIn('id', WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))->orderBy('name')->pluck('name', 'public_id')->all(),
@@ -101,6 +113,10 @@ class RecurringRuleController extends Controller
                 $this->generator->replaceManual($rule, $conflicts, $request->user());
             }
             $this->generator->generate($rule);
+            // "Every year": spread the bill with a monthly provision (default on).
+            if ($rule->kind === PlanEntry::EXPENSE && $rule->frequency === 'annual' && $request->boolean('spread', true) && $rule->category) {
+                app(LineBuilder::class)->provision($rule->category, (string) $rule->amount, (int) $rule->anchor_date->month);
+            }
         });
 
         return back()->with('toast', __('recurring.created'));

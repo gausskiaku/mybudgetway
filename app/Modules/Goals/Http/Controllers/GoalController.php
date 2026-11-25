@@ -13,10 +13,12 @@ use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -180,8 +182,13 @@ class GoalController extends Controller
             $result = app(LedgerReader::class)->result($workspace, $month);
             $monthly = app(PlannerInsights::class)->essentialMonthly($result, $month);
             $data['target_amount'] = PlannerInsights::emergencyTarget($monthly, (int) ($data['cover_months'] ?? 3));
+            // Nothing essential planned yet: a goal of 0 would look "reached"; ask for a target.
+            if (BigDecimal::of($data['target_amount'])->isZero()) {
+                throw ValidationException::withMessages(['target_amount' => __('planner.emergency_needs_target')]);
+            }
         }
-        $data['target_amount'] = Dec::parseUserAmount($data['target_amount'], 'target_amount', allowZero: ($data['type'] ?? null) === 'emergency');
+        // A goal always has a positive target (a target of 0 would show "reached 100 %").
+        $data['target_amount'] = Dec::parseUserAmount($data['target_amount'], 'target_amount');
         $data['monthly_amount'] = ! empty($data['monthly_amount']) ? Dec::parseUserAmount($data['monthly_amount'], 'monthly_amount', allowZero: true) : null;
         if ($data['monthly_amount'] === '0.00') {
             $data['monthly_amount'] = null;

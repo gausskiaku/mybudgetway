@@ -37,4 +37,11 @@ return [
     'auto_pay' => 'Paiement automatique',
     'auto_pay_help' => 'À sa date, le paiement s’enregistre tout seul (marqué « auto »). Pratique pour le loyer, le téléphone, les assurances, le salaire. Vous pouvez toujours le modifier ou le supprimer.',
     'auto_badge' => 'paiement automatique',
+    'tab_active' => 'Actifs',
+    'tab_ended' => 'Terminés',
+    'no_ended' => 'Aucun élément terminé.',
+    'ended_on' => 'Terminé le :date',
+    'next' => 'Prochaine date : :date',
+    'spread' => 'Répartir avec une provision mensuelle',
+    'spread_help' => 'Une part est mise de côté chaque mois et la facture est payée sur cette réserve le mois venu.',
 ];

@@ -41,6 +41,7 @@ return [
     'saved' => 'Épargné',
     'estimate' => 'Atteinte estimée',
     'reached' => 'Objectif atteint',
+    'no_target' => 'Pas encore de montant cible : ajoutez-en un dans Paramètres.',
     'no_monthly' => 'Définissez une contribution mensuelle pour voir une estimation.',
     'months' => '{1} :count mois|[2,*] :count mois',
     'required_monthly' => 'Pour l’atteindre d’ici le :date, mettez de côté :amount par mois.',

@@ -51,6 +51,22 @@ class Format
         return ($value->isNegative() ? '−' : '').$formatter->format((float) (string) $value->abs());
     }
 
+    /**
+     * An amount to prefill an input with, in the person's format and without
+     * thousands separators: "1200,50" in French, "1200.50" in English.
+     * Dec::parseUserAmount reads both.
+     */
+    public static function input(string|BigDecimal|null $amount): string
+    {
+        if ($amount === null || $amount === '') {
+            return '';
+        }
+        $value = (string) BigDecimal::of((string) $amount)->toScale(2, RoundingMode::HALF_UP);
+        $decimal = (new NumberFormatter(self::intlLocale(), NumberFormatter::DECIMAL))->getSymbol(NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
+
+        return str_replace('.', $decimal, $value);
+    }
+
     public static function percent(?string $pct): string
     {
         if ($pct === null) {

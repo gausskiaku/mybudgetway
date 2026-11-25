@@ -31,22 +31,11 @@
                 @endif
             </div>
         @endif
-        @if (! empty($sinkingFunds))
-            <x-card :title="__('planner.sinking_title')" :subtitle="__('planner.sinking_help')" class="mb-4" data-testid="sinking-funds">
-                <ul class="divide-y divide-line text-sm">
-                    @foreach ($sinkingFunds as $f)
-                        <li class="flex flex-wrap justify-between gap-2 py-2 {{ $f['alert'] ? 'text-warning' : '' }}">
-                            <span>{{ $f['category']->name }} · {{ Format::money($f['annual'], $cur) }}@if ($f['due']) · {{ Format::month($f['due'].'-01') }}@endif</span>
-                            <span class="amount text-xs">{{ __('planner.sinking_line', ['monthly' => Format::money($f['monthly'], $cur), 'reserve' => Format::money($f['reserve'], $cur)]) }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </x-card>
-        @endif
         @if ($row->plannedExpenses === '0.00' && $row->plannedIncome === '0.00')
             <p class="mb-4 rounded-[12px] border border-dashed border-line px-4 py-3 text-sm text-muted" data-testid="empty-month">{{ __('planning.empty_month') }}</p>
         @endif
     @endif
+    @include('planning.partials.annual-bills')
 
     <div x-data="{ edit: { type: '', target: '', name: '', amount: '', note: '' } }" class="space-y-6">
 

@@ -15,7 +15,12 @@ use Brick\Money\Money;
  * The one and only place where money figures are computed.
  * Dashboard, planning, reports, exports and what-if all call this.
  *
- *  Planned   PC_m = PC_{m-1} + PI_m − PE_m − PS_m + ADJ_m        PC_{start−1} = opening
+ *  Planned   PC_m = PC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m   PC_{start−1} = opening
+ *
+ *  Provisions (yearly bills): PROV_m = (target − reserve at start of m) ÷ months
+ *  left until the due month (min 1), half-up; the planned reserve carries
+ *  forward and pays the bill in the due month (REL = min(reserve, planned
+ *  bill)), so the bill does not hit the planned balance at once. The actual chain is real money: no provisions.
  *  Actual    AC_m = AC_{m-1} + AI_m − AE_m − AS_m + ADJ_m        AC_{start−1} = opening
  *  Projected FC_m = AC_m                                          (m < current, or current closed)
  *            FC_cur = AC_{cur−1} + (AI + still expected) − Σc max(PE_c, AE_c) − max(PS, AS) + ADJ
@@ -35,6 +40,7 @@ final class FinancialEngine
         $ac = $opening;
         $fc = $opening;
         $months = [];
+        $schedule = Provisions::schedule($input);
 
         foreach (Months::between($input->startMonth, $input->endMonth) as $ym) {
             $month = $input->month($ym);
@@ -104,7 +110,12 @@ final class FinancialEngine
 
             $adj = M::of($month->adjustments, $cur);
 
-            $plannedResult = $pi->minus($pe)->minus($ps)->plus($adj);
+            // Provisions for yearly bills (planned set-aside, released in the due month).
+            $prov = $schedule[$ym]['prov'];
+            $rel = $schedule[$ym]['rel'];
+            $provisionOut = $schedule[$ym]['lines'];
+
+            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj);
             $actualResult = $ai->minus($ae)->minus($as)->plus($adj);
 
             $pcOpening = $pc;
@@ -122,6 +133,7 @@ final class FinancialEngine
                     ->plus($ai)->plus($stillExpected)
                     ->minus($projectedExpenses)
                     ->minus(M::max($ps, $as))
+                    ->minus($prov)->plus($rel)
                     ->plus($adj);
             } else {
                 $fc = $fc->plus($plannedResult);
@@ -151,6 +163,9 @@ final class FinancialEngine
                 categories: $categories,
                 incomeLines: $incomeOut,
                 savingsLines: $savingsOut,
+                plannedProvisions: M::str($prov),
+                provisionRelease: M::str($rel),
+                provisionLines: $provisionOut,
             );
         }
 

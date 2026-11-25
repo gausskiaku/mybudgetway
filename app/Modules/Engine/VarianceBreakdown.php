@@ -18,6 +18,8 @@ use Brick\Money\Money;
  *  - income_difference: every other income difference (received below/above plan, cancelled)
  *  - categories:       per category, PE_c − AE_c (negative = overspending), largest first
  *  - savings:          PS − AS
+ *  - provisions:       Σ(PROV − REL): money set aside for yearly bills is
+ *                      not spent, so it shows up as a positive gap
  *  - adjustments:      always 0 (present in both chains), kept for completeness
  *
  * The parts always add up exactly to the gap.
@@ -75,7 +77,14 @@ final class VarianceBreakdown
         }
         usort($categories, fn ($a, $b) => M::of($a['amount'], $cur)->abs()->compareTo(M::of($b['amount'], $cur)->abs()) * -1);
 
-        $total = $incomeDiff->plus($delayed)->plus($savings);
+        $provisions = M::zero($cur);
+        foreach (Provisions::schedule($input) as $ym => $p) {
+            if ($ym <= $toMonth) {
+                $provisions = $provisions->plus($p['prov'])->minus($p['rel']);
+            }
+        }
+
+        $total = $incomeDiff->plus($delayed)->plus($savings)->plus($provisions);
         foreach ($cats as $amount) {
             $total = $total->plus($amount);
         }
@@ -89,6 +98,7 @@ final class VarianceBreakdown
             'income_difference' => M::str($incomeDiff),
             'income_delayed' => M::str($delayed),
             'savings' => M::str($savings),
+            'provisions' => M::str($provisions),
             'adjustments' => M::str(M::zero($cur)),
             'categories' => $categories,
             // Should always be 0.00; exposed so callers and tests can assert it.
@@ -108,8 +118,8 @@ final class VarianceBreakdown
     {
         $items = [];
         $shown = M::zero($currency);
-        foreach (['income_difference', 'income_delayed', 'savings'] as $part) {
-            if (! M::of($variance[$part], $currency)->isZero()) {
+        foreach (['income_difference', 'income_delayed', 'savings', 'provisions'] as $part) {
+            if (! M::of($variance[$part] ?? '0', $currency)->isZero()) {
                 $items[] = ['type' => $part, 'label' => null, 'amount' => $variance[$part]];
                 $shown = $shown->plus(M::of($variance[$part], $currency));
             }

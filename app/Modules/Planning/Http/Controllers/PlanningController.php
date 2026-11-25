@@ -82,8 +82,8 @@ class PlanningController extends Controller
             'adjustments' => $adjustments,
             'canEdit' => $request->user()->can('editPlan', $workspace),
             'isClosed' => $row->closed,
-            'leftToAssign' => PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency),
-            'sinkingFunds' => app(PlannerInsights::class)->sinkingFunds($workspace, $month),
+            'leftToAssign' => PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease),
+            'sinkingFunds' => app(PlannerInsights::class)->sinkingFunds($workspace, $month, $result),
             'needsReview' => MonthClosure::query()->whereDate('month', $month->toDateString())->where('needs_review', true)->exists(),
             'isCurrent' => $ym === now()->format('Y-m'),
         ]);

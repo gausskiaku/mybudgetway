@@ -32,7 +32,8 @@
                                 <p class="truncate font-semibold">{{ $g->name }}</p>
                                 <p class="amount text-sm">{{ Format::money($m['saved'], $cur) }} <span class="text-muted">/ {{ Format::money($m['target'], $cur) }}</span></p>
                                 <p class="mt-1 text-xs text-muted">
-                                    @if ($m['reached']) {{ __('goals.reached') }}
+                                    @if ($m['no_target'] ?? false) {{ __('goals.no_target') }}
+                                @elseif ($m['reached']) {{ __('goals.reached') }}
                                     @elseif ($m['eta_month']) {{ __('goals.eta', ['month' => Format::month($m['eta_month'].'-01')]) }}
                                     @else {{ __('goals.no_monthly') }} @endif
                                 </p>

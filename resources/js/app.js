@@ -76,6 +76,35 @@ Alpine.data('amountField', (initial = '') => ({
     },
 }));
 
+// Catalogue: checked lines without an amount are not created at 0 unless
+// the person confirms it (the default button skips them).
+Alpine.data('catalogueForm', () => ({
+    asking: false,
+    emptyCount: 0,
+    check(e) {
+        if (e.submitter && e.submitter.name === 'empty_lines') return;
+        const isEmpty = (input) => {
+            const v = evaluateAmountExpression((input && input.value) || '');
+            return v === null || Number(v) <= 0;
+        };
+        let n = 0;
+        this.$el.querySelectorAll('[data-line]').forEach((li) => {
+            const box = li.querySelector('input[type=checkbox]');
+            if (box && box.checked && !box.disabled && isEmpty(li.querySelector('[data-amount]'))) n++;
+        });
+        this.$el.querySelectorAll('[data-custom]').forEach((li) => {
+            const name = li.querySelector('[data-name]');
+            if (name && name.value.trim() !== '' && isEmpty(li.querySelector('[data-amount]'))) n++;
+        });
+        if (n > 0) {
+            e.preventDefault();
+            this.emptyCount = n;
+            this.asking = true;
+            this.$nextTick(() => this.$el.querySelector('[data-default-choice]')?.focus());
+        }
+    },
+}));
+
 window.Alpine = Alpine;
 
 document.addEventListener('DOMContentLoaded', () => initCharts(document));

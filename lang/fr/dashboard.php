@@ -26,6 +26,7 @@ return [
         'income_difference' => 'Revenus reçus par rapport au plan',
         'income_delayed' => 'Revenus en retard (pas encore reçus)',
         'savings' => 'Épargne par rapport au plan',
+        'provisions' => 'Réserve des factures annuelles (mise de côté)',
         'overspent' => 'Dépenses plus élevées : :category',
         'underspent' => 'Dépenses plus faibles : :category',
         'other' => 'Autres écarts',

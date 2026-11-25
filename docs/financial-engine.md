@@ -31,16 +31,48 @@ One continuous monthly timeline from the workspace start month; no yearly reset.
   (subcategories roll up to their main category), `AS` goal contributions − withdrawals
   (the "already saved" initial amount is excluded).
 - `ADJ` balance adjustments (in all three chains).
+- `PROV` planned provisions for yearly bills, `REL` the reserve released to pay a bill (see below).
 
 ## Chains
 
 ```
-Planned    PC_m = PC_{m-1} + PI_m − PE_m − PS_m + ADJ_m          PC_{start−1} = opening balance
-Actual     AC_m = AC_{m-1} + AI_m − AE_m − AS_m + ADJ_m          AC_{start−1} = opening balance
+Planned    PC_m = PC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m     PC_{start−1} = opening balance
+Actual     AC_m = AC_{m-1} + AI_m − AE_m − AS_m + ADJ_m                      AC_{start−1} = opening balance
 Projected  FC_m = AC_m                                          past months, or current month closed
-           FC_cur = AC_{cur−1} + (AI + still expected) − Σc max(PE_c, AE_c) − max(PS, AS) + ADJ
-           FC_m = FC_{m-1} + PI_m − PE_m − PS_m + ADJ_m        future months
+           FC_cur = AC_{cur−1} + (AI + still expected) − Σc max(PE_c, AE_c) − max(PS, AS) − PROV + REL + ADJ
+           FC_m = FC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m        future months
 ```
+
+## Provisions for yearly bills (one model)
+
+A yearly bill is a main category with a **yearly amount** `A` and a **due month** `D` (1–12)
+— "Annual bills" in Planning, a yearly line of the catalogue, "+ Add an annual bill", or a
+recurring item "Every year" with "Spread with a monthly provision". Its 12-month cycle ends
+with the due month and repeats every year. `Provisions::schedule()` computes, month by month
+from the workspace start:
+
+```
+n_m      = months from m to the next due month, inclusive (minimum 1)
+PROV_m   = max(0, A − R_start) ÷ n_m, rounded half-up to the cent      (planned set-aside)
+R_end    = R_start + PROV_m                                             (planned reserve, carried forward)
+in D:    REL = min(R_end, planned spending of the category in D)        (the bill is paid from the reserve)
+         R_start of the next month = R_end − REL                        (an unused part stays for the next cycle)
+```
+
+- Example: 1 200 due in October, starting in April → 7 months: 171.43 × 6 then 171.42 (the
+  last share absorbs the rounding); in October the 1 200 bill is offset by the 1 200 released,
+  so the planned balance does not drop at once. Starting in August → 400 a month; from
+  November the next cycle is 100 a month.
+- `PROV` lowers **Left to assign** (`PI − PE − PS − PROV + REL`) and the planned and projected
+  balances every month; `REL` gives it back in the due month.
+- The actual chain is real money and has no provisions. **Planned reserve** = `R_end` of the
+  month; **actual reserve** = planned reserve − (actual spending on the category in the cycle −
+  `REL`), i.e. what was set aside minus what was really paid. Both are shown, labelled.
+- In the variance breakdown the provisions are their own part, `Σ(PROV − REL)` up to the month
+  (money set aside is not spent, so it shows as "ahead of plan"); the parts still add up exactly.
+- A yearly amount without a due month is only an indication (it is planned month by month).
+- Warning on the dashboard within 60 days of the bill when the plan must catch up (a share above
+  `A ÷ 12`) or the actual reserve is behind the planned one.
 
 "Still expected" = planned income lines not marked received (and not cancelled). Spending above
 plan counts in full; spending below plan assumes the rest will still be spent — until the month
@@ -57,13 +89,14 @@ Every status is shown with a word, never only a colour.
 
 `VarianceBreakdown` splits `AC − PC` into: income received below/above plan, income delayed
 (expected date passed, nothing received), over/under-spending per category (largest first),
-savings differences, adjustments (always 0, present in both chains). A `check` field is always
+savings differences, provisions for yearly bills, adjustments (always 0, present in both chains). A `check` field is always
 `0.00` — tested.
 
 ## Goals
 
 `remaining = target − saved`, `months needed = ceil(remaining / monthly)`, estimated month,
-`required monthly = remaining / months left` (rounded up). Contributions lower the available
+`required monthly = remaining / months left` (rounded up). A goal always has a positive target:
+a target of 0 is shown as "no target yet" (0 %, never reached, no estimate). Contributions lower the available
 balance but are reported as savings, never spending.
 
 ## Warnings (dashboard, shown once)
