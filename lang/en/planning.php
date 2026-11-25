@@ -183,4 +183,5 @@ return [
     'due_month' => 'Due month (yearly bill)',
     'no_due_month' => 'None: spread over the year',
     'sinking_explained' => 'With a yearly amount, the app sets aside a share every month and keeps a reserve for the bill.',
+    'colors' => ['39B982' => 'Green', '9FE3C4' => 'Mint', '5B9BD5' => 'Blue', 'E8B04A' => 'Amber', 'C678DD' => 'Purple', 'E5534B' => 'Red', '56B6C2' => 'Teal', 'D19A66' => 'Orange', '8C969E' => 'Grey', '7CB342' => 'Lime'],
 ];

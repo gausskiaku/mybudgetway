@@ -21,10 +21,8 @@
         <x-input name="name" id="al_name" :label="__('planning.line_name')" maxlength="60" required />
         <div x-show="type === 'expense'" class="space-y-4">
             <x-select name="parent" id="al_parent" :label="__('planning.parent_category')" :placeholder="__('planning.no_parent')" :options="$parents->mapWithKeys(fn ($c) => [$c->public_id => $c->name])->all()" />
-            <div class="grid grid-cols-2 gap-2">
-                <x-select name="icon" id="al_icon" :label="__('planning.icon')" value="wallet" :options="collect(Category::ICONS)->mapWithKeys(fn ($i) => [$i => $i])->all()" />
-                <x-select name="color" id="al_color" :label="__('planning.color')" :value="Category::COLORS[0]" :options="collect(Category::COLORS)->mapWithKeys(fn ($c) => [$c => $c])->all()" />
-            </div>
+            @include('planning.partials.icon-color-picker', ['uid' => 'add', 'icon' => 'wallet', 'color' => Category::COLORS[0]])
+
             <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="essential" value="1" class="size-5 accent-[var(--c-accent)]"> {{ __('planning.essential_question') }}</label>
         </div>
         <div x-data="amountField('')" class="space-y-1.5">

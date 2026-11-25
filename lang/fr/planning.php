@@ -183,4 +183,5 @@ return [
     'due_month' => 'Mois de l’échéance (facture annuelle)',
     'no_due_month' => 'Aucun : réparti sur l’année',
     'sinking_explained' => 'Avec un montant annuel, l’app met de côté une part chaque mois et garde une réserve pour la facture.',
+    'colors' => ['39B982' => 'Vert', '9FE3C4' => 'Menthe', '5B9BD5' => 'Bleu', 'E8B04A' => 'Ambre', 'C678DD' => 'Violet', 'E5534B' => 'Rouge', '56B6C2' => 'Turquoise', 'D19A66' => 'Orange', '8C969E' => 'Gris', '7CB342' => 'Vert citron'],
 ];

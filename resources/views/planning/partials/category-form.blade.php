@@ -12,30 +12,7 @@
             <x-select name="parent" :id="'cat_parent_'.$uid" :label="__('planning.parent_category')" :placeholder="__('planning.no_parent')" :options="$parents->mapWithKeys(fn ($p) => [$p->public_id => $p->name])->all()" :hint="__('planning.parent_hint')" />
         @endif
     @endif
-    <fieldset>
-        <legend class="mb-1.5 text-sm font-medium">{{ __('planning.icon') }}</legend>
-        <div class="flex flex-wrap gap-1.5">
-            @foreach (Category::ICONS as $icon)
-                <label class="cursor-pointer">
-                    <input type="radio" name="icon" value="{{ $icon }}" class="peer sr-only" @checked(($category?->icon ?? 'wallet') === $icon)>
-                    <span class="flex size-9 items-center justify-center rounded-[10px] border border-line text-muted peer-checked:border-accent peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
-                        <x-icon :name="$icon" class="size-4" /><span class="sr-only">{{ __('planning.icons.'.$icon) }}</span>
-                    </span>
-                </label>
-            @endforeach
-        </div>
-    </fieldset>
-    <fieldset>
-        <legend class="mb-1.5 text-sm font-medium">{{ __('workspaces.fields.color') }}</legend>
-        <div class="flex flex-wrap gap-1.5">
-            @foreach (Category::COLORS as $i => $color)
-                <label class="cursor-pointer">
-                    <input type="radio" name="color" value="{{ $color }}" class="peer sr-only" @checked(($category?->color ?? Category::COLORS[0]) === $color)>
-                    <span class="block size-7 rounded-full border-2 border-transparent peer-checked:border-fg" style="background: {{ $color }}"><span class="sr-only">{{ __('workspaces.color_n', ['n' => $i + 1]) }}</span></span>
-                </label>
-            @endforeach
-        </div>
-    </fieldset>
+    @include('planning.partials.icon-color-picker', ['uid' => $uid, 'icon' => $category?->icon, 'color' => $category?->color])
     <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" name="is_essential" value="1" class="accent-[var(--c-accent)]" @checked($category?->is_essential)> {{ __('planning.essential_label') }}
     </label>
