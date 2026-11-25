@@ -35,6 +35,11 @@ class IncomeSourceController extends Controller
             'workspace' => $workspace,
             'sources' => $sources,
             'rules' => $rules,
+            // Reactivation is prefilled with the last amount and the first month it can resume.
+            'resume' => $sources->filter(fn ($s) => ! $s->active || $s->archived_from)->mapWithKeys(fn ($s) => [$s->id => [
+                'month' => max(now()->format('Y-m'), $s->archived_from ? CarbonImmutable::parse($s->archived_from)->format('Y-m') : ''),
+                'amount' => (string) (($rules[$s->id] ?? collect())->sortByDesc('anchor_date')->first()?->amount ?? PlanEntry::query()->where('income_source_id', $s->id)->orderByDesc('month')->value('amount') ?? ''),
+            ]])->all(),
             'members' => $this->members($workspace),
             'canEdit' => $request->user()->can('editPlan', $workspace),
         ]);
@@ -99,20 +104,12 @@ class IncomeSourceController extends Controller
             'member' => ['nullable', 'string', 'size:26'],
         ]);
 
+        // Name and person only: stopping or resuming an income goes through
+        // Archive / Reactivate, which ask from when (and for how much).
         $incomeSource->update([
             'name' => $data['name'],
             'member_id' => $this->memberId($workspace, $data['member'] ?? null),
-            'active' => $request->boolean('active'),
         ]);
-
-        // A deactivated source stops producing future plan entries.
-        if (! $incomeSource->active) {
-            RecurringRule::query()->where('income_source_id', $incomeSource->id)->whereNull('paused_at')->get()
-                ->each(function (RecurringRule $rule) {
-                    $rule->update(['paused_at' => now()]);
-                    $this->generator->deleteFuture($rule, now()->toImmutable()->startOfMonth()->addMonth());
-                });
-        }
 
         return back()->with('toast', __('common.saved'));
     }
@@ -147,12 +144,46 @@ class IncomeSourceController extends Controller
         return back()->with('toast', __('planning.income_archived', ['month' => Format::month($from)]));
     }
 
-    public function restore(Workspace $workspace, IncomeSource $incomeSource): RedirectResponse
+    /**
+     * Reactivate an archived income: from which month, for how much. The
+     * income is planned again from that month (a new recurring item on the
+     * same day of the month, or once for an irregular income).
+     */
+    public function restore(Request $request, Workspace $workspace, IncomeSource $incomeSource): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
-        $incomeSource->update(['active' => true, 'archived_from' => null]);
+        $data = $request->validate([
+            'month' => ['required', 'date_format:Y-m'],
+            'amount' => ['required', 'string', 'max:60'],
+        ]);
+        $from = CarbonImmutable::parse($data['month'].'-01')->max($workspace->startMonth());
+        $amount = Dec::parseUserAmount($data['amount']);
+        $last = RecurringRule::query()->where('income_source_id', $incomeSource->id)->orderByDesc('anchor_date')->first();
 
-        return back()->with('toast', __('common.saved'));
+        DB::transaction(function () use ($incomeSource, $from, $amount, $last, $request, $workspace) {
+            $incomeSource->update(['active' => true, 'archived_from' => null]);
+            if ($incomeSource->frequency === 'irregular') {
+                app(PlanningService::class)->setLineTotal($workspace, $incomeSource, $from, $amount, PlanningService::SCOPE_MONTH, $request->user());
+
+                return;
+            }
+            $day = $last ? (int) $last->anchor_date->day : 1;
+            $anchor = $from->setDay(min($day, $from->daysInMonth));
+            $rule = RecurringRule::create([
+                'kind' => PlanEntry::INCOME,
+                'income_source_id' => $incomeSource->id,
+                'member_id' => $incomeSource->member_id,
+                'amount' => $amount,
+                'frequency' => $last->frequency ?? ($incomeSource->frequency === 'irregular' ? 'monthly' : $incomeSource->frequency),
+                'interval' => 1,
+                'anchor_date' => $anchor->toDateString(),
+                'created_by' => $request->user()->id,
+                'auto_pay' => (bool) ($last->auto_pay ?? false),
+            ]);
+            $this->generator->generate($rule);
+        });
+
+        return back()->with('toast', __('planning.income_restored', ['month' => Format::month($from), 'amount' => Format::money($amount, $workspace->currency)]));
     }
 
     /**

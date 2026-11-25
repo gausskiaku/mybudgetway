@@ -132,8 +132,16 @@ class QuickAdd extends Component
         }
     }
 
-    public function save(): void
+    /**
+     * @param  array{amount?: ?string, merchant?: ?string}  $typed  values read from the inputs at the moment Save is tapped
+     */
+    public function save(array $typed = []): void
     {
+        foreach (['amount', 'merchant'] as $field) {
+            if (isset($typed[$field]) && is_string($typed[$field])) {
+                $this->{$field} = mb_substr($typed[$field], 0, $field === 'amount' ? 60 : 80);
+            }
+        }
         $workspace = $this->workspace();
         abort_unless(Gate::allows('createTransaction', $workspace), 403);
 

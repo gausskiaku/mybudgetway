@@ -1,4 +1,5 @@
-<form wire:submit="save" class="space-y-4" novalidate>
+<form x-data x-on:submit.prevent="$wire.save({ amount: $refs.amount.value, merchant: $refs.merchant ? $refs.merchant.value : null })" class="space-y-4" novalidate data-testid="quick-add-form">
+    {{-- The typed values travel with Save (never lost to a pending live update). --}}
     {{-- Type --}}
     <div class="grid {{ $goals->isNotEmpty() ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-[12px] bg-elevated p-1 text-sm" role="group" aria-label="{{ __('ledger.type') }}">
         <button type="button" wire:click="setType('expense')" class="rounded-[10px] py-2 font-medium {{ $type === 'expense' ? 'bg-card text-fg' : 'text-muted' }}" @if ($type === 'expense') aria-pressed="true" @endif>
@@ -30,7 +31,7 @@
         <label for="qa_amount" class="sr-only">{{ __('finance.amount') }}</label>
         <div class="flex items-baseline gap-2 border-b-2 border-line focus-within:border-accent">
             <span class="text-2xl text-muted">{{ $workspace->currency }}</span>
-            <input id="qa_amount" wire:model.live.debounce.250ms="amount" x-on:input="raw = $event.target.value" inputmode="decimal" autocomplete="off" autofocus
+            <input id="qa_amount" x-ref="amount" wire:model="amount" x-on:input="raw = $event.target.value" inputmode="decimal" autocomplete="off" autofocus
                    placeholder="0,00" class="amount w-full bg-transparent py-2 text-4xl font-semibold focus:outline-none"
                    aria-describedby="qa_amount_help" @error('amount') aria-invalid="true" @enderror>
         </div>
@@ -97,15 +98,19 @@
     <details class="rounded-[12px] bg-surface p-3" @if ($errors->hasAny(['merchant', 'description', 'notes', 'payment_method'])) open @endif>
         <summary class="cursor-pointer text-sm font-medium">{{ __('common.more') }}</summary>
         <div class="mt-3 space-y-3">
+            {{-- Putting money aside has no merchant and no payment method. --}}
+            @if ($type !== 'savings')
             <div class="space-y-1.5">
                 <label for="qa_merchant" class="block text-sm font-medium">{{ __('ledger.merchant') }}</label>
-                <input id="qa_merchant" wire:model.live.debounce.400ms="merchant" maxlength="80" autocomplete="off" class="block h-11 w-full rounded-[12px] border border-line bg-card px-3">
+                <input id="qa_merchant" x-ref="merchant" wire:model.live.debounce.400ms="merchant" maxlength="80" autocomplete="off" class="block h-11 w-full rounded-[12px] border border-line bg-card px-3">
                 @if ($suggestedName)<p class="text-xs text-mint">{{ __('ledger.suggested', ['category' => $suggestedName]) }}</p>@endif
             </div>
+            @endif
             <div class="space-y-1.5">
                 <label for="qa_description" class="block text-sm font-medium">{{ __('ledger.description') }}</label>
                 <input id="qa_description" wire:model="description" maxlength="140" class="block h-11 w-full rounded-[12px] border border-line bg-card px-3">
             </div>
+            @if ($type !== 'savings')
             <div class="space-y-1.5">
                 <label for="qa_payment" class="block text-sm font-medium">{{ __('ledger.payment_method') }}</label>
                 <select id="qa_payment" wire:model="payment_method" class="block h-11 w-full rounded-[12px] border border-line bg-card px-3">
@@ -115,6 +120,7 @@
                     @endforeach
                 </select>
             </div>
+            @endif
             <div class="space-y-1.5">
                 <label for="qa_notes" class="block text-sm font-medium">{{ __('ledger.notes') }}</label>
                 <textarea id="qa_notes" wire:model="notes" rows="2" maxlength="1000" class="block w-full rounded-[12px] border border-line bg-card px-3 py-2"></textarea>
@@ -126,8 +132,8 @@
         <div class="space-y-2 rounded-[12px] border border-warning/40 bg-warning/10 p-3 text-sm" role="alert" data-testid="closed-month-warning">
             <p class="text-warning">{{ $message }}</p>
             <div class="grid grid-cols-2 gap-2">
-                <x-button type="button" variant="secondary" size="sm" x-on:click="$wire.closedMonth = 'reopen'; $wire.save()">{{ __('ledger.closed_reopen') }}</x-button>
-                <x-button type="button" variant="ghost" size="sm" x-on:click="$wire.closedMonth = 'review'; $wire.save()">{{ __('ledger.closed_save_anyway') }}</x-button>
+                <x-button type="button" variant="secondary" size="sm" x-on:click="$wire.closedMonth = 'reopen'; $wire.save({ amount: document.getElementById('qa_amount').value })">{{ __('ledger.closed_reopen') }}</x-button>
+                <x-button type="button" variant="ghost" size="sm" x-on:click="$wire.closedMonth = 'review'; $wire.save({ amount: document.getElementById('qa_amount').value })">{{ __('ledger.closed_save_anyway') }}</x-button>
             </div>
         </div>
     @enderror

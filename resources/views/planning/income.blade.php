@@ -26,7 +26,7 @@
                                 @csrf @method('PUT')
                                 <x-input name="name" :id="'src_name_'.$source->public_id" :label="__('workspaces.fields.name')" :value="$source->name" class="w-44" />
                                 @if ($workspace->type !== 'personal')<x-select name="member" :id="'src_member_'.$source->public_id" :label="__('planning.responsible')" :value="$source->member?->public_id" :placeholder="__('finance.shared')" :options="$members" class="w-40" />@endif
-                                <label class="flex h-11 items-center gap-2 text-sm"><input type="checkbox" name="active" value="1" class="accent-[var(--c-accent)]" @checked($source->active)> {{ __('planning.active') }}</label>
+
                                 <x-button size="sm" variant="secondary">{{ __('common.save') }}</x-button>
                             </form>
                         @endif
@@ -35,21 +35,58 @@
                         <p class="mt-2 text-xs text-muted">{{ __('planning.archived_since', ['month' => Format::month($source->archived_from)]) }}</p>
                     @endif
                     @if ($canEdit)
-                        <div class="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3" data-testid="income-actions">
-                            @if ($source->archived_from)
-                                <form method="POST" action="{{ route('workspace.income.restore', [$workspace, $source]) }}">@csrf <x-button size="sm" variant="ghost">{{ __('planning.restore') }}</x-button></form>
-                            @else
-                                <form method="POST" action="{{ route('workspace.income.archive', [$workspace, $source]) }}" class="flex items-end gap-2">
-                                    @csrf
-                                    <x-input name="month" :id="'src_arch_'.$source->public_id" type="month" :label="__('planning.archive_from')" :value="now()->addMonth()->format('Y-m')" class="w-40" required />
-                                    <x-button size="sm" variant="ghost" icon="lock">{{ __('planning.archive') }}</x-button>
-                                </form>
+                        @php($sid = $source->public_id)
+                        <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3" data-testid="income-actions">
+                            @if (isset($resume[$source->id]))
+                                <x-button type="button" size="sm" variant="secondary" icon="repeat" x-data x-on:click="$dispatch('open-sheet', 'restore-{{ $sid }}')" data-testid="income-restore">{{ __('planning.restore') }}</x-button>
                             @endif
-                            <form method="POST" action="{{ route('workspace.income.destroy', [$workspace, $source]) }}" x-data x-on:submit="if (! confirm(@js(__('planning.delete').' — '.$source->name))) $event.preventDefault()">
-                                @csrf @method('DELETE')
-                                <x-button size="sm" variant="danger" icon="trash">{{ __('planning.delete') }}</x-button>
-                            </form>
+                            {{-- Archive and Delete live apart, in "More", each with its own confirmation. --}}
+                            <details class="relative ml-auto" data-testid="income-more">
+                                <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-[12px] px-3 text-sm text-muted hover:bg-elevated">{{ __('common.more') }} <x-icon name="chevron-down" class="size-4" /></summary>
+                                <div class="absolute right-0 z-20 mt-1 w-56 space-y-1 rounded-[12px] border border-line bg-surface p-1 shadow-lg">
+                                    @unless (isset($resume[$source->id]))
+                                        <button type="button" x-data x-on:click="$dispatch('open-sheet', 'archive-{{ $sid }}')" class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-elevated" data-testid="income-archive"><x-icon name="lock" class="size-4" /> {{ __('planning.archive') }}…</button>
+                                    @endunless
+                                    <button type="button" x-data x-on:click="$dispatch('open-sheet', 'delete-{{ $sid }}')" class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-sm text-danger hover:bg-danger/10" data-testid="income-delete"><x-icon name="trash" class="size-4" /> {{ __('planning.delete') }}…</button>
+                                </div>
+                            </details>
                         </div>
+                        @push('sheets')
+                            @if (isset($resume[$source->id]))
+                                <x-bottom-sheet :name="'restore-'.$sid" :title="__('planning.restore_title', ['name' => $source->name])">
+                                    <form method="POST" action="{{ route('workspace.income.restore', [$workspace, $source]) }}" class="space-y-3" data-testid="restore-form">
+                                        @csrf
+                                        <x-input name="month" :id="'src_resume_'.$sid" type="month" :label="__('planning.resume_from')" :value="$resume[$source->id]['month']" required />
+                                        <x-input name="amount" :id="'src_resume_amount_'.$sid" inputmode="decimal" :label="__('planning.amount_per_payment').' ('.$workspace->currency.')'" :value="Format::input($resume[$source->id]['amount'] ?: null)" required />
+                                        <p class="text-sm text-muted">{{ __('planning.restore_consequence') }}</p>
+                                        <x-button class="w-full" icon="repeat">{{ __('planning.restore_confirm') }}</x-button>
+                                    </form>
+                                </x-bottom-sheet>
+                            @else
+                                <x-bottom-sheet :name="'archive-'.$sid" :title="__('planning.archive_title', ['name' => $source->name])">
+                                    <form method="POST" action="{{ route('workspace.income.archive', [$workspace, $source]) }}" class="space-y-3" data-testid="archive-form">
+                                        @csrf
+                                        <x-input name="month" :id="'src_arch_'.$sid" type="month" :label="__('planning.archive_from')" :value="now()->addMonth()->format('Y-m')" required />
+                                        <ul class="list-disc space-y-1 pl-5 text-sm text-muted">
+                                            <li>{{ __('planning.archive_consequence_1') }}</li>
+                                            <li>{{ __('planning.archive_consequence_2') }}</li>
+                                            <li>{{ __('planning.archive_consequence_3') }}</li>
+                                        </ul>
+                                        <x-button class="w-full" variant="secondary" icon="lock">{{ __('planning.archive_confirm') }}</x-button>
+                                    </form>
+                                </x-bottom-sheet>
+                            @endif
+                            <x-bottom-sheet :name="'delete-'.$sid" :title="__('planning.delete_income_title', ['name' => $source->name])">
+                                <form method="POST" action="{{ route('workspace.income.destroy', [$workspace, $source]) }}" class="space-y-3" data-testid="delete-income-form">
+                                    @csrf @method('DELETE')
+                                    <ul class="list-disc space-y-1 pl-5 text-sm text-muted">
+                                        <li>{{ __('planning.delete_income_consequence_1') }}</li>
+                                        <li>{{ __('planning.delete_income_consequence_2') }}</li>
+                                    </ul>
+                                    <x-button class="w-full" variant="danger" icon="trash">{{ __('planning.delete_income_confirm') }}</x-button>
+                                </form>
+                            </x-bottom-sheet>
+                        @endpush
                     @endif
                 </x-card>
             @empty
