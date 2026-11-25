@@ -76,7 +76,7 @@ class LineBuilder
                     }
                     $this->recurring($workspace, $by, $kind, $target, $memberId, $amount, 'annual', $anchor, $model !== $target ? $model->name : null);
                     if ($line['provision'] ?? true) {
-                        $this->provision($target, $amount, $due);
+                        $this->provision($target, $amount, $due, $month);
                     }
                 } elseif ($scope === self::SCOPE_RECURRING) {
                     $this->recurring($workspace, $by, $kind, $target, $memberId, $amount, $frequency, $month, $model !== $target ? $model->name : null);
@@ -100,9 +100,10 @@ class LineBuilder
      * yearly amount and its due month (the engine sets a share aside every
      * month and pays the bill from that reserve).
      */
-    public function provision(Category $category, string $amount, int $dueMonth): void
+    public function provision(Category $category, string $amount, int $dueMonth, ?CarbonImmutable $from = null): void
     {
-        $category->forceFill(['annual_target' => $amount, 'due_month' => $dueMonth])->save();
+        // Provisioned from the month it is set up, never retroactively.
+        $category->forceFill(['annual_target' => $amount, 'due_month' => $dueMonth, 'provision_from' => ($from ?? CarbonImmutable::now())->startOfMonth()->toDateString()])->save();
     }
 
     /**

@@ -48,8 +48,8 @@ Projected  FC_m = AC_m                                          past months, or 
 A yearly bill is a main category with a **yearly amount** `A` and a **due month** `D` (1–12)
 — "Annual bills" in Planning, a yearly line of the catalogue, "+ Add an annual bill", or a
 recurring item "Every year" with "Spread with a monthly provision". Its 12-month cycle ends
-with the due month and repeats every year. `Provisions::schedule()` computes, month by month
-from the workspace start:
+with the due month and repeats every year. Provisioning starts in the month the bill is set up
+(`provision_from`), never retroactively. `Provisions::schedule()` computes, month by month:
 
 ```
 n_m      = months from m to the next due month, inclusive (minimum 1)

@@ -1,4 +1,4 @@
-<form x-data x-on:submit.prevent="$wire.save({ amount: $refs.amount.value, merchant: $refs.merchant ? $refs.merchant.value : null })" class="space-y-4" novalidate data-testid="quick-add-form">
+<form x-data x-on:submit.prevent="$wire.save({ amount: $el.querySelector('#qa_amount').value, merchant: $el.querySelector('#qa_merchant')?.value ?? null })" class="space-y-4" novalidate data-testid="quick-add-form">
     {{-- The typed values travel with Save (never lost to a pending live update). --}}
     {{-- Type --}}
     <div class="grid {{ $goals->isNotEmpty() ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-[12px] bg-elevated p-1 text-sm" role="group" aria-label="{{ __('ledger.type') }}">
@@ -31,7 +31,7 @@
         <label for="qa_amount" class="sr-only">{{ __('finance.amount') }}</label>
         <div class="flex items-baseline gap-2 border-b-2 border-line focus-within:border-accent">
             <span class="text-2xl text-muted">{{ $workspace->currency }}</span>
-            <input id="qa_amount" x-ref="amount" wire:model="amount" x-on:input="raw = $event.target.value" inputmode="decimal" autocomplete="off" autofocus
+            <input id="qa_amount" wire:model="amount" x-on:input="raw = $event.target.value" inputmode="decimal" autocomplete="off" autofocus
                    placeholder="0,00" class="amount w-full bg-transparent py-2 text-4xl font-semibold focus:outline-none"
                    aria-describedby="qa_amount_help" @error('amount') aria-invalid="true" @enderror>
         </div>
@@ -102,7 +102,7 @@
             @if ($type !== 'savings')
             <div class="space-y-1.5">
                 <label for="qa_merchant" class="block text-sm font-medium">{{ __('ledger.merchant') }}</label>
-                <input id="qa_merchant" x-ref="merchant" wire:model.live.debounce.400ms="merchant" maxlength="80" autocomplete="off" class="block h-11 w-full rounded-[12px] border border-line bg-card px-3">
+                <input id="qa_merchant" wire:model.live.debounce.400ms="merchant" maxlength="80" autocomplete="off" class="block h-11 w-full rounded-[12px] border border-line bg-card px-3">
                 @if ($suggestedName)<p class="text-xs text-mint">{{ __('ledger.suggested', ['category' => $suggestedName]) }}</p>@endif
             </div>
             @endif

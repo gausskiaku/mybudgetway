@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,7 @@ class CategoryController extends Controller
             'is_essential' => $request->boolean('is_essential'),
             'annual_target' => $this->annualTarget($data),
             'due_month' => $data['due_month'] ?? null,
+            'provision_from' => $this->provisionFrom($data, null),
             'warn_pct' => $data['warn_pct'] ?? null,
             'exceed_pct' => $data['exceed_pct'] ?? null,
             'sort' => (int) Category::query()->max('sort') + 1,
@@ -71,6 +73,7 @@ class CategoryController extends Controller
             'is_essential' => $request->boolean('is_essential'),
             'annual_target' => $this->annualTarget($data),
             'due_month' => $data['due_month'] ?? null,
+            'provision_from' => $this->provisionFrom($data, $category),
             'warn_pct' => $data['warn_pct'] ?? null,
             'exceed_pct' => $data['exceed_pct'] ?? null,
         ]);
@@ -134,6 +137,23 @@ class CategoryController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * A yearly bill is provisioned from the month it is set up (or its amount or
+     * due month changes), never retroactively.
+     */
+    private function provisionFrom(array $data, ?Category $category): ?string
+    {
+        $target = $this->annualTarget($data);
+        $due = $data['due_month'] ?? null;
+        if ($target === null || $due === null || ! BigDecimal::of($target)->isPositive()) {
+            return null;
+        }
+        $unchanged = $category && $category->provision_from
+            && (string) $category->annual_target === $target && (int) $category->due_month === (int) $due;
+
+        return $unchanged ? $category->provision_from->toDateString() : now()->startOfMonth()->toDateString();
     }
 
     private function annualTarget(array $data): ?string

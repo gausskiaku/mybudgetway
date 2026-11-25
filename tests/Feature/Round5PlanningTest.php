@@ -196,3 +196,13 @@ it('#8 shows recurring items as cards with next date, and ended ones in their ow
     $ended = substr($html, strpos($html, 'data-testid="ended-panel"'));
     expect($ended)->toContain('Ancien loyer');
 });
+
+it('#5 a bill added today in an older space is not provisioned retroactively', function () {
+    $ws = workspaceFor($this->owner, ['type' => 'personal', 'start_month' => '2026-01-01']);
+    $this->actingAs($this->owner)->post(route('workspace.planning.lines.store', $ws), [
+        'type' => 'expense', 'name' => 'Assurance auto', 'amount' => '1200', 'scope' => 'recurring', 'frequency' => 'annual', 'due_month' => '10', 'month' => '2026-11',
+    ])->assertSessionHasNoErrors();
+    $funds = app(PlannerInsights::class)->sinkingFunds($ws->fresh(), CarbonImmutable::parse('2026-11-01'));
+    // Nov 2026 → Oct 2027: 12 shares of 100; nothing "already set aside" from January.
+    expect($funds[0]['monthly'])->toBe('100.00')->and($funds[0]['reserve'])->toBe('100.00')->and($funds[0]['due'])->toBe('2027-10');
+});

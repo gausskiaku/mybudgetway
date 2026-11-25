@@ -210,8 +210,8 @@ class LedgerReader
     {
         $out = [];
         foreach (DB::table('categories')->where('workspace_id', $workspaceId)->whereNull('parent_id')->whereNull('archived_at')
-            ->where('annual_target', '>', 0)->whereNotNull('due_month')->get(['id', 'name', 'system_key', 'annual_target', 'due_month']) as $c) {
-            $out[(string) $c->id] = new ProvisionLine((string) $c->id, Dec::normalize($c->annual_target), (int) $c->due_month, Category::displayName($c->system_key, $c->name));
+            ->where('annual_target', '>', 0)->whereNotNull('due_month')->get(['id', 'name', 'system_key', 'annual_target', 'due_month', 'provision_from']) as $c) {
+            $out[(string) $c->id] = new ProvisionLine((string) $c->id, Dec::normalize($c->annual_target), (int) $c->due_month, Category::displayName($c->system_key, $c->name), $c->provision_from ? substr((string) $c->provision_from, 0, 7) : null);
         }
 
         return $out;

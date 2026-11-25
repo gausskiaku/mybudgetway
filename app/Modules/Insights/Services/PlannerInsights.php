@@ -142,6 +142,9 @@ class PlannerInsights
             $line = $lines[(string) $c->id];
             $due = CarbonImmutable::parse($line['due'].'-01');
             $cycleStart = $due->subMonths(11)->max($workspace->startMonth());
+            if ($c->provision_from) {
+                $cycleStart = $cycleStart->max($c->provision_from);
+            }
             $spent = Dec::sum(DB::table('transactions')->where('workspace_id', $workspace->id)->whereNull('deleted_at')->where('type', 'expense')
                 ->whereIn('category_id', Category::query()->where('parent_id', $c->id)->pluck('id')->push($c->id))
                 ->whereBetween('occurred_on', [$cycleStart->toDateString(), $month->endOfMonth()->toDateString()]));

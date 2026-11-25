@@ -37,7 +37,7 @@ it('#4 the amount field is no longer synced with a debounced live update', funct
     makeGoal($this->ws, 'Vacances');
     $html = Livewire::test(QuickAdd::class, ['workspace' => $this->ws])->html();
     expect($html)->not->toContain('wire:model.live.debounce.250ms="amount"')
-        ->toContain('$wire.save({ amount: $refs.amount.value');
+        ->toContain('$wire.save({ amount: $el.querySelector(');
 });
 
 it('#10 put aside hides the merchant and the payment method', function () {

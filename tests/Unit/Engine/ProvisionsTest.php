@@ -86,3 +86,14 @@ it('changes nothing for a workspace without yearly bills', function () {
     $r = (new FinancialEngine)->run(provisionInput($months, '2027-01', '2027-01', '2026-12', []));
     expect($r->month('2027-01')->plannedResult)->toBe('300.00')->and($r->month('2027-01')->plannedProvisions)->toBe('0.00');
 });
+
+it('starts provisioning in the month the bill was set up, never retroactively', function () {
+    $months = [];
+    foreach (['2027-01', '2027-02', '2027-03', '2027-04'] as $ym) {
+        $months[$ym] = plannedMonth('1000');
+    }
+    $r = (new FinancialEngine)->run(provisionInput($months, '2027-01', '2027-04', '2026-12', ['tax' => new ProvisionLine('tax', '600', 6, 'Tax', '2027-03')]));
+    expect($r->month('2027-02')->plannedProvisions)->toBe('0.00')
+        ->and($r->month('2027-02')->provisionLines)->toBe([])
+        ->and($r->month('2027-03')->provisionLines['tax']['set_aside'])->toBe('150.00');   // Mar → Jun = 4 months
+});

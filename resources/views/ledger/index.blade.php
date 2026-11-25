@@ -55,8 +55,8 @@
                                 <li class="flex items-center gap-3 px-4 py-3" data-testid="savings-row">
                                     <span class="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-mint/15 text-mint"><x-icon name="piggy" class="size-[18px]" /></span>
                                     <div class="min-w-0 flex-1">
-                                        <p class="truncate font-medium">{{ $tx->goal?->name }} <span class="ml-1 rounded-full bg-mint/15 px-1.5 text-[11px] font-medium text-mint">{{ __('ledger.savings_badge') }}</span></p>
-                                        <p class="truncate text-xs text-muted">{{ __('goals.movement_types.'.$tx->type) }} @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif</p>
+                                        <p class="truncate font-medium">{{ $tx->goal?->name }}</p>
+                                        <p class="truncate text-xs text-muted"><span class="mr-1 rounded-full bg-mint/15 px-1.5 text-[11px] font-medium text-mint">{{ __('ledger.savings_badge') }}</span>{{ __('goals.movement_types.'.$tx->type) }} @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif</p>
                                     </div>
                                     <span class="amount text-right font-semibold text-mint">
                                         {{ $tx->type === 'withdrawal' ? '←' : '→' }} {{ Format::money($tx->amount, $cur) }}

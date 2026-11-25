@@ -12,6 +12,7 @@ use Brick\Money\Money;
  * Planned provisions for yearly bills (sinking funds). One model, used by
  * the engine and the variance breakdown (see docs/financial-engine.md):
  *
+ *  - provisioning starts in the month the bill was set up (fromMonth)
  *  - months left n = months from m to the next due month, inclusive (min 1)
  *  - set-aside PROV_m = max(0, target − reserve at start of m) ÷ n, half-up
  *  - the planned reserve carries forward month to month
@@ -41,6 +42,9 @@ final class Provisions
 
             foreach ($input->provisions as $key => $p) {
                 $key = (string) $key;
+                if ($p->fromMonth !== null && $ym < $p->fromMonth) {
+                    continue;
+                }
                 $target = M::of($p->annualTarget, $cur);
                 $left = $p->dueMonth >= $mo ? $p->dueMonth - $mo + 1 : 12 - $mo + $p->dueMonth + 1;
                 $start = $reserve[$key] ?? M::zero($cur);

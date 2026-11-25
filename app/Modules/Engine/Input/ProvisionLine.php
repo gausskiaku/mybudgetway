@@ -14,5 +14,6 @@ final class ProvisionLine
         public readonly string $annualTarget,
         public readonly int $dueMonth,
         public readonly string $label = '',
+        public readonly ?string $fromMonth = null, // Y-m: provisioned from this month on (never retroactively)
     ) {}
 }
