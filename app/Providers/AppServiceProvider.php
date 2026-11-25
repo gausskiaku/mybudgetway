@@ -22,6 +22,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
@@ -36,6 +37,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Behind a hosting proxy, generate https:// links when the site is HTTPS.
+        if ($this->app->environment('production') && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         foreach (ModulePolicies::map() as $model => $policy) {
             Gate::policy($model, $policy);
         }

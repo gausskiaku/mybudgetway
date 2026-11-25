@@ -35,3 +35,8 @@ Schedule::command('auth:clear-resets')->everyFifteenMinutes();
 // Heartbeat shown on the admin System page.
 Schedule::call(fn () => Cache::forever('scheduler.last_run', now()->toIso8601String()))
     ->everyMinute()->name('scheduler-heartbeat');
+
+// Shared hosting (no long-running worker): queued jobs are processed by the
+// scheduler every minute, then the worker stops.
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
+    ->everyMinute()->withoutOverlapping()->name('queue-from-cron');

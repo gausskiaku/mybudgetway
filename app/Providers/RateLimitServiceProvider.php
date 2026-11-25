@@ -33,6 +33,7 @@ class RateLimitServiceProvider extends ServiceProvider
         'merchant-suggest' => [120, 1],
         'import' => [10, 1],
         'contact' => [10, 60],
+        'installer' => [20, 10],
     ];
 
     public function boot(): void

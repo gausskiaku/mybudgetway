@@ -10,6 +10,7 @@ use App\Modules\Identity\Http\Controllers\LocaleController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
 use App\Modules\Planning\Http\Controllers\AllowanceRequestController;
 use App\Modules\Platform\Http\Controllers\ContactController;
+use App\Modules\Platform\Http\Controllers\InstallController;
 use App\Modules\Platform\Http\Controllers\PlatformController;
 use App\Modules\Workspaces\Http\Controllers\InvitationController;
 use App\Modules\Workspaces\Http\Controllers\WorkspaceController;
@@ -55,6 +56,13 @@ Route::get('/manifest.webmanifest', function () {
         'icons' => $icons,
     ], 200, ['Content-Type' => 'application/manifest+json']);
 })->name('manifest');
+
+// One-time installer (INSTALL_TOKEN in .env; disabled after use).
+Route::middleware('throttle:installer')->prefix('install/{token}')->where(['token' => '[A-Za-z0-9]{32,128}'])->group(function () {
+    Route::get('/', [InstallController::class, 'show'])->name('install');
+    Route::post('/migrate', [InstallController::class, 'migrate'])->name('install.migrate');
+    Route::post('/admin', [InstallController::class, 'admin'])->name('install.admin');
+});
 
 // Public contact form of the home page.
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');

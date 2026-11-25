@@ -30,3 +30,4 @@ yarn-error.log
 *.csv
 !tests/fixtures/**/*.csv
 /storage/logs/*.log
+/dist

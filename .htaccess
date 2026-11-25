@@ -1,0 +1,9 @@
+# Safety net: if this folder (the application root) is ever reachable from
+# the web, refuse everything. Only the "public" folder must be served.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

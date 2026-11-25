@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // One-time web installer (shared hosting without SSH): random, 32+ characters.
+    'install_token' => env('INSTALL_TOKEN'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
