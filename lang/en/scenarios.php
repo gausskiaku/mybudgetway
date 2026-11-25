@@ -93,4 +93,8 @@ return [
     'apply_action' => 'Apply the changes',
     'applied' => '{0} Nothing to apply.|{1} :count plan entry updated.|[2,*] :count plan entries updated.',
     'open' => 'Open',
+    'rule_changes_title' => 'Recurring items updated',
+    'rule_changes_help' => 'These changes have no end month: the recurring item itself changes, so months after the horizon keep the new amount.',
+    'from_month' => 'from :month',
+    'applied_rules' => '{1} 1 recurring item updated.|[2,*] :count recurring items updated.',
 ];

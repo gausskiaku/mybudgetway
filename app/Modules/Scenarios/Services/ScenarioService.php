@@ -18,7 +18,9 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\LedgerReader;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
+use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\PlanningService;
+use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Scenarios\Models\Scenario;
 use App\Modules\Scenarios\Models\ScenarioChange;
 use App\Modules\Shared\Support\Dec;
@@ -234,8 +236,18 @@ class ScenarioService
     public function apply(Workspace $workspace, Scenario $scenario, User $by): int
     {
         $diff = $this->diff($workspace, $scenario);
+        $ruleChanges = $this->ruleChanges($workspace, $scenario);
 
-        DB::transaction(function () use ($workspace, $scenario, $by, $diff) {
+        DB::transaction(function () use ($workspace, $scenario, $by, $diff, $ruleChanges) {
+            // 1. Open-ended changes on lines driven by a recurring item update
+            //    the item itself from the start month (split: old amount until
+            //    the month before, new amount after), so later months and the
+            //    scheduler's extensions keep the new amount.
+            foreach ($ruleChanges as $rc) {
+                $this->splitRule($rc['rule'], $rc['from'], $rc['new']);
+            }
+
+            // 2. Inside the horizon, every line gets exactly the previewed total.
             $created = [];
             foreach ($diff as $d) {
                 $change = $d['change'];
@@ -252,13 +264,93 @@ class ScenarioService
                     ]),
                 };
 
-                $this->planning->setLineTotal($workspace, $target, CarbonImmutable::parse($d['month'].'-01'), $d['new'], PlanningService::SCOPE_MONTH, $by, 'scenario', $scenario->id);
+                $month = CarbonImmutable::parse($d['month'].'-01');
+                if ($ruleChanges !== [] && in_array($d['type'], ['category', 'income_source'], true)
+                    && M::of($this->lineTotal($workspace, $d['type'], $target->getKey(), $month), $workspace->currency)->isEqualTo(M::of($d['new'], $workspace->currency))) {
+                    continue; // already right thanks to the updated recurring item
+                }
+                $this->planning->setLineTotal($workspace, $target, $month, $d['new'], PlanningService::SCOPE_MONTH, $by, 'scenario', $scenario->id);
             }
 
             $scenario->update(['status' => 'applied', 'applied_at' => now()]);
         });
 
-        return count($diff);
+        return count($diff) + count($ruleChanges);
+    }
+
+    /**
+     * Recurring items that applying will change: for each change with no end
+     * month (not one-time) on an expense category or income source driven by
+     * recurring items. Percentages apply to every item of the line; a fixed
+     * amount or an addition only when one monthly item drives the line.
+     *
+     * @return list<array{rule: RecurringRule, line: string, from: CarbonImmutable, old: string, new: string}>
+     */
+    public function ruleChanges(Workspace $workspace, Scenario $scenario): array
+    {
+        $out = [];
+        $cur = $workspace->currency;
+        $changes = $scenario->relationLoaded('changes') ? $scenario->changes : $scenario->changes()->get();
+        foreach ($changes as $change) {
+            if ($change->one_time || $change->end_month || ! in_array($change->target_type, ['category', 'income_source'], true)) {
+                continue;
+            }
+            $from = $change->start_month->startOfMonth()->max(CarbonImmutable::now()->startOfMonth())->max($workspace->startMonth());
+            $column = $change->target_type === 'category' ? 'category_id' : 'income_source_id';
+            $rules = RecurringRule::query()->where($column, $change->target_id)->whereNull('paused_at')
+                ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $from->toDateString()))->get();
+            if ($rules->isEmpty()) {
+                continue;
+            }
+            if ($change->mode !== 'percent' && ($rules->count() > 1 || $rules->first()->frequency !== 'monthly')) {
+                continue;
+            }
+            foreach ($rules as $rule) {
+                $old = M::of((string) $rule->amount, $cur);
+                $new = $this->transform($old, $change->mode, M::of((string) $change->amount, $cur), (string) $change->amount);
+                if ($new->isNegative()) {
+                    $new = M::zero($cur);
+                }
+                if (! $new->isEqualTo($old)) {
+                    $out[] = ['rule' => $rule, 'line' => $rule->targetName(), 'from' => $from, 'old' => M::str($old), 'new' => M::str($new)];
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Old amount until the month before $from, new amount from $from on.
+     * Future generated entries are rebuilt; recorded transactions are kept.
+     */
+    private function splitRule(RecurringRule $rule, CarbonImmutable $from, string $amount): void
+    {
+        $generator = app(RecurringGenerator::class);
+        if ($rule->anchor_date->gte($from)) {
+            $rule->update(['amount' => $amount]);
+            $generator->regenerateFuture($rule, $from);
+
+            return;
+        }
+
+        $first = $generator->occurrences($rule, $from, $from->addMonths(13))[0] ?? $from->setDay(min($rule->anchor_date->day, $from->daysInMonth));
+        $next = $rule->replicate(['public_id', 'generated_through']);
+        $next->amount = $amount;
+        $next->anchor_date = $first->toDateString();
+
+        $rule->update(['end_date' => $from->subDay()->toDateString()]);
+        $generator->deleteFuture($rule, $from);
+        $next->save();
+        $generator->generate($next);
+    }
+
+    private function lineTotal(Workspace $workspace, string $type, int $targetId, CarbonImmutable $month): string
+    {
+        return Dec::sum(\App\Modules\Planning\Models\PlanEntry::query()->withoutGlobalScopes()->where('workspace_id', $workspace->id)
+            ->whereDate('month', $month->toDateString())
+            ->where($type === 'category' ? 'category_id' : 'income_source_id', $targetId)
+            ->where('kind', $type === 'category' ? 'expense' : 'income'));
     }
 
     public function duplicate(Scenario $scenario, User $by): Scenario

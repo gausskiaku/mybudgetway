@@ -131,6 +131,7 @@ class ScenarioController extends Controller
             'workspace' => $workspace,
             'scenario' => $scenario,
             'diff' => $this->service->diff($workspace, $scenario),
+            'ruleChanges' => $this->service->ruleChanges($workspace, $scenario),
         ]);
     }
 
@@ -140,9 +141,10 @@ class ScenarioController extends Controller
         $request->validate(['confirm' => ['accepted']]);
         $scenario->load('changes');
 
+        $rules = count($this->service->ruleChanges($workspace, $scenario));
         $count = $this->service->apply($workspace, $scenario, $request->user());
 
         return redirect()->route('workspace.planning', [$workspace, 'month' => $scenario->start_month->format('Y-m')])
-            ->with('toast', trans_choice('scenarios.applied', $count, ['count' => $count]));
+            ->with('toast', trans_choice('scenarios.applied', $count - $rules, ['count' => $count - $rules]).($rules ? ' '.trans_choice('scenarios.applied_rules', $rules, ['count' => $rules]) : ''));
     }
 }

@@ -31,16 +31,29 @@
         @endif
     </x-card>
 
+    @if (! empty($ruleChanges))
+        <x-card :title="__('scenarios.rule_changes_title')" :subtitle="__('scenarios.rule_changes_help')" class="mb-6" data-testid="rule-changes">
+            <ul class="divide-y divide-line text-sm">
+                @foreach ($ruleChanges as $rc)
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <span><x-icon name="repeat" class="mr-1 inline size-4 text-mint" /> {{ $rc['line'] }} · <span class="capitalize">{{ __('scenarios.from_month', ['month' => Format::month($rc['from'])]) }}</span></span>
+                        <span class="amount"><span class="text-muted">{{ Format::money($rc['old'], $cur) }}</span> → <strong>{{ Format::money($rc['new'], $cur) }}</strong></span>
+                    </li>
+                @endforeach
+            </ul>
+        </x-card>
+    @endif
+
     <form method="POST" action="{{ route('workspace.whatif.apply', [$workspace, $scenario]) }}" class="space-y-4">
         @csrf
         <p class="flex items-start gap-2 text-sm text-muted"><x-icon name="shield" class="size-4 shrink-0" /> {{ __('scenarios.transactions_safe') }}</p>
         <label class="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="confirm" value="1" class="accent-[var(--c-accent)]" required> {{ __('scenarios.confirm_label', ['count' => count($diff)]) }}
+            <input type="checkbox" name="confirm" value="1" class="accent-[var(--c-accent)]" required> {{ __('scenarios.confirm_label', ['count' => count($diff) + count($ruleChanges)]) }}
         </label>
         @error('confirm')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
         <div class="flex gap-2">
             <x-button variant="ghost" :href="route('workspace.whatif.show', [$workspace, $scenario])">{{ __('common.cancel') }}</x-button>
-            <x-button :disabled="empty($diff)">{{ __('scenarios.apply_action') }}</x-button>
+            <x-button :disabled="empty($diff) && empty($ruleChanges)">{{ __('scenarios.apply_action') }}</x-button>
         </div>
     </form>
 </x-layouts.app>

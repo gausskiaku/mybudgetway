@@ -93,4 +93,8 @@ return [
     'apply_action' => 'Appliquer les changements',
     'applied' => '{0} Rien à appliquer.|{1} :count ligne du plan mise à jour.|[2,*] :count lignes du plan mises à jour.',
     'open' => 'Ouvrir',
+    'rule_changes_title' => 'Récurrents mis à jour',
+    'rule_changes_help' => 'Ces changements n’ont pas de mois de fin : le récurrent lui-même change, donc les mois après l’horizon gardent le nouveau montant.',
+    'from_month' => 'à partir de :month',
+    'applied_rules' => '{1} 1 récurrent mis à jour.|[2,*] :count récurrents mis à jour.',
 ];
