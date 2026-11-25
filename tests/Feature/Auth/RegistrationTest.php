@@ -77,12 +77,32 @@ it('rejects an email that is already used', function () {
         ->assertSessionHasErrors('email');
 });
 
-it('rate limits registration per IP', function () {
-    for ($i = 0; $i < 5; $i++) {
-        $this->post('/register', registrationPayload(['email' => "p{$i}@example.test"]));
+it('finding 12: lets a family sign up from one network, then rate limits per IP with a human wait time', function () {
+    // The old limit (5) blocked the 6th member of a family: now 20 per hour by default.
+    for ($i = 0; $i < 20; $i++) {
+        $this->post('/register', registrationPayload(['email' => "p{$i}@example.test"]))->assertStatus(302);
         auth()->logout();
     }
+    expect(User::where('email', 'like', 'p%@example.test')->count())->toBe(20);
 
-    $this->post('/register', registrationPayload(['email' => 'p6@example.test']))->assertStatus(429);
-    expect(User::where('email', 'p6@example.test')->exists())->toBeFalse();
+    $response = $this->post('/register', registrationPayload(['email' => 'p21@example.test']))->assertStatus(429);
+    expect(User::where('email', 'p21@example.test')->exists())->toBeFalse();
+    $message = session('errors')->first('email');
+    expect($message)->toContain('min')->not->toMatch('/\d{3,} sec/');
+});
+
+it('finding 12: the per-IP limit is an admin setting, and one address is limited too', function () {
+    app(\App\Modules\Platform\Settings::class)->set('access.registrations_per_hour', 2);
+    $this->post('/register', registrationPayload(['email' => 'a1@example.test']));
+    auth()->logout();
+    $this->post('/register', registrationPayload(['email' => 'a2@example.test']));
+    auth()->logout();
+    $this->post('/register', registrationPayload(['email' => 'a3@example.test']))->assertStatus(429);
+
+    app(\App\Modules\Platform\Settings::class)->set('access.registrations_per_hour', 100);
+    \Illuminate\Support\Facades\RateLimiter::clear('sensitive:register.store:127.0.0.1');
+    foreach (range(1, 3) as $i) {
+        $this->post('/register', registrationPayload(['email' => 'same@example.test', 'password' => 'x']));
+    }
+    $this->post('/register', registrationPayload(['email' => 'same@example.test']))->assertStatus(429);
 });

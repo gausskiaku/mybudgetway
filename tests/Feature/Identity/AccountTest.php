@@ -80,8 +80,8 @@ it('exports all of my data as an Excel workbook', function () {
         ->and($book->getSheet(2)->getCell('F2')->getValue())->toBe('Bakery');
 });
 
-it('shows the activity log to owners and admins with field names only', function () {
-    $owner = User::factory()->create();
+it('shows the activity log to owners and admins without amounts or descriptions', function () {
+    $owner = User::factory()->create(['locale' => 'en']);
     $ws = workspaceFor($owner, ['start_month' => '2027-01-01']);
     $member = addMember($ws, 'member');
 
@@ -91,7 +91,7 @@ it('shows the activity log to owners and admins with field names only', function
     ]);
 
     $html = $this->actingAs($owner)->get(route('workspace.activity', $ws))->assertOk()->getContent();
-    expect($html)->toContain('transaction.created')->toContain('amount')
+    expect($html)->toContain('added an expense in Groceries')->not->toContain('transaction.created')
         ->not->toContain('987.65')->not->toContain('Very private purchase');
 
     $this->actingAs($member)->get(route('workspace.activity', $ws))->assertForbidden();

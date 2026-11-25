@@ -58,7 +58,7 @@
         <tbody>
             @foreach ($report['categories'] as $c)
                 <tr><td>{{ $c->label }}</td><td class="num">{{ Format::number($c->planned) }}</td><td class="num">{{ Format::number($c->actual) }}</td>
-                    <td class="num {{ str_starts_with($c->remaining, '-') ? 'neg' : '' }}">{{ Format::number($c->remaining) }}</td><td>{{ __('finance.status.'.$c->status) }}</td></tr>
+                    <td class="num {{ str_starts_with($c->remaining, '-') ? 'neg' : '' }}">{{ Format::number($c->remaining) }}</td><td>{{ __('finance.status.'.($report['monthlyStatus'][$c->key]['status'] ?? $c->status)) }}</td></tr>
             @endforeach
         </tbody>
     </table>

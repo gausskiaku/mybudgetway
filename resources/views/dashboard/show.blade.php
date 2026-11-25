@@ -217,8 +217,8 @@
             @endforelse
             @if ($changes->isNotEmpty())
                 <h3 class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{{ __('dashboard.important_changes') }}</h3>
-                @foreach ($changes as $rev)
-                    <p class="mb-1 text-xs text-muted">{{ __('dashboard.plan_changed', ['name' => $rev->author?->name ?? __('planning.system'), 'month' => Format::month($rev->month)]) }}</p>
+                @foreach ($changes as $change)
+                    <p class="mb-1 text-xs text-muted" data-plan-change>{{ __($change['line'] !== '' ? 'dashboard.plan_changed_line' : 'dashboard.plan_changed', ['name' => $change['rev']->author?->name ?? __('planning.system'), 'month' => Format::month($change['rev']->month), 'line' => $change['line']]) }}@if ($change['count'] > 1) <span class="rounded-full bg-elevated px-1.5">{{ __('activity.times', ['count' => $change['count']]) }}</span>@endif</p>
                 @endforeach
             @endif
             <a href="{{ route('workspace.transactions', $workspace) }}" class="mt-3 block text-center text-sm text-mint hover:underline">{{ __('dashboard.see_transactions') }}</a>

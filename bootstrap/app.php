@@ -35,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
         ]);
 
+        // Read by a script to send the browser's time zone; not sensitive.
+        $middleware->encryptCookies(except: ['tz']);
+
         $middleware->alias([
             'workspace.member' => EnsureWorkspaceMember::class,
             'platform.admin' => EnsurePlatformAdmin::class,

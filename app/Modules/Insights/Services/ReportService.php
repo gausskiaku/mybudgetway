@@ -40,12 +40,30 @@ class ReportService
 
         $members = $this->byMember($workspace, $from, $to);
 
+        // Status is judged month by month (105 % in November stays "exceeded"
+        // even if December was quiet): the worst month and the months concerned.
+        $monthly = [];
+        foreach ($rows as $row) {
+            foreach ($row->categories as $key => $c) {
+                $rank = ['exceeded' => 3, 'unplanned' => 3, 'warning' => 2][$c->status] ?? 0;
+                $monthly[$key] ??= ['status' => $c->status, 'rank' => $rank, 'months' => []];
+                if ($rank > $monthly[$key]['rank']) {
+                    $monthly[$key]['status'] = $c->status;
+                    $monthly[$key]['rank'] = $rank;
+                }
+                if ($rank >= 2) {
+                    $monthly[$key]['months'][] = $row->month;
+                }
+            }
+        }
+
         return [
             'from' => $from,
             'to' => $to,
             'rows' => $rows,
             'totals' => $totals,
             'categories' => $categories,
+            'monthlyStatus' => $monthly,
             'members' => $members,
             'previous' => $previous,
             'goals' => $this->goals->summaries($workspace, activeOnly: false),

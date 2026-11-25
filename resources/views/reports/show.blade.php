@@ -63,8 +63,12 @@
                     @foreach ($report['categories'] as $c)
                         <li class="flex items-center justify-between gap-2">
                             <span class="min-w-0 flex-1 truncate">{{ $c->label }}</span>
-                            <span class="flex shrink-0 items-center gap-2"><span class="amount">{{ Format::money($c->actual, $cur) }}</span><x-status-badge :status="$c->status" /></span>
+                            @php($ms = $report['monthlyStatus'][$c->key] ?? null)
+                            <span class="flex shrink-0 items-center gap-2"><span class="amount">{{ Format::money($c->actual, $cur) }}</span><x-status-badge :status="$ms['status'] ?? $c->status" data-category-status="{{ $c->key }}" /></span>
                         </li>
+                        @if (! empty($ms['months']))
+                            <li class="-mt-1 text-right text-xs text-muted">{{ __('reports.status_months', ['months' => collect($ms['months'])->map(fn ($m) => Format::month($m.'-01', true))->join(', ')]) }}</li>
+                        @endif
                     @endforeach
                 </ul>
             @endif
@@ -127,7 +131,7 @@
                             <td class="amount px-2 py-2 text-right">{{ Format::number($r->actualSavings) }}</td>
                             <td class="amount px-2 py-2 text-right {{ str_starts_with($r->actualResult, '-') ? 'text-danger' : '' }}">{{ Format::number($r->actualResult) }}</td>
                             <td class="amount px-2 py-2 text-right text-muted">{{ Format::number($r->plannedClosing) }}</td>
-                            <td class="amount px-4 py-2 text-right font-semibold {{ str_starts_with($r->actualClosing, '-') ? 'text-danger' : '' }}">{{ $r->isFuture() ? '—' : Format::number($r->actualClosing) }}</td>
+                            <td class="amount px-4 py-2 text-right font-semibold {{ str_starts_with($r->actualClosing, '-') ? 'text-danger' : '' }}">{{ Format::number($r->actualClosing) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -146,5 +150,6 @@
                 </tfoot>
             </table>
         </div>
+        <p class="px-4 py-2 text-xs text-muted sm:px-5">{{ __("reports.actual_so_far") }}</p>
     </x-card>
 </x-layouts.app>

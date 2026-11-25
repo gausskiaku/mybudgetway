@@ -37,6 +37,7 @@ return [
         'access_password_min' => ['label' => 'Minimum password length'],
         'access_session_lifetime' => ['label' => 'Session lifetime (minutes)', 'help' => 'Inactive sessions end after this time.'],
         'access_admin_2fa' => ['label' => 'Two-step verification required for admins', 'help' => 'Admins without it are sent to their settings to turn it on.'],
+        'access_registrations_per_hour' => ['label' => 'Sign-ups per hour from one network', 'help' => 'A family often signs up from the same internet connection. Each address can also try at most 3 times per hour.'],
         'access_login_attempts' => ['label' => 'Login attempts per minute', 'help' => 'Per email and IP address, before a short lockout.'],
         'locale_default' => ['label' => 'Default language'],
         'locale_available' => ['label' => 'Available languages'],

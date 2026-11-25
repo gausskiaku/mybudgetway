@@ -44,6 +44,7 @@ return [
     'no_activity' => 'Nothing recorded yet.',
     'important_changes' => 'Plan changes',
     'plan_changed' => ':name changed the plan of :month',
+    'plan_changed_line' => ':name changed the :month plan for :line',
     'see_transactions' => 'See all transactions',
     'warnings' => 'Warnings',
     'warning' => [

@@ -17,7 +17,8 @@ class ThrottleSensitiveEndpoints
 {
     /** route name => [max attempts, decay seconds] */
     private const LIMITS = [
-        'register.store' => [5, 3600],
+        // Per IP (a family signs up from one network): admin setting, default 20/hour.
+        'register.store' => [20, 3600],
         'password.email' => [5, 600],
         'password.update' => [5, 600],
     ];
@@ -34,20 +35,27 @@ class ThrottleSensitiveEndpoints
         }
 
         [$max, $decay] = self::LIMITS[$name];
-        $key = 'sensitive:'.$name.':'.$request->ip();
-        if ($name !== 'register.store') {
-            $key .= ':'.Str::lower((string) $request->input('email'));
+        $email = Str::lower((string) $request->input('email'));
+        $keys = [];
+        if ($name === 'register.store') {
+            $keys['sensitive:'.$name.':'.$request->ip()] = max(1, (int) settings('access.registrations_per_hour'));
+            $keys['sensitive:'.$name.':email:'.sha1($email)] = 3; // the same address, again and again
+        } else {
+            $keys['sensitive:'.$name.':'.$request->ip().':'.$email] = $max;
         }
 
-        if (RateLimiter::tooManyAttempts($key, $max)) {
-            $seconds = RateLimiter::availableIn($key);
+        foreach ($keys as $key => $limit) {
+            if (RateLimiter::tooManyAttempts($key, $limit)) {
+                $seconds = RateLimiter::availableIn($key);
 
-            return back()->withInput($request->except(['password', 'password_confirmation']))
-                ->withErrors(['email' => __('auth.throttle', ['seconds' => $seconds])])
-                ->setStatusCode(429);
+                return back()->withInput($request->except(['password', 'password_confirmation']))
+                    ->withErrors(['email' => __('auth.throttle', ['seconds' => $seconds, 'minutes' => (int) ceil($seconds / 60)])])
+                    ->setStatusCode(429);
+            }
         }
-
-        RateLimiter::hit($key, $decay);
+        foreach (array_keys($keys) as $key) {
+            RateLimiter::hit($key, $decay);
+        }
 
         return $next($request);
     }

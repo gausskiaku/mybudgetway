@@ -4,7 +4,7 @@ return [
     // Framework lines
     'failed' => 'These credentials do not match our records.',
     'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many attempts. Please try again in :seconds seconds.',
+    'throttle' => 'Too many attempts. Please try again in about :minutes min.',
 
     'suspended' => 'This account is suspended. Contact support if you think this is a mistake.',
     'registration_blocked' => 'We could not create the account. Please wait a few seconds and try again.',

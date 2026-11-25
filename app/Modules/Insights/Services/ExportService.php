@@ -118,7 +118,7 @@ class ExportService
 
         $pdf = Pdf::loadView('reports.pdf', ['workspace' => $workspace, 'report' => $report])
             ->setPaper('a4', 'landscape')
-            ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans']);
+            ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true]);
 
         return $pdf->download($this->filename($workspace, $from, $to, 'pdf'));
     }

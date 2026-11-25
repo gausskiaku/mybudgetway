@@ -85,7 +85,29 @@ class DashboardController extends Controller
             ->orderBy('expected_date')->limit(6)->get();
 
         $recent = Transaction::query()->with(['category:id,name,icon,color', 'member:id,name'])->latest('id')->limit(8)->get();
-        $changes = PlanRevision::query()->with('author:id,name')->where('source', '!=', 'recurring')->latest('id')->limit(4)->get();
+        // Recent plan changes, consecutive ones by the same person on the same
+        // month and line merged ("Lea changed the December plan for Groceries ×3").
+        $changes = collect();
+        foreach (PlanRevision::query()->with('author:id,name')->where('source', '!=', 'recurring')->latest('id')->limit(60)->get() as $rev) {
+            [$kind, $target] = array_pad(explode(':', (string) $rev->line_key), 2, null);
+            $key = $rev->changed_by.'|'.$rev->month->format('Y-m').'|'.$kind.':'.$target;
+            if ($changes->isNotEmpty() && $changes->last()['key'] === $key) {
+                $last = $changes->pop();
+                $last['count']++;
+                $changes->push($last);
+
+                continue;
+            }
+            if ($changes->count() === 4) {
+                break;
+            }
+            $line = match ($kind) {
+                'income' => \App\Modules\Planning\Models\IncomeSource::query()->find($target)?->name,
+                'savings' => \App\Modules\Goals\Models\Goal::query()->find($target)?->name,
+                default => \App\Modules\Planning\Models\Category::query()->find($target)?->name,
+            };
+            $changes->push(['key' => $key, 'rev' => $rev, 'line' => (string) $line, 'count' => 1]);
+        }
 
         $goals = class_exists(GoalService::class) ? app(GoalService::class)->summaries($workspace, limit: 3) : collect();
 

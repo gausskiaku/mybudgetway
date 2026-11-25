@@ -3,6 +3,7 @@
 namespace App\Modules\Workspaces\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Insights\Services\ActivityFeed;
 use App\Modules\Shared\Audit\AuditLog;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
@@ -108,13 +109,32 @@ class WorkspaceController extends Controller
     {
         $this->authorize('manageMembers', $workspace);
 
+        $request = request();
+        $members = \App\Modules\Identity\Models\User::query()->whereIn('id', \App\Modules\Workspaces\Models\WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))
+            ->orderBy('name')->get(['id', 'public_id', 'name']);
+        $member = $members->firstWhere('public_id', $request->query('member'));
+        $type = array_key_exists((string) $request->query('type'), ActivityFeed::TYPES) ? $request->query('type') : null;
+
         $logs = AuditLog::query()
             ->with('user:id,name')
             ->where('workspace_id', $workspace->id)
+            ->when($member, fn ($q) => $q->where('user_id', $member->id))
+            ->when($type, fn ($q) => $q->where(fn ($q) => collect(ActivityFeed::prefixes($type))->each(fn ($p) => $q->orWhere('action', 'like', $p.'%'))))
             ->latest('id')
-            ->paginate(50);
+            ->paginate(30)
+            ->withQueryString();
 
-        return view('workspaces.activity', compact('workspace', 'logs'));
+        $timezone = $request->user()->timezone ?: config('app.timezone');
+
+        return view('workspaces.activity', [
+            'workspace' => $workspace,
+            'logs' => $logs,
+            'days' => app(ActivityFeed::class)->group($logs->items(), $timezone),
+            'members' => $members->pluck('name', 'public_id')->all(),
+            'member' => $member?->public_id,
+            'type' => $type,
+            'timezone' => $timezone,
+        ]);
     }
 
     /**

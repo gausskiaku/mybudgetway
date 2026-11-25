@@ -52,6 +52,7 @@ class Settings
         'access.session_lifetime' => ['int', 120, false],
         'access.admin_2fa' => ['bool', false, false],
         'access.login_attempts' => ['int', 5, false],
+        'access.registrations_per_hour' => ['int', 20, false],
         // Localization
         'locale.default' => ['string', 'fr', false],
         'locale.available' => ['json', ['fr', 'en'], false],

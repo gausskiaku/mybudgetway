@@ -39,4 +39,6 @@ return [
         'status' => 'Status',
         'actual_result' => 'Actual result',
     ],
+    'status_months' => 'Over or near budget in: :months',
+    'actual_so_far' => 'Open and future months show the actual balance so far, on screen and in exports.',
 ];

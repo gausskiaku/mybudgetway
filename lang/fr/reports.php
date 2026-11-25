@@ -39,4 +39,6 @@ return [
         'status' => 'Statut',
         'actual_result' => 'Résultat réel',
     ],
+    'status_months' => 'Dépassé ou presque en : :months',
+    'actual_so_far' => 'Les mois en cours et à venir affichent le solde réel à ce jour, à l’écran comme dans les exports.',
 ];

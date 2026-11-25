@@ -87,3 +87,13 @@ Livewire.start();
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+// The browser's time zone, so activity times show in local time (not secret).
+try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && !document.cookie.includes('tz=' + encodeURIComponent(tz))) {
+        document.cookie = 'tz=' + encodeURIComponent(tz) + '; path=/; max-age=31536000; SameSite=Lax';
+    }
+} catch (e) {
+    // Older browsers: the app default time zone is used.
+}

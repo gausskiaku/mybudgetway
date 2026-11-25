@@ -14,11 +14,28 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetLocale
 {
+    public const COOKIE = 'locale';
+
     public function handle(Request $request, Closure $next): Response
     {
-        App::setLocale(self::resolve($request));
+        $locale = self::resolve($request);
+        App::setLocale($locale);
 
-        return $next($request);
+        // The browser's time zone (set by a small script) becomes the user's
+        // default time zone for dates shown in their activity log.
+        $tz = $request->cookies->get('tz');
+        if (($user = $request->user()) && ! $user->timezone && is_string($tz) && in_array($tz, timezone_identifiers_list(), true)) {
+            $user->forceFill(['timezone' => $tz])->saveQuietly();
+        }
+
+        $response = $next($request);
+
+        // Remember the language for a year, so it survives logging out.
+        if ($request->cookies->get(self::COOKIE) !== $locale && method_exists($response, 'withCookie')) {
+            $response->headers->setCookie(cookie()->forever(self::COOKIE, $locale));
+        }
+
+        return $response;
     }
 
     public static function resolve(Request $request): string
@@ -35,6 +52,15 @@ class SetLocale
         $session = $request->hasSession() ? $request->session()->get('locale') : null;
         if (in_array($session, $available, true)) {
             return $session;
+        }
+
+        $cookie = $request->cookies->get(self::COOKIE);
+        if (in_array($cookie, $available, true)) {
+            if ($request->hasSession()) {
+                $request->session()->put('locale', $cookie);
+            }
+
+            return $cookie;
         }
 
         $preferred = $request->getPreferredLanguage($available);

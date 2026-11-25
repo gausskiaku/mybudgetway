@@ -255,7 +255,7 @@ it('applies the session lifetime and login attempt limit', function () {
     }
     $this->post('/login', ['email' => 'limit@example.test', 'password' => 'wrong-password-4'])
         ->assertSessionHasErrors('email');
-    expect(session('errors')->first('email'))->toStartWith(explode(':seconds', __('auth.throttle'))[0]);
+    expect(session('errors')->first('email'))->toStartWith(explode(':minutes', __('auth.throttle'))[0]);
 });
 
 it('requires two-step verification for admins once enabled', function () {

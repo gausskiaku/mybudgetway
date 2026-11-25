@@ -5,6 +5,7 @@ namespace App\Modules\Planning\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Models\User;
 use App\Modules\Planning\Import\ImportService;
+use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\ImportBatch;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
@@ -108,14 +109,28 @@ class ImportController extends Controller
     {
         $this->authorize('view', $workspace);
         $kind = $request->query('kind') === 'actual' ? 'actual' : 'plan';
-        $year = now()->year;
 
-        return response()->streamDownload(function () use ($kind, $year) {
+        // Built from this space: its own categories (in the viewer's language),
+        // its real members, and months from the space's start month on.
+        $categories = Category::query()->active()->topLevel()->expense()->orderBy('sort')->limit(3)->get()->pluck('name')->all() ?: [__('import.template.example_groceries')];
+        $members = array_values($this->members($workspace));
+        $first = $workspace->startMonth()->max(now()->toImmutable()->startOfMonth());
+        $rows = [];
+        foreach ([[0, 0, '850.00'], [0, 1, '210.50'], [1, 0, '900.00']] as $i => [$offset, $cat, $amount]) {
+            $rows[] = [
+                $first->addMonths($offset)->format('Y-m'),
+                $categories[$cat] ?? $categories[0],
+                $kind === 'actual' ? ($members[$i % max(1, count($members))] ?? '') : '',
+                $amount,
+            ];
+        }
+
+        return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, [__('import.template.month'), __('import.template.category'), __('import.template.member'), __('import.template.amount')]);
-            foreach ([[1, 'groceries', '850.00'], [1, 'transport', '210.50'], [2, 'groceries', '900.00']] as [$m, $cat, $amount]) {
-                fputcsv($out, [sprintf('%04d-%02d', $year, $m), __('import.template.example_'.$cat), $kind === 'actual' ? __('import.template.example_member') : '', $amount]);
+            foreach ($rows as $row) {
+                fputcsv($out, $row);
             }
             fclose($out);
         }, 'mybudgetway-import-'.$kind.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

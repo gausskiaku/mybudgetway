@@ -3,7 +3,7 @@
 return [
     'failed' => 'Ces identifiants ne correspondent à aucun compte.',
     'password' => 'Le mot de passe fourni est incorrect.',
-    'throttle' => 'Trop de tentatives. Réessayez dans :seconds secondes.',
+    'throttle' => 'Trop de tentatives. Réessayez dans environ :minutes min.',
 
     'suspended' => 'Ce compte est suspendu. Contactez le support si vous pensez qu’il s’agit d’une erreur.',
     'registration_blocked' => 'Nous n’avons pas pu créer le compte. Patientez quelques secondes puis réessayez.',

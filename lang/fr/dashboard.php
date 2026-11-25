@@ -44,6 +44,7 @@ return [
     'no_activity' => 'Rien d’enregistré pour l’instant.',
     'important_changes' => 'Changements du plan',
     'plan_changed' => ':name a modifié le plan de :month',
+    'plan_changed_line' => ':name a modifié le plan de :month pour :line',
     'see_transactions' => 'Voir toutes les transactions',
     'warnings' => 'Avertissements',
     'warning' => [

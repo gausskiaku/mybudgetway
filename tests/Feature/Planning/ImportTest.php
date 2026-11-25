@@ -168,7 +168,7 @@ it('never writes cell contents to the log', function () {
 
 it('offers CSV templates that the importer reads back', function () {
     $csv = $this->actingAs($this->owner)->get(route('workspace.import.template', [$this->ws, 'kind' => 'plan']))->assertOk()->streamedContent();
-    expect($csv)->toContain('Month')->toContain('Groceries');
+    expect($csv)->toContain('Month')->toContain('Food'); // this space's own category (finding 14)
 
     $path = tempnam(sys_get_temp_dir(), 'mbw').'.csv';
     file_put_contents($path, str_replace((string) now()->year, '2027', $csv));

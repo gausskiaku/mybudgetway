@@ -11,7 +11,15 @@
         @if (empty($diff))
             <p class="p-5 text-sm text-muted">{{ __('scenarios.nothing_to_apply') }}</p>
         @else
-            <div class="overflow-x-auto">
+            <ul class="divide-y divide-line text-sm sm:hidden">
+                @foreach ($diff as $d)
+                    <li class="px-4 py-2">
+                        <p class="capitalize text-muted">{{ Format::month($d['month'].'-01') }} · <span class="normal-case text-fg">{{ $d['line'] }}</span></p>
+                        <p class="amount"><span class="text-muted">{{ Format::money($d['old'], $cur) }}</span> → <strong>{{ Format::money($d['new'], $cur) }}</strong></p>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="hidden overflow-x-auto sm:block">
                 <table class="w-full text-sm">
                     <thead class="text-left text-xs text-muted">
                         <tr><th class="px-4 py-2">{{ __('scenarios.month') }}</th><th class="px-4 py-2">{{ __('scenarios.line') }}</th><th class="px-4 py-2 text-right">{{ __('scenarios.current_plan') }}</th><th class="px-4 py-2 text-right">{{ __('scenarios.new_plan') }}</th></tr>

@@ -47,6 +47,7 @@ class SettingsForm
                 ['key' => 'access.session_lifetime', 'input' => 'number', 'min' => 5, 'max' => 1440, 'rules' => ['required', 'integer', 'between:5,1440']],
                 ['key' => 'access.admin_2fa', 'input' => 'bool', 'rules' => ['boolean']],
                 ['key' => 'access.login_attempts', 'input' => 'number', 'min' => 3, 'max' => 50, 'rules' => ['required', 'integer', 'between:3,50']],
+                ['key' => 'access.registrations_per_hour', 'input' => 'number', 'min' => 1, 'max' => 500, 'rules' => ['required', 'integer', 'between:1,500']],
             ],
             'localization' => [
                 ['key' => 'locale.default', 'input' => 'select', 'options' => ['fr' => 'Français', 'en' => 'English'], 'rules' => ['required', 'in:fr,en']],

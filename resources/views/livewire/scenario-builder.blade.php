@@ -29,8 +29,8 @@
 
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Results --}}
-        <x-card class="lg:col-span-2" :title="__('scenarios.result_title')">
-            <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <x-card class="min-w-0 lg:col-span-2" :title="__('scenarios.result_title')">
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 [&>*]:min-w-0 [&>*]:break-words">
                 <div><p class="text-xs text-muted">{{ __('scenarios.end_balance_now') }}</p><x-amount :value="$cmp['base_end']" :currency="$cur" size="sm" :show-label="false" /></div>
                 <div><p class="text-xs text-muted">{{ __('scenarios.end_balance_scenario') }}</p><x-amount :value="$cmp['scenario_end']" :currency="$cur" size="sm" :show-label="false" /></div>
                 <div><p class="text-xs text-muted">{{ __('scenarios.difference') }}</p><x-amount :value="$cmp['delta_end']" :currency="$cur" size="sm" :label="$deltaEnd->isNegative() ? __('scenarios.worse') : ($deltaEnd->isPositive() ? __('scenarios.better') : __('scenarios.same'))" /></div>
@@ -64,7 +64,21 @@
                 <canvas data-chart='@json($chart)' role="img" aria-label="{{ __('scenarios.chart_aria') }}"></canvas>
             </div>
 
-            <div class="mt-4 overflow-x-auto">
+            {{-- Phones: one card per month (no wide table). --}}
+            <ul class="mt-4 space-y-2 sm:hidden" data-testid="scenario-month-cards">
+                @foreach ($cmp['rows'] as $r)
+                    <li class="rounded-[12px] border border-line bg-surface px-3 py-2 text-sm">
+                        <p class="font-medium capitalize">{{ Format::month($r['month'].'-01') }}</p>
+                        <dl class="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
+                            <dt class="text-muted">{{ __('scenarios.result_now') }}</dt><dd class="amount text-right text-muted">{{ Format::number($r['base_result']) }}</dd>
+                            <dt class="text-muted">{{ __('scenarios.result_scenario') }}</dt><dd class="amount text-right">{{ Format::number($r['scenario_result']) }}</dd>
+                            <dt class="text-muted">{{ __('scenarios.closing_now') }}</dt><dd class="amount text-right text-muted">{{ Format::number($r['base_closing']) }}</dd>
+                            <dt class="text-muted">{{ __('scenarios.closing_scenario') }}</dt><dd class="amount text-right font-semibold {{ str_starts_with($r['scenario_closing'], '-') ? 'text-danger' : '' }}">{{ Format::number($r['scenario_closing']) }}</dd>
+                        </dl>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="mt-4 hidden overflow-x-auto sm:block">
                 <table class="w-full min-w-[520px] text-sm">
                     <thead class="text-left text-xs text-muted">
                         <tr><th class="py-1.5">{{ __('scenarios.month') }}</th><th class="py-1.5 text-right">{{ __('scenarios.result_now') }}</th><th class="py-1.5 text-right">{{ __('scenarios.result_scenario') }}</th><th class="py-1.5 text-right">{{ __('scenarios.closing_now') }}</th><th class="py-1.5 text-right">{{ __('scenarios.closing_scenario') }}</th></tr>
@@ -81,8 +95,8 @@
                         @endforeach
                     </tbody>
                 </table>
-                <p class="mt-2 text-xs text-muted">{{ __('scenarios.simulated_note') }}</p>
             </div>
+            <p class="mt-2 text-xs text-muted">{{ __('scenarios.simulated_note') }}</p>
         </x-card>
 
         {{-- Changes --}}
