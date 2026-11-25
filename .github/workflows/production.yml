@@ -54,8 +54,11 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # L'interface importe Livewire depuis vendor/ : les dépendances PHP d'abord.
       - name: Interface (npm run build)
-        run: npm ci && npm run build
+        run: |
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
+          npm ci && npm run build
 
       - name: Version complète (dossier build)
         run: |
