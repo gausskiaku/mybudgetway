@@ -3,7 +3,7 @@
 All work is in `C:\wamp64\www\budget`, committed to a **local** git repository (no remote, nothing
 pushed). All data used in seeders and tests is invented.
 
-## Results (after round 2 — see round 3 above for the current numbers)
+## Results (after round 2 — see round 5 below for the current numbers)
 
 - `php vendor/bin/pest` (MySQL `mybudgetway_test`): **281 passed, 0 failed, 2355 assertions**.
 - `php vendor/bin/pint`: clean.
@@ -11,6 +11,35 @@ pushed). All data used in seeders and tests is invented.
 - `php artisan route:list --except-vendor`: 129 application routes (163 with Fortify/Livewire).
 - Checked in a browser at 390 × 844: app pages and every admin page, no horizontal widening,
   bottom bars stay fixed while scrolling.
+
+## Round 5 — third user test (16/20): every finding fixed
+
+After round 5: `php vendor/bin/pest` **423 passed, 0 failed (3,846 assertions)**, Pint clean,
+`npm run build` OK. Checked in a browser at 375 × 812 (Planning, "+ Ajouter un poste" with the
+icon and colour pickers, annual bills, catalogue and its confirmation, quick add "Mettre de côté",
+Transactions, goal tabs, recurring cards, income "More" menu and archive sheet, Help & contact).
+That check found two more bugs, fixed and tested (last two rows). Release zip rebuilt with
+`scripts\build-release.ps1`.
+
+| # | Finding | Fix | Test |
+|---|---|---|---|
+| 1 | Catalogue pre-ticked lines, including ones already in the plan | Nothing pre-ticked once the plan has lines (only on a brand-new empty plan); "Probably already in your plan: Logement" from system keys + FR/EN synonyms (accents ignored), unticked; typing an amount ticks the line; ticked lines without amount → "N lines would be created at 0", default = not created | `Round5PlanningTest` "#1 …" (3 tests) |
+| 2 | Emergency fund pre-ticked created a 0 € goal "reached 100 %" | Never pre-ticked, hidden when one exists; a goal always has a positive target (emergency = 3 × essential spending, else 12 × the monthly amount, else refused); a target of 0 shows "no target yet", 0 %, never reached (reports too); migration gives existing 0-target goals a target | `Round5PlanningTest` "#2 …" (3 tests) |
+| 3 | Yearly amount typed in the catalogue was lost | Yearly lines ask their due month (default: 12 months from now), create a yearly recurring item on that month and a provision; Recurring "Every year" offers "Spread with a monthly provision" (on by default); misleading help text replaced | `Round5PlanningTest` "#3 …" (3 tests) |
+| 4 | Quick add: first Save failed "amount is required" | Root cause: the amount used a debounced live update, so a Save tapped within 250 ms reached the server first. The form now hands the typed amount (and merchant) to `save()`; the field is a plain deferred model | `Round5IncomeQuickAddTest` "#4 …" (2 tests) + browser |
+| 5 | Provisions inconsistent and not counted | One model in the engine (`Provisions::schedule`, documented in `docs/financial-engine.md`): share = (target − planned reserve) ÷ months left (half-up), reserve carried, the bill paid from the reserve in its due month (release = min(reserve, planned bill)); lowers Left to assign and the planned/projected balances; own part in the variance breakdown (still exact). Planning: "Factures annuelles" (due month, this month's share, planned and actual reserve) + "Ajouter une facture annuelle" | `ProvisionsTest` (6 engine tests incl. 1 200 due October from April and from August), `Round5PlanningTest` "#5 …" (3 tests) |
+| 6 | Reactivating an archived income asked nothing | "Réactiver" asks the resume month and amount (prefilled) and plans it again from that month; Archive and Delete moved apart into "Plus", each with a confirmation listing the consequences; the "active" box that reactivated silently is gone | `Round5IncomeQuickAddTest` "#6 …" (2 tests) |
+| 7 | Contact: no visible success, no in-app help, admin inbox unclear | (a) back to #contact with the success above an empty form (errors too), scrolled into view; (b) "Aide et contact" in the menu and sidebar: short FAQ + form prefilled with name and email (same storage and limits); (c) admin inbox gives the reason (no address / mail not set up / server refused) with a link to the right settings and "Retry sending" | `Round5ContactTest` (3 tests) |
+| 8 | Recurring list cramped on mobile | Cards: full name (wraps), amount, frequency, next date, auto badge; tabs Active / Ended (ended out of the way) | `Round5PlanningTest` "#8 …" |
+| 9 | Goal page too long; "statut"; "100.00"; 20 icons before the amount | Goal page in tabs (Overview, Items, Funding, Movements, Settings; remembered; opens where an error is); "Statut"; amounts in the person's format; "+ Ajouter un poste": name, type, amount, repeat first, then "Personnaliser" (main category, icon, colour) collapsed | `Round5MinorTest` "#9 …" (2 tests) |
+| 10 | Minor items | Income errors once (one error bag per form); put aside hides merchant and payment method; money put aside listed in Transactions with an "Épargne" badge and filter, never counted as spending; amounts in sheets in the person's format, chart axes in the page language; "chaque euro ou dollar" → the space's currency name; "Rechercher…"; no "Loisirs / Loisirs" | `Round5MinorTest` "#10 …" (4 tests), `Round5IncomeQuickAddTest` "#10 …" |
+| 11 | "Applied … by —"; ECB text; long Planning; two month-end figures | Applied badge names who applied it ("vous" for oneself); rate text depends on its source (ECB prefilled vs manual 1,000000); lines with no budget and no spending behind "Afficher tout (N)"; one month-end headline + one line of explanation, the planned one secondary with an ⓘ explanation (Planning and dashboard) | `Round5MinorTest` "#11 …" (4 tests) |
+| 12 | Automatic payment needs the scheduler | README (table of scheduled jobs) and HostPapa guide (step 9) say so; Admin → System shows a warning listing what stops when the scheduler has not run for 10 minutes | `Round5MinorTest` "#12 …" |
+| Browser | A bill added today in an older space showed its whole reserve as already set aside | Provisioning starts in the month the bill is set up (`categories.provision_from`), never retroactively | `ProvisionsTest` "starts provisioning…", `Round5PlanningTest` "#5 a bill added today…" |
+| Browser | Quick add Save did nothing after the #4 change (`$refs` not visible from the form) | The form reads `#qa_amount` itself; verified at 375 px: put aside → goal → amount → Save works the first time | `Round5IncomeQuickAddTest` "#4 …" + browser |
+
+Not changed on purpose: the planner's next steps listed below (debts, net worth, variable income,
+couple rules, surplus order) are still outside this round.
 
 ## Round 4 — second user test (17/20), owner feedback, planner review, contact, rates, hosting
 
