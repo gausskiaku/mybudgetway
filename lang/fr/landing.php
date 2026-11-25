@@ -8,6 +8,7 @@ return [
         'features' => 'Fonctionnalités',
         'privacy' => 'Confidentialité',
         'faq' => 'FAQ',
+        'contact' => 'Contact',
         'login' => 'Se connecter',
         'cta' => 'Commencer',
         'menu' => 'Ouvrir le menu',

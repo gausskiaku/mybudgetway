@@ -2,12 +2,14 @@
 
 use App\Modules\Admin\Http\Controllers\AdminController;
 use App\Modules\Admin\Http\Controllers\AnnouncementController;
+use App\Modules\Admin\Http\Controllers\MessageController;
 use App\Modules\Admin\Http\Controllers\SettingsController as AdminSettingsController;
 use App\Modules\Admin\Http\Controllers\SystemController;
 use App\Modules\Identity\Http\Controllers\AccountController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
 use App\Modules\Planning\Http\Controllers\AllowanceRequestController;
+use App\Modules\Platform\Http\Controllers\ContactController;
 use App\Modules\Platform\Http\Controllers\PlatformController;
 use App\Modules\Workspaces\Http\Controllers\InvitationController;
 use App\Modules\Workspaces\Http\Controllers\WorkspaceController;
@@ -53,6 +55,9 @@ Route::get('/manifest.webmanifest', function () {
         'icons' => $icons,
     ], 200, ['Content-Type' => 'application/manifest+json']);
 })->name('manifest');
+
+// Public contact form of the home page.
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 
 // Brand images uploaded by the admin, maintenance bypass link.
 Route::get('/brand/{name}', [PlatformController::class, 'asset'])->where('name', '[a-z0-9-]+')->name('brand.asset');
@@ -132,6 +137,9 @@ Route::prefix('admin')
         Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
         Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
+        Route::get('/messages', [MessageController::class, 'index'])->name('messages');
+        Route::post('/messages/{message}/handle', [MessageController::class, 'handle'])->name('messages.handle');
+        Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
         Route::get('/system', [SystemController::class, 'show'])->name('system');
         Route::post('/system/caches', [SystemController::class, 'clearCaches'])->name('system.caches');
         Route::post('/system/backup', [SystemController::class, 'backup'])->middleware('throttle:admin-backup')->name('system.backup');

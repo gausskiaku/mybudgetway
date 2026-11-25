@@ -19,6 +19,7 @@ return [
         'brand_tagline_en' => ['label' => 'Slogan (anglais)', 'help' => 'Vide = slogan intégré.'],
         'brand_accent' => ['label' => 'Couleur d’accent', 'help' => 'Couleur hexadécimale, p. ex. #39B982. Utilisée pour les boutons et les mises en évidence.'],
         'brand_support_email' => ['label' => 'Courriel de soutien', 'help' => 'Affiché dans le pied de page et sur les pages légales.'],
+        'brand_contact_email' => ['label' => 'Adresse du formulaire de contact', 'help' => 'Les messages du formulaire de contact de l’accueil arrivent ici. Vide = le courriel de soutien.'],
         'mail_mailer' => ['label' => 'Méthode d’envoi'],
         'mail_host' => ['label' => 'Serveur SMTP'],
         'mail_port' => ['label' => 'Port'],

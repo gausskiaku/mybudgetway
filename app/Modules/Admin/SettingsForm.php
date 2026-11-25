@@ -22,6 +22,7 @@ class SettingsForm
                 ['key' => 'brand.tagline_en', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:120']],
                 ['key' => 'brand.accent', 'input' => 'color', 'rules' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/']],
                 ['key' => 'brand.support_email', 'input' => 'email', 'rules' => ['nullable', 'email', 'max:255']],
+                ['key' => 'brand.contact_email', 'input' => 'email', 'rules' => ['nullable', 'email', 'max:255']],
             ],
             'mail' => [
                 ['key' => 'mail.mailer', 'input' => 'select', 'options' => ['' => 'env', 'smtp' => 'smtp', 'log' => 'log'], 'rules' => ['nullable', 'in:smtp,log']],

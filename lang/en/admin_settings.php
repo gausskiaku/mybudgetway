@@ -19,6 +19,7 @@ return [
         'brand_tagline_en' => ['label' => 'Tagline (English)', 'help' => 'Empty = built-in tagline.'],
         'brand_accent' => ['label' => 'Accent colour', 'help' => 'Hex colour, e.g. #39B982. Used for buttons and highlights.'],
         'brand_support_email' => ['label' => 'Support email', 'help' => 'Shown in the footer and on the legal pages.'],
+        'brand_contact_email' => ['label' => 'Contact form address', 'help' => 'Messages from the contact form of the home page go here. Empty = the support email.'],
         'mail_mailer' => ['label' => 'Sending method'],
         'mail_host' => ['label' => 'SMTP server'],
         'mail_port' => ['label' => 'Port'],

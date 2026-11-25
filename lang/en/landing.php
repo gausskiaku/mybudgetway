@@ -8,6 +8,7 @@ return [
         'features' => 'Features',
         'privacy' => 'Privacy',
         'faq' => 'FAQ',
+        'contact' => 'Contact',
         'login' => 'Log in',
         'cta' => 'Start free',
         'menu' => 'Open the menu',

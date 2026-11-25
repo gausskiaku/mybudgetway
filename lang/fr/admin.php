@@ -15,6 +15,7 @@ return [
         'system' => 'Système',
         'announcements' => 'Annonces',
         'audit' => 'Journal admin',
+        'messages' => 'Messages',
     ],
     'search_users' => 'Nom ou courriel',
     'no_users' => 'Aucun utilisateur trouvé.',

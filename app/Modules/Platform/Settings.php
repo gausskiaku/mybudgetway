@@ -30,6 +30,7 @@ class Settings
         'brand.icon' => ['string', '', false],
         'brand.accent' => ['string', '#39B982', false],
         'brand.support_email' => ['string', '', false],
+        'brand.contact_email' => ['string', '', false],
         // Email (SMTP)
         'mail.mailer' => ['string', '', false],
         'mail.host' => ['string', '', false],

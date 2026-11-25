@@ -40,6 +40,7 @@
             <a href="{{ route('home') }}#features" class="hover:text-fg">{{ __('landing.nav.features') }}</a>
             <a href="{{ route('home') }}#privacy" class="hover:text-fg">{{ __('landing.nav.privacy') }}</a>
             <a href="{{ route('home') }}#faq" class="hover:text-fg">{{ __('landing.nav.faq') }}</a>
+            <a href="{{ route('home') }}#contact" class="hover:text-fg">{{ __('landing.nav.contact') }}</a>
         </nav>
         <div class="flex items-center gap-2">
             <x-locale-switch class="hidden sm:flex" />
@@ -56,7 +57,7 @@
     </div>
     <div id="public-menu" x-show="open" x-cloak class="border-t border-line px-4 pb-4 md:hidden">
         <nav class="flex flex-col py-2 text-sm" aria-label="{{ __('nav.main') }}">
-            @foreach (['how', 'features', 'privacy', 'faq'] as $anchor)
+            @foreach (['how', 'features', 'privacy', 'faq', 'contact'] as $anchor)
                 <a href="{{ route('home') }}#{{ $anchor }}" x-on:click="open = false" class="rounded-[10px] px-2 py-2.5 hover:bg-elevated">{{ __('landing.nav.'.$anchor) }}</a>
             @endforeach
             <a href="{{ route('login') }}" class="rounded-[10px] px-2 py-2.5 hover:bg-elevated">{{ __('landing.nav.login') }}</a>
@@ -81,6 +82,7 @@
         <nav class="flex flex-wrap items-center gap-4" aria-label="{{ __('landing.footer.privacy') }}">
             <a href="{{ route('privacy') }}" class="hover:text-fg">{{ __('landing.footer.privacy') }}</a>
             <a href="{{ route('terms') }}" class="hover:text-fg">{{ __('landing.footer.terms') }}</a>
+            <a href="{{ route('home') }}#contact" class="hover:text-fg" data-testid="footer-contact">{{ __('landing.nav.contact') }}</a>
             @if (settings('brand.support_email'))
                 <a href="mailto:{{ settings('brand.support_email') }}" class="hover:text-fg">{{ __('landing.footer.contact') }}</a>
             @endif

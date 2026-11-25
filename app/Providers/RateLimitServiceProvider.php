@@ -32,7 +32,7 @@ class RateLimitServiceProvider extends ServiceProvider
         'transactions-store' => [120, 1],
         'merchant-suggest' => [120, 1],
         'import' => [10, 1],
-        'contact' => [5, 60],
+        'contact' => [10, 60],
     ];
 
     public function boot(): void

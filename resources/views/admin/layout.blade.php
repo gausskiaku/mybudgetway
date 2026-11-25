@@ -6,6 +6,7 @@
         ['admin.settings', 'settings', __('admin.nav.settings'), 'admin.settings*'],
         ['admin.system', 'tool', __('admin.nav.system'), 'admin.system*'],
         ['admin.announcements', 'info', __('admin.nav.announcements'), 'admin.announcements*'],
+        ['admin.messages', 'globe', __('admin.nav.messages'), 'admin.messages*'],
         ['admin.workspaces', 'wallet', __('admin.nav.workspaces'), 'admin.workspaces'],
         ['admin.security', 'shield', __('admin.nav.security'), 'admin.security'],
         ['admin.audit', 'list', __('admin.nav.audit'), 'admin.audit'],

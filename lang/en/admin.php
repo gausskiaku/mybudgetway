@@ -15,6 +15,7 @@ return [
         'system' => 'System',
         'announcements' => 'Announcements',
         'audit' => 'Admin log',
+        'messages' => 'Messages',
     ],
     'search_users' => 'Name or email',
     'no_users' => 'No users found.',
