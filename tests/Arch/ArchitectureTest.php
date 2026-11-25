@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Insights\Statistics\FeatureUsageCounts;
+use App\Modules\Platform\Contracts\UsageCounts;
 use Illuminate\Support\Facades\File;
 
 /*
@@ -53,5 +55,26 @@ arch('the financial engine is framework-free')
 it('the engine never casts money to float', function () {
     foreach (File::allFiles(app_path('Modules/Engine')) as $file) {
         expect(preg_match('/\(float\)|floatval\(|round\(/', $file->getContents()))->toBe(0, $file->getFilename());
+    }
+});
+
+it('admin statistics only receive counts: no money or text column, no row read, no sum or average', function () {
+    // Feature usage is counted on the financial side and handed to the admin as integers.
+    $counts = File::get(app_path('Modules/Insights/Statistics/FeatureUsageCounts.php'));
+    $code = preg_replace('#/\*.*?\*/#s', '', $counts);   // the docblock may explain the rule
+    foreach (['amount', 'balance', 'target', 'description', 'note', 'merchant', "'name'", '->sum(', '->avg(', '->min(', '->max(',
+        '->pluck(', '->value(', '->first(', '->get(', '->select(\'', 'SUM(', 'AVG(', 'MIN(', 'MAX('] as $forbidden) {
+        expect(stripos($code, $forbidden))->toBeFalse("FeatureUsageCounts uses {$forbidden}");
+    }
+    // Every query it runs ends in count(): one count() per DB::table().
+    expect(substr_count($code, '->count()'))->toBe(substr_count($code, 'DB::table('));
+    expect(app(UsageCounts::class))->toBeInstanceOf(FeatureUsageCounts::class);
+
+    // The admin statistics never name a money or text column.
+    foreach ([app_path('Modules/Admin/Statistics.php'), app_path('Modules/Admin/Http/Controllers/StatisticsController.php'), resource_path('views/admin/statistics.blade.php')] as $file) {
+        $src = preg_replace('#/\*.*?\*/#s', '', File::get($file));
+        foreach (['amount', 'balance', 'merchant', "'description'", "'note'", 'target_'] as $forbidden) {
+            expect(stripos($src, $forbidden))->toBeFalse(basename($file)." mentions {$forbidden}");
+        }
     }
 });

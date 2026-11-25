@@ -7,6 +7,7 @@ return [
     'short_title' => 'Admin',
     'app' => 'App',
     'nav' => [
+        'statistics' => 'Statistiques',
         'dashboard' => 'Vue d’ensemble',
         'users' => 'Utilisateurs',
         'workspaces' => 'Espaces',

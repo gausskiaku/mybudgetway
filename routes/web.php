@@ -4,6 +4,7 @@ use App\Modules\Admin\Http\Controllers\AdminController;
 use App\Modules\Admin\Http\Controllers\AnnouncementController;
 use App\Modules\Admin\Http\Controllers\MessageController;
 use App\Modules\Admin\Http\Controllers\SettingsController as AdminSettingsController;
+use App\Modules\Admin\Http\Controllers\StatisticsController;
 use App\Modules\Admin\Http\Controllers\SystemController;
 use App\Modules\Identity\Http\Controllers\AccountController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
@@ -132,6 +133,8 @@ Route::prefix('admin')
         Route::post('/users/{user}/demote', [AdminController::class, 'demote'])->name('users.demote');
         Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
         Route::get('/workspaces', [AdminController::class, 'workspaces'])->name('workspaces');
+        Route::get('/statistics', [StatisticsController::class, 'show'])->name('statistics');
+        Route::get('/statistics/export', [StatisticsController::class, 'csv'])->middleware('throttle:report-export')->name('statistics.csv');
         Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 
         Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');

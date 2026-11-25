@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Modules\Identity\Models\User;
+use App\Modules\Insights\Statistics\FeatureUsageCounts;
 use App\Modules\Ledger\Livewire\QuickAdd;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Services\AllowanceService;
 use App\Modules\Planning\Services\DefaultCategories;
+use App\Modules\Platform\Contracts\UsageCounts;
 use App\Modules\Scenarios\Livewire\ScenarioBuilder;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
@@ -33,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(CurrentWorkspace::class);
+        // Admin statistics receive feature usage as plain counts only.
+        $this->app->bind(UsageCounts::class, FeatureUsageCounts::class);
     }
 
     public function boot(): void

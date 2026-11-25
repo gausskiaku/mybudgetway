@@ -11,6 +11,7 @@ use App\Modules\Shared\Http\Middleware\ResetCurrentWorkspace;
 use App\Modules\Shared\Http\Middleware\SecurityHeaders;
 use App\Modules\Shared\Http\Middleware\SetLocale;
 use App\Modules\Shared\Http\Middleware\ThrottleSensitiveEndpoints;
+use App\Modules\Shared\Http\Middleware\TrackActivity;
 use App\Modules\Shared\Tenancy\WorkspaceMismatchException;
 use App\Modules\Workspaces\Http\Middleware\EnsureWorkspaceMember;
 use Illuminate\Foundation\Application;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             PreventDuplicateSubmissions::class,
             RegistrationGate::class,
             MaintenanceMode::class,
+            TrackActivity::class,
             SecurityHeaders::class,
         ]);
 

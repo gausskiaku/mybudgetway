@@ -3,6 +3,7 @@
     $adminNav = [
         ['admin.dashboard', 'home', __('admin.nav.dashboard'), 'admin.dashboard'],
         ['admin.users', 'users', __('admin.nav.users'), 'admin.users*'],
+        ['admin.statistics', 'chart', __('admin.nav.statistics'), 'admin.statistics*'],
         ['admin.settings', 'settings', __('admin.nav.settings'), 'admin.settings*'],
         ['admin.system', 'tool', __('admin.nav.system'), 'admin.system*'],
         ['admin.announcements', 'info', __('admin.nav.announcements'), 'admin.announcements*'],

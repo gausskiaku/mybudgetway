@@ -41,6 +41,57 @@ Tests faits dans le navigateur à taille téléphone (375×812), avec des compte
 
 Inscription et vérification d'e-mail, retour sur l'invitation après inscription, calculs exacts (report du déficit vers le mois suivant, maximum entre prévu et réel, revenu reçu partiel, paie toutes les deux semaines), alertes à 80 % et 100 %, objectif avec date estimée, simulation +5 %, import CSV « à la française » (point-virgule, « Fév », virgule décimale), exports CSV (avec BOM), XLSX et PDF. Isolation entre espaces : 404 sur tous les accès croisés (y compris objectifs, scénarios et imports d'autres espaces, et /admin). Rôles : le membre reçoit un 403 sur les réglages et, quand l'édition est désactivée, sur plan, objectifs, scénarios, catégories, récurrents, ajustements, clôture et import. Une invitation renvoyée annule l'ancien lien. Une invitation ne peut pas être acceptée par un autre compte.
 
+## Tour 4 (25/11/2026) : note 18/20, avec revue « point de vue humain »
+
+La base locale avait été vidée par la suite de tests automatiques (c'est corrigé depuis). J'ai donc recréé les comptes : Sofia (sofia@test.test, budget perso EUR), Inès (ines@test.test, propriétaire du « Foyer Okafor-Diallo », EUR) et Noah (noah@test.test, invité, budget perso CAD). Mot de passe : TestPersona2026. Tests sur téléphone (390×844). J'ai redémarré le serveur local (`php artisan serve`), qui s'était arrêté.
+
+### Constats du tour 3
+
+| N° | Résultat |
+|---|---|
+| 1. Catalogue qui coche d'avance | ✓ « Votre plan contient déjà des postes : rien n'est coché d'avance. » Les doublons probables sont signalés (« Probablement déjà dans votre plan : Logement »). Saisir un montant coche la ligne tout seul. |
+| 2. Fonds d'urgence vide | ✓ Une ligne cochée sans montant ouvre « Lignes sans montant — Ne pas les créer (recommandé) / Les créer à 0 quand même ». Aucun objectif vide n'est créé. |
+| 3. Montant annuel perdu | ✓ « Taxes foncières 1 200 € par an », avec « Mois de paiement : Octobre », crée la facture annuelle, une provision de 100 €/mois et 1 200 € en octobre 2027. |
+| 4. Premier Enregistrer de l'ajout rapide | ✓ Mettre de côté 50 € tapé puis enregistré tout de suite : « 50,00 € mis de côté dans « Épargne » » au premier essai. |
+| 5. Provisions incohérentes | ✓ en grande partie : « Ce mois-ci 100 € · Réserve prévue 600 € » en avril, 1 100 € en septembre, et le « Reste à attribuer » déduit la provision (665 € = 2 400 − 1 485 − 150 − 100). ⚠ Voir le nouveau constat 1. |
+| 6. Revenu réactivé à 0 | ✓ « Restaurer » demande le mois et le montant : la prime revient à 350 € à partir de mai 2027 et jusqu'en 2028. Archiver et supprimer sont rangés dans un menu « Plus ». |
+| 7. Contact | ✓ « Aide et contact » est dans le menu, avec une FAQ, un nom et un courriel pré-remplis. Après l'envoi, la page revient sur le formulaire avec « Merci, votre message a été envoyé ». |
+| 8. Récurrents illisibles | ✓ Cartes lisibles (nom entier, « Prochaine date »), onglets « Actifs (12) » et « Terminés ». |
+| 9. Page objectif trop longue | ✓ Onglets Aperçu, Postes, Financement, Mouvements… Le formulaire « + Ajouter un poste » est plus calme. |
+| 10. Petits défauts | ✓ Mode « Mettre de côté » sans marchand ni moyen de paiement, « chaque euro reçoit un rôle », planification avec « Afficher tout (10 sans budget) ». |
+
+Le couple a aussi été revérifié : invitation avec e-mail pré-rempli sans l'adresse dans l'URL, proposition de montant personnel, taux BCE pré-rempli (1 EUR = 1,559100 CA$, « Taux de référence BCE du 25 nov. 2026 »), 200 € convertis en 311,82 $ CA dans le budget de Noah.
+
+### Nouveaux constats (tous mineurs ou moyens)
+
+1. **Moyen : la « Réserve réelle » d'octobre 2027 affiche 2 400 €** pour une facture de 1 200 €, alors que la réserve prévue est de 1 200 €. Pour les mois futurs, parler de « réelle » est aussi trompeur : rien n'a encore été mis de côté.
+2. **Mineur : le montant personnel s'arrête à la fin de l'année.** L'option par défaut « Ce mois et les suivants de l'année » prévoit novembre et décembre seulement, puis la courbe de Noah devient plate dès janvier. On s'attendrait à un versement qui continue chaque mois.
+3. **Mineur : le catalogue rapproche « Taxes foncières » de « Logement »** et affiche « Probablement déjà dans votre plan », ce qui est un faux doublon.
+4. **Mineur : dans l'onboarding, le libellé « Montant prévu (CAD) » de l'épargne ne suit pas la devise choisie** (EUR).
+5. **Mineur :**
+   - Quand un membre propose son propre montant, le texte dit « Noah Diallo propose d'afficher votre montant personnel ».
+   - « Prime 0,00 € » apparaît dans les revenus de novembre alors qu'elle commence en décembre.
+   - Une fine barre de défilement grise est visible sous les onglets de l'objectif.
+6. **À savoir (pas un défaut de l'app) :** lancer la suite de tests avait vidé la base locale (c'est corrigé). Les paiements automatiques et les taux BCE ont besoin que `php artisan schedule:work` tourne, ou d'une tâche cron en production.
+
+### Revue « point de vue humain »
+
+L'application fait maintenant professionnelle sur téléphone. La planification est calme (seuls les postes avec un budget sont affichés), les factures annuelles ont leur propre section, compréhensible par un débutant, et les récurrents et les objectifs sont lisibles. Les questions « êtes-vous sûr ? » arrivent au bon moment, sans en abuser (lignes sans montant, clôture anticipée). Aucun double enregistrement n'a pu être provoqué. Il reste surtout des finitions de texte et le cas du montant personnel limité à l'année.
+
+### Note du tour 4 : 18/20
+
+| Critère | Tour 3 | Tour 4 |
+|---|---|---|
+| Justesse des calculs | 17 | 18 (réserve réelle future à revoir) |
+| Fiabilité de la projection | 16 | 18 |
+| Sécurité et isolation | 18 | 18 |
+| Foyer et famille | 18 | 17 (montant personnel limité à l'année) |
+| Ergonomie mobile / aspect pro | 14 | 18 |
+| Langues FR/EN | 17 | 18 |
+| Administration | 18 | 18 |
+
+Pour 19-20/20, il faudrait corriger les constats 1 et 2, puis les finitions 3 à 5.
+
 ## Tour 3 (25/11/2026) : note 16/20, avec revue « point de vue humain »
 
 Tests faits sur téléphone (390×844), avec Sofia (budget perso EUR), Noah (perso CAD et famille), Inès (famille) et l'admin. Le sélecteur d'icône et de couleur était encore en cours de travail (fichiers non enregistrés dans git) : je ne l'ai pas noté.
