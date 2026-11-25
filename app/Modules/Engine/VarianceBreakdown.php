@@ -95,4 +95,33 @@ final class VarianceBreakdown
             'check' => M::str($gap->minus($total)),
         ];
     }
+    /**
+     * The lines to display: the non-zero parts, the $limit largest category
+     * differences, and one "other differences" line with everything else, so
+     * the displayed list always adds up exactly to the gap.
+     *
+     * @param  array{gap: string, income_difference: string, income_delayed: string, savings: string, categories: list<array{key: string, label: string, amount: string}>}  $variance
+     * @return list<array{type: string, label: ?string, amount: string}>
+     */
+    public static function displayItems(array $variance, string $currency, int $limit = 4): array
+    {
+        $items = [];
+        $shown = M::zero($currency);
+        foreach (['income_difference', 'income_delayed', 'savings'] as $part) {
+            if (! M::of($variance[$part], $currency)->isZero()) {
+                $items[] = ['type' => $part, 'label' => null, 'amount' => $variance[$part]];
+                $shown = $shown->plus(M::of($variance[$part], $currency));
+            }
+        }
+        foreach (array_slice($variance['categories'], 0, $limit) as $c) {
+            $items[] = ['type' => str_starts_with($c['amount'], '-') ? 'overspent' : 'underspent', 'label' => $c['label'], 'amount' => $c['amount']];
+            $shown = $shown->plus(M::of($c['amount'], $currency));
+        }
+        $rest = M::of($variance['gap'], $currency)->minus($shown);
+        if (! $rest->isZero()) {
+            $items[] = ['type' => 'other', 'label' => null, 'amount' => M::str($rest)];
+        }
+
+        return $items;
+    }
 }

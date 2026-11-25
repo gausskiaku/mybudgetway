@@ -39,12 +39,20 @@ class Dec
     public static function parseUserAmount(?string $input, string $field = 'amount', bool $allowNegative = false, bool $allowZero = false): string
     {
         $raw = trim((string) $input);
-        $clean = str_replace(["\u{00A0}", "\u{202F}", ' ', '$', '€', '£'], '', $raw);
+        // One parser for every money field: spaces / non-breaking spaces as
+        // thousands separators, comma or dot as decimal mark, leading minus
+        // (also the typographic "−"), currency symbols ignored.
+        $clean = str_replace(["\u{00A0}", "\u{202F}", "\u{2009}", ' ', "'", '$', '€', '£'], '', $raw);
+        $clean = str_replace(["\u{2212}", "\u{2013}"], '-', $clean);
+        $clean = preg_replace('/^(-?)(CA|US|CHF|MAD|F?CFA)/i', '$1', $clean);
 
-        // Decimal comma → dot, unless the comma is a thousands separator ("1,234.56").
-        if (str_contains($clean, ',') && ! str_contains($clean, '.')) {
-            $clean = str_replace(',', '.', $clean);
+        $lastComma = strrpos($clean, ',');
+        $lastDot = strrpos($clean, '.');
+        if ($lastComma !== false && ($lastDot === false || $lastComma > $lastDot)) {
+            // "1 234,56" or "1.234,56": the comma is the decimal mark.
+            $clean = str_replace(['.', ','], ['', '.'], $clean);
         } else {
+            // "1,234.56": the comma groups thousands.
             $clean = str_replace(',', '', $clean);
         }
 

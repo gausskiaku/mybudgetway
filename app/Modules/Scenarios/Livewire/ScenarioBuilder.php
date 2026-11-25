@@ -207,7 +207,7 @@ class ScenarioBuilder extends Component
         ];
 
         $names = [
-            'category' => Category::query()->pluck('name', 'id'),
+            'category' => Category::query()->get()->pluck('name', 'id'),
             'income_source' => IncomeSource::query()->pluck('name', 'id'),
             'goal' => Goal::query()->pluck('name', 'id'),
         ];

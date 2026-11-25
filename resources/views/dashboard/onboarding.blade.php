@@ -8,6 +8,12 @@
 
     <form method="POST" action="{{ route('workspace.onboarding.store', $workspace) }}" class="mx-auto max-w-2xl space-y-6">
         @csrf
+        @if (auth()->user()->can('update', $workspace) && ! $workspace->hasFinancialData())
+            <x-card>
+                <h2 class="text-lg font-semibold">{{ __('dashboard.onboarding.currency_q') }}</h2>
+                <x-select name="currency" :label="__('workspaces.fields.currency')" :options="\App\Modules\Workspaces\Models\Workspace::currencyOptions()" :value="old('currency', $workspace->currency)" :hint="__('workspaces.currency_hint')" class="mt-3 max-w-sm" />
+            </x-card>
+        @endif
         <x-card>
             <p class="text-xs font-semibold uppercase tracking-wide text-mint">{{ __('dashboard.onboarding.step', ['n' => 1]) }}</p>
             <h2 class="mt-1 text-lg font-semibold">{{ __('dashboard.onboarding.q1') }}</h2>

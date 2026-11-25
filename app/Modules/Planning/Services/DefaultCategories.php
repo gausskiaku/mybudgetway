@@ -46,6 +46,7 @@ class DefaultCategories
                 'color' => $color,
                 'is_essential' => $essential,
                 'sort' => $sort++,
+                'system_key' => $key,
             ]);
             $category->workspace_id = $workspaceId;
             $category->save();

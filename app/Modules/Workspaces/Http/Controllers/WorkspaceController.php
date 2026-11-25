@@ -4,6 +4,7 @@ namespace App\Modules\Workspaces\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Shared\Audit\AuditLog;
+use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Services\WorkspaceService;
 use Illuminate\Http\RedirectResponse;
@@ -46,6 +47,7 @@ class WorkspaceController extends Controller
     {
         $data = $request->validate($this->rules(creating: true));
         $data['start_month'] = $data['start_month'].'-01';
+        $data['opening_balance'] = Dec::parseUserAmount($data['opening_balance'], 'opening_balance', allowNegative: true, allowZero: true);
 
         $workspace = $this->service->create($request->user(), $data);
 
@@ -69,6 +71,12 @@ class WorkspaceController extends Controller
 
         $data = $request->validate($this->rules(creating: false));
         $data['start_month'] = $data['start_month'].'-01';
+        $data['opening_balance'] = Dec::parseUserAmount($data['opening_balance'], 'opening_balance', allowNegative: true, allowZero: true);
+
+        // Amounts are never converted: changing the currency of a space with data needs an explicit confirmation.
+        if ($data['currency'] !== $workspace->currency && $workspace->hasFinancialData() && ! $request->boolean('currency_confirm')) {
+            return back()->withInput()->withErrors(['currency' => __('workspaces.errors.currency_not_converted')]);
+        }
         $data['members_can_edit_plan'] = $request->boolean('members_can_edit_plan');
 
         if ((int) $data['exceed_pct'] <= (int) $data['warn_pct']) {
@@ -120,7 +128,7 @@ class WorkspaceController extends Controller
             'color' => ['required', Rule::in(Workspace::COLORS)],
             'currency' => ['required', Rule::in(Workspace::CURRENCIES)],
             'start_month' => ['required', 'date_format:Y-m'],
-            'opening_balance' => ['required', 'numeric', 'between:-9999999999999.99,9999999999999.99', 'decimal:0,2'],
+            'opening_balance' => ['required', 'string', 'max:60'],
         ];
 
         if (! $creating) {

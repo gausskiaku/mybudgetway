@@ -38,8 +38,11 @@
                 <span class="text-muted">
                     {{ $row->isPast() ? __('finance.closing_balance') : __('planning.projected_closing') }}
                     <x-amount :value="$closing" :currency="$cur" size="sm" :label="$closingNegative ? ($row->isPast() ? __('finance.actual_negative') : __('finance.accumulated_deficit')) : null" />
+                    <span class="block text-[11px]">{{ $row->isPast() ? __('planning.closing_hint_past') : __('planning.projected_closing_hint') }}</span>
                 </span>
-                <span class="text-muted">{{ __('finance.planned_balance') }} <x-amount :value="$row->plannedClosing" :currency="$cur" size="sm" :show-label="false" /></span>
+                <span class="text-muted">{{ __('planning.planned_closing') }} <x-amount :value="$row->plannedClosing" :currency="$cur" size="sm" :show-label="false" />
+                    <span class="block text-[11px]">{{ __('planning.planned_closing_hint') }}</span>
+                </span>
                 @if ($isClosed)
                     <span class="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-xs"><x-icon name="lock" class="size-3.5" /> {{ __('planning.closed') }}</span>
                 @endif

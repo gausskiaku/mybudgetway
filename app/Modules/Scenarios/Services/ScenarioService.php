@@ -415,7 +415,7 @@ class ScenarioService
 
     private function categoryName(?int $id): string
     {
-        return $id ? (string) Category::query()->withoutGlobalScope('workspace')->whereKey($id)->value('name') : '';
+        return $id ? (string) Category::query()->withoutGlobalScope('workspace')->whereKey($id)->first()?->name : '';
     }
 
     /**

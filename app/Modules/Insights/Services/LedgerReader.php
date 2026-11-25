@@ -10,6 +10,7 @@ use App\Modules\Engine\Input\MonthInput;
 use App\Modules\Engine\Input\SavingsLine;
 use App\Modules\Engine\Result\EngineResult;
 use App\Modules\Engine\Support\Months;
+use App\Modules\Planning\Models\Category;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
@@ -202,8 +203,8 @@ class LedgerReader
     private function categoryMeta(int $workspaceId): array
     {
         $meta = [];
-        foreach (DB::table('categories')->where('workspace_id', $workspaceId)->get(['id', 'name', 'warn_pct', 'exceed_pct']) as $c) {
-            $meta[$c->id] = ['name' => $c->name, 'warn' => $c->warn_pct, 'exceed' => $c->exceed_pct];
+        foreach (DB::table('categories')->where('workspace_id', $workspaceId)->get(['id', 'name', 'system_key', 'warn_pct', 'exceed_pct']) as $c) {
+            $meta[$c->id] = ['name' => Category::displayName($c->system_key, $c->name), 'warn' => $c->warn_pct, 'exceed' => $c->exceed_pct];
         }
 
         return $meta;

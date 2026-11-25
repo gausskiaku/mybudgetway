@@ -24,7 +24,7 @@ class Category extends Model
 
     protected $fillable = [
         'parent_id', 'kind', 'name', 'description', 'icon', 'color', 'is_essential',
-        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at',
+        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at', 'system_key',
     ];
 
     protected $hidden = ['id', 'workspace_id', 'parent_id'];
@@ -39,6 +39,26 @@ class Category extends Model
             'exceed_pct' => 'integer',
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Default categories keep a translation key: they show in the viewer's
+     * language until someone renames them (then the custom name is shown).
+     */
+    public static function displayName(?string $systemKey, ?string $stored): string
+    {
+        if ($systemKey && \Illuminate\Support\Facades\Lang::has('planning.default_categories.'.$systemKey)) {
+            return __('planning.default_categories.'.$systemKey);
+        }
+
+        return (string) $stored;
+    }
+
+    protected function name(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+            get: fn (?string $value, array $attributes) => self::displayName($attributes['system_key'] ?? null, $value),
+        );
     }
 
     public function parent(): BelongsTo

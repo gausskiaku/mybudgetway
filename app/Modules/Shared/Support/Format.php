@@ -26,6 +26,11 @@ class Format
         $text = $formatter->formatCurrency((float) (string) $value->abs(), $currency);
         // (float) is used for display only, on a value already rounded to the cent.
 
+        // A bare "$" is ambiguous (CAD or USD): say which one.
+        if ($currency === 'CAD' && ! str_contains($text, 'CA')) {
+            $text = app()->getLocale() === 'fr' ? str_replace('$', '$ CA', $text) : str_replace('$', 'CA$', $text);
+        }
+
         if ($value->isNegative()) {
             return '−'.$text;
         }

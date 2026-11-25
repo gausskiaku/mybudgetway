@@ -25,9 +25,9 @@ it('scenario E on the dashboard: shows the carried deficit and explains each mon
 
     expect($html)->toContain('500.00')                        // March closing −500
         ->toContain(__('finance.actual_negative'))
-        ->toContain('January 2027 created a deficit of $1,000.00, carried into February 2027.')
-        ->toContain('February 2027 increased the accumulated deficit to $1,500.00.')
-        ->toContain('March 2027 reduced the accumulated deficit to $500.00.')
+        ->toContain('January 2027 created a deficit of CA$1,000.00, carried into February 2027.')
+        ->toContain('February 2027 increased the accumulated deficit to CA$1,500.00.')
+        ->toContain('March 2027 reduced the accumulated deficit to CA$500.00.')
         ->toContain('data-chart=');
 });
 

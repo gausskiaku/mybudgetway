@@ -24,7 +24,11 @@
                     <x-select name="type" :label="__('workspaces.fields.type')" :value="$workspace->type" :options="collect(\App\Modules\Workspaces\Models\Workspace::TYPES)->mapWithKeys(fn ($t) => [$t => __('workspaces.types.'.$t)])->all()" />
                     @include('workspaces.partials.color-picker', ['value' => old('color', $workspace->color), 'disabled' => ! $canEdit])
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <x-select name="currency" :label="__('workspaces.fields.currency')" :value="$workspace->currency" :options="array_combine(\App\Modules\Workspaces\Models\Workspace::CURRENCIES, \App\Modules\Workspaces\Models\Workspace::CURRENCIES)" />
+                        <x-select name="currency" :label="__('workspaces.fields.currency')" :value="$workspace->currency" :options="\App\Modules\Workspaces\Models\Workspace::currencyOptions()" />
+                        @if ($workspace->hasFinancialData())
+                            <p class="mt-1 text-xs text-warning">{{ __('workspaces.currency_change_warning') }}</p>
+                            <label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="currency_confirm" value="1" class="size-4"> {{ __('workspaces.currency_confirm') }}</label>
+                        @endif
                         <x-input name="start_month" type="month" :label="__('workspaces.fields.start_month')" :value="$workspace->start_month->format('Y-m')" required />
                     </div>
                     <x-input name="opening_balance" inputmode="decimal" :label="__('workspaces.fields.opening_balance')" :value="$workspace->opening_balance" :hint="__('workspaces.opening_balance_hint')" required />

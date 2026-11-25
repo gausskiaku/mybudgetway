@@ -64,7 +64,8 @@
                 <p class="flex items-start gap-2 rounded-[12px] border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
                     <x-icon name="alert" class="mt-0.5 size-4 shrink-0 text-warning" />
                     <span>{{ __('dashboard.warning.'.$w['code'], [
-                        'amount' => isset($w['params']['amount']) ? Format::money(ltrim($w['params']['amount'], '-'), $cur) : '',
+                        // A balance keeps its sign ("turns negative … (−2,106.90)"); a deficit amount is shown positive.
+                        'amount' => isset($w['params']['amount']) ? Format::money($w['code'] === 'first_deficit' ? $w['params']['amount'] : ltrim($w['params']['amount'], '-'), $cur) : '',
                         'month' => isset($w['params']['month']) ? Format::month($w['params']['month'].'-01') : '',
                     ]) }}</span>
                 </p>
@@ -112,20 +113,26 @@
             <x-card :title="__('dashboard.health')">
                 <dl class="space-y-2 text-sm">
                     <p class="text-xs capitalize text-muted">{{ Format::month($healthRow->month.'-01') }}</p>
-                    <div class="flex justify-between"><dt class="text-muted">{{ __('finance.planned_balance') }}</dt><dd><x-amount :value="$healthRow->plannedClosing" :currency="$cur" size="sm" :show-label="false" /></dd></div>
-                    <div class="flex justify-between"><dt class="text-muted">{{ __('finance.actual_balance') }}</dt><dd><x-amount :value="$healthRow->actualClosing" :currency="$cur" size="sm" :show-label="false" /></dd></div>
-                    <div class="flex justify-between border-t border-line pt-2"><dt class="text-muted">{{ __('dashboard.difference') }}</dt><dd><x-amount :value="$variance['gap']" :currency="$cur" size="sm" :label="$gap->isNegative() ? __('dashboard.behind_plan') : ($gap->isPositive() ? __('dashboard.ahead_of_plan') : __('dashboard.on_plan'))" /></dd></div>
+                    @php($status = \App\Modules\Insights\Services\PlanStatus::headline($healthRow))
+                    <div class="flex justify-between"><dt class="text-muted">{{ __('dashboard.planned_month_end') }}</dt><dd><x-amount :value="$healthRow->plannedClosing" :currency="$cur" size="sm" :show-label="false" /></dd></div>
+                    <div class="flex justify-between"><dt class="text-muted">{{ $status['basis'] === 'actual' ? __('dashboard.actual_month_end') : __('dashboard.projected_month_end') }}</dt><dd><x-amount :value="$status['basis'] === 'actual' ? $healthRow->actualClosing : $healthRow->projectedClosing" :currency="$cur" size="sm" :show-label="false" /></dd></div>
+                    <div class="flex justify-between border-t border-line pt-2" data-testid="plan-status" data-status="{{ $status['status'] }}">
+                        <dt class="text-muted">{{ $status['basis'] === 'actual' ? __('dashboard.actual_vs_plan') : __('dashboard.projected_vs_plan') }}</dt>
+                        <dd><x-amount :value="$status['diff']" :currency="$cur" size="sm" :label="__('dashboard.status.'.$status['status'])" /></dd>
+                    </div>
+                    @if ($status['basis'] === 'projected')
+                        <div class="flex justify-between text-xs"><dt class="text-muted">{{ __('dashboard.so_far_vs_plan') }}<span class="block">{{ __('dashboard.so_far_hint') }}</span></dt><dd><x-amount :value="$variance['gap']" :currency="$cur" size="sm" :show-label="false" /></dd></div>
+                    @endif
                 </dl>
                 @if (! $gap->isZero())
-                    <h3 class="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{{ __('dashboard.why') }}</h3>
+                    <h3 class="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{{ $status['basis'] === 'projected' ? __('dashboard.why_so_far') : __('dashboard.why') }}</h3>
                     <ul class="mt-2 space-y-1.5 text-sm">
-                        @foreach (['income_difference', 'income_delayed', 'savings'] as $part)
-                            @if ($variance[$part] !== '0.00')
-                                <li class="flex justify-between gap-2"><span>{{ __('dashboard.variance.'.$part) }}</span><x-amount :value="$variance[$part]" :currency="$cur" size="sm" :show-label="false" /></li>
-                            @endif
-                        @endforeach
-                        @foreach (array_slice($variance['categories'], 0, 4) as $v)
-                            <li class="flex justify-between gap-2"><span>{{ str_starts_with($v['amount'], '-') ? __('dashboard.variance.overspent', ['category' => $v['label']]) : __('dashboard.variance.underspent', ['category' => $v['label']]) }}</span><x-amount :value="$v['amount']" :currency="$cur" size="sm" :show-label="false" /></li>
+                        @foreach (\App\Modules\Engine\VarianceBreakdown::displayItems($variance, $cur) as $item)
+                            <li class="flex justify-between gap-2" data-variance-item="{{ $item['type'] }}"><span>{{ match ($item['type']) {
+                                'overspent' => __('dashboard.variance.overspent', ['category' => $item['label']]),
+                                'underspent' => __('dashboard.variance.underspent', ['category' => $item['label']]),
+                                default => __('dashboard.variance.'.$item['type']),
+                            } }}</span><x-amount :value="$item['amount']" :currency="$cur" size="sm" :show-label="false" /></li>
                         @endforeach
                     </ul>
                     <p class="mt-2 text-xs text-muted">{{ __('dashboard.variance_hint') }}</p>

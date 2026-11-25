@@ -51,7 +51,14 @@ class OnboardingController extends Controller
             'spend' => ['array', 'max:30'],
             'spend.*' => ['nullable', 'string', 'max:60'],
             'opening_balance' => ['nullable', 'string', 'max:60'],
+            'currency' => ['nullable', Rule::in(Workspace::CURRENCIES)],
         ]);
+
+        // Currency first (only for a new, still empty space).
+        if (! empty($data['currency']) && $data['currency'] !== $workspace->currency
+            && $request->user()->can('update', $workspace) && ! $workspace->hasFinancialData()) {
+            $workspace->update(['currency' => $data['currency']]);
+        }
 
         $month = now()->toImmutable()->startOfMonth()->max($workspace->startMonth());
 

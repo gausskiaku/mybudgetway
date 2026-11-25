@@ -82,6 +82,7 @@ return [
         'ask_new' => 'Ask the person who invited you to send a new invitation.',
     ],
     'errors' => [
+        'currency_not_converted' => 'This space already has amounts: they will not be converted. Tick the confirmation box to change the currency anyway.',
         'invalid_role' => 'This role is not allowed.',
         'already_member' => 'This person is already a member of the space.',
         'invitation_invalid' => 'This invitation link is not valid.',
@@ -93,4 +94,13 @@ return [
         'thresholds' => 'The exceeded threshold must be higher than the warning threshold.',
         'confirm_name' => 'Type the exact workspace name to confirm.',
     ],
+    'currencies' => [
+        'CAD' => 'Canadian dollar', 'USD' => 'US dollar', 'EUR' => 'Euro', 'GBP' => 'Pound sterling', 'CHF' => 'Swiss franc',
+        'XOF' => 'CFA franc (West Africa)', 'XAF' => 'CFA franc (Central Africa)', 'MAD' => 'Moroccan dirham', 'TND' => 'Tunisian dinar',
+        'DZD' => 'Algerian dinar', 'AUD' => 'Australian dollar', 'MXN' => 'Mexican peso', 'BRL' => 'Brazilian real',
+        'SEK' => 'Swedish krona', 'NOK' => 'Norwegian krone', 'DKK' => 'Danish krone', 'PLN' => 'Polish złoty',
+    ],
+    'currency_hint' => 'All amounts of this space use this currency.',
+    'currency_change_warning' => 'Amounts already entered are NOT converted if you change the currency.',
+    'currency_confirm' => 'I understand: change the currency without converting amounts',
 ];

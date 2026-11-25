@@ -61,6 +61,8 @@ class CategoryController extends Controller
         $data = $this->validated($request, $category);
         $category->update([
             'name' => $data['name'],
+            // A renamed default category keeps its custom name in every language.
+            'system_key' => $data['name'] === $category->name ? $category->system_key : null,
             'description' => $data['description'] ?? null,
             'icon' => $data['icon'],
             'color' => $data['color'],

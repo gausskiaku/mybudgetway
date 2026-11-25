@@ -254,7 +254,7 @@ class PlanningController extends Controller
 
         // Resolve line names without exposing internal ids.
         $names = [
-            'expense' => Category::query()->pluck('name', 'id')->all(),
+            'expense' => Category::query()->get()->pluck('name', 'id')->all(),
             'income' => IncomeSource::query()->pluck('name', 'id')->all(),
             'savings' => Goal::query()->pluck('name', 'id')->all(),
         ];

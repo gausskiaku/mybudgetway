@@ -82,6 +82,7 @@ return [
         'ask_new' => 'Demandez à la personne qui vous a invité de vous envoyer une nouvelle invitation.',
     ],
     'errors' => [
+        'currency_not_converted' => 'Cet espace contient déjà des montants : ils ne seront pas convertis. Cochez la case de confirmation pour changer la devise quand même.',
         'invalid_role' => 'Ce rôle n’est pas permis.',
         'already_member' => 'Cette personne est déjà membre de l’espace.',
         'invitation_invalid' => 'Ce lien d’invitation n’est pas valide.',
@@ -93,4 +94,13 @@ return [
         'thresholds' => 'Le seuil de dépassement doit être supérieur au seuil d’avertissement.',
         'confirm_name' => 'Saisissez exactement le nom de l’espace pour confirmer.',
     ],
+    'currencies' => [
+        'CAD' => 'Dollar canadien', 'USD' => 'Dollar américain', 'EUR' => 'Euro', 'GBP' => 'Livre sterling', 'CHF' => 'Franc suisse',
+        'XOF' => 'Franc CFA (Afrique de l’Ouest)', 'XAF' => 'Franc CFA (Afrique centrale)', 'MAD' => 'Dirham marocain', 'TND' => 'Dinar tunisien',
+        'DZD' => 'Dinar algérien', 'AUD' => 'Dollar australien', 'MXN' => 'Peso mexicain', 'BRL' => 'Réal brésilien',
+        'SEK' => 'Couronne suédoise', 'NOK' => 'Couronne norvégienne', 'DKK' => 'Couronne danoise', 'PLN' => 'Złoty polonais',
+    ],
+    'currency_hint' => 'Tous les montants de cet espace utilisent cette devise.',
+    'currency_change_warning' => 'Les montants déjà saisis ne sont PAS convertis si vous changez de devise.',
+    'currency_confirm' => 'J’ai compris : changer la devise sans convertir les montants',
 ];

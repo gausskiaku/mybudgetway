@@ -33,7 +33,24 @@ class Workspace extends Model
 
     public const COLORS = ['#39B982', '#9FE3C4', '#5B9BD5', '#E8B04A', '#C678DD', '#E5534B', '#56B6C2', '#D19A66'];
 
-    public const CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'CHF', 'XAF', 'XOF', 'MAD'];
+    public const CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'CHF', 'XOF', 'XAF', 'MAD', 'TND', 'DZD', 'AUD', 'MXN', 'BRL', 'SEK', 'NOK', 'DKK', 'PLN'];
+
+    /**
+     * Select options: "CAD — Canadian dollar" in the viewer's language.
+     *
+     * @return array<string, string>
+     */
+    public static function currencyOptions(): array
+    {
+        return collect(self::CURRENCIES)->mapWithKeys(fn ($c) => [$c => $c.' — '.__('workspaces.currencies.'.$c)])->all();
+    }
+
+    /** True once the space has plan entries or transactions (amounts are never converted). */
+    public function hasFinancialData(): bool
+    {
+        return \Illuminate\Support\Facades\DB::table('plan_entries')->where('workspace_id', $this->id)->exists()
+            || \Illuminate\Support\Facades\DB::table('transactions')->where('workspace_id', $this->id)->exists();
+    }
 
     protected $fillable = [
         'name', 'type', 'color', 'currency', 'start_month', 'opening_balance',

@@ -141,4 +141,8 @@ return [
     'category_archived' => 'Catégorie archivée. Son historique est conservé.',
     'category_restored' => 'Catégorie restaurée.',
     'income_created' => 'Revenu ajouté à votre plan.',
+    'projected_closing_hint' => 'ce qui restera probablement, avec les dépenses d’aujourd’hui',
+    'closing_hint_past' => 'ce qui restait vraiment',
+    'planned_closing' => 'Fin de mois prévue',
+    'planned_closing_hint' => 'si tout se passe exactement comme prévu',
 ];

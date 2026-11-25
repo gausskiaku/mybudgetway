@@ -13,7 +13,7 @@
             <x-select name="type" :label="__('workspaces.fields.type')" :options="collect(\App\Modules\Workspaces\Models\Workspace::TYPES)->mapWithKeys(fn ($t) => [$t => __('workspaces.types.'.$t)])->all()" value="household" />
             @include('workspaces.partials.color-picker', ['value' => old('color', '#39B982')])
             <div class="grid gap-4 sm:grid-cols-2">
-                <x-select name="currency" :label="__('workspaces.fields.currency')" :options="array_combine(\App\Modules\Workspaces\Models\Workspace::CURRENCIES, \App\Modules\Workspaces\Models\Workspace::CURRENCIES)" value="CAD" />
+                <x-select name="currency" :label="__('workspaces.fields.currency')" :options="\App\Modules\Workspaces\Models\Workspace::currencyOptions()" :value="settings('locale.currency')" :hint="__('workspaces.currency_hint')" />
                 <x-input name="start_month" type="month" :label="__('workspaces.fields.start_month')" :value="now()->format('Y-m')" required />
             </div>
             <x-input name="opening_balance" inputmode="decimal" :label="__('workspaces.fields.opening_balance')" value="0" :hint="__('workspaces.opening_balance_hint')" required />
