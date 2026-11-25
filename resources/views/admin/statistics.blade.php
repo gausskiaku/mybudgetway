@@ -142,19 +142,19 @@
         <h2 class="font-semibold">{{ __('admin_stats.cohorts') }}</h2>
         <p class="text-xs text-muted">{{ __('admin_stats.cohorts_help') }}</p>
         <div class="mt-3 overflow-x-auto">
-            <table class="w-full min-w-[30rem] text-sm">
+            <table class="w-full text-xs sm:text-sm" data-testid="cohort-table">
                 <thead><tr class="text-left text-xs text-muted">
-                    <th class="py-1 pr-2 font-medium">{{ __('admin_stats.cohort_month') }}</th>
-                    <th class="py-1 pr-2 text-right font-medium">{{ __('admin_stats.cohort_size') }}</th>
-                    @for ($k = 0; $k <= 5; $k++)<th class="py-1 pr-2 text-right font-medium">M{{ $k }}</th>@endfor
+                    <th class="py-1 pr-1 font-medium">{{ __('admin_stats.cohort_month') }}</th>
+                    <th class="py-1 pr-1 text-right font-medium">{{ __('admin_stats.cohort_size') }}</th>
+                    @for ($k = 0; $k <= 5; $k++)<th class="py-1 pr-1 text-right font-medium">M{{ $k }}</th>@endfor
                 </tr></thead>
                 <tbody>
                     @foreach ($s['cohorts'] as $c)
                         <tr class="border-t border-line">
-                            <td class="py-1.5 pr-2 capitalize">{{ \Carbon\CarbonImmutable::parse($c['month'].'-01')->locale(app()->getLocale())->translatedFormat('M Y') }}</td>
-                            <td class="tabular py-1.5 pr-2 text-right">{{ $n($c['size']) }}</td>
+                            <td class="whitespace-nowrap py-1.5 pr-1 capitalize">{{ \Carbon\CarbonImmutable::parse($c['month'].'-01')->locale(app()->getLocale())->translatedFormat('M y') }}</td>
+                            <td class="tabular whitespace-nowrap py-1.5 pr-1 text-right">{{ $n($c['size']) }}</td>
                             @foreach ($c['retention'] as $v)
-                                <td class="tabular py-1.5 pr-2 text-right {{ $v === null ? 'text-muted' : '' }}">{{ $v === null ? '·' : $pct($v) }}</td>
+                                <td class="tabular whitespace-nowrap py-1.5 pr-1 text-right {{ $v === null ? 'text-muted' : '' }}">{{ $v === null ? '·' : $pct($v) }}</td>
                             @endforeach
                         </tr>
                     @endforeach

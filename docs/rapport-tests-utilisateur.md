@@ -41,6 +41,44 @@ Tests faits dans le navigateur à taille téléphone (375×812), avec des compte
 
 Inscription et vérification d'e-mail, retour sur l'invitation après inscription, calculs exacts (report du déficit vers le mois suivant, maximum entre prévu et réel, revenu reçu partiel, paie toutes les deux semaines), alertes à 80 % et 100 %, objectif avec date estimée, simulation +5 %, import CSV « à la française » (point-virgule, « Fév », virgule décimale), exports CSV (avec BOM), XLSX et PDF. Isolation entre espaces : 404 sur tous les accès croisés (y compris objectifs, scénarios et imports d'autres espaces, et /admin). Rôles : le membre reçoit un 403 sur les réglages et, quand l'édition est désactivée, sur plan, objectifs, scénarios, catégories, récurrents, ajustements, clôture et import. Une invitation renvoyée annule l'ancien lien. Une invitation ne peut pas être acceptée par un autre compte.
 
+## Tour 5 (25/11/2026) : note 19/20
+
+Tests à 375×812 avec les comptes du tour 4 (sofia, ines, noah @test.test). La migration était déjà faite (« Nothing to migrate »).
+
+### Points annoncés
+
+| Point | Résultat |
+|---|---|
+| Montant personnel chaque mois | ✓ Sur l'ancien lien, « Prolonger chaque mois » affiche « Le montant personnel est maintenant prévu chaque mois. » Noah reçoit 311,82 $ CA en janvier 2027, en juin 2027 et en octobre 2028 (avant : 0 dès janvier). |
+| Réserve « à ce jour » | ✓ « Réserve réelle à ce jour » affiche 100 € en novembre 2026 et « — » pour avril, octobre et novembre 2027. Il n'y a plus les 2 400 € d'octobre. |
+| Faux doublon des taxes foncières | ✓ Plus rapprochées de « Logement ». Elles sont marquées « déjà dans votre plan » parce qu'elles y sont vraiment. « Assurance habitation » n'est plus rapprochée d'« Assurances ». |
+| Devise dans l'onboarding | ✓ Vérifié dans le code : les libellés (revenu, épargne, solde d'ouverture) suivent le choix de devise (`x-text="currency"`). Je n'ai pas pu le revoir à l'écran (voir la limite ci-dessous). |
+| « Vous avez proposé… » | ✓ Le texte existe pour le cas où l'on se propose soi-même (`request_text_self`). Je n'ai pas refait une proposition à l'écran. |
+| Pas de « 0,00 € » avant le début d'un revenu | ✓ En novembre 2026, seule « Salaire » apparaît (la prime commence en décembre). ⚠ Voir le constat 1. |
+| Barre de défilement sous les onglets d'objectif | ✓ Plus de barre grise. |
+| Page Statistiques de l'admin | ✓ Vérifié dans le code seulement : la vue n'affiche que des nombres, des pourcentages et des dates, aucun montant ni devise. Je n'ai pas pu l'ouvrir dans le navigateur. |
+
+**Limite de ce tour :** en fin de session, l'outil de vérification de sécurité de mon environnement a cessé de répondre. Il bloquait tout nouveau clic dans le navigateur. La page Statistiques et le changement de devise de l'onboarding ont donc été vérifiés dans le code, pas à l'écran. C'est à revoir rapidement au prochain passage.
+
+### Constats restants (mineurs)
+
+1. **Pendant la période où un revenu est archivé, il apparaît à 0 €.** Exemple : la prime archivée de février à avril 2027 puis restaurée en mai affiche « Prime 0,00 € » en avril. Il vaudrait mieux la cacher pendant la pause, comme avant son début.
+2. Sur téléphone, le 4e onglet de l'objectif est coupé (« Mouve… ») sans signe qu'on peut faire défiler.
+
+### Note du tour 5 : 19/20
+
+| Critère | Tour 4 | Tour 5 |
+|---|---|---|
+| Justesse des calculs | 18 | 19 |
+| Fiabilité de la projection | 18 | 19 |
+| Sécurité et isolation | 18 | 18 |
+| Foyer et famille | 17 | 19 |
+| Ergonomie mobile / aspect pro | 18 | 18 |
+| Langues FR/EN | 18 | 19 |
+| Administration | 18 | 18 (Statistiques vérifiées dans le code seulement) |
+
+Tous les points du tour 4 sont corrigés. Il ne reste que deux finitions visuelles. L'application est prête pour de vrais utilisateurs. Avant la mise en ligne, il faut surtout installer la tâche cron (paiements automatiques, taux BCE) et arrêter de lancer les tests sur la base de développement.
+
 ## Tour 4 (25/11/2026) : note 18/20, avec revue « point de vue humain »
 
 La base locale avait été vidée par la suite de tests automatiques (c'est corrigé depuis). J'ai donc recréé les comptes : Sofia (sofia@test.test, budget perso EUR), Inès (ines@test.test, propriétaire du « Foyer Okafor-Diallo », EUR) et Noah (noah@test.test, invité, budget perso CAD). Mot de passe : TestPersona2026. Tests sur téléphone (390×844). J'ai redémarré le serveur local (`php artisan serve`), qui s'était arrêté.

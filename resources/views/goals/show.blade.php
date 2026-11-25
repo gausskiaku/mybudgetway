@@ -26,17 +26,19 @@
     @endphp
     <div x-data="{ tab: @js($errorTab) || sessionStorage.getItem('goal-tab-{{ $g->public_id }}') || 'overview' }"
          x-effect="sessionStorage.setItem('goal-tab-{{ $g->public_id }}', tab)" class="space-y-4">
-        <div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="{{ $g->name }}">
-            <button type="button" role="tab" id="goal-tab-overview" aria-controls="goal-panel-overview" x-on:click="tab = 'overview'" x-bind:aria-selected="tab === 'overview'" data-testid="goal-tab-overview"
-                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.overview') }}</button>
-            <button type="button" role="tab" id="goal-tab-items" aria-controls="goal-panel-items" x-on:click="tab = 'items'" x-bind:aria-selected="tab === 'items'" data-testid="goal-tab-items"
-                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.items') }}</button>
-            <button type="button" role="tab" id="goal-tab-funding" aria-controls="goal-panel-funding" x-on:click="tab = 'funding'" x-bind:aria-selected="tab === 'funding'" data-testid="goal-tab-funding"
-                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.funding') }}</button>
-            <button type="button" role="tab" id="goal-tab-movements" aria-controls="goal-panel-movements" x-on:click="tab = 'movements'" x-bind:aria-selected="tab === 'movements'" data-testid="goal-tab-movements"
-                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.movements') }}</button>
-            @if ($canEdit)<button type="button" role="tab" id="goal-tab-settings" aria-controls="goal-panel-settings" x-on:click="tab = 'settings'" x-bind:aria-selected="tab === 'settings'" data-testid="goal-tab-settings"
-                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.settings') }}</button>@endif
+        {{-- One row that always fits (375 px included): equal columns, icon over a short label; no hidden tab. --}}
+        @php
+            $goalTabs = ['overview' => 'home', 'items' => 'list', 'funding' => 'wallet', 'movements' => 'repeat'] + ($canEdit ? ['settings' => 'settings'] : []);
+        @endphp
+        <div class="grid gap-1 rounded-[14px] bg-elevated p-1" style="grid-template-columns: repeat({{ count($goalTabs) }}, minmax(0, 1fr))" role="tablist" aria-label="{{ $g->name }}" data-testid="goal-tabs">
+            @foreach ($goalTabs as $key => $icon)
+                <button type="button" role="tab" id="goal-tab-{{ $key }}" aria-controls="goal-panel-{{ $key }}" x-on:click="tab = '{{ $key }}'" x-bind:aria-selected="tab === '{{ $key }}'" data-testid="goal-tab-{{ $key }}"
+                        title="{{ __('goals.tabs.'.$key) }}"
+                        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-[11px] leading-tight text-muted aria-selected:bg-card aria-selected:font-semibold aria-selected:text-fg sm:flex-row sm:gap-1.5 sm:text-sm">
+                    <x-icon :name="$icon" class="size-4 shrink-0" />
+                    <span class="max-w-full truncate">{{ __('goals.tabs_short.'.$key) }}</span>
+                </button>
+            @endforeach
         </div>
 
         <section id="goal-panel-overview" role="tabpanel" aria-labelledby="goal-tab-overview" x-show="tab === 'overview'" class="space-y-4">

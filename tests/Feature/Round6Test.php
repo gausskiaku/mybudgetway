@@ -132,7 +132,8 @@ it('#5 a self-proposal says "you proposed", an income not started yet is hidden,
     $this->get(route('workspace.planning', [$this->ws, 'month' => '2026-12']))->assertSee('Prime');
 
     $goal = makeGoal($this->ws, 'Vélo');
-    $this->get(route('workspace.goals.show', [$this->ws, $goal]))->assertSee('no-scrollbar', false);
+    // Round 7: the goal tabs no longer scroll at all (one row of equal columns); other tab bars hide their scrollbar.
+    $this->get(route('workspace.goals.show', [$this->ws, $goal]))->assertSee('data-testid="goal-tabs"', false)->assertDontSee('overflow-x-auto px-4 pb-1', false);
     expect(file_get_contents(resource_path('css/app.css')))->toContain('.no-scrollbar::-webkit-scrollbar { display: none; }');
 });
 

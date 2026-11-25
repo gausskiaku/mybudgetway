@@ -3,7 +3,7 @@
 All work is in `C:\wamp64\www\budget`, committed to a **local** git repository (no remote, nothing
 pushed). All data used in seeders and tests is invented.
 
-## Results (after round 2 — see round 6 below for the current numbers)
+## Results (after round 2 — see round 7 below for the current numbers)
 
 - `php vendor/bin/pest` (MySQL `mybudgetway_test`): **281 passed, 0 failed, 2355 assertions**.
 - `php vendor/bin/pint`: clean.
@@ -11,6 +11,26 @@ pushed). All data used in seeders and tests is invented.
 - `php artisan route:list --except-vendor`: 129 application routes (163 with Fortify/Livewire).
 - Checked in a browser at 390 × 844: app pages and every admin page, no horizontal widening,
   bottom bars stay fixed while scrolling.
+
+## Round 7 — user test round 5 (19/20), finishing
+
+After round 7: `php vendor/bin/pest --parallel` **440 passed, 0 failed (4,086 assertions)**, Pint
+clean, `npm run build` OK. The app database `mybudgetway` had the same row counts before and after
+the suite (tester accounts kept); no `migrate:fresh` or seeder was run.
+
+Browser check at 375 × 812 in a clean context: my own server on `127.0.0.1:8001`, whose cookies
+are separate from `localhost`, so the tester's signed-in session was not touched. Admin Statistics
+was checked as `admin@demo.test` (every card, period 30 days and 12 months, CSV download: 200,
+`text/csv`, 113 lines). Onboarding was checked with a throwaway account `check-onboarding@demo.test`
+(email confirmed through the local mail log), which I deleted afterwards (0 rows left).
+
+| # | Finding | Fix | Test |
+|---|---|---|---|
+| 1 | An archived bonus showed "Prime 0,00 €" during its pause | An income with no recurring item running in the month (not started yet, or archived / paused then restored) and nothing planned is not listed in Planning; overview and reports only list planned lines, so it never appeared there | `Round7Test` "#1 …" |
+| 2 | 4th goal tab cut off on a phone | The tab bar is one row of equal columns (icon over a short label: Aperçu, Postes, Fonds, Activité, Réglages; full name as the tooltip), so all five fit at 375 px with nothing to scroll | `Round7Test` "#2 …" + browser (no label cut) |
+| 3a | Browser: onboarding spending rows were 60 px wider than the card at 375 px (cut-off amount fields) | Single grid column that cannot grow (`grid-cols-1`), smaller amount field | `Round7Test` "#3 …" + browser (row 307 px in a 309 px card) |
+| 3b | Browser: the retention table needed sideways scrolling at 375 px | Compact table (short months, smaller text), no minimum width | `Round7Test` "#3 …" + browser (table 309 px = its box) |
+| 3c | Browser: onboarding currency after choosing EUR | Verified on screen: the income, savings and opening-balance labels and every spending row switch to EUR live | browser |
 
 ## Round 6 — admin statistics and user test round 4 (18/20)
 

@@ -83,6 +83,7 @@ return [
         'status' => 'Statut inconnu.',
         'withdraw_too_much' => 'Vous pouvez retirer au plus :amount de cet objectif.',
     ],
+    'tabs_short' => ['overview' => 'Aperçu', 'items' => 'Postes', 'funding' => 'Fonds', 'movements' => 'Activité', 'settings' => 'Réglages'],
     'tabs' => [
         'overview' => 'Aperçu',
         'items' => 'Postes',

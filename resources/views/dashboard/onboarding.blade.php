@@ -17,7 +17,7 @@
         <x-card>
             <p class="text-xs font-semibold uppercase tracking-wide text-mint">{{ __('dashboard.onboarding.step', ['n' => 1]) }}</p>
             <h2 class="mt-1 text-lg font-semibold">{{ __('dashboard.onboarding.q1') }}</h2>
-            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <x-input name="income_name" :label="__('workspaces.fields.name')" :placeholder="__('planning.income_name_placeholder')" maxlength="60" />
                 <div class="space-y-1.5">
                     <label for="ob_income_amount" class="block text-sm font-medium text-fg">{{ __('planning.amount_per_payment') }} (<span x-text="currency" data-testid="ob-currency-income_amount">{{ old('currency', $workspace->currency) }}</span>)</label>
@@ -45,14 +45,14 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-mint">{{ __('dashboard.onboarding.step', ['n' => 2]) }}</p>
             <h2 class="mt-1 text-lg font-semibold">{{ __('dashboard.onboarding.q2') }}</h2>
             <p class="text-sm text-muted">{{ __('dashboard.onboarding.q2_hint') }}</p>
-            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @foreach ($categories as $c)
                     <label class="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-2">
                         <x-category-dot :category="$c" size="size-8" />
                         <span class="min-w-0 flex-1 truncate text-sm">{{ $c->name }}</span>
                         <span class="text-xs text-muted" x-text="currency">{{ old('currency', $workspace->currency) }}</span>
                         <input name="spend[{{ $c->public_id }}]" value="{{ old('spend.'.$c->public_id) }}" inputmode="decimal" placeholder="0" aria-label="{{ $c->name }}"
-                               class="amount h-9 w-24 rounded-[10px] border border-line bg-card px-2 text-right">
+                               class="amount h-9 w-20 shrink-0 rounded-[10px] border border-line bg-card px-2 text-right">
                     </label>
                 @endforeach
             </div>

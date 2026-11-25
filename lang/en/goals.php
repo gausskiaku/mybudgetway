@@ -83,6 +83,7 @@ return [
         'status' => 'Unknown status.',
         'withdraw_too_much' => 'You can withdraw at most :amount from this goal.',
     ],
+    'tabs_short' => ['overview' => 'Overview', 'items' => 'Items', 'funding' => 'Funding', 'movements' => 'Activity', 'settings' => 'Settings'],
     'tabs' => [
         'overview' => 'Overview',
         'items' => 'Items',
