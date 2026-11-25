@@ -13,7 +13,7 @@ class ContactMessage extends Model
 {
     use HasPublicId;
 
-    protected $fillable = ['name', 'email', 'subject', 'message', 'locale', 'ip_hash', 'mailed', 'handled_at'];
+    protected $fillable = ['name', 'email', 'subject', 'message', 'locale', 'origin', 'ip_hash', 'mailed', 'mail_error', 'handled_at'];
 
     protected $hidden = ['id', 'ip_hash'];
 

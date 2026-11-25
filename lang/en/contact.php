@@ -18,4 +18,14 @@ return [
     'mark_handled' => 'Mark as handled',
     'reopen' => 'Reopen',
     'not_mailed' => 'email not sent',
+    'from_app' => 'from the app',
+    'reasons' => [
+        'not_configured' => 'email sending is not set up: enter the SMTP server in Settings > Email.',
+        'no_address' => 'no contact address: enter it in Settings > Branding.',
+        'failed' => 'the mail server refused it or did not answer: check Settings > Email.',
+    ],
+    'open_mail_settings' => 'Open Settings > Email',
+    'open_branding_settings' => 'Open Settings > Branding',
+    'retry' => 'Retry sending',
+    'retry_sent' => 'Message emailed.',
 ];

@@ -87,3 +87,22 @@ if (! function_exists('brand_icon_url')) {
         return settings('brand.logo') ? route('brand.asset', 'logo') : '/icons/icon.svg';
     }
 }
+
+if (! function_exists('currency_name')) {
+    /**
+     * The currency's name in the current language, lower case ("euro",
+     * "dollar canadien", "canadian dollar"); the code when unknown.
+     */
+    function currency_name(?string $code): string
+    {
+        $code = strtoupper((string) $code);
+        try {
+            $bundle = ResourceBundle::create(app()->getLocale(), 'ICUDATA-curr');
+            $name = $bundle ? ($bundle['Currencies'][$code][1] ?? null) : null;
+        } catch (Throwable) {
+            $name = null;
+        }
+
+        return $name ? mb_strtolower($name) : $code;
+    }
+}

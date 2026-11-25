@@ -103,6 +103,9 @@
                     <span x-show="!collapsed">{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}</span>
                 </a>
             @endif
+            <a href="{{ route('help') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg {{ $route === 'help' ? 'bg-elevated text-fg' : '' }}" data-testid="nav-help">
+                <x-icon name="info" /> <span x-show="!collapsed">{{ __('nav.help') }}</span>
+            </a>
             @if ($user?->isPlatformAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg">
                     <x-icon name="shield" /> <span x-show="!collapsed">{{ __('nav.admin') }}</span>

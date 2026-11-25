@@ -20,4 +20,5 @@ return [
     'admin' => 'Platform admin',
     'expand' => 'Expand the menu',
     'collapse' => 'Collapse the menu',
+    'help' => 'Help & contact',
 ];

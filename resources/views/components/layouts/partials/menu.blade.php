@@ -74,6 +74,8 @@
                 </form>
             </div>
 
+            <a href="{{ route('help') }}" data-menu-item="help" class="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm hover:bg-elevated"><x-icon name="info" class="size-4 text-mint" /> {{ __('nav.help') }}</a>
+
             @if ($user?->isPlatformAdmin())
                 <a href="{{ route('admin.dashboard') }}" data-menu-item="admin" class="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm hover:bg-elevated"><x-icon name="shield" class="size-4 text-warning" /> {{ __('nav.admin') }}</a>
             @endif

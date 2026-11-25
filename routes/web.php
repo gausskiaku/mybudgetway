@@ -97,6 +97,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('invitations.accept');
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
+    // Help & contact (short FAQ + the contact form, prefilled).
+    Route::get('/help', [ContactController::class, 'help'])->name('help');
     Route::put('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences');
     Route::post('/settings/theme', [SettingsController::class, 'toggleTheme'])->name('settings.theme');
     Route::get('/settings/export', [AccountController::class, 'export'])->middleware('throttle:account-export')->name('account.export');
@@ -148,6 +150,7 @@ Route::prefix('admin')
         Route::get('/messages', [MessageController::class, 'index'])->name('messages');
         Route::post('/messages/{message}/handle', [MessageController::class, 'handle'])->name('messages.handle');
         Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+        Route::post('/messages/{message}/retry', [MessageController::class, 'retry'])->middleware('throttle:admin-mail-test')->name('messages.retry');
         Route::get('/system', [SystemController::class, 'show'])->name('system');
         Route::post('/system/caches', [SystemController::class, 'clearCaches'])->name('system.caches');
         Route::post('/system/rates', [SystemController::class, 'refreshRates'])->middleware('throttle:admin-rates')->name('system.rates');

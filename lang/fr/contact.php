@@ -18,4 +18,14 @@ return [
     'mark_handled' => 'Marquer comme traité',
     'reopen' => 'Rouvrir',
     'not_mailed' => 'courriel non envoyé',
+    'from_app' => 'depuis l’app',
+    'reasons' => [
+        'not_configured' => 'l’envoi de courriels n’est pas configuré : renseignez le serveur SMTP dans Paramètres > Courriel.',
+        'no_address' => 'aucune adresse de contact : renseignez-la dans Paramètres > Marque.',
+        'failed' => 'le serveur de courriel a refusé l’envoi ou n’a pas répondu : vérifiez Paramètres > Courriel.',
+    ],
+    'open_mail_settings' => 'Ouvrir Paramètres > Courriel',
+    'open_branding_settings' => 'Ouvrir Paramètres > Marque',
+    'retry' => 'Réessayer l’envoi',
+    'retry_sent' => 'Message envoyé par courriel.',
 ];

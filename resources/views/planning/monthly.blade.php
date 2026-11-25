@@ -20,7 +20,7 @@
         @if (! $left->isZero() && $row->plannedIncome !== '0.00')
             <div class="mb-4 rounded-[12px] border px-4 py-3 text-sm {{ $left->isNegative() ? 'border-danger/40 bg-danger/10' : 'border-accent/40 bg-accent/10' }}" data-testid="left-to-assign">
                 <p class="font-semibold">{{ $left->isNegative() ? __('planner.over_assigned', ['amount' => Format::money((string) $left->abs(), $cur)]) : __('planner.left_to_assign', ['amount' => Format::money($leftToAssign, $cur)]) }}</p>
-                <p class="text-xs text-muted">{{ __('planner.left_to_assign_help') }}</p>
+                <p class="text-xs text-muted">{{ __('planner.left_to_assign_help', ['currency_name' => currency_name($cur)]) }}</p>
                 @if ($left->isPositive() && $goals->isNotEmpty())
                     <form method="POST" action="{{ route('workspace.planning.assign', $workspace) }}" class="mt-2 grid gap-2 sm:flex sm:items-end">
                         @csrf

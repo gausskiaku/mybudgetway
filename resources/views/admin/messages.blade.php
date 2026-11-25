@@ -12,11 +12,26 @@
             <li class="rounded-[16px] border border-line/60 bg-card p-4 text-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-semibold">{{ $m->subject }}</p>
-                    <span class="text-xs text-muted">{{ \App\Modules\Shared\Support\Format::date($m->created_at->toImmutable()) }} {{ $m->created_at->format('H:i') }} · {{ strtoupper($m->locale) }} @unless ($m->mailed)· <span class="text-warning">{{ __('contact.not_mailed') }}</span>@endunless</span>
+                    <span class="text-xs text-muted">{{ \App\Modules\Shared\Support\Format::date($m->created_at->toImmutable()) }} {{ $m->created_at->format('H:i') }} · {{ strtoupper($m->locale) }} @if ($m->origin === 'app') · {{ __('contact.from_app') }} @endif</span>
                 </div>
                 <p class="mt-1 text-xs text-muted">{{ $m->name }} · <a class="text-mint hover:underline" href="mailto:{{ $m->email }}">{{ $m->email }}</a></p>
                 <p class="mt-2 whitespace-pre-line">{{ $m->message }}</p>
-                <div class="mt-3 flex gap-2">
+                @unless ($m->mailed)
+                    {{-- Why it was not emailed, and how to fix it. --}}
+                    @php($reason = $m->mail_error ?: ($mailConfigured ? 'failed' : 'not_configured'))
+                    <div class="mt-3 rounded-[12px] border border-warning/40 bg-warning/10 px-3 py-2 text-xs" data-testid="mail-reason">
+                        <p class="font-medium text-warning">{{ __('contact.not_mailed') }} — {{ __('contact.reasons.'.$reason) }}</p>
+                        @if (in_array($reason, ['not_configured', 'failed'], true))
+                            <a href="{{ route('admin.settings.edit', 'mail') }}" class="mt-1 inline-block text-mint hover:underline">{{ __('contact.open_mail_settings') }}</a>
+                        @else
+                            <a href="{{ route('admin.settings.edit', 'branding') }}" class="mt-1 inline-block text-mint hover:underline">{{ __('contact.open_branding_settings') }}</a>
+                        @endif
+                    </div>
+                @endunless
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @unless ($m->mailed)
+                        <form method="POST" action="{{ route('admin.messages.retry', $m->public_id) }}">@csrf <x-button size="sm" variant="secondary" icon="repeat" data-testid="mail-retry">{{ __('contact.retry') }}</x-button></form>
+                    @endunless
                     <form method="POST" action="{{ route('admin.messages.handle', $m->public_id) }}">@csrf <x-button size="sm" variant="secondary" icon="check">{{ $m->handled_at ? __('contact.reopen') : __('contact.mark_handled') }}</x-button></form>
                     <form method="POST" action="{{ route('admin.messages.destroy', $m->public_id) }}" x-data x-on:submit="if (! confirm(@js(__('common.delete')))) $event.preventDefault()">@csrf @method('DELETE') <x-button size="sm" variant="danger" icon="trash">{{ __('common.delete') }}</x-button></form>
                 </div>

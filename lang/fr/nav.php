@@ -20,4 +20,5 @@ return [
     'admin' => 'Administration',
     'expand' => 'Déplier le menu',
     'collapse' => 'Replier le menu',
+    'help' => 'Aide et contact',
 ];

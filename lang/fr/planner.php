@@ -9,7 +9,7 @@ return [
     'goal_behind' => '« :goal » est en retard : il faut :missing de plus par mois pour l’atteindre à temps.',
     'bill_soon' => ':name (:amount) arrive en :month. Réserve mise de côté : :reserve.',
     'left_to_assign' => 'Reste à attribuer : :amount',
-    'left_to_assign_help' => 'Revenus prévus − dépenses − épargne. Le but est zéro : chaque euro ou dollar reçoit un rôle.',
+    'left_to_assign_help' => 'Revenus prévus − dépenses − épargne − provisions des factures annuelles. Le but est zéro : chaque :currency_name reçoit un rôle.',
     'over_assigned' => 'Attribué en trop : :amount. Le plan dépense plus que les revenus prévus.',
     'send_to_goal' => 'L’envoyer vers un objectif',
     'sent_to_goal' => ':amount ajouté au plan de :month de « :goal ».',

@@ -9,7 +9,7 @@ return [
     'goal_behind' => '“:goal” is behind schedule: :missing more per month is needed to reach it on time.',
     'bill_soon' => ':name (:amount) is due in :month. Reserve set aside: :reserve.',
     'left_to_assign' => 'Left to assign: :amount',
-    'left_to_assign_help' => 'Planned income − spending − savings. The goal is zero: give every euro or dollar a job.',
+    'left_to_assign_help' => 'Planned income − spending − savings − annual bill provisions. The goal is zero: give every :currency_name a job.',
     'over_assigned' => 'Over-assigned by :amount: the plan spends more than the planned income.',
     'send_to_goal' => 'Send it to a goal',
     'sent_to_goal' => ':amount added to the :month plan of “:goal”.',

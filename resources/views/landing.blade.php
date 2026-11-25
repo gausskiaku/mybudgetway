@@ -222,29 +222,7 @@
         <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6">
             <h2 class="text-2xl font-semibold sm:text-3xl">{{ __('contact.title') }}</h2>
             <p class="mt-2 text-muted">{{ __('contact.subtitle') }}</p>
-            @if (session('contact_sent'))
-                <p class="mt-6 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="status" data-testid="contact-sent">{{ __('contact.sent') }}</p>
-            @else
-                <form method="POST" action="{{ route('contact.store') }}" class="mt-6 space-y-3" data-testid="contact-form">
-                    @csrf
-                    <div class="hidden" aria-hidden="true">
-                        <label for="contact_website">{{ __('auth.honeypot_label') }}</label>
-                        <input type="text" id="contact_website" name="{{ \App\Modules\Identity\Support\RegistrationGuard::HONEYPOT }}" tabindex="-1" autocomplete="off" aria-hidden="true">
-                    </div>
-                    <input type="hidden" name="{{ \App\Modules\Identity\Support\RegistrationGuard::TIMESTAMP }}" value="{{ \App\Modules\Identity\Support\RegistrationGuard::token() }}">
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        <x-input name="name" id="contact_name" :label="__('contact.name')" maxlength="80" autocomplete="name" required />
-                        <x-input name="email" id="contact_email" type="email" :label="__('contact.email')" maxlength="255" autocomplete="email" required />
-                    </div>
-                    <x-input name="subject" id="contact_subject" :label="__('contact.subject')" maxlength="120" required />
-                    <div class="space-y-1.5">
-                        <label for="contact_message" class="block text-sm font-medium">{{ __('contact.message') }}</label>
-                        <textarea id="contact_message" name="message" rows="5" minlength="10" maxlength="4000" required class="block w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-fg">{{ old('message') }}</textarea>
-                        @error('message')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
-                    </div>
-                    <x-button size="lg" icon="check" class="w-full sm:w-auto">{{ __('contact.send') }}</x-button>
-                </form>
-            @endif
+            @include('partials.contact-form', ['origin' => 'site'])
         </div>
     </section>
 
