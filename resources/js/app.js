@@ -70,6 +70,10 @@ Alpine.data('amountField', (initial = '') => ({
         const v = evaluateAmountExpression(this.raw);
         return v === null || !/[+\-]/.test(this.raw.replace(/^\s*-/, '')) ? '' : v;
     },
+    // Something typed that is not an amount: show an error instead of a stale total.
+    get invalid() {
+        return typeof this.raw === 'string' && this.raw.trim() !== '' && evaluateAmountExpression(this.raw) === null;
+    },
 }));
 
 window.Alpine = Alpine;

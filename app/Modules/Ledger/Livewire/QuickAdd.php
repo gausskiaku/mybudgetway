@@ -21,6 +21,9 @@ use Livewire\Component;
  */
 class QuickAdd extends Component
 {
+    /** Choice when the date is in a closed month: reopen | review. */
+    public ?string $closedMonth = null;
+
     #[Locked]
     public string $workspaceId = '';
 
@@ -105,6 +108,7 @@ class QuickAdd extends Component
         abort_unless(Gate::allows('createTransaction', $workspace), 403);
 
         $data = $this->validate(collect(TransactionService::rules())->all());
+        app(TransactionService::class)->guardClosedMonth($workspace, $data['occurred_on'], $this->closedMonth);
         $tx = app(TransactionService::class)->create($workspace, auth()->user(), $data);
 
         session()->flash('toast', __($tx->type === 'income' ? 'ledger.income_added' : 'ledger.expense_added'));

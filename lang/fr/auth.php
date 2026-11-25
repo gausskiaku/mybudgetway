@@ -6,6 +6,8 @@ return [
     'throttle' => 'Trop de tentatives. Réessayez dans environ :minutes min.',
 
     'suspended' => 'Ce compte est suspendu. Contactez le support si vous pensez qu’il s’agit d’une erreur.',
+    'suspended_with' => 'Ce compte est suspendu. S’il s’agit d’une erreur, écrivez à :email.',
+    'suspended_no_email' => 'Ce compte est suspendu. S’il s’agit d’une erreur, contactez la personne qui gère ce service.',
     'registration_blocked' => 'Nous n’avons pas pu créer le compte. Patientez quelques secondes puis réessayez.',
 
     'name' => 'Nom',

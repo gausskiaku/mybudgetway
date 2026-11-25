@@ -7,6 +7,7 @@ use App\Modules\Planning\Models\Category;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
+use App\Modules\Workspaces\Services\WorkspaceService;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
 
@@ -37,7 +38,7 @@ it('finding 4: the dashboard "why" list ends with an "other differences" line th
 
 it('finding 6: default categories show in the viewer\'s language until renamed', function () {
     $owner = User::factory()->create(['locale' => 'en']);
-    $ws = app(\App\Modules\Workspaces\Services\WorkspaceService::class)->create($owner, ['name' => 'Home', 'type' => 'household']);
+    $ws = app(WorkspaceService::class)->create($owner, ['name' => 'Home', 'type' => 'household']);
     $fr = addMember($ws, 'member', User::factory()->create(['locale' => 'fr']));
 
     $housing = Category::query()->withoutGlobalScopes()->where('workspace_id', $ws->id)->where('system_key', 'housing')->sole();
@@ -61,7 +62,7 @@ it('finding 7: currency is asked in onboarding and shown without ambiguity', fun
     expect($ws->fresh()->currency)->toBe('EUR');
 
     app()->setLocale('fr');
-    $plain = fn (string $s) => str_replace([" ", " "], ' ', $s);
+    $plain = fn (string $s) => str_replace([' ', ' '], ' ', $s);
     expect($plain(Format::money('1234.5', 'CAD')))->toBe('1 234,50 $ CA')
         ->and($plain(Format::money('1234.5', 'USD')))->toBe('1 234,50 $ US')
         ->and($plain(Format::money('1234.5', 'EUR')))->toBe('1 234,50 €');

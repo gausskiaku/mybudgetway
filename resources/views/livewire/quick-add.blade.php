@@ -10,16 +10,18 @@
     </div>
 
     {{-- Amount first --}}
-    <div>
+    <div x-data="amountField('')">
         <label for="qa_amount" class="sr-only">{{ __('finance.amount') }}</label>
         <div class="flex items-baseline gap-2 border-b-2 border-line focus-within:border-accent">
-            <span class="text-2xl text-muted">{{ $workspace->currency === 'EUR' ? '€' : ($workspace->currency === 'GBP' ? '£' : '$') }}</span>
-            <input id="qa_amount" wire:model.live.debounce.250ms="amount" inputmode="decimal" autocomplete="off" autofocus
+            <span class="text-2xl text-muted">{{ $workspace->currency }}</span>
+            <input id="qa_amount" wire:model.live.debounce.250ms="amount" x-on:input="raw = $event.target.value" inputmode="decimal" autocomplete="off" autofocus
                    placeholder="0,00" class="amount w-full bg-transparent py-2 text-4xl font-semibold focus:outline-none"
                    aria-describedby="qa_amount_help" @error('amount') aria-invalid="true" @enderror>
         </div>
         <p id="qa_amount_help" class="mt-1 text-xs text-muted">
-            @if ($this->preview) = <span class="amount font-semibold text-fg">{{ \App\Modules\Shared\Support\Format::money($this->preview, $workspace->currency) }}</span> · @endif
+            {{-- Live preview, computed in the browser as you type; hidden (error state) when the input is invalid. --}}
+            <span x-show="preview && ! invalid" x-cloak data-testid="qa-preview">= <span class="amount font-semibold text-fg" x-text="preview.replace('.', @js(app()->getLocale() === 'fr' ? ',' : '.'))"></span> · </span>
+            <span x-show="invalid" x-cloak class="text-danger" data-testid="qa-invalid">{{ __('ledger.errors.amount_format') }} · </span>
             {{ __('ledger.amount_hint') }}
         </p>
         @error('amount')<p class="mt-1 text-sm text-danger" role="alert">{{ $message }}</p>@enderror
@@ -34,7 +36,7 @@
             <div class="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
                 @foreach ($categories as $c)
                     <label class="cursor-pointer" wire:key="cat-{{ $c->public_id }}">
-                        <input type="radio" wire:model="category" value="{{ $c->public_id }}" class="peer sr-only">
+                        <input type="radio" wire:model="category" value="{{ $c->public_id }}" id="qa_cat_{{ $c->public_id }}" aria-label="{{ $c->name }}" class="peer sr-only">
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                             <x-icon :name="$c->icon" class="size-4" /> {{ $c->name }}
                         </span>
@@ -90,6 +92,15 @@
         </div>
     </details>
 
+    @error('closed_month')
+        <div class="space-y-2 rounded-[12px] border border-warning/40 bg-warning/10 p-3 text-sm" role="alert" data-testid="closed-month-warning">
+            <p class="text-warning">{{ $message }}</p>
+            <div class="grid grid-cols-2 gap-2">
+                <x-button type="button" variant="secondary" size="sm" x-on:click="$wire.closedMonth = 'reopen'; $wire.save()">{{ __('ledger.closed_reopen') }}</x-button>
+                <x-button type="button" variant="ghost" size="sm" x-on:click="$wire.closedMonth = 'review'; $wire.save()">{{ __('ledger.closed_save_anyway') }}</x-button>
+            </div>
+        </div>
+    @enderror
     <x-button class="w-full" size="lg" wire:loading.attr="disabled">
         <span wire:loading.remove wire:target="save">{{ __('ledger.save') }}</span>
         <span wire:loading wire:target="save">{{ __('ledger.saving') }}</span>

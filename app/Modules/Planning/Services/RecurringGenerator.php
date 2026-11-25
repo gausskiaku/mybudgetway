@@ -2,10 +2,12 @@
 
 namespace App\Modules\Planning\Services;
 
+use App\Modules\Identity\Models\User;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -185,9 +187,9 @@ class RecurringGenerator
      * (e.g. one created by the onboarding). A new rule would otherwise count
      * them twice.
      *
-     * @return \Illuminate\Support\Collection<int, PlanEntry>
+     * @return Collection<int, PlanEntry>
      */
-    public function manualConflicts(RecurringRule $rule, ?CarbonImmutable $fromMonth = null): \Illuminate\Support\Collection
+    public function manualConflicts(RecurringRule $rule, ?CarbonImmutable $fromMonth = null): Collection
     {
         $workspace = Workspace::query()->findOrFail($rule->workspace_id);
         $from = $rule->anchor_date->startOfMonth()->max($workspace->startMonth())->max($fromMonth ?? $workspace->startMonth());
@@ -219,7 +221,7 @@ class RecurringGenerator
      * with a revision) and another recurring item on the same line ends just
      * before, so this rule's generated entries take their place.
      */
-    public function replaceManual(RecurringRule $rule, \Illuminate\Support\Collection $entries, ?\App\Modules\Identity\Models\User $by = null): void
+    public function replaceManual(RecurringRule $rule, Collection $entries, ?User $by = null): void
     {
         $workspace = Workspace::query()->findOrFail($rule->workspace_id);
         foreach ($entries->whereNotNull('recurring_rule_id')->groupBy('recurring_rule_id') as $ruleId => $ruleEntries) {

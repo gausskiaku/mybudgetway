@@ -21,7 +21,7 @@ class EnsureNotSuspended
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => __('auth.suspended')]);
+            return redirect()->route('login')->withErrors(['email' => suspended_message()]);
         }
 
         return $next($request);

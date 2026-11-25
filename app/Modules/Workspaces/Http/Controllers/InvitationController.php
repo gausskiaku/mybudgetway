@@ -54,6 +54,11 @@ class InvitationController extends Controller
             default => 'pending',
         };
 
+        // Already in the space (e.g. the person who accepted it): just open it.
+        if ($invitation && $request->user() && $invitation->workspace && $request->user()->isMemberOf($invitation->workspace)) {
+            $state = 'member';
+        }
+
         if ($state === 'pending' && ! $request->user()) {
             $request->session()->put('invitation_token', $token);
         }
@@ -62,7 +67,8 @@ class InvitationController extends Controller
             'state' => $state,
             'token' => $token,
             'invitation' => $invitation,
-            'workspaceName' => $state === 'pending' ? $invitation->workspace?->name : null,
+            'workspaceName' => in_array($state, ['pending', 'member'], true) ? $invitation->workspace?->name : null,
+            'inviterName' => $state === 'pending' ? $invitation->inviter?->name : null,
             'emailMatches' => $request->user() && $invitation
                 && mb_strtolower($request->user()->email) === mb_strtolower($invitation->email),
         ]);

@@ -66,6 +66,9 @@
 </header>
 
 <main id="main">
+    @if (session('status'))
+        <p class="mx-auto mt-4 max-w-3xl rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="status" data-testid="public-status">{{ session('status') }}</p>
+    @endif
     {{ $slot }}
 </main>
 

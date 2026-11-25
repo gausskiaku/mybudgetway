@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Workspace extends Model
 {
@@ -48,8 +49,8 @@ class Workspace extends Model
     /** True once the space has plan entries or transactions (amounts are never converted). */
     public function hasFinancialData(): bool
     {
-        return \Illuminate\Support\Facades\DB::table('plan_entries')->where('workspace_id', $this->id)->exists()
-            || \Illuminate\Support\Facades\DB::table('transactions')->where('workspace_id', $this->id)->exists();
+        return DB::table('plan_entries')->where('workspace_id', $this->id)->exists()
+            || DB::table('transactions')->where('workspace_id', $this->id)->exists();
     }
 
     protected $fillable = [

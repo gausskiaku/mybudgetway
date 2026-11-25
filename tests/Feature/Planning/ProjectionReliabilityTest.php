@@ -2,6 +2,7 @@
 
 use App\Modules\Identity\Models\User;
 use App\Modules\Planning\Models\PlanEntry;
+use App\Modules\Planning\Models\PlanRevision;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Planning\Services\RecurringGenerator;
@@ -99,7 +100,7 @@ it('finding 5: "replace" makes the recurring item the planned amount (no double 
         ->and($r->month('2027-01')->plannedExpenses)->toBe('900.00')
         ->and($r->month('2027-05')->plannedExpenses)->toBe('900.00');
     // The replaced manual entries left a revision.
-    expect(\App\Modules\Planning\Models\PlanRevision::query()->where('source', 'recurring')->whereNull('new_amount')->count())->toBe(2);
+    expect(PlanRevision::query()->where('source', 'recurring')->whereNull('new_amount')->count())->toBe(2);
 });
 
 it('finding 5: "add on top" keeps both amounts', function () {

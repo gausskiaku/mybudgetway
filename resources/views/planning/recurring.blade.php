@@ -7,6 +7,7 @@
         </div>
         <x-button variant="ghost" :href="route('workspace.planning', $workspace)" icon="chevron-left">{{ __('nav.planning') }}</x-button>
     </x-slot:header>
+    @include('planning.partials.readonly')
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-3 lg:col-span-2">

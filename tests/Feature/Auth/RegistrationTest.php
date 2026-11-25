@@ -3,9 +3,11 @@
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Notifications\VerifyEmailNotification;
 use App\Modules\Identity\Support\RegistrationGuard;
+use App\Modules\Platform\Settings;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Workspaces\Models\Workspace;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
 
 it('shows the registration page with bot protection fields', function () {
     $this->get('/register')
@@ -92,15 +94,15 @@ it('finding 12: lets a family sign up from one network, then rate limits per IP 
 });
 
 it('finding 12: the per-IP limit is an admin setting, and one address is limited too', function () {
-    app(\App\Modules\Platform\Settings::class)->set('access.registrations_per_hour', 2);
+    app(Settings::class)->set('access.registrations_per_hour', 2);
     $this->post('/register', registrationPayload(['email' => 'a1@example.test']));
     auth()->logout();
     $this->post('/register', registrationPayload(['email' => 'a2@example.test']));
     auth()->logout();
     $this->post('/register', registrationPayload(['email' => 'a3@example.test']))->assertStatus(429);
 
-    app(\App\Modules\Platform\Settings::class)->set('access.registrations_per_hour', 100);
-    \Illuminate\Support\Facades\RateLimiter::clear('sensitive:register.store:127.0.0.1');
+    app(Settings::class)->set('access.registrations_per_hour', 100);
+    RateLimiter::clear('sensitive:register.store:127.0.0.1');
     foreach (range(1, 3) as $i) {
         $this->post('/register', registrationPayload(['email' => 'same@example.test', 'password' => 'x']));
     }

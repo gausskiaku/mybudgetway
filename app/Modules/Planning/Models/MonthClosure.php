@@ -18,6 +18,7 @@ class MonthClosure extends Model
         return [
             'month' => 'immutable_date',
             'closed_at' => 'datetime',
+            'needs_review' => 'boolean',
         ];
     }
 }

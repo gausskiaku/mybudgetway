@@ -40,7 +40,7 @@ class FortifyServiceProvider extends ServiceProvider
             if ($user->isSuspended()) {
                 SecurityLogger::event(SecurityEvent::SUSPENDED_LOGIN_BLOCKED, $user->id);
 
-                throw ValidationException::withMessages(['email' => __('auth.suspended')]);
+                throw ValidationException::withMessages(['email' => suspended_message()]);
             }
 
             return $user;

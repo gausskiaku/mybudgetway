@@ -7,11 +7,13 @@ use App\Modules\Engine\CategoryStatus;
 use App\Modules\Engine\Support\Months;
 use App\Modules\Engine\VarianceBreakdown;
 use App\Modules\Engine\Warnings;
+use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Services\GoalService;
 use App\Modules\Insights\Services\BalanceNarrator;
 use App\Modules\Insights\Services\LedgerReader;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\Category;
+use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\PlanRevision;
 use App\Modules\Shared\Support\Format;
@@ -102,9 +104,9 @@ class DashboardController extends Controller
                 break;
             }
             $line = match ($kind) {
-                'income' => \App\Modules\Planning\Models\IncomeSource::query()->find($target)?->name,
-                'savings' => \App\Modules\Goals\Models\Goal::query()->find($target)?->name,
-                default => \App\Modules\Planning\Models\Category::query()->find($target)?->name,
+                'income' => IncomeSource::query()->find($target)?->name,
+                'savings' => Goal::query()->find($target)?->name,
+                default => Category::query()->find($target)?->name,
             };
             $changes->push(['key' => $key, 'rev' => $rev, 'line' => (string) $line, 'count' => 1]);
         }

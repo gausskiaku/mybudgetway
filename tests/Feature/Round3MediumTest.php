@@ -3,6 +3,7 @@
 use App\Modules\Identity\Models\User;
 use App\Modules\Scenarios\Models\Scenario;
 use App\Modules\Scenarios\Models\ScenarioChange;
+use App\Modules\Workspaces\Services\WorkspaceService;
 use Carbon\CarbonImmutable;
 
 /*
@@ -65,7 +66,7 @@ it('finding 13: the simulation shows one card per month on phones', function () 
 
 it('finding 14: import templates use this space\'s categories, members and months', function () {
     $owner = User::factory()->create(['name' => 'Camille', 'locale' => 'en']);
-    $ws = app(\App\Modules\Workspaces\Services\WorkspaceService::class)->create($owner, ['name' => 'Home', 'type' => 'household', 'start_month' => '2026-11-01']);
+    $ws = app(WorkspaceService::class)->create($owner, ['name' => 'Home', 'type' => 'household', 'start_month' => '2026-11-01']);
 
     $csv = $this->actingAs($owner)->get(route('workspace.import.template', [$ws, 'kind' => 'actual']))->streamedContent();
     expect($csv)->toContain('2026-11')->toContain('Housing')->toContain('Camille')

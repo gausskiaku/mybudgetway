@@ -24,7 +24,9 @@ class AccountController extends Controller
         $user = $request->user();
         $blocking = $this->accounts->blockingWorkspaces($user);
         if ($blocking->isNotEmpty()) {
-            return back()->withErrors(['account' => __('account.errors.transfer_first', ['names' => $blocking->pluck('name')->join(', ')])]);
+            return back()->withErrors(['account' => __('account.errors.transfer_first', ['names' => $blocking->pluck('name')->join(', ')])])
+                // Direct links to each space's Members page, where ownership is transferred.
+                ->with('transfer_links', $blocking->map(fn ($w) => ['name' => $w->name, 'url' => route('workspace.members', $w)])->values()->all());
         }
 
         // Log out first: logging out saves the user (remember token), which

@@ -13,7 +13,7 @@
     </th>
     @foreach ($monthKeys as $i => $mk)
         @php($locked = ! $canEdit || $mk < $startMonth)
-        <td class="px-0.5 py-1">
+        <td class="{{ $mk < $startMonth ? 'hidden' : '' }} px-0.5 py-1">
             <label class="sr-only" for="cell_{{ $target }}_{{ $i }}">{{ $name }} {{ $mk }}</label>
             <input id="cell_{{ $target }}_{{ $i }}" x-ref="c{{ $i }}" inputmode="decimal" autocomplete="off"
                    x-model="cells[{{ $i }}]" @disabled($locked)

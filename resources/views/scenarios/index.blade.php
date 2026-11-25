@@ -41,7 +41,8 @@
 
         @if ($canEdit)
             <x-card :title="__('scenarios.new')">
-                <form method="POST" action="{{ route('workspace.whatif.store', $workspace) }}" class="space-y-3" x-data="{ template: '' }">
+                <form method="POST" action="{{ route('workspace.whatif.store', $workspace) }}" class="space-y-3" x-data="{ template: '', name: @js(old('name', '')), names: @js(collect($templates)->mapWithKeys(fn ($t) => [$t => __('scenarios.templates.'.$t)])->all()) }"
+                      x-init="$watch('template', t => { if (t && (name.trim() === '' || Object.values(names).includes(name))) { name = names[t]; } })">
                     @csrf
                     <fieldset>
                         <legend class="mb-2 text-sm font-medium">{{ __('scenarios.start_from') }}</legend>
@@ -54,7 +55,7 @@
                             @endforeach
                         </div>
                     </fieldset>
-                    <x-input name="name" id="s_name" :label="__('workspaces.fields.name')" :placeholder="__('scenarios.name_placeholder')" required maxlength="80" />
+                    <x-input name="name" id="s_name" :label="__('workspaces.fields.name')" :placeholder="__('scenarios.name_placeholder')" x-model="name" maxlength="80" />
                     <div class="grid grid-cols-2 gap-3">
                         <x-input name="start_month" id="s_start" type="month" :label="__('scenarios.start_month')" :value="now()->format('Y-m')" required />
                         <x-select name="horizon_months" id="s_horizon" :label="__('scenarios.horizon')" value="12" :options="collect(\App\Modules\Scenarios\Models\Scenario::HORIZONS)->mapWithKeys(fn ($h) => [$h => trans_choice('scenarios.months', $h, ['count' => $h])])->all()" />

@@ -12,6 +12,7 @@ return [
         'below_recurring' => 'This month already includes :amount of recurring amounts. Edit the recurring item to go lower.',
         'before_start' => 'This space starts in :month. Change the start month in the space settings to plan earlier.',
         'close_future' => 'A future month cannot be closed.',
+        'close_early' => 'This month is not over yet (it ends on :date). Tick “Close it anyway” to confirm.',
     ],
     'uncategorized' => 'Uncategorized',
     'default_categories' => [
@@ -145,4 +146,8 @@ return [
     'closing_hint_past' => 'what was really left',
     'planned_closing' => 'Planned end of month',
     'planned_closing_hint' => 'if everything goes exactly as planned',
+    'readonly_notice' => 'Read only: the owner of this space has turned off plan changes for members. You can still record transactions; ask the owner or an admin to change the plan.',
+    'close_early_warning' => 'This month is not over yet (it ends on :date). Expenses still to come would be counted after closing.',
+    'close_early_confirm' => 'Close it anyway',
+    'needs_review' => 'Changed after closing: to review',
 ];

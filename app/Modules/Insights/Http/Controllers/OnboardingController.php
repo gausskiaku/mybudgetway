@@ -11,6 +11,7 @@ use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -87,7 +88,7 @@ class OnboardingController extends Controller
                 }
                 $category = Category::query()->where('public_id', $publicId)->firstOrFail();
                 $amount = Dec::parseUserAmount($raw, "spend.{$publicId}", allowZero: true);
-                if (\Brick\Math\BigDecimal::of($amount)->isZero()) {
+                if (BigDecimal::of($amount)->isZero()) {
                     continue;
                 }
                 $this->openEndedRule($workspace, $request, PlanEntry::EXPENSE, $category, $memberId, $amount, 'monthly', $month);
@@ -102,6 +103,7 @@ class OnboardingController extends Controller
 
         return redirect()->route('workspace.dashboard', $workspace)->with('toast', __('dashboard.onboarding.done'));
     }
+
     /**
      * Creates the line's open-ended recurring item, or updates the existing
      * one (running the onboarding again never duplicates lines). Lines that

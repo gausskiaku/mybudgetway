@@ -65,7 +65,7 @@ it('blocks a suspended user from logging in', function () {
     User::factory()->suspended()->create(['email' => 'blocked@example.test']);
 
     $this->post('/login', ['email' => 'blocked@example.test', 'password' => 'password-123'])
-        ->assertSessionHasErrors(['email' => __('auth.suspended')]);
+        ->assertSessionHasErrors(['email' => __('auth.suspended_no_email')]); // finding 31: no support address set
 
     $this->assertGuest();
     expect(SecurityEvent::where('type', SecurityEvent::SUSPENDED_LOGIN_BLOCKED)->count())->toBe(1);

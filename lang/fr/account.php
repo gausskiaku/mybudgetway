@@ -15,6 +15,7 @@ return [
         'text' => 'Vous quittez tous les espaces partagés. Les espaces où vous êtes seul sont effacés après :days jours. Rien ne pourra être récupéré ensuite.',
         'confirm' => 'Je comprends que mon compte sera supprimé.',
         'action' => 'Supprimer mon compte',
+        'transfer_link' => 'Transférer la propriété de « :name »',
     ],
     'errors' => [
         'transfer_first' => 'Vous êtes propriétaire d’espaces partagés (:names). Transférez-en la propriété ou retirez d’abord les autres membres.',

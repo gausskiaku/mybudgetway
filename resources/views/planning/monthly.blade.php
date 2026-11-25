@@ -10,6 +10,7 @@
     <x-slot:header>
         @include('planning.partials.header', ['view' => 'monthly'])
     </x-slot:header>
+    @include('planning.partials.readonly')
 
     <div x-data="{ edit: { type: '', target: '', name: '', amount: '', note: '' } }" class="space-y-6">
 
@@ -45,6 +46,9 @@
                 </span>
                 @if ($isClosed)
                     <span class="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-xs"><x-icon name="lock" class="size-3.5" /> {{ __('planning.closed') }}</span>
+                    @if ($needsReview ?? false)
+                        <span class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning" data-testid="needs-review"><x-icon name="alert" class="size-3.5" /> {{ __('planning.needs_review') }}</span>
+                    @endif
                 @endif
             </div>
             @if ($closingNegative)
@@ -197,17 +201,25 @@
                 @if ($canEdit)
                     <x-card :title="__('planning.month_actions')">
                         <div class="space-y-2">
-                            <form method="POST" action="{{ route('workspace.planning.copy-month', $workspace) }}">
-                                @csrf
-                                <input type="hidden" name="from" value="{{ $prevYm }}">
-                                <input type="hidden" name="to" value="{{ $ym }}">
-                                <x-button variant="secondary" size="sm" icon="copy" class="w-full">{{ __('planning.copy_previous', ['month' => Format::month($month->subMonth())]) }}</x-button>
-                            </form>
+                            {{-- Only offered when the previous month exists in this space. --}}
+                            @if ($prevYm >= $workspace->startMonth()->format('Y-m'))
+                                <form method="POST" action="{{ route('workspace.planning.copy-month', $workspace) }}" data-testid="copy-previous">
+                                    @csrf
+                                    <input type="hidden" name="from" value="{{ $prevYm }}">
+                                    <input type="hidden" name="to" value="{{ $ym }}">
+                                    <x-button variant="secondary" size="sm" icon="copy" class="w-full">{{ __('planning.copy_previous', ['month' => Format::month($month->subMonth())]) }}</x-button>
+                                </form>
+                            @endif
                             @if (! $row->isFuture())
                                 <form method="POST" action="{{ route('workspace.planning.close', $workspace) }}">
                                     @csrf
                                     @if ($isClosed) @method('DELETE') @endif
                                     <input type="hidden" name="month" value="{{ $ym }}">
+                                    @if (! $isClosed && $row->isCurrent())
+                                        <p class="mb-1 text-xs text-warning" data-testid="close-early-warning">{{ __('planning.close_early_warning', ['date' => Format::date(now()->toImmutable()->endOfMonth())]) }}</p>
+                                        <label class="mb-1 flex items-center gap-2 text-xs"><input type="checkbox" name="confirm_early" value="1" required class="size-4"> {{ __('planning.close_early_confirm') }}</label>
+                                    @endif
+                                    @error('month')<p class="mb-1 text-xs text-danger" role="alert">{{ $message }}</p>@enderror
                                     <x-button variant="ghost" size="sm" icon="lock" class="w-full">{{ $isClosed ? __('planning.reopen_month') : __('planning.close_month') }}</x-button>
                                 </form>
                                 @unless ($isClosed)<p class="text-xs text-muted">{{ __('planning.close_hint') }}</p>@endunless

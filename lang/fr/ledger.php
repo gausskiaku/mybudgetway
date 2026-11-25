@@ -58,4 +58,7 @@ return [
         'category_required' => 'Choisissez une catégorie.',
         'member' => 'Choisissez un membre de cet espace.',
     ],
+    'closed_month_warning' => ':month est clôturé. Rouvrez-le, ou enregistrez quand même (le mois sera marqué à vérifier).',
+    'closed_reopen' => 'Rouvrir le mois et enregistrer',
+    'closed_save_anyway' => 'Enregistrer quand même',
 ];

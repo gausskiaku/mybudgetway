@@ -35,7 +35,7 @@ class ScenarioController extends Controller
         $this->authorize('editPlan', $workspace);
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
+            'name' => ['nullable', 'required_without:template', 'string', 'max:80'],
             'start_month' => ['required', 'date_format:Y-m'],
             'horizon_months' => ['required', Rule::in(Scenario::HORIZONS)],
             'template' => ['nullable', Rule::in(array_keys(ScenarioTemplates::all()))],
@@ -45,7 +45,8 @@ class ScenarioController extends Controller
         $start = CarbonImmutable::parse($data['start_month'].'-01')->max($workspace->startMonth());
 
         $scenario = Scenario::create([
-            'name' => $data['name'],
+            // Picking a template names the scenario after it unless a name was typed.
+            'name' => trim((string) ($data['name'] ?? '')) !== '' ? $data['name'] : __('scenarios.templates.'.$data['template']),
             'description' => $data['description'] ?? null,
             'start_month' => $start->toDateString(),
             'horizon_months' => (int) $data['horizon_months'],

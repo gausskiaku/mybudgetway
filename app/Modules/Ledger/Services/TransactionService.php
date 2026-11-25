@@ -6,6 +6,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\MerchantRule;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\Category;
+use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
@@ -41,6 +42,31 @@ class TransactionService
             'payment_method' => ['nullable', Rule::in(Transaction::PAYMENT_METHODS)],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
+    }
+
+    public const CLOSED_REOPEN = 'reopen';
+
+    public const CLOSED_REVIEW = 'review';
+
+    /**
+     * A transaction dated in a closed month: warn first. The person can
+     * reopen the month, or save anyway, which marks the month for review.
+     */
+    public function guardClosedMonth(Workspace $workspace, string $date, ?string $choice): void
+    {
+        $month = CarbonImmutable::parse($date)->startOfMonth();
+        $closure = MonthClosure::query()->withoutGlobalScopes()
+            ->where('workspace_id', $workspace->id)->whereDate('month', $month->toDateString())->first();
+        if (! $closure) {
+            return;
+        }
+        match ($choice) {
+            self::CLOSED_REOPEN => $closure->delete(),
+            self::CLOSED_REVIEW => $closure->forceFill(['needs_review' => true])->save(),
+            default => throw ValidationException::withMessages([
+                'closed_month' => __('ledger.closed_month_warning', ['month' => Format::month($month)]),
+            ]),
+        };
     }
 
     /**

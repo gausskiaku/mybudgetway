@@ -11,6 +11,7 @@ use App\Modules\Shared\Audit\AuditLog;
 use App\Modules\Shared\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Turns audit rows (field names only, never amounts) into plain sentences
@@ -80,7 +81,7 @@ class ActivityFeed
             $params['line'] = $tx?->category_id ? (string) Category::query()->withoutGlobalScopes()->find($tx->category_id)?->name : '';
             $key = 'activity.transaction.'.($event ?: 'created').($params['line'] !== '' ? '_in' : '');
 
-            return \Illuminate\Support\Facades\Lang::has($key) ? __($key, $params) : __('activity.generic', $params + ['what' => $log->action]);
+            return Lang::has($key) ? __($key, $params) : __('activity.generic', $params + ['what' => $log->action]);
         }
 
         if (in_array($entity, ['category', 'goal', 'incomesource'], true)) {
@@ -93,10 +94,10 @@ class ActivityFeed
         }
 
         $key = 'activity.'.$entity.'.'.$event;
-        if (\Illuminate\Support\Facades\Lang::has($key)) {
+        if (Lang::has($key)) {
             return __($key, $params);
         }
-        if (\Illuminate\Support\Facades\Lang::has('activity.'.$entity.'.any')) {
+        if (Lang::has('activity.'.$entity.'.any')) {
             return __('activity.'.$entity.'.any', $params);
         }
 

@@ -45,6 +45,18 @@ if (! function_exists('localized_setting')) {
     }
 }
 
+if (! function_exists('suspended_message')) {
+    /**
+     * "Account suspended" with the support address from the admin settings.
+     */
+    function suspended_message(): string
+    {
+        $email = (string) settings('brand.support_email');
+
+        return $email !== '' ? __('auth.suspended_with', ['email' => $email]) : __('auth.suspended_no_email');
+    }
+}
+
 if (! function_exists('feature_enabled')) {
     function feature_enabled(string $feature): bool
     {

@@ -11,7 +11,7 @@
 
     <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
         @csrf
-        <x-input name="email" type="email" :label="__('auth.email')" autocomplete="email" required autofocus />
+        <x-input name="email" type="email" :label="__('auth.email')" autocomplete="email" :value="request()->query('email')" required autofocus />
         <x-input name="password" type="password" :label="__('auth.password_field')" autocomplete="current-password" required />
         <div class="flex items-center justify-between">
             <label class="flex items-center gap-2 text-sm">

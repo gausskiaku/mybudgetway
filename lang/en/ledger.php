@@ -58,4 +58,7 @@ return [
         'category_required' => 'Choose a category.',
         'member' => 'Choose a member of this space.',
     ],
+    'closed_month_warning' => ':month is closed. Reopen it, or save anyway (the month will be marked for review).',
+    'closed_reopen' => 'Reopen the month and save',
+    'closed_save_anyway' => 'Save anyway',
 ];

@@ -189,7 +189,7 @@ it('records balance adjustments in every chain and closes a month', function () 
     spend($this->ws, $this->groceries, '100', '2027-03-02');
     expect(engineFor($this->ws, '2027-03-15')->month('2027-03')->projectedClosing)->toBe('-1020.40');
 
-    $this->actingAs($this->owner)->post(route('workspace.planning.close', $this->ws), ['month' => '2027-03'])->assertSessionHasNoErrors();
+    $this->actingAs($this->owner)->post(route('workspace.planning.close', $this->ws), ['month' => '2027-03', 'confirm_early' => '1'])->assertSessionHasNoErrors(); // finding 28: current month
     expect(engineFor($this->ws, '2027-03-15')->month('2027-03')->projectedClosing)->toBe('-220.40');
 
     $this->actingAs($this->owner)->post(route('workspace.planning.close', $this->ws), ['month' => '2027-05'])->assertSessionHasErrors('month');

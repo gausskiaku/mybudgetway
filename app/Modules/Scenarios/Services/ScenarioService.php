@@ -18,6 +18,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\LedgerReader;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
+use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Planning\Services\RecurringGenerator;
@@ -347,7 +348,7 @@ class ScenarioService
 
     private function lineTotal(Workspace $workspace, string $type, int $targetId, CarbonImmutable $month): string
     {
-        return Dec::sum(\App\Modules\Planning\Models\PlanEntry::query()->withoutGlobalScopes()->where('workspace_id', $workspace->id)
+        return Dec::sum(PlanEntry::query()->withoutGlobalScopes()->where('workspace_id', $workspace->id)
             ->whereDate('month', $month->toDateString())
             ->where($type === 'category' ? 'category_id' : 'income_source_id', $targetId)
             ->where('kind', $type === 'category' ? 'expense' : 'income'));

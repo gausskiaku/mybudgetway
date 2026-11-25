@@ -65,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
 
         // A personal workspace is created as soon as the email is verified.
         Event::listen(Verified::class, function (Verified $e) {
-            if ($e->user instanceof User) {
+            if ($e->user instanceof User && ! $e->user->isPlatformAdmin()) {
                 app(WorkspaceService::class)->ensurePersonalWorkspace($e->user);
             }
         });

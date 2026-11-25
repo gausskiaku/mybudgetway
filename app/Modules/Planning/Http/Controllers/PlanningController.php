@@ -9,10 +9,12 @@ use App\Modules\Insights\Services\LedgerReader;
 use App\Modules\Planning\Models\BalanceAdjustment;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
+use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\PlanRevision;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -77,6 +79,7 @@ class PlanningController extends Controller
             'adjustments' => $adjustments,
             'canEdit' => $request->user()->can('editPlan', $workspace),
             'isClosed' => $row->closed,
+            'needsReview' => MonthClosure::query()->whereDate('month', $month->toDateString())->where('needs_review', true)->exists(),
             'isCurrent' => $ym === now()->format('Y-m'),
         ]);
     }
@@ -177,6 +180,8 @@ class PlanningController extends Controller
             'to' => ['required', 'date_format:Y-m', 'different:from'],
         ]);
 
+        // The source month must exist in this space (no "copy October" before a November start).
+        $this->planning->assertWithinTimeline($workspace, CarbonImmutable::parse($data['from'].'-01'));
         $count = $this->planning->copyMonth($workspace, CarbonImmutable::parse($data['from'].'-01'), CarbonImmutable::parse($data['to'].'-01'), $request->user());
 
         return back()->with('toast', trans_choice('planning.copied_lines', $count, ['count' => $count]));
@@ -201,6 +206,10 @@ class PlanningController extends Controller
         $month = CarbonImmutable::parse($data['month'].'-01');
         if ($month->gt(now()->startOfMonth())) {
             throw ValidationException::withMessages(['month' => __('planning.errors.close_future')]);
+        }
+        // The month is not over yet: ask for an explicit confirmation.
+        if ($month->isSameMonth(now()) && ! $request->boolean('confirm_early')) {
+            throw ValidationException::withMessages(['month' => __('planning.errors.close_early', ['date' => Format::date(now()->toImmutable()->endOfMonth())])]);
         }
         $this->planning->closeMonth($workspace, $month, $request->user());
 

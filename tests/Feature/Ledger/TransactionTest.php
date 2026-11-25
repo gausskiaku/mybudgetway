@@ -175,7 +175,7 @@ it('quick add (Livewire) saves an expense with an undo toast', function () {
 
     Livewire::test(QuickAdd::class, ['workspace' => $this->ws])
         ->set('amount', '12+8+30')
-        ->assertSee('50.00')
+        ->assertSeeHtml('data-testid="qa-preview"') // finding 17: computed live in the browser
         ->set('category', $this->groceries->public_id)
         ->call('save')
         ->assertHasNoErrors()

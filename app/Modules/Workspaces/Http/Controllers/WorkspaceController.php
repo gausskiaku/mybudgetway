@@ -3,10 +3,12 @@
 namespace App\Modules\Workspaces\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\ActivityFeed;
 use App\Modules\Shared\Audit\AuditLog;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
+use App\Modules\Workspaces\Models\WorkspaceMember;
 use App\Modules\Workspaces\Services\WorkspaceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,11 +31,20 @@ class WorkspaceController extends Controller
             return redirect()->route('invitations.show', ['token' => $token]);
         }
 
+        // Platform admins land on the administration; they get no automatic
+        // budget (they can still create or open one from the menu).
+        if ($user->isPlatformAdmin() && ! $request->boolean('space')) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $workspace = null;
         if ($user->last_workspace_id) {
             $workspace = Workspace::query()->forUser($user)->whereKey($user->last_workspace_id)->first();
         }
         $workspace ??= Workspace::query()->forUser($user)->orderBy('id')->first();
+        if (! $workspace && $user->isPlatformAdmin()) {
+            return redirect()->route('workspaces.create');
+        }
         $workspace ??= $this->service->ensurePersonalWorkspace($user);
 
         return redirect()->route('workspace.dashboard', $workspace);
@@ -110,7 +121,7 @@ class WorkspaceController extends Controller
         $this->authorize('manageMembers', $workspace);
 
         $request = request();
-        $members = \App\Modules\Identity\Models\User::query()->whereIn('id', \App\Modules\Workspaces\Models\WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))
+        $members = User::query()->whereIn('id', WorkspaceMember::query()->where('workspace_id', $workspace->id)->select('user_id'))
             ->orderBy('name')->get(['id', 'public_id', 'name']);
         $member = $members->firstWhere('public_id', $request->query('member'));
         $type = array_key_exists((string) $request->query('type'), ActivityFeed::TYPES) ? $request->query('type') : null;

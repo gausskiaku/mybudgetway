@@ -95,6 +95,7 @@ final class VarianceBreakdown
             'check' => M::str($gap->minus($total)),
         ];
     }
+
     /**
      * The lines to display: the non-zero parts, the $limit largest category
      * differences, and one "other differences" line with everything else, so

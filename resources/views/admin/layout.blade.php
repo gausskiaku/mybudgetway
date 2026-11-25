@@ -39,7 +39,7 @@
                        class="rounded-lg px-3 py-1.5 {{ request()->routeIs($pattern) ? 'bg-elevated text-fg' : 'text-muted hover:text-fg' }}">{{ $label }}</a>
                 @endforeach
             </nav>
-            <a href="{{ route('app') }}" class="ml-auto inline-flex items-center gap-1 rounded-[12px] px-2 py-2 text-sm text-mint hover:bg-elevated">
+            <a href="{{ route('app', ['space' => 1]) }}" class="ml-auto inline-flex items-center gap-1 rounded-[12px] px-2 py-2 text-sm text-mint hover:bg-elevated">
                 <x-icon name="chevron-left" class="size-4" /> <span class="hidden sm:inline">{{ __('admin.back_to_app') }}</span><span class="sm:hidden">{{ __('admin.app') }}</span>
             </a>
         </div>
@@ -83,7 +83,7 @@
     </nav>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <x-locale-switch />
-        <a href="{{ route('app') }}" class="text-sm text-mint hover:underline">{{ __('admin.back_to_app') }}</a>
+        <a href="{{ route('app', ['space' => 1]) }}" class="text-sm text-mint hover:underline">{{ __('admin.back_to_app') }}</a>
         <form method="POST" action="{{ route('logout') }}">@csrf <button class="inline-flex items-center gap-1 text-sm text-muted hover:text-fg"><x-icon name="logout" class="size-4" /> {{ __('auth.logout') }}</button></form>
     </div>
 </x-bottom-sheet>

@@ -7,6 +7,8 @@ return [
     'throttle' => 'Too many attempts. Please try again in about :minutes min.',
 
     'suspended' => 'This account is suspended. Contact support if you think this is a mistake.',
+    'suspended_with' => 'This account is suspended. If you think this is a mistake, write to :email.',
+    'suspended_no_email' => 'This account is suspended. If you think this is a mistake, contact the person who runs this service.',
     'registration_blocked' => 'We could not create the account. Please wait a few seconds and try again.',
 
     'name' => 'Name',

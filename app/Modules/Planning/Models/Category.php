@@ -6,9 +6,11 @@ use App\Modules\Shared\Concerns\Auditable;
 use App\Modules\Shared\Concerns\BelongsToWorkspace;
 use App\Modules\Shared\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Expense or income category. Subcategories use parent_id; plans are made
@@ -47,16 +49,16 @@ class Category extends Model
      */
     public static function displayName(?string $systemKey, ?string $stored): string
     {
-        if ($systemKey && \Illuminate\Support\Facades\Lang::has('planning.default_categories.'.$systemKey)) {
+        if ($systemKey && Lang::has('planning.default_categories.'.$systemKey)) {
             return __('planning.default_categories.'.$systemKey);
         }
 
         return (string) $stored;
     }
 
-    protected function name(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function name(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+        return Attribute::make(
             get: fn (?string $value, array $attributes) => self::displayName($attributes['system_key'] ?? null, $value),
         );
     }

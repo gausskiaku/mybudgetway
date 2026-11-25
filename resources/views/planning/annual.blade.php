@@ -4,24 +4,28 @@
     $monthKeys = [];
     for ($m = 1; $m <= 12; $m++) { $monthKeys[] = sprintf('%04d-%02d', $year, $m); }
     $rowsByMonth = collect($rows)->keyBy('month');
+    // Months before the space starts are not shown; the grid opens on the current month.
+    $hide = fn ($mk) => $mk < $startMonth ? 'hidden' : '';
+    $currentYm = now()->format('Y-m');
 @endphp
 <x-layouts.app :title="__('nav.planning')" :workspace="$workspace">
     <x-slot:header>
         @include('planning.partials.header', ['view' => 'annual'])
     </x-slot:header>
+    @include('planning.partials.readonly')
 
     <p class="mb-4 text-sm text-muted">{{ __('planning.annual_hint') }}</p>
 
-    <form method="POST" action="{{ route('workspace.planning.annual', $workspace) }}" x-data="{ dirty: 0 }" x-on:input="dirty++">
+    <form method="POST" action="{{ route('workspace.planning.annual', $workspace) }}" x-data="{ dirty: 0 }" x-on:input="dirty++" x-bind:class="dirty > 0 ? 'pb-28 lg:pb-16' : ''">
         @csrf @method('PUT')
         <x-card padding="p-0">
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[1100px] text-sm">
+            <div class="overflow-x-auto" x-data x-init="$nextTick(() => { const c = $el.querySelector('[data-current-month]'); if (c) { $el.scrollLeft = Math.max(0, c.offsetLeft - 180); } })">
+                <table class="w-full min-w-[600px] text-sm">
                     <thead class="sticky top-0 bg-card text-xs text-muted">
                         <tr>
                             <th scope="col" class="sticky left-0 z-10 bg-card px-3 py-2 text-left">{{ __('planning.line') }}</th>
                             @foreach ($monthKeys as $mk)
-                                <th scope="col" class="px-1 py-2 text-right capitalize">{{ \Carbon\CarbonImmutable::parse($mk.'-01')->locale(app()->getLocale())->translatedFormat('M') }}</th>
+                                <th scope="col" class="{{ $hide($mk) }} px-1 py-2 text-right capitalize {{ $mk === $currentYm ? 'text-accent' : '' }}" @if ($mk === $currentYm) data-current-month @endif>{{ \Carbon\CarbonImmutable::parse($mk.'-01')->locale(app()->getLocale())->translatedFormat('M') }}</th>
                             @endforeach
                             <th scope="col" class="px-3 py-2 text-right">{{ __('planning.year_total') }}</th>
                             <th scope="col" class="px-3 py-2 text-left">{{ __('planning.ytd_status') }}</th>
@@ -65,7 +69,7 @@
                                 <th scope="row" class="sticky left-0 bg-card px-3 py-1.5 text-left font-medium">{{ $label }}</th>
                                 @foreach ($monthKeys as $mk)
                                     @php($v = ($rowsByMonth[$mk] ?? null)?->{$field})
-                                    <td class="amount px-1 py-1.5 text-right {{ $style === 'signed' && $v !== null && str_starts_with($v, '-') ? 'text-danger' : '' }}">
+                                    <td class="{{ $hide($mk) }} amount px-1 py-1.5 text-right {{ $style === 'signed' && $v !== null && str_starts_with($v, '-') ? 'text-danger' : '' }}">
                                         {{ $v === null ? '—' : Format::number($v) }}
                                     </td>
                                 @endforeach
@@ -85,14 +89,15 @@
         </x-card>
 
         @if ($canEdit)
-            <div class="sticky bottom-24 z-20 mt-4 flex flex-wrap items-center justify-end gap-2 lg:bottom-4">
-                <span class="text-sm text-muted" x-show="dirty > 0" x-cloak>{{ __('planning.unsaved') }}</span>
+            {{-- Appears only once something changed, and the form gets room so it hides no row. --}}
+            <div class="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mt-4 flex flex-wrap items-center justify-end gap-2 rounded-[12px] bg-surface/95 p-2 shadow-lg lg:bottom-4" x-show="dirty > 0" x-cloak data-testid="annual-save-bar">
+                <span class="text-sm text-muted">{{ __('planning.unsaved') }}</span>
                 <x-button icon="check">{{ __('planning.save_changes') }}</x-button>
             </div>
         @endif
     </form>
 
-    @if ($canEdit)
+    @if ($canEdit && $year - 1 >= (int) substr($startMonth, 0, 4))
         <x-card class="mt-6" :title="__('planning.copy_year_title')" :subtitle="__('planning.copy_year_text', ['from' => $year - 1, 'to' => $year])">
             <form method="POST" action="{{ route('workspace.planning.copy-year', $workspace) }}">
                 @csrf

@@ -15,6 +15,7 @@ return [
         'text' => 'You leave every shared space. Spaces where you are alone are erased after :days days. This cannot be undone afterwards.',
         'confirm' => 'I understand that my account will be deleted.',
         'action' => 'Delete my account',
+        'transfer_link' => 'Transfer the ownership of “:name”',
     ],
     'errors' => [
         'transfer_first' => 'You own shared spaces (:names). Transfer their ownership or remove the other members first.',

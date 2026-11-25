@@ -10,6 +10,7 @@ use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Carbon\CarbonImmutable;
@@ -72,17 +73,17 @@ class RecurringRuleController extends Controller
         }
 
         $attributes = [
-                'kind' => $data['kind'],
-                'category_id' => $target instanceof Category ? $target->id : null,
-                'income_source_id' => $target instanceof IncomeSource ? $target->id : null,
-                'member_id' => $memberId ?? ($target instanceof IncomeSource ? $target->member_id : null),
-                'label' => $data['label'] ?? null,
-                'amount' => Dec::parseUserAmount($data['amount']),
-                'frequency' => $data['frequency'],
-                'interval' => 1,
-                'anchor_date' => CarbonImmutable::parse($data['anchor_date'])->max($workspace->startMonth())->toDateString(),
-                'end_date' => $data['end_date'] ?? null,
-                'created_by' => $request->user()->id,
+            'kind' => $data['kind'],
+            'category_id' => $target instanceof Category ? $target->id : null,
+            'income_source_id' => $target instanceof IncomeSource ? $target->id : null,
+            'member_id' => $memberId ?? ($target instanceof IncomeSource ? $target->member_id : null),
+            'label' => $data['label'] ?? null,
+            'amount' => Dec::parseUserAmount($data['amount']),
+            'frequency' => $data['frequency'],
+            'interval' => 1,
+            'anchor_date' => CarbonImmutable::parse($data['anchor_date'])->max($workspace->startMonth())->toDateString(),
+            'end_date' => $data['end_date'] ?? null,
+            'created_by' => $request->user()->id,
         ];
 
         // Same line already planned by hand in those months? Ask: replace or add on top.
@@ -151,8 +152,8 @@ class RecurringRuleController extends Controller
             'form' => $form,
             'count' => $conflicts->count(),
             'lines' => $conflicts->take(3)->map(fn (PlanEntry $e) => [
-                'month' => \App\Modules\Shared\Support\Format::month($e->month),
-                'amount' => \App\Modules\Shared\Support\Format::money((string) $e->amount, $workspace->currency),
+                'month' => Format::month($e->month),
+                'amount' => Format::money((string) $e->amount, $workspace->currency),
             ])->values()->all(),
         ];
     }

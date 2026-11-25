@@ -84,6 +84,7 @@ class TransactionController extends Controller
         $this->authorize('createTransaction', $workspace);
 
         $data = $request->validate(TransactionService::rules());
+        $this->service->guardClosedMonth($workspace, $data['occurred_on'], $request->input('closed_month'));
         $tx = $this->service->create($workspace, $request->user(), $data);
 
         return back()->with([
@@ -98,6 +99,7 @@ class TransactionController extends Controller
         $this->authorize('update', $transaction);
 
         $data = $request->validate(TransactionService::rules());
+        $this->service->guardClosedMonth($workspace, $data['occurred_on'], $request->input('closed_month'));
         $this->service->update($workspace, $transaction, $data);
 
         return back()->with('toast', __('common.saved'));

@@ -12,6 +12,7 @@ return [
         'below_recurring' => 'Ce mois comprend déjà :amount de montants récurrents. Modifiez l’élément récurrent pour descendre plus bas.',
         'before_start' => 'Cet espace commence en :month. Changez le mois de départ dans les paramètres de l’espace pour planifier avant.',
         'close_future' => 'Un mois futur ne peut pas être clôturé.',
+        'close_early' => 'Ce mois n’est pas terminé (il finit le :date). Cochez « Clôturer quand même » pour confirmer.',
     ],
     'uncategorized' => 'Sans catégorie',
     'default_categories' => [
@@ -145,4 +146,8 @@ return [
     'closing_hint_past' => 'ce qui restait vraiment',
     'planned_closing' => 'Fin de mois prévue',
     'planned_closing_hint' => 'si tout se passe exactement comme prévu',
+    'readonly_notice' => 'Lecture seule : le propriétaire de cet espace a désactivé la modification du plan pour les membres. Vous pouvez toujours saisir des transactions ; demandez au propriétaire ou à un admin de modifier le plan.',
+    'close_early_warning' => 'Ce mois n’est pas terminé (il finit le :date). Les dépenses à venir arriveraient après la clôture.',
+    'close_early_confirm' => 'Clôturer quand même',
+    'needs_review' => 'Modifié après la clôture : à vérifier',
 ];
