@@ -3,16 +3,21 @@
 namespace App\Modules\Planning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Goals\Models\Goal;
+use App\Modules\Insights\Services\LedgerReader;
+use App\Modules\Insights\Services\PlannerInsights;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\LineBuilder;
 use App\Modules\Planning\Services\LineCatalogue;
+use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -130,6 +135,26 @@ class PlanLineController extends Controller
 
         return redirect()->route('workspace.planning', [$workspace, 'month' => $data['month']])
             ->with('toast', trans_choice('catalogue.created', $count, ['count' => $count]));
+    }
+
+    /**
+     * Zero-based budget: send what is left to assign this month to a goal.
+     */
+    public function assign(Request $request, Workspace $workspace): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $data = $request->validate(['month' => ['required', 'date_format:Y-m'], 'goal' => ['required', 'string', 'size:26']]);
+        $month = CarbonImmutable::parse($data['month'].'-01');
+        $goal = Goal::query()->where('public_id', $data['goal'])->firstOrFail();
+        $row = app(LedgerReader::class)->result($workspace, $data['month'])->month($data['month']);
+        $left = PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency);
+        if (! BigDecimal::of($left)->isPositive()) {
+            return back();
+        }
+        $current = $row->savingsLines[(string) $goal->id]['planned'] ?? '0.00';
+        app(PlanningService::class)->setLineTotal($workspace, $goal, $month, (string) BigDecimal::of($current)->plus($left)->toScale(2), PlanningService::SCOPE_MONTH, $request->user());
+
+        return back()->with('toast', __('planner.sent_to_goal', ['amount' => Format::money($left, $workspace->currency), 'month' => Format::month($month), 'goal' => $goal->name]));
     }
 
     /**

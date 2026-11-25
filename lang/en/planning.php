@@ -180,4 +180,7 @@ return [
     'archive' => 'Archive',
     'delete' => 'Delete',
     'archived_since' => 'archived since :month',
+    'due_month' => 'Due month (yearly bill)',
+    'no_due_month' => 'None: spread over the year',
+    'sinking_explained' => 'With a yearly amount, the app sets aside a share every month and keeps a reserve for the bill.',
 ];

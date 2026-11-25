@@ -5,6 +5,7 @@ namespace App\Modules\Scenarios\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Scenarios\Exceptions\ScenarioAlreadyApplied;
 use App\Modules\Scenarios\Models\Scenario;
+use App\Modules\Scenarios\Models\ScenarioChange;
 use App\Modules\Scenarios\Services\ScenarioService;
 use App\Modules\Scenarios\Services\ScenarioTemplates;
 use App\Modules\Shared\Support\Format;
@@ -54,6 +55,25 @@ class ScenarioController extends Controller
             'status' => 'draft',
             'created_by' => $request->user()->id,
         ]);
+
+        $preset = ScenarioTemplates::all()[$data['template'] ?? ''] ?? null;
+        if ($preset && ! empty($preset['changes'])) {
+            foreach ($preset['changes'] as $c) {
+                $change = new ScenarioChange([
+                    'scenario_id' => $scenario->id,
+                    'target_type' => $c['target_type'],
+                    'new_line_name' => __('scenarios.template_lines.'.$c['name']),
+                    'mode' => $c['mode'],
+                    'amount' => $c['amount'],
+                    'start_month' => $start->toDateString(),
+                    'one_time' => $c['one_time'] ?? false,
+                ]);
+                $change->workspace_id = $workspace->id;
+                $change->save();
+            }
+
+            return redirect()->route('workspace.whatif.show', [$workspace, $scenario]);
+        }
 
         return redirect()->route('workspace.whatif.show', [$workspace, $scenario, 'template' => $data['template'] ?? null]);
     }

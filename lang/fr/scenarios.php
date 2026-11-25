@@ -12,6 +12,9 @@ return [
     'start_from' => 'Partir de',
     'blank' => 'Vide',
     'templates' => [
+        'job_loss' => 'Une perte d’emploi',
+        'mortgage_renewal' => 'Un renouvellement d’hypothèque',
+        'birth' => 'Une naissance',
         'raise' => 'Une augmentation',
         'new_job' => 'Un nouvel emploi',
         'move' => 'Un déménagement',
@@ -104,4 +107,5 @@ return [
     'applied_text' => 'Ces changements ont été écrits dans le plan quand la simulation a été appliquée. Elle ne peut plus être appliquée de nouveau.',
     'entries_changed' => 'Montants prévus modifiés (:count)',
     'see_plan' => 'Voir le plan',
+    'template_lines' => ['childcare' => 'Garde d’enfant', 'diapers_food' => 'Couches et alimentation du bébé', 'baby_equipment' => 'Équipement bébé (une fois)'],
 ];

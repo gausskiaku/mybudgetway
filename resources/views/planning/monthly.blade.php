@@ -16,6 +16,33 @@
             <x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-sheet', 'add-line')" data-testid="add-line-button">{{ __('planning.add_line') }}</x-button>
             <x-button variant="secondary" icon="list" :href="route('workspace.planning.catalogue', [$workspace, 'month' => $month->format('Y-m')])">{{ __('planning.add_lines_catalogue') }}</x-button>
         </div>
+        @php $left = \Brick\Math\BigDecimal::of($leftToAssign); @endphp
+        @if (! $left->isZero() && $row->plannedIncome !== '0.00')
+            <div class="mb-4 rounded-[12px] border px-4 py-3 text-sm {{ $left->isNegative() ? 'border-danger/40 bg-danger/10' : 'border-accent/40 bg-accent/10' }}" data-testid="left-to-assign">
+                <p class="font-semibold">{{ $left->isNegative() ? __('planner.over_assigned', ['amount' => Format::money((string) $left->abs(), $cur)]) : __('planner.left_to_assign', ['amount' => Format::money($leftToAssign, $cur)]) }}</p>
+                <p class="text-xs text-muted">{{ __('planner.left_to_assign_help') }}</p>
+                @if ($left->isPositive() && $goals->isNotEmpty())
+                    <form method="POST" action="{{ route('workspace.planning.assign', $workspace) }}" class="mt-2 flex flex-wrap items-end gap-2">
+                        @csrf
+                        <input type="hidden" name="month" value="{{ $ym }}">
+                        <x-select name="goal" id="assign_goal" :label="__('planner.send_to_goal')" :options="$goals->sortByDesc(fn ($g) => $g->type === 'emergency')->mapWithKeys(fn ($g) => [$g->public_id => $g->name])->all()" class="min-w-0 flex-1" />
+                        <x-button size="sm" icon="piggy">{{ __('planner.send_to_goal') }}</x-button>
+                    </form>
+                @endif
+            </div>
+        @endif
+        @if (! empty($sinkingFunds))
+            <x-card :title="__('planner.sinking_title')" :subtitle="__('planner.sinking_help')" class="mb-4" data-testid="sinking-funds">
+                <ul class="divide-y divide-line text-sm">
+                    @foreach ($sinkingFunds as $f)
+                        <li class="flex flex-wrap justify-between gap-2 py-2 {{ $f['alert'] ? 'text-warning' : '' }}">
+                            <span>{{ $f['category']->name }} · {{ Format::money($f['annual'], $cur) }}@if ($f['due']) · {{ Format::month($f['due'].'-01') }}@endif</span>
+                            <span class="amount text-xs">{{ __('planner.sinking_line', ['monthly' => Format::money($f['monthly'], $cur), 'reserve' => Format::money($f['reserve'], $cur)]) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-card>
+        @endif
         @if ($row->plannedExpenses === '0.00' && $row->plannedIncome === '0.00')
             <p class="mb-4 rounded-[12px] border border-dashed border-line px-4 py-3 text-sm text-muted" data-testid="empty-month">{{ __('planning.empty_month') }}</p>
         @endif

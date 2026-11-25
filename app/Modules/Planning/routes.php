@@ -23,6 +23,7 @@ Route::get('/planning/history', [PlanningController::class, 'history'])->name('p
 Route::post('/planning/lines', [PlanLineController::class, 'store'])->name('planning.lines.store');
 Route::get('/planning/catalogue', [PlanLineController::class, 'catalogue'])->name('planning.catalogue');
 Route::post('/planning/catalogue', [PlanLineController::class, 'storeCatalogue'])->name('planning.catalogue.store');
+Route::post('/planning/assign', [PlanLineController::class, 'assign'])->name('planning.assign');
 Route::post('/planning/change-from', [PlanLineController::class, 'changeFrom'])->name('planning.change-from');
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories');

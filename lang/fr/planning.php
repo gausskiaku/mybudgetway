@@ -180,4 +180,7 @@ return [
     'archive' => 'Archiver',
     'delete' => 'Supprimer',
     'archived_since' => 'archivé depuis :month',
+    'due_month' => 'Mois de l’échéance (facture annuelle)',
+    'no_due_month' => 'Aucun : réparti sur l’année',
+    'sinking_explained' => 'Avec un montant annuel, l’app met de côté une part chaque mois et garde une réserve pour la facture.',
 ];

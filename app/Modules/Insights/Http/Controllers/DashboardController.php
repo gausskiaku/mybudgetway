@@ -11,6 +11,7 @@ use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Services\GoalService;
 use App\Modules\Insights\Services\BalanceNarrator;
 use App\Modules\Insights\Services\LedgerReader;
+use App\Modules\Insights\Services\PlannerInsights;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
@@ -18,6 +19,7 @@ use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\PlanRevision;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -115,7 +117,17 @@ class DashboardController extends Controller
 
         $isEmpty = ! PlanEntry::query()->exists() && ! Transaction::query()->exists();
 
+        // Financial-planner indicators (same engine figures).
+        $planner = app(PlannerInsights::class);
+        $plannerData = [
+            'rate' => PlannerInsights::savingsRate($healthRow->plannedSavings, $healthRow->plannedIncome, $healthRow->actualSavings, $healthRow->actualIncome, $workspace->currency),
+            'emergency' => $planner->emergencyCoverage($workspace, $result, $healthMonth),
+            'behind' => $planner->goalsBehind($workspace),
+            'sinking' => array_values(array_filter($planner->sinkingFunds($workspace, CarbonImmutable::parse($healthMonth.'-01')), fn ($f) => $f['alert'])),
+        ];
+
         return view('dashboard.show', [
+            'planner' => $plannerData,
             'workspace' => $workspace,
             'period' => $period,
             'from' => $from,

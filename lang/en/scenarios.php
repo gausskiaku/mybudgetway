@@ -12,6 +12,9 @@ return [
     'start_from' => 'Start from',
     'blank' => 'Blank',
     'templates' => [
+        'job_loss' => 'A job loss',
+        'mortgage_renewal' => 'A mortgage renewal',
+        'birth' => 'A birth',
         'raise' => 'A raise',
         'new_job' => 'A new job',
         'move' => 'Moving',
@@ -104,4 +107,5 @@ return [
     'applied_text' => 'These changes were written to the plan when the scenario was applied. It can no longer be applied again.',
     'entries_changed' => 'Plan entries changed (:count)',
     'see_plan' => 'See the plan',
+    'template_lines' => ['childcare' => 'Childcare', 'diapers_food' => 'Diapers and baby food', 'baby_equipment' => 'Baby equipment (one time)'],
 ];

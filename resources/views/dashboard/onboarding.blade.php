@@ -27,6 +27,12 @@
             <p class="mt-2 text-xs text-muted">{{ __('dashboard.onboarding.q1_hint') }}</p>
         </x-card>
 
+        <x-card data-testid="onboarding-savings">
+            <h2 class="text-lg font-semibold">{{ __('planner.onboarding_savings_q') }}</h2>
+            <p class="text-sm text-muted">{{ __('planner.onboarding_savings_hint') }}</p>
+            <x-input name="savings_amount" inputmode="decimal" :label="__('planning.planned_amount').' ('.$workspace->currency.')'" class="mt-3 max-w-xs" />
+        </x-card>
+
         <x-card>
             <p class="text-xs font-semibold uppercase tracking-wide text-mint">{{ __('dashboard.onboarding.step', ['n' => 2]) }}</p>
             <h2 class="mt-1 text-lg font-semibold">{{ __('dashboard.onboarding.q2') }}</h2>

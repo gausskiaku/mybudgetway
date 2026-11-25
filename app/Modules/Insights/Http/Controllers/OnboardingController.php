@@ -7,6 +7,7 @@ use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Planning\Services\LineBuilder;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
@@ -52,6 +53,7 @@ class OnboardingController extends Controller
             'spend' => ['array', 'max:30'],
             'spend.*' => ['nullable', 'string', 'max:60'],
             'opening_balance' => ['nullable', 'string', 'max:60'],
+            'savings_amount' => ['nullable', 'string', 'max:60'],
             'currency' => ['nullable', Rule::in(Workspace::CURRENCIES)],
         ]);
 
@@ -68,7 +70,7 @@ class OnboardingController extends Controller
 
             if (! empty($data['income_amount'])) {
                 $amount = Dec::parseUserAmount($data['income_amount'], 'income_amount');
-                $name = $data['income_name'] ?: __('dashboard.onboarding.default_income');
+                $name = ($data['income_name'] ?? null) ?: __('dashboard.onboarding.default_income');
                 $source = IncomeSource::query()->where('name', $name)->first() ?? IncomeSource::create([
                     'name' => $name,
                     'member_id' => $memberId,
@@ -77,6 +79,17 @@ class OnboardingController extends Controller
                 ]);
                 $anchor = CarbonImmutable::parse($data['income_date'] ?? $month->toDateString())->max($workspace->startMonth());
                 $this->openEndedRule($workspace, $request, PlanEntry::INCOME, $source, $source->member_id, $amount, $data['income_frequency'], $anchor);
+            }
+
+            // Pay yourself first: the monthly saving, before the expenses.
+            if (! empty($data['savings_amount'])) {
+                $saving = Dec::parseUserAmount($data['savings_amount'], 'savings_amount', allowZero: true);
+                if (BigDecimal::of($saving)->isPositive()) {
+                    app(LineBuilder::class)->add($workspace, $request->user(), [
+                        'type' => 'savings', 'name' => __('planner.general_savings'), 'amount' => $saving,
+                        'scope' => LineBuilder::SCOPE_RECURRING, 'month' => $month,
+                    ]);
+                }
             }
 
             // Every planned expense becomes an open-ended monthly recurring item,

@@ -64,6 +64,8 @@ class ReportService
             'totals' => $totals,
             'categories' => $categories,
             'monthlyStatus' => $monthly,
+            'savingsRate' => PlannerInsights::savingsRate($totals['plannedSavings'], $totals['plannedIncome'], $totals['actualSavings'], $totals['actualIncome'], $cur),
+            'nws' => app(PlannerInsights::class)->needsWantsSavings($result, $from, $to, $cur),
             'members' => $members,
             'previous' => $previous,
             'goals' => $this->goals->summaries($workspace, activeOnly: false),

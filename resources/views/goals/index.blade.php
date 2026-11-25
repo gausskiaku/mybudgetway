@@ -49,7 +49,16 @@
             <form method="POST" action="{{ route('workspace.goals.store', $workspace) }}" class="space-y-3">
                 @csrf
                 <x-input name="name" id="g_name" :label="__('workspaces.fields.name')" :placeholder="__('goals.name_placeholder')" required maxlength="80" />
-                <x-input name="target_amount" id="g_target" inputmode="decimal" :label="__('goals.target_amount')" required />
+                <div x-data="{ type: 'standard' }" class="space-y-3">
+                    <x-select name="type" id="g_type" :label="__('ledger.type')" value="standard" x-model="type" :options="['standard' => __('planner.standard_goal'), 'emergency' => __('planner.emergency_type')]" />
+                    <div x-show="type === 'emergency'" x-cloak class="space-y-1">
+                        <x-select name="cover_months" id="g_cover" :label="__('planner.cover_months')" value="3" :options="[3 => '3', 6 => '6']" />
+                        @if (isset($essentialMonthly))
+                            <p class="text-xs text-muted" data-testid="emergency-suggestion">{{ __('planner.suggested_target', ['amount' => \App\Modules\Shared\Support\Format::money(\App\Modules\Insights\Services\PlannerInsights::emergencyTarget($essentialMonthly, 3), $workspace->currency), 'monthly' => \App\Modules\Shared\Support\Format::money($essentialMonthly, $workspace->currency), 'months' => 3]) }}</p>
+                        @endif
+                    </div>
+                    <x-input name="target_amount" id="g_target" inputmode="decimal" :label="__('goals.target_amount')" x-bind:required="type !== 'emergency'" />
+                </div>
                 <x-input name="initial_amount" id="g_initial" inputmode="decimal" :label="__('goals.initial_amount')" :hint="__('goals.initial_hint')" />
                 <x-input name="monthly_amount" id="g_monthly" inputmode="decimal" :label="__('goals.monthly_amount')" :hint="__('goals.monthly_hint')" />
                 <div class="grid grid-cols-2 gap-3">

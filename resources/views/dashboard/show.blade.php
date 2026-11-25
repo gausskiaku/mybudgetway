@@ -151,6 +151,25 @@
                 @endif
             </x-card>
 
+            {{-- Financial plan: savings rate, emergency fund, goals behind, big bills ahead --}}
+            <x-card :title="__('planner.title')" data-testid="planner-card">
+                <dl class="space-y-2 text-sm">
+                    <div class="flex justify-between gap-2"><dt class="text-muted">{{ __('planner.savings_rate') }}</dt>
+                        <dd class="text-right" data-testid="savings-rate">{{ __('planner.rate_value', ['planned' => $planner['rate']['planned'] !== null ? Format::percent($planner['rate']['planned']) : '—', 'actual' => $planner['rate']['actual'] !== null ? Format::percent($planner['rate']['actual']) : '—']) }}</dd></div>
+                    @if ($planner['emergency'])
+                        <div class="flex justify-between gap-2" data-testid="emergency-coverage"><dt class="text-muted">{{ $planner['emergency']['goal']->name }}</dt>
+                            <dd class="text-right">{{ $planner['emergency']['months'] !== null ? __('planner.covers_months', ['months' => str_replace('.', app()->getLocale() === 'fr' ? ',' : '.', $planner['emergency']['months']), 'target' => $planner['emergency']['target_months']]) : '—' }}</dd></div>
+                    @endif
+                </dl>
+                <p class="mt-2 text-xs text-muted">{{ __('planner.rate_hint') }}</p>
+                @foreach ($planner['behind'] as $b)
+                    <p class="mt-2 flex items-start gap-2 text-sm text-warning" data-testid="goal-behind"><x-icon name="alert" class="mt-0.5 size-4" /> {{ __('planner.goal_behind', ['goal' => $b['goal']->name, 'missing' => Format::money($b['missing'], $cur)]) }}</p>
+                @endforeach
+                @foreach ($planner['sinking'] as $f)
+                    <p class="mt-2 flex items-start gap-2 text-sm text-warning" data-testid="sinking-alert"><x-icon name="clock" class="mt-0.5 size-4" /> {{ __('planner.bill_soon', ['name' => $f['category']->name, 'amount' => Format::money($f['annual'], $cur), 'month' => Format::month($f['due'].'-01'), 'reserve' => Format::money($f['reserve'], $cur)]) }}</p>
+                @endforeach
+            </x-card>
+
             {{-- Budget status --}}
             <x-card :title="__('dashboard.budget_status')">
                 <div class="grid grid-cols-3 gap-2 text-center">

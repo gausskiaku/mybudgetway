@@ -113,6 +113,8 @@ class GoalService
                 'priority' => $data['priority'] ?? 2,
                 'monthly_amount' => $data['monthly_amount'] ?? null,
                 'status' => 'active',
+                'type' => ($data['type'] ?? 'standard') === 'emergency' ? 'emergency' : 'standard',
+                'cover_months' => ($data['type'] ?? null) === 'emergency' ? (int) ($data['cover_months'] ?? 3) : null,
             ]);
             $goal->workspace_id = $workspace->id;
             $goal->save();

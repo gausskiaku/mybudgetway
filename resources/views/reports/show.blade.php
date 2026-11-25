@@ -80,6 +80,21 @@
             <div class="h-64"><canvas data-chart='@json($balanceChart)' role="img" aria-label="{{ __('dashboard.timeline_aria') }}"></canvas></div>
         </x-card>
         <div class="space-y-6">
+            <x-card :title="__('planner.nws_title')" :subtitle="__('planner.nws_help')" data-testid="nws-card">
+                <p class="mb-3 text-sm"><span class="text-muted">{{ __('planner.savings_rate') }}</span> <strong>{{ Format::percent($report['savingsRate']['planned']) }} / {{ Format::percent($report['savingsRate']['actual']) }}</strong></p>
+                <ul class="space-y-2 text-sm">
+                    @foreach ($report['nws'] as $bucket => $v)
+                        <li>
+                            <div class="flex justify-between"><span>{{ __('planner.'.$bucket) }}</span><span class="amount">{{ Format::percent($v['planned']) }} / <strong>{{ Format::percent($v['actual']) }}</strong></span></div>
+                            <div class="relative mt-1 h-2 rounded-full bg-elevated">
+                                <div class="progress-fill h-full rounded-full {{ $bucket === 'savings' ? 'bg-mint' : ($bucket === 'needs' ? 'bg-accent' : 'bg-warning') }}" style="--pct: {{ min(100, (int) ($v['actual'] ?? 0)) }}%"></div>
+                                <span class="absolute top-[-3px] h-3.5 w-0.5 bg-fg/70" style="left: {{ $v['guide'] }}%" title="{{ __('planner.guide', ['pct' => $v['guide']]) }}"></span>
+                            </div>
+                            <p class="text-[11px] text-muted">{{ __('planner.guide', ['pct' => $v['guide']]) }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-card>
             <x-card :title="__('reports.by_member')">
                 @forelse ($report['members'] as $m)
                     <div class="mb-2 flex items-center justify-between text-sm">

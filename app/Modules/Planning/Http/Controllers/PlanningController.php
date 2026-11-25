@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Engine\Support\Months;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Insights\Services\LedgerReader;
+use App\Modules\Insights\Services\PlannerInsights;
 use App\Modules\Planning\Models\BalanceAdjustment;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
@@ -81,6 +82,8 @@ class PlanningController extends Controller
             'adjustments' => $adjustments,
             'canEdit' => $request->user()->can('editPlan', $workspace),
             'isClosed' => $row->closed,
+            'leftToAssign' => PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency),
+            'sinkingFunds' => app(PlannerInsights::class)->sinkingFunds($workspace, $month),
             'needsReview' => MonthClosure::query()->whereDate('month', $month->toDateString())->where('needs_review', true)->exists(),
             'isCurrent' => $ym === now()->format('Y-m'),
         ]);

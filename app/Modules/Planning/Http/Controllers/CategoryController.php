@@ -47,6 +47,7 @@ class CategoryController extends Controller
             'color' => $data['color'],
             'is_essential' => $request->boolean('is_essential'),
             'annual_target' => $this->annualTarget($data),
+            'due_month' => $data['due_month'] ?? null,
             'warn_pct' => $data['warn_pct'] ?? null,
             'exceed_pct' => $data['exceed_pct'] ?? null,
             'sort' => (int) Category::query()->max('sort') + 1,
@@ -69,6 +70,7 @@ class CategoryController extends Controller
             'color' => $data['color'],
             'is_essential' => $request->boolean('is_essential'),
             'annual_target' => $this->annualTarget($data),
+            'due_month' => $data['due_month'] ?? null,
             'warn_pct' => $data['warn_pct'] ?? null,
             'exceed_pct' => $data['exceed_pct'] ?? null,
         ]);
@@ -120,6 +122,7 @@ class CategoryController extends Controller
             'icon' => ['required', Rule::in(Category::ICONS)],
             'color' => ['required', Rule::in(Category::COLORS)],
             'annual_target' => ['nullable', 'string', 'max:60'],
+            'due_month' => ['nullable', 'integer', 'between:1,12'],
             'warn_pct' => ['nullable', 'integer', 'between:1,99'],
             'exceed_pct' => ['nullable', 'integer', 'between:50,200'],
         ]);

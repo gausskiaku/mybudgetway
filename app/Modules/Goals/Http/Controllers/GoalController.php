@@ -7,7 +7,10 @@ use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Models\GoalMovement;
 use App\Modules\Goals\Services\GoalService;
 use App\Modules\Identity\Models\User;
+use App\Modules\Insights\Services\LedgerReader;
+use App\Modules\Insights\Services\PlannerInsights;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +36,8 @@ class GoalController extends Controller
             'paused' => $all->filter(fn ($g) => $g['goal']->status === 'paused')->values(),
             'completed' => $all->filter(fn ($g) => $g['goal']->status === 'completed')->values(),
             'canEdit' => $request->user()->can('editPlan', $workspace),
+            // Planned essential spending this month, for the emergency fund suggestion.
+            'essentialMonthly' => app(PlannerInsights::class)->essentialMonthly(app(LedgerReader::class)->result($workspace, now()->format('Y-m')), now()->format('Y-m')),
         ]);
     }
 
@@ -48,6 +53,8 @@ class GoalController extends Controller
             'funding' => $goal->fundingSources()->orderBy('status')->orderBy('id')->get(),
             'members' => $this->members($workspace),
             'canEdit' => $request->user()->can('editPlan', $workspace),
+            // Planned essential spending this month, for the emergency fund suggestion.
+            'essentialMonthly' => app(PlannerInsights::class)->essentialMonthly(app(LedgerReader::class)->result($workspace, now()->format('Y-m')), now()->format('Y-m')),
         ]);
     }
 
@@ -157,14 +164,24 @@ class GoalController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'target_amount' => ['required', 'string', 'max:60'],
+            'target_amount' => [$request->input('type') === 'emergency' ? 'nullable' : 'required', 'string', 'max:60'],
+            'type' => ['nullable', 'in:standard,emergency'],
+            'cover_months' => ['nullable', 'integer', 'between:1,24'],
             'target_date' => ['nullable', 'date', 'after:today'],
             'priority' => ['nullable', 'integer', 'between:1,3'],
             'monthly_amount' => ['nullable', 'string', 'max:60'],
             'initial_amount' => [$creating ? 'nullable' : 'prohibited', 'string', 'max:60'],
         ]);
 
-        $data['target_amount'] = Dec::parseUserAmount($data['target_amount'], 'target_amount');
+        // Emergency fund: target = essential monthly spending × N months, unless typed.
+        if (($data['type'] ?? null) === 'emergency' && empty($data['target_amount'])) {
+            $workspace = app(CurrentWorkspace::class)->get();
+            $month = now()->format('Y-m');
+            $result = app(LedgerReader::class)->result($workspace, $month);
+            $monthly = app(PlannerInsights::class)->essentialMonthly($result, $month);
+            $data['target_amount'] = PlannerInsights::emergencyTarget($monthly, (int) ($data['cover_months'] ?? 3));
+        }
+        $data['target_amount'] = Dec::parseUserAmount($data['target_amount'], 'target_amount', allowZero: ($data['type'] ?? null) === 'emergency');
         $data['monthly_amount'] = ! empty($data['monthly_amount']) ? Dec::parseUserAmount($data['monthly_amount'], 'monthly_amount', allowZero: true) : null;
         if ($data['monthly_amount'] === '0.00') {
             $data['monthly_amount'] = null;
