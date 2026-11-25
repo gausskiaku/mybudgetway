@@ -12,6 +12,50 @@ pushed). All data used in seeders and tests is invented.
 - Checked in a browser at 390 × 844: app pages and every admin page, no horizontal widening,
   bottom bars stay fixed while scrolling.
 
+## Round 4 — second user test (17/20), owner feedback, planner review, contact, rates, hosting
+
+After round 4: `php vendor/bin/pest` **383 passed, 0 failed (3,574 assertions)**, Pint clean,
+`npm run build` OK, 151 application routes. New and changed pages checked at 375 × 812 (no page
+wider than the screen). Release zip: `dist\mybudgetway-<date>.zip` (built by
+`scripts\build-release.ps1`, about 20 MB).
+
+| Item | Fix | Test |
+|---|---|---|
+| A | Applied scenario: status, date, who; "Applied on … by …" badge and the list of changes; Apply hidden; preview redirects; second apply refused (guard + row lock); "Duplicate as a new scenario" | `Round4FixesTest` "A: …" |
+| B | Top banner uses the same figure and wording as the card (projected month end vs plan); one banner, others in "N more alerts" | `Round4FixesTest` "B: …" |
+| C | No "Shared" in personal spaces anywhere (quick add, transactions, income, goals, import, recurring; server forces the owner); quick-add Save has a name | `Round4FixesTest` "C: …" |
+| D | Annual grid in the user's number format (2 400,00 / 2,400.00), wider columns | `Round4FixesTest` "D: …" |
+| E | One named rate limiter per action (counters no longer shared); translated 429 page with minutes | `Round4FixesTest` "E: …" |
+| F | Pending allowance proposals: badge in the header/sidebar and dismissible card on every space overview | `Round4FixesTest` "F: …" |
+| G | "next 24 months"; French elision (d’octobre, d’avril, d’août) for every translated phrase; no CSS title case on French sentences | `Round4FixesTest` "G: …" |
+| H | No email in invitation URLs; sign-up/login prefilled from the invitation kept in the session | `Round4FixesTest` "H: …", `Round3UxTest` updated |
+| Owner 1 | Space switcher check 16 px; every icon without a size gets 20 px | `Round4OwnerTest` "…icons small" |
+| Owner 2 | Income: archive from a month (hidden from planning from then, history kept), restore, delete only if never received; categories: delete only without transactions | `Round4OwnerTest` "archives an income…" |
+| Owner 3 | An income needs an amount and a start date (irregular = one planned month) | same test |
+| Owner 4 | "Change the amount from a month" on any line (raise, rent increase): recurring item split, manual line turned into a recurring item, earlier months unchanged | two `Round4OwnerTest` tests |
+| Owner 5, 10 | Catalogue of ~50 common lines in 13 groups (FR/EN), most common pre-ticked, rename inline, amounts, monthly/annual, own lines; "+ Ajouter un poste" (one line: name, type, parent, icon, colour, essential, amount, scope) on monthly and annual planning; empty-month hint | `Round4OwnerTest` "adds an expense line…", "builds a plan from the catalogue…" |
+| Owner 6 | Savings are their own line type; "Mettre de côté" in quick add (goal contribution); one-off income can save part of it | `Round4OwnerTest` "puts money aside…" |
+| Owner 7 | "Every month (recurring)" is the default when adding a line; "Automatic payment" on recurring items: recorded on its date by the scheduler, labelled "auto", once per entry even if deleted | `Round4OwnerTest` "records automatic payments…" |
+| Owner 8 | Transactions per page 25/50/100, remembered per user | `Round4OwnerTest` "remembers the transactions page size…" |
+| Owner 9 | Sheets: sticky header and Save button, one scroll area, thin scrollbars; every form gets a one-time token and is disabled with a spinner after submit; server guard: the same token twice = one record | `Round4OwnerTest` "creates a record only once…" |
+| Planner 1 | Savings rate (dashboard, reports), savings step in onboarding, "Reste à attribuer" with "send to a goal" | `Round4PlannerTest` (3 tests) |
+| Planner 2 | Emergency-fund goal: target = essential monthly × 3/6 months, "covers X months"; needs / wants / savings vs 50/30/20 in reports | `Round4PlannerTest` (2 tests) |
+| Planner 3 | Sinking funds: yearly amount → monthly provision (or remaining ÷ months to the due month), reserve, alert within 60 days of the bill | `Round4PlannerTest` "provisions yearly bills…" |
+| Planner 4 | "Goal behind schedule" alert; what-if templates job loss, birth (3 changes), mortgage renewal | `Round4PlannerTest` (2 tests) |
+| Contact | Landing section #contact (FR/EN) + nav/footer links; honeypot, minimum fill time, per-IP and per-address limits; stored encrypted, then emailed (contact address setting, fallback support); admin inbox (handled, delete); content never logged | `ContactTest` (6 tests) |
+| Rates | Daily ECB rates from Frankfurter (codes only, timeouts, fallback URL, silent manual mode), `exchange_rates` table, cross rates via EUR, XOF/XAF peg, admin toggle, Refresh now + last update; allowance acceptance prefilled "ECB rate of <date>" | `ExchangeRatesTest` (6 tests, Http::fake) |
+| Hosting | Queue processed by the scheduler (one cron line), `app:deploy-check`, one-time web installer (token, auto-disabled), `.env.production.example`, deny-all `.htaccess`, plan B `deploy/sous-dossier/index.php`, https links, `scripts/build-release.ps1`, guide `docs/deploiement-hostpapa.md` | `DeploymentTest` (5 tests) |
+
+PHP: production needs **8.2 or later** (only the dev tool Pint needs 8.3); 8.3 recommended.
+
+### Next steps from the planner review (not in round 4's scope)
+
+5. Debts (balances, rates, avalanche vs snowball, debt-to-income ratio).
+6. Net worth page and "my bank shows X" reconciliation.
+8. Variable income (prudent base amount from history, range, surplus to a buffer).
+9. Couple contribution rules (50/50, pro rata, fixed) and the balance to settle.
+10. Priority order for a surplus (starter cushion, expensive debt, emergency fund, goals).
+
 ## Round 3 — fixes for the 32 findings of the user test (13/20)
 
 Report of the test: `docs/rapport-tests-utilisateur.md`. After round 3:

@@ -15,7 +15,7 @@
     @include('planning.partials.readonly')
     @if ($canEdit)
         <div class="mb-4 flex flex-wrap gap-2">
-            <x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-sheet', 'add-line')" data-testid="add-line-button">{{ __('planning.add_line') }}</x-button>
+            <x-button type="button" x-data x-on:click="$dispatch('open-sheet', 'add-line')" data-testid="add-line-button">{{ __('planning.add_line') }}</x-button>
             <x-button variant="secondary" icon="list" :href="route('workspace.planning.catalogue', $workspace)">{{ __('planning.add_lines_catalogue') }}</x-button>
         </div>
         @include('planning.partials.add-line', ['month' => now()->toImmutable()->max($workspace->startMonth())])

@@ -23,11 +23,11 @@
                                 <x-icon :name="$icon" class="size-4 text-muted" />
                             </label>
                             <input name="items[{{ $key }}][name]" value="{{ __('catalogue.items.'.$key) }}" maxlength="60" @disabled($exists)
-                                   class="h-10 min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-2 text-sm" aria-label="{{ __('catalogue.custom_name') }} — {{ __('catalogue.items.'.$key) }}">
+                                   class="h-10 min-w-[12rem] flex-1 rounded-[10px] border border-line bg-surface px-2 text-sm" aria-label="{{ __('catalogue.custom_name') }} — {{ __('catalogue.items.'.$key) }}">
                             @if ($exists)
                                 <span class="text-xs text-muted">{{ __('catalogue.exists') }}</span>
                             @else
-                                <span class="flex items-center gap-1">
+                                <span class="ml-auto flex items-center gap-1">
                                     <input name="items[{{ $key }}][amount]" inputmode="decimal" placeholder="0" x-bind:disabled="! on"
                                            class="amount h-10 w-24 rounded-[10px] border border-line bg-surface px-2 text-right text-sm disabled:opacity-40" aria-label="{{ __('planning.planned_amount') }} — {{ __('catalogue.items.'.$key) }}">
                                     <span class="w-16 text-[11px] text-muted">{{ __('catalogue.'.$frequency) }}</span>

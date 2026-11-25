@@ -162,7 +162,7 @@
                     @endif
                 </dl>
                 <p class="mt-2 text-xs text-muted">{{ __('planner.rate_hint') }}</p>
-                @foreach ($planner['behind'] as $b)
+                @foreach (array_slice($planner['behind'], 0, 3) as $b)
                     <p class="mt-2 flex items-start gap-2 text-sm text-warning" data-testid="goal-behind"><x-icon name="alert" class="mt-0.5 size-4" /> {{ __('planner.goal_behind', ['goal' => $b['goal']->name, 'missing' => Format::money($b['missing'], $cur)]) }}</p>
                 @endforeach
                 @foreach ($planner['sinking'] as $f)

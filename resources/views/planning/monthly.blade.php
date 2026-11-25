@@ -13,7 +13,7 @@
     @include('planning.partials.readonly')
     @if ($canEdit)
         <div class="mb-4 flex flex-wrap gap-2">
-            <x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-sheet', 'add-line')" data-testid="add-line-button">{{ __('planning.add_line') }}</x-button>
+            <x-button type="button" x-data x-on:click="$dispatch('open-sheet', 'add-line')" data-testid="add-line-button">{{ __('planning.add_line') }}</x-button>
             <x-button variant="secondary" icon="list" :href="route('workspace.planning.catalogue', [$workspace, 'month' => $month->format('Y-m')])">{{ __('planning.add_lines_catalogue') }}</x-button>
         </div>
         @php $left = \Brick\Math\BigDecimal::of($leftToAssign); @endphp
@@ -22,10 +22,10 @@
                 <p class="font-semibold">{{ $left->isNegative() ? __('planner.over_assigned', ['amount' => Format::money((string) $left->abs(), $cur)]) : __('planner.left_to_assign', ['amount' => Format::money($leftToAssign, $cur)]) }}</p>
                 <p class="text-xs text-muted">{{ __('planner.left_to_assign_help') }}</p>
                 @if ($left->isPositive() && $goals->isNotEmpty())
-                    <form method="POST" action="{{ route('workspace.planning.assign', $workspace) }}" class="mt-2 flex flex-wrap items-end gap-2">
+                    <form method="POST" action="{{ route('workspace.planning.assign', $workspace) }}" class="mt-2 grid gap-2 sm:flex sm:items-end">
                         @csrf
                         <input type="hidden" name="month" value="{{ $ym }}">
-                        <x-select name="goal" id="assign_goal" :label="__('planner.send_to_goal')" :options="$goals->sortByDesc(fn ($g) => $g->type === 'emergency')->mapWithKeys(fn ($g) => [$g->public_id => $g->name])->all()" class="min-w-0 flex-1" />
+                        <x-select name="goal" id="assign_goal" :label="__('ledger.save_part_goal')" :options="$goals->sortByDesc(fn ($g) => $g->type === 'emergency')->mapWithKeys(fn ($g) => [$g->public_id => $g->name])->all()" class="min-w-0 flex-1" />
                         <x-button size="sm" icon="piggy">{{ __('planner.send_to_goal') }}</x-button>
                     </form>
                 @endif
