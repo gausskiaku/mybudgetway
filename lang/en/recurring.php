@@ -28,4 +28,10 @@ return [
     'deleted' => 'Recurring item cancelled. Past months are kept.',
     'empty_title' => 'No recurring items',
     'empty_text' => 'Add your fixed costs once and they are planned every month.',
+    'conflict_title' => 'This line is already planned',
+    'conflict_text' => '{1} This line already has a planned amount in 1 month covered by the recurring item.|[2,*] This line already has planned amounts in :count months covered by the recurring item.',
+    'replace' => 'Replace the existing planned amount',
+    'replace_help' => 'Recommended: the recurring item becomes the planned amount (no double counting).',
+    'add_on_top' => 'Add on top',
+    'add_on_top_help' => 'Keep the existing amount and add the recurring item to it.',
 ];

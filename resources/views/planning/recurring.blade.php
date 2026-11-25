@@ -38,7 +38,7 @@
                                 </form>
                             </div>
                             @push('sheets')
-                                <x-bottom-sheet :name="'rule-'.$rule->public_id" :title="__('recurring.edit')">
+                                <x-bottom-sheet :name="'rule-'.$rule->public_id" :title="__('recurring.edit')" x-init="@js((session('recurring_conflict')['form'] ?? null) === $rule->public_id) && $nextTick(() => show())">
                                     <form method="POST" action="{{ route('workspace.recurring.update', [$workspace, $rule]) }}" class="space-y-3">
                                         @csrf @method('PUT')
                                         <x-input name="label" :id="'rl_label_'.$rule->public_id" :label="__('recurring.label')" :value="$rule->label" maxlength="80" />
@@ -46,6 +46,7 @@
                                         <x-select name="frequency" :id="'rl_freq_'.$rule->public_id" :label="__('planning.frequency')" :value="$rule->frequency" :options="$freqs" />
                                         <x-input name="end_date" :id="'rl_end_'.$rule->public_id" type="date" :label="__('recurring.end_date')" :value="$rule->end_date?->toDateString()" />
                                         <p class="text-xs text-muted">{{ __('recurring.future_only') }}</p>
+                                        @include('planning.partials.recurring-conflict', ['form' => $rule->public_id])
                                         <x-button class="w-full">{{ __('common.save') }}</x-button>
                                     </form>
                                 </x-bottom-sheet>
@@ -62,9 +63,9 @@
 
         @if ($canEdit)
             <x-card :title="__('recurring.add')" :subtitle="__('recurring.add_hint')">
-                <form method="POST" action="{{ route('workspace.recurring.store', $workspace) }}" class="space-y-3" x-data="{ kind: 'expense' }">
+                <form method="POST" action="{{ route('workspace.recurring.store', $workspace) }}" class="space-y-3" x-data="{ kind: @js(old('kind', 'expense')) }">
                     @csrf
-                    <x-select name="kind" id="rr_kind" :label="__('ledger.type')" value="expense" x-model="kind" :options="['expense' => __('ledger.expense'), 'income' => __('ledger.income')]" />
+                    <x-select name="kind" id="rr_kind" :label="__('ledger.type')" :value="old('kind', 'expense')" x-model="kind" :options="['expense' => __('ledger.expense'), 'income' => __('ledger.income')]" />
                     <div x-show="kind === 'expense'">
                         <x-select name="target" id="rr_cat" :label="__('ledger.category')" :options="$categories->mapWithKeys(fn ($c) => [$c->public_id => $c->name])->all()" x-bind:disabled="kind !== 'expense'" />
                     </div>
@@ -76,7 +77,10 @@
                     <x-select name="frequency" id="rr_freq" :label="__('planning.frequency')" value="monthly" :options="$freqs" />
                     <x-input name="anchor_date" id="rr_anchor" type="date" :label="__('recurring.first_date')" :value="now()->toDateString()" required />
                     <x-input name="end_date" id="rr_end" type="date" :label="__('recurring.end_date')" />
-                    <x-select name="member" id="rr_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
+                    @if ($workspace->type !== 'personal')
+                        <x-select name="member" id="rr_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
+                    @endif
+                    @include('planning.partials.recurring-conflict', ['form' => 'new'])
                     <x-button class="w-full" icon="plus">{{ __('recurring.add') }}</x-button>
                 </form>
             </x-card>

@@ -55,6 +55,7 @@ class RecurringRuleController extends Controller
             'anchor_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:anchor_date'],
             'member' => ['nullable', 'string', 'max:26'],
+            'existing' => ['nullable', Rule::in([RecurringGenerator::REPLACE, RecurringGenerator::ADD])],
         ]);
 
         $target = $data['kind'] === PlanEntry::INCOME
@@ -62,13 +63,15 @@ class RecurringRuleController extends Controller
             : Category::query()->where('public_id', $data['target'])->firstOrFail();
 
         $memberId = null;
-        if (! empty($data['member']) && $data['member'] !== 'shared') {
+        if ($workspace->type === 'personal') {
+            // No "shared" in a personal space: everything belongs to its owner.
+            $memberId = $workspace->owner_id;
+        } elseif (! empty($data['member']) && $data['member'] !== 'shared') {
             $memberId = WorkspaceMember::query()->where('workspace_id', $workspace->id)
                 ->whereHas('user', fn ($q) => $q->where('public_id', $data['member']))->value('user_id');
         }
 
-        DB::transaction(function () use ($data, $target, $memberId, $workspace, $request) {
-            $rule = RecurringRule::create([
+        $attributes = [
                 'kind' => $data['kind'],
                 'category_id' => $target instanceof Category ? $target->id : null,
                 'income_source_id' => $target instanceof IncomeSource ? $target->id : null,
@@ -80,7 +83,21 @@ class RecurringRuleController extends Controller
                 'anchor_date' => CarbonImmutable::parse($data['anchor_date'])->max($workspace->startMonth())->toDateString(),
                 'end_date' => $data['end_date'] ?? null,
                 'created_by' => $request->user()->id,
-            ]);
+        ];
+
+        // Same line already planned by hand in those months? Ask: replace or add on top.
+        $draft = new RecurringRule($attributes);
+        $draft->workspace_id = $workspace->id;
+        $conflicts = $this->generator->manualConflicts($draft);
+        if ($conflicts->isNotEmpty() && empty($data['existing'])) {
+            return back()->withInput()->with('recurring_conflict', $this->conflictSummary('new', $conflicts, $workspace));
+        }
+
+        DB::transaction(function () use ($attributes, $conflicts, $data, $request) {
+            $rule = RecurringRule::create($attributes);
+            if (($data['existing'] ?? RecurringGenerator::REPLACE) === RecurringGenerator::REPLACE) {
+                $this->generator->replaceManual($rule, $conflicts, $request->user());
+            }
             $this->generator->generate($rule);
         });
 
@@ -99,19 +116,45 @@ class RecurringRuleController extends Controller
             'amount' => ['required', 'string', 'max:60'],
             'frequency' => ['required', Rule::in(RecurringRule::FREQUENCIES)],
             'end_date' => ['nullable', 'date'],
+            'existing' => ['nullable', Rule::in([RecurringGenerator::REPLACE, RecurringGenerator::ADD])],
         ]);
 
-        DB::transaction(function () use ($recurringRule, $data) {
-            $recurringRule->update([
-                'label' => $data['label'] ?? null,
-                'amount' => Dec::parseUserAmount($data['amount']),
-                'frequency' => $data['frequency'],
-                'end_date' => $data['end_date'] ?? null,
-            ]);
+        $changes = [
+            'label' => $data['label'] ?? null,
+            'amount' => Dec::parseUserAmount($data['amount']),
+            'frequency' => $data['frequency'],
+            'end_date' => $data['end_date'] ?? null,
+        ];
+        $draft = (clone $recurringRule)->fill($changes);
+        $conflicts = $this->generator->manualConflicts($draft, CarbonImmutable::now()->startOfMonth());
+        if ($conflicts->isNotEmpty() && empty($data['existing'])) {
+            return back()->withInput()->with('recurring_conflict', $this->conflictSummary($recurringRule->public_id, $conflicts, $workspace));
+        }
+
+        DB::transaction(function () use ($recurringRule, $changes, $conflicts, $data, $request) {
+            $recurringRule->update($changes);
+            if (($data['existing'] ?? RecurringGenerator::REPLACE) === RecurringGenerator::REPLACE) {
+                $this->generator->replaceManual($recurringRule, $conflicts, $request->user());
+            }
             $this->generator->regenerateFuture($recurringRule, CarbonImmutable::now()->startOfMonth());
         });
 
         return back()->with('toast', __('recurring.updated'));
+    }
+
+    /**
+     * @return array{form: string, count: int, lines: list<array{month: string, amount: string}>}
+     */
+    private function conflictSummary(string $form, $conflicts, Workspace $workspace): array
+    {
+        return [
+            'form' => $form,
+            'count' => $conflicts->count(),
+            'lines' => $conflicts->take(3)->map(fn (PlanEntry $e) => [
+                'month' => \App\Modules\Shared\Support\Format::month($e->month),
+                'amount' => \App\Modules\Shared\Support\Format::money((string) $e->amount, $workspace->currency),
+            ])->values()->all(),
+        ];
     }
 
     public function pause(Workspace $workspace, RecurringRule $recurringRule): RedirectResponse

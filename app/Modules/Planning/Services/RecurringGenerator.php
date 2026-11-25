@@ -16,7 +16,12 @@ use Illuminate\Support\Facades\DB;
  */
 class RecurringGenerator
 {
-    public const HORIZON_MONTHS = 12;
+    /** Months generated ahead of the current month (extended daily by the scheduler). */
+    public const HORIZON_MONTHS = 24;
+
+    public const REPLACE = 'replace';
+
+    public const ADD = 'add';
 
     public function __construct(private PlanningService $planning) {}
 
@@ -171,6 +176,65 @@ class RecurringGenerator
                 $this->planning->logRevision($workspace, $entry, (string) $entry->amount, null, null, 'recurring');
                 $entry->delete();
             });
+    }
+
+    /**
+     * Entries of the same line (same kind and target, shared or for the same
+     * member) already planned in the months the rule would generate, from
+     * $fromMonth on: manual amounts, or entries of another recurring item
+     * (e.g. one created by the onboarding). A new rule would otherwise count
+     * them twice.
+     *
+     * @return \Illuminate\Support\Collection<int, PlanEntry>
+     */
+    public function manualConflicts(RecurringRule $rule, ?CarbonImmutable $fromMonth = null): \Illuminate\Support\Collection
+    {
+        $workspace = Workspace::query()->findOrFail($rule->workspace_id);
+        $from = $rule->anchor_date->startOfMonth()->max($workspace->startMonth())->max($fromMonth ?? $workspace->startMonth());
+        $through = CarbonImmutable::now()->startOfMonth()->addMonths(self::HORIZON_MONTHS)->endOfMonth();
+        $months = collect($this->occurrences($rule, $from, $through))->map(fn ($d) => $d->startOfMonth()->toDateString())->unique()->values()->all();
+        if ($months === []) {
+            return collect();
+        }
+        $column = match ($rule->kind) {
+            PlanEntry::INCOME => 'income_source_id',
+            PlanEntry::SAVINGS => 'goal_id',
+            default => 'category_id',
+        };
+
+        return PlanEntry::query()->withoutGlobalScopes()
+            ->where('workspace_id', $workspace->id)
+            ->where('kind', $rule->kind)
+            ->where($column, $rule->targetId())
+            ->where(fn ($q) => $q->whereNull('member_id')->when($rule->member_id, fn ($q) => $q->orWhere('member_id', $rule->member_id)))
+            ->when($rule->exists, fn ($q) => $q->where(fn ($q) => $q->whereNull('recurring_rule_id')->orWhere('recurring_rule_id', '!=', $rule->id)))
+            ->whereIn(DB::raw('DATE(month)'), $months)
+            ->where('amount', '>', 0)
+            ->orderBy('month')
+            ->get();
+    }
+
+    /**
+     * "Replace the existing planned amount": manual entries are removed (each
+     * with a revision) and another recurring item on the same line ends just
+     * before, so this rule's generated entries take their place.
+     */
+    public function replaceManual(RecurringRule $rule, \Illuminate\Support\Collection $entries, ?\App\Modules\Identity\Models\User $by = null): void
+    {
+        $workspace = Workspace::query()->findOrFail($rule->workspace_id);
+        foreach ($entries->whereNotNull('recurring_rule_id')->groupBy('recurring_rule_id') as $ruleId => $ruleEntries) {
+            $other = RecurringRule::query()->withoutGlobalScopes()->find($ruleId);
+            if (! $other || $other->id === $rule->id) {
+                continue;
+            }
+            $first = $ruleEntries->min(fn ($e) => $e->month)->startOfMonth();
+            $other->forceFill(['end_date' => $first->subDay()->max($other->anchor_date->subDay())->toDateString()])->save();
+            $this->deleteFuture($other, $first);
+        }
+        foreach ($entries->whereNull('recurring_rule_id') as $entry) {
+            $this->planning->logRevision($workspace, $entry, (string) $entry->amount, null, $by, 'recurring');
+            $entry->delete();
+        }
     }
 
     /**

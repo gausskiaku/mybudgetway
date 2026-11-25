@@ -12,6 +12,7 @@ use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -55,36 +56,34 @@ class OnboardingController extends Controller
         $month = now()->toImmutable()->startOfMonth()->max($workspace->startMonth());
 
         DB::transaction(function () use ($data, $workspace, $request, $month) {
+            $memberId = $workspace->type === 'personal' ? $workspace->owner_id : null;
+
             if (! empty($data['income_amount'])) {
                 $amount = Dec::parseUserAmount($data['income_amount'], 'income_amount');
-                $source = IncomeSource::create([
-                    'name' => $data['income_name'] ?: __('dashboard.onboarding.default_income'),
-                    'member_id' => $workspace->type === 'personal' ? $request->user()->id : null,
+                $name = $data['income_name'] ?: __('dashboard.onboarding.default_income');
+                $source = IncomeSource::query()->where('name', $name)->first() ?? IncomeSource::create([
+                    'name' => $name,
+                    'member_id' => $memberId,
                     'frequency' => $data['income_frequency'],
                     'active' => true,
                 ]);
                 $anchor = CarbonImmutable::parse($data['income_date'] ?? $month->toDateString())->max($workspace->startMonth());
-                $rule = RecurringRule::create([
-                    'kind' => PlanEntry::INCOME,
-                    'income_source_id' => $source->id,
-                    'member_id' => $source->member_id,
-                    'amount' => $amount,
-                    'frequency' => $data['income_frequency'],
-                    'interval' => 1,
-                    'anchor_date' => $anchor->toDateString(),
-                    'created_by' => $request->user()->id,
-                ]);
-                $this->generator->generate($rule);
+                $this->openEndedRule($workspace, $request, PlanEntry::INCOME, $source, $source->member_id, $amount, $data['income_frequency'], $anchor);
             }
 
+            // Every planned expense becomes an open-ended monthly recurring item,
+            // generated over the standard horizon and extended by the scheduler,
+            // exactly like the Recurring module (no 2-month cliff).
             foreach ($data['spend'] ?? [] as $publicId => $raw) {
                 if ($raw === null || trim($raw) === '') {
                     continue;
                 }
                 $category = Category::query()->where('public_id', $publicId)->firstOrFail();
                 $amount = Dec::parseUserAmount($raw, "spend.{$publicId}", allowZero: true);
-                // From this month to the end of the year; later years via "copy last year".
-                $this->planning->setLineTotal($workspace, $category, $month, $amount, PlanningService::SCOPE_FORWARD, $request->user());
+                if (\Brick\Math\BigDecimal::of($amount)->isZero()) {
+                    continue;
+                }
+                $this->openEndedRule($workspace, $request, PlanEntry::EXPENSE, $category, $memberId, $amount, 'monthly', $month);
             }
 
             if (! empty($data['opening_balance']) && $request->user()->can('update', $workspace)) {
@@ -95,5 +94,40 @@ class OnboardingController extends Controller
         });
 
         return redirect()->route('workspace.dashboard', $workspace)->with('toast', __('dashboard.onboarding.done'));
+    }
+    /**
+     * Creates the line's open-ended recurring item, or updates the existing
+     * one (running the onboarding again never duplicates lines). Lines that
+     * were planned by hand in those months are replaced, not added to.
+     */
+    private function openEndedRule(Workspace $workspace, Request $request, string $kind, Model $target, ?int $memberId, string $amount, string $frequency, CarbonImmutable $anchor): RecurringRule
+    {
+        $column = $kind === PlanEntry::INCOME ? 'income_source_id' : 'category_id';
+        $rule = RecurringRule::query()->where('kind', $kind)->where($column, $target->getKey())
+            ->where('member_id', $memberId)->whereNull('end_date')->whereNull('paused_at')->first();
+
+        if ($rule) {
+            $rule->update(['amount' => $amount, 'frequency' => $frequency]);
+            $this->generator->replaceManual($rule, $this->generator->manualConflicts($rule, $anchor->startOfMonth()), $request->user());
+            $this->generator->regenerateFuture($rule, $anchor->startOfMonth()->max(CarbonImmutable::now()->startOfMonth()));
+
+            return $rule;
+        }
+
+        $rule = RecurringRule::create([
+            'kind' => $kind,
+            'category_id' => $kind === PlanEntry::EXPENSE ? $target->getKey() : null,
+            'income_source_id' => $kind === PlanEntry::INCOME ? $target->getKey() : null,
+            'member_id' => $memberId,
+            'amount' => $amount,
+            'frequency' => $frequency,
+            'interval' => 1,
+            'anchor_date' => $anchor->toDateString(),
+            'created_by' => $request->user()->id,
+        ]);
+        $this->generator->replaceManual($rule, $this->generator->manualConflicts($rule), $request->user());
+        $this->generator->generate($rule);
+
+        return $rule;
     }
 }

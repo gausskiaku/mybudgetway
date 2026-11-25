@@ -28,4 +28,10 @@ return [
     'deleted' => 'Élément récurrent annulé. Les mois passés sont conservés.',
     'empty_title' => 'Aucun élément récurrent',
     'empty_text' => 'Ajoutez vos frais fixes une fois et ils sont planifiés chaque mois.',
+    'conflict_title' => 'Cette ligne est déjà planifiée',
+    'conflict_text' => '{1} Cette ligne a déjà un montant prévu sur 1 mois couvert par le récurrent.|[2,*] Cette ligne a déjà des montants prévus sur :count mois couverts par le récurrent.',
+    'replace' => 'Remplacer le montant déjà prévu',
+    'replace_help' => 'Recommandé : le récurrent devient le montant prévu (pas de double compte).',
+    'add_on_top' => 'Ajouter en plus',
+    'add_on_top_help' => 'Garder le montant existant et y ajouter le récurrent.',
 ];
