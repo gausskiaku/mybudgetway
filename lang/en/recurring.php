@@ -34,4 +34,7 @@ return [
     'replace_help' => 'Recommended: the recurring item becomes the planned amount (no double counting).',
     'add_on_top' => 'Add on top',
     'add_on_top_help' => 'Keep the existing amount and add the recurring item to it.',
+    'auto_pay' => 'Automatic payment',
+    'auto_pay_help' => 'On its date, the payment is recorded by itself (labelled “auto”). Handy for rent, phone, insurance, salary. You can still edit or delete it.',
+    'auto_badge' => 'automatic payment',
 ];

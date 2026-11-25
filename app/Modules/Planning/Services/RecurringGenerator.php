@@ -240,6 +240,35 @@ class RecurringGenerator
     }
 
     /**
+     * "Change the amount from a date" (a raise, a rent increase): the item
+     * keeps its old amount until the month before $from and a new item takes
+     * the new amount from $from on. Future generated entries are rebuilt;
+     * past months and recorded transactions are kept (history).
+     */
+    public function changeFrom(RecurringRule $rule, CarbonImmutable $from, string $amount): RecurringRule
+    {
+        $from = $from->startOfMonth();
+        if ($rule->anchor_date->gte($from)) {
+            $rule->update(['amount' => $amount]);
+            $this->regenerateFuture($rule, $from);
+
+            return $rule;
+        }
+
+        $first = $this->occurrences($rule, $from, $from->addMonths(13))[0] ?? $from->setDay(min($rule->anchor_date->day, $from->daysInMonth));
+        $next = $rule->replicate(['public_id', 'generated_through']);
+        $next->amount = $amount;
+        $next->anchor_date = $first->toDateString();
+
+        $rule->update(['end_date' => $from->subDay()->toDateString()]);
+        $this->deleteFuture($rule, $from);
+        $next->save();
+        $this->generate($next);
+
+        return $next;
+    }
+
+    /**
      * Extends every active rule's horizon (scheduled daily).
      */
     public function extendAll(): int

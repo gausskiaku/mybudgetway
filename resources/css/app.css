@@ -125,3 +125,22 @@ body {
 .legal-md ul { list-style: disc; padding-left: 1.25rem; } .legal-md ol { list-style: decimal; padding-left: 1.25rem; }
 .legal-md a { color: var(--c-mint); text-decoration: underline; }
 .legal-md strong { color: var(--c-fg); }
+
+/* Submitting: a small spinner on the disabled button. */
+button.is-submitting { position: relative; color: transparent !important; }
+button.is-submitting::after {
+    content: ''; position: absolute; inset: 0; margin: auto; width: 1.1rem; height: 1.1rem;
+    border-radius: 9999px; border: 2px solid var(--c-muted); border-top-color: var(--c-fg);
+    animation: mbw-spin .7s linear infinite;
+}
+@keyframes mbw-spin { to { transform: rotate(360deg); } }
+
+/* Bottom sheets: one scroll area, sticky header and sticky Save button. */
+[data-sheet-panel] { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--c-line) transparent; }
+[data-sheet-panel] form > button[type="submit"]:last-of-type,
+[data-sheet-panel] form > .sheet-footer {
+    position: sticky; bottom: calc(-1.25rem - env(safe-area-inset-bottom)); z-index: 5;
+    box-shadow: 0 -12px 16px -8px var(--c-surface);
+}
+[data-sheet-panel]::-webkit-scrollbar { width: 6px; }
+[data-sheet-panel]::-webkit-scrollbar-thumb { background: var(--c-line); border-radius: 9999px; }

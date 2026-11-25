@@ -84,6 +84,7 @@ class RecurringRuleController extends Controller
             'anchor_date' => CarbonImmutable::parse($data['anchor_date'])->max($workspace->startMonth())->toDateString(),
             'end_date' => $data['end_date'] ?? null,
             'created_by' => $request->user()->id,
+            'auto_pay' => $request->boolean('auto_pay'),
         ];
 
         // Same line already planned by hand in those months? Ask: replace or add on top.
@@ -125,6 +126,7 @@ class RecurringRuleController extends Controller
             'amount' => Dec::parseUserAmount($data['amount']),
             'frequency' => $data['frequency'],
             'end_date' => $data['end_date'] ?? null,
+            'auto_pay' => $request->boolean('auto_pay'),
         ];
         $draft = (clone $recurringRule)->fill($changes);
         $conflicts = $this->generator->manualConflicts($draft, CarbonImmutable::now()->startOfMonth());

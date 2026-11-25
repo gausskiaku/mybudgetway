@@ -11,6 +11,15 @@
         @include('planning.partials.header', ['view' => 'monthly'])
     </x-slot:header>
     @include('planning.partials.readonly')
+    @if ($canEdit)
+        <div class="mb-4 flex flex-wrap gap-2">
+            <x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-sheet', 'add-line')" data-testid="add-line-button">{{ __('planning.add_line') }}</x-button>
+            <x-button variant="secondary" icon="list" :href="route('workspace.planning.catalogue', [$workspace, 'month' => $month->format('Y-m')])">{{ __('planning.add_lines_catalogue') }}</x-button>
+        </div>
+        @if ($row->plannedExpenses === '0.00' && $row->plannedIncome === '0.00')
+            <p class="mb-4 rounded-[12px] border border-dashed border-line px-4 py-3 text-sm text-muted" data-testid="empty-month">{{ __('planning.empty_month') }}</p>
+        @endif
+    @endif
 
     <div x-data="{ edit: { type: '', target: '', name: '', amount: '', note: '' } }" class="space-y-6">
 
@@ -283,6 +292,22 @@
                 <p class="text-xs text-muted">{{ __('planning.actuals_untouched') }}</p>
                 <x-button class="w-full" size="lg">{{ __('common.save') }}</x-button>
             </form>
+            {{-- A raise or a rent increase: new amount from a month on (recurring item split, history kept). --}}
+            <details class="mt-4 rounded-[12px] border border-line px-3 py-2" x-show="edit.type !== 'goal'" data-testid="change-from">
+                <summary class="cursor-pointer text-sm font-medium text-mint">{{ __('planning.change_from_title') }}</summary>
+                <form method="POST" action="{{ route('workspace.planning.change-from', $workspace) }}" class="mt-3 space-y-3">
+                    @csrf
+                    <input type="hidden" name="target_type" x-bind:value="edit.type">
+                    <input type="hidden" name="target" x-bind:value="edit.target">
+                    <div class="grid grid-cols-2 gap-2">
+                        <x-input name="amount" id="cf_amount" inputmode="decimal" :label="__('planning.new_amount')" required />
+                        <x-input name="month" id="cf_month" type="month" :label="__('planning.effective_month')" :value="$month->addMonth()->format('Y-m')" required />
+                    </div>
+                    <p class="text-xs text-muted">{{ __('planning.change_from_help') }}</p>
+                    <x-button variant="secondary" class="w-full">{{ __('planning.change_from_action') }}</x-button>
+                </form>
+            </details>
         </x-bottom-sheet>
+        @include('planning.partials.add-line', ['month' => $month])
     </div>
 </x-layouts.app>

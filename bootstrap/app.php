@@ -6,6 +6,7 @@ use App\Modules\Platform\Http\Middleware\MaintenanceMode;
 use App\Modules\Platform\Http\Middleware\RegistrationGate;
 use App\Modules\Platform\Http\Middleware\RequireFeature;
 use App\Modules\Shared\Http\Middleware\EnsureNotSuspended;
+use App\Modules\Shared\Http\Middleware\PreventDuplicateSubmissions;
 use App\Modules\Shared\Http\Middleware\ResetCurrentWorkspace;
 use App\Modules\Shared\Http\Middleware\SecurityHeaders;
 use App\Modules\Shared\Http\Middleware\SetLocale;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             EnsureNotSuspended::class,
             ThrottleSensitiveEndpoints::class,
+            PreventDuplicateSubmissions::class,
             RegistrationGate::class,
             MaintenanceMode::class,
             SecurityHeaders::class,

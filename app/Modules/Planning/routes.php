@@ -4,6 +4,7 @@ use App\Modules\Planning\Http\Controllers\AllowanceController;
 use App\Modules\Planning\Http\Controllers\CategoryController;
 use App\Modules\Planning\Http\Controllers\ImportController;
 use App\Modules\Planning\Http\Controllers\IncomeSourceController;
+use App\Modules\Planning\Http\Controllers\PlanLineController;
 use App\Modules\Planning\Http\Controllers\PlanningController;
 use App\Modules\Planning\Http\Controllers\RecurringRuleController;
 use Illuminate\Support\Facades\Route;
@@ -19,11 +20,17 @@ Route::post('/planning/adjustments', [PlanningController::class, 'storeAdjustmen
 Route::delete('/planning/adjustments/{adjustment}', [PlanningController::class, 'destroyAdjustment'])->name('planning.adjustments.destroy');
 Route::get('/planning/history', [PlanningController::class, 'history'])->name('planning.history');
 
+Route::post('/planning/lines', [PlanLineController::class, 'store'])->name('planning.lines.store');
+Route::get('/planning/catalogue', [PlanLineController::class, 'catalogue'])->name('planning.catalogue');
+Route::post('/planning/catalogue', [PlanLineController::class, 'storeCatalogue'])->name('planning.catalogue.store');
+Route::post('/planning/change-from', [PlanLineController::class, 'changeFrom'])->name('planning.change-from');
+
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories');
 Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
 Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 Route::post('/categories/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
 Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
 Route::get('/import', [ImportController::class, 'index'])->middleware('feature:import')->name('import');
 Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:import')->middleware('feature:import')->name('import.store');
@@ -47,3 +54,6 @@ Route::delete('/recurring/{recurringRule}', [RecurringRuleController::class, 'de
 Route::get('/income', [IncomeSourceController::class, 'index'])->name('income');
 Route::post('/income', [IncomeSourceController::class, 'store'])->name('income.store');
 Route::put('/income/{incomeSource}', [IncomeSourceController::class, 'update'])->name('income.update');
+Route::post('/income/{incomeSource}/archive', [IncomeSourceController::class, 'archive'])->name('income.archive');
+Route::post('/income/{incomeSource}/restore', [IncomeSourceController::class, 'restore'])->name('income.restore');
+Route::delete('/income/{incomeSource}', [IncomeSourceController::class, 'destroy'])->name('income.destroy');

@@ -58,7 +58,8 @@
                                     <x-category-dot :category="$tx->category" />
                                 @endif
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate font-medium">{{ $tx->description ?: ($tx->merchant ?: ($tx->category?->name ?? __('planning.uncategorized'))) }}</p>
+                                    <p class="truncate font-medium">{{ $tx->description ?: ($tx->merchant ?: ($tx->category?->name ?? __('planning.uncategorized'))) }}
+                                        @if ($tx->is_auto)<span class="ml-1 rounded-full bg-mint/15 px-1.5 text-[11px] font-medium text-mint" title="{{ __('ledger.auto_recorded') }}" data-testid="auto-badge">{{ __('ledger.auto') }}</span>@endif</p>
                                     <p class="truncate text-xs text-muted">
                                         {{ $tx->category?->name ?? ($tx->type === 'income' ? __('ledger.income') : __('planning.uncategorized')) }}
                                         @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif
@@ -100,6 +101,20 @@
                 </section>
             @endforeach
         </div>
-        <div class="mt-5">{{ $transactions->links() }}</div>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div>{{ $transactions->links() }}</div>
+            <form method="GET" class="flex items-center gap-2 text-sm" data-testid="per-page">
+                @foreach (request()->except(['per_page', 'page']) as $k => $v)
+                    @if (is_string($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
+                @endforeach
+                <label for="per_page" class="text-muted">{{ __('ledger.per_page') }}</label>
+                <select id="per_page" name="per_page" x-data x-on:change="$el.form.submit()" class="h-10 rounded-[10px] border border-line bg-surface px-2">
+                    @foreach ([25, 50, 100] as $n)
+                        <option value="{{ $n }}" @selected($transactions->perPage() === $n)>{{ $n }}</option>
+                    @endforeach
+                </select>
+                <noscript><button class="text-mint">OK</button></noscript>
+            </form>
+        </div>
     @endif
 </x-layouts.app>

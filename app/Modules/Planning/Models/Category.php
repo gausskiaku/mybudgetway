@@ -26,7 +26,7 @@ class Category extends Model
 
     protected $fillable = [
         'parent_id', 'kind', 'name', 'description', 'icon', 'color', 'is_essential',
-        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at', 'system_key',
+        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at', 'system_key', 'due_month',
     ];
 
     protected $hidden = ['id', 'workspace_id', 'parent_id'];
@@ -51,6 +51,9 @@ class Category extends Model
     {
         if ($systemKey && Lang::has('planning.default_categories.'.$systemKey)) {
             return __('planning.default_categories.'.$systemKey);
+        }
+        if ($systemKey && Lang::has('catalogue.items.'.$systemKey)) {
+            return __('catalogue.items.'.$systemKey);
         }
 
         return (string) $stored;

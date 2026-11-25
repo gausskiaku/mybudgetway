@@ -34,4 +34,7 @@ return [
     'replace_help' => 'Recommandé : le récurrent devient le montant prévu (pas de double compte).',
     'add_on_top' => 'Ajouter en plus',
     'add_on_top_help' => 'Garder le montant existant et y ajouter le récurrent.',
+    'auto_pay' => 'Paiement automatique',
+    'auto_pay_help' => 'À sa date, le paiement s’enregistre tout seul (marqué « auto »). Pratique pour le loyer, le téléphone, les assurances, le salaire. Vous pouvez toujours le modifier ou le supprimer.',
+    'auto_badge' => 'paiement automatique',
 ];

@@ -213,7 +213,7 @@
                             <span class="block font-medium">{{ $item->name }}</span>
                             <span class="block text-xs text-muted">{{ __('workspaces.types.'.$item->type) }}</span>
                         </span>
-                        @if ($item->id === $ws->id)<x-icon name="check" class="text-accent" />@endif
+                        @if ($item->id === $ws->id)<x-icon name="check" class="ml-auto size-4 shrink-0 text-accent" data-testid="current-space-check" />@endif
                     </a>
                 </li>
             @endforeach

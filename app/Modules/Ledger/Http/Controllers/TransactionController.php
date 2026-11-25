@@ -67,7 +67,16 @@ class TransactionController extends Controller
             }
         }
 
-        $transactions = $query->orderByDesc('occurred_on')->orderByDesc('id')->paginate(50)->withQueryString();
+        // Page size 25 / 50 / 100, remembered for this user.
+        $perPage = (int) $request->query('per_page', 0);
+        if (in_array($perPage, [25, 50, 100], true)) {
+            if ($request->user()->tx_per_page !== $perPage) {
+                $request->user()->forceFill(['tx_per_page' => $perPage])->saveQuietly();
+            }
+        } else {
+            $perPage = in_array($request->user()->tx_per_page, [25, 50, 100], true) ? $request->user()->tx_per_page : 50;
+        }
+        $transactions = $query->orderByDesc('occurred_on')->orderByDesc('id')->paginate($perPage)->withQueryString();
 
         return view('ledger.index', [
             'workspace' => $workspace,

@@ -7,6 +7,7 @@
         </div>
         <x-button variant="ghost" :href="route('workspace.planning', $workspace)" icon="chevron-left">{{ __('nav.planning') }}</x-button>
     </x-slot:header>
+    @error('category')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     <div class="grid gap-6 lg:grid-cols-3" x-data="{ edit: null }">
         <x-card class="lg:col-span-2" padding="p-0">
@@ -33,6 +34,10 @@
                                 <form method="POST" action="{{ route($category->archived_at ? 'workspace.categories.restore' : 'workspace.categories.archive', [$workspace, $category]) }}">
                                     @csrf
                                     <button class="rounded-lg px-2 py-1 text-xs text-muted hover:bg-elevated hover:text-fg">{{ $category->archived_at ? __('planning.restore') : __('planning.archive') }}</button>
+                                </form>
+                                <form method="POST" action="{{ route('workspace.categories.destroy', [$workspace, $category]) }}" x-data x-on:submit="if (! confirm(@js(__('planning.delete').' — '.$category->name))) $event.preventDefault()">
+                                    @csrf @method('DELETE')
+                                    <button class="rounded-lg p-1.5 text-muted hover:bg-elevated hover:text-danger" aria-label="{{ __('planning.delete') }} — {{ $category->name }}"><x-icon name="trash" class="size-4" /></button>
                                 </form>
                             @endif
                         </div>

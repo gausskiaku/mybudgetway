@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'title' => 'Add lines to the plan',
+    'subtitle' => 'Tick what applies to you, adjust the name and the amount. Fixed bills repeat every month: you enter them once.',
+    'monthly' => 'per month',
+    'annual' => 'per year',
+    'custom' => 'Your own lines',
+    'custom_name' => 'Name',
+    'create' => 'Add the ticked lines',
+    'created' => '{0} Nothing new to add.|{1} 1 line added to your plan.|[2,*] :count lines added to your plan.',
+    'exists' => 'already in your plan',
+    'groups' => [
+        'housing' => 'Housing', 'utilities' => 'Utilities', 'transport' => 'Transport', 'food' => 'Food',
+        'family' => 'Family', 'health' => 'Health', 'personal' => 'Personal', 'leisure' => 'Leisure',
+        'finance' => 'Finance', 'giving' => 'Giving', 'savings' => 'Savings', 'pets' => 'Pets', 'misc' => 'Miscellaneous',
+    ],
+    'items' => [
+        'rent' => 'Rent or mortgage', 'property_tax' => 'Property tax', 'home_insurance' => 'Home insurance',
+        'condo_fees' => 'Condo fees', 'home_maintenance' => 'Home maintenance',
+        'electricity' => 'Electricity', 'heating' => 'Heating / gas', 'water' => 'Water', 'internet' => 'Internet',
+        'mobile_phone' => 'Mobile phone',
+        'car_loan' => 'Car loan or lease', 'car_insurance' => 'Car insurance', 'fuel' => 'Fuel', 'car_maintenance' => 'Car maintenance',
+        'registration' => 'Registration and licence', 'public_transit' => 'Public transit', 'parking' => 'Parking',
+        'groceries' => 'Groceries', 'restaurants' => 'Restaurants', 'coffee' => 'Coffee and snacks',
+        'childcare' => 'Childcare', 'school' => 'School', 'kids_activities' => 'Kids’ activities', 'child_support' => 'Child support',
+        'health_insurance' => 'Health insurance', 'pharmacy' => 'Pharmacy', 'dental' => 'Dental care', 'optical' => 'Glasses and lenses',
+        'clothing' => 'Clothing', 'haircare' => 'Hair and care', 'personal_allowance' => 'Personal allowance',
+        'subscriptions' => 'Subscriptions and streaming', 'outings' => 'Outings', 'sports' => 'Sports', 'hobbies' => 'Hobbies', 'travel' => 'Travel',
+        'credit_card' => 'Credit card payment', 'loans' => 'Loans', 'bank_fees' => 'Bank fees', 'taxes' => 'Taxes',
+        'donations' => 'Donations', 'gifts' => 'Gifts', 'family_support' => 'Family support',
+        'emergency_fund' => 'Emergency fund', 'retirement' => 'Retirement', 'education_savings' => 'Education savings', 'projects' => 'Projects',
+        'pets' => 'Pets', 'unexpected' => 'Unexpected',
+    ],
+];

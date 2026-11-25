@@ -61,4 +61,11 @@ return [
     'closed_month_warning' => ':month is closed. Reopen it, or save anyway (the month will be marked for review).',
     'closed_reopen' => 'Reopen the month and save',
     'closed_save_anyway' => 'Save anyway',
+    'per_page' => 'Per page',
+    'auto' => 'auto',
+    'auto_recorded' => 'Recorded automatically on its date (automatic payment). You can edit or delete it.',
+    'put_aside' => 'Put money aside',
+    'save_part' => 'Save part of it (optional)',
+    'save_part_goal' => 'Into the goal',
+    'saved_part' => ':amount put aside in “:goal”.',
 ];

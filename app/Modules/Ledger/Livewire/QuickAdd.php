@@ -2,9 +2,13 @@
 
 namespace App\Modules\Ledger\Livewire;
 
+use App\Modules\Goals\Models\Goal;
+use App\Modules\Goals\Models\GoalMovement;
+use App\Modules\Goals\Services\GoalService;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Format;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
@@ -71,10 +75,36 @@ class QuickAdd extends Component
         return $workspace;
     }
 
+    /** "Put money aside": the goal that receives the contribution. */
+    public ?string $goal = null;
+
+    /** After a one-off income (refund, rebate): part of it saved in a goal. */
+    public string $savePart = '';
+
+    public ?string $saveGoal = null;
+
     public function setType(string $type): void
     {
-        $this->type = $type === 'income' ? 'income' : 'expense';
+        $this->type = in_array($type, ['income', 'savings'], true) ? $type : 'expense';
         $this->category = null;
+    }
+
+    /**
+     * Saving is not spending: it is a contribution to a goal.
+     */
+    private function saveAside(Workspace $workspace): void
+    {
+        $this->validate([
+            'amount' => ['required', 'string', 'max:60'],
+            'goal' => ['required', 'string', 'size:26'],
+            'occurred_on' => ['required', 'date'],
+        ]);
+        $goal = Goal::query()->where('public_id', $this->goal)->firstOrFail();
+        $amount = Dec::parseUserAmount($this->amount);
+        app(GoalService::class)->movement($workspace, $goal, auth()->user(), GoalMovement::CONTRIBUTION, $amount, $this->occurred_on, $this->description ?: null, $workspace->type === 'personal' ? $workspace->owner_id : null);
+
+        session()->flash('toast', __('ledger.saved_part', ['amount' => Format::money($amount, $workspace->currency), 'goal' => $goal->name]));
+        $this->redirect($this->returnUrl ?: route('workspace.dashboard', $workspace));
     }
 
     public function updatedMerchant(): void
@@ -107,9 +137,22 @@ class QuickAdd extends Component
         $workspace = $this->workspace();
         abort_unless(Gate::allows('createTransaction', $workspace), 403);
 
+        if ($this->type === 'savings') {
+            $this->saveAside($workspace);
+
+            return;
+        }
+
         $data = $this->validate(collect(TransactionService::rules())->all());
         app(TransactionService::class)->guardClosedMonth($workspace, $data['occurred_on'], $this->closedMonth);
         $tx = app(TransactionService::class)->create($workspace, auth()->user(), $data);
+
+        // One-off income: save part of it in a goal, in the same step.
+        if ($tx->type === 'income' && trim($this->savePart) !== '' && $this->saveGoal) {
+            $goal = Goal::query()->where('public_id', $this->saveGoal)->firstOrFail();
+            $part = Dec::parseUserAmount($this->savePart, 'savePart');
+            app(GoalService::class)->movement($workspace, $goal, auth()->user(), GoalMovement::CONTRIBUTION, $part, $tx->occurred_on->toDateString(), null, $tx->member_id);
+        }
 
         session()->flash('toast', __($tx->type === 'income' ? 'ledger.income_added' : 'ledger.expense_added'));
         session()->flash('undo_url', route('workspace.transactions.destroy', [$workspace, $tx]));
@@ -131,6 +174,7 @@ class QuickAdd extends Component
             'workspace' => $workspace,
             'categories' => $service->categoriesForPicker($workspace, $this->type === 'income' ? 'income' : 'expense'),
             'members' => $members,
+            'goals' => Goal::query()->where('status', 'active')->orderBy('name')->get(['id', 'public_id', 'name']),
         ]);
     }
 }

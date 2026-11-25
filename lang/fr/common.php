@@ -50,4 +50,6 @@ return [
     'today' => 'Aujourd’hui',
     'from' => 'Du',
     'to' => 'Au',
+    'already_saved' => 'Déjà enregistré — le formulaire a été envoyé deux fois, il n’a été enregistré qu’une seule fois.',
+    'saving' => 'Enregistrement…',
 ];

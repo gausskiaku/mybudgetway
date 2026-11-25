@@ -15,7 +15,7 @@ class IncomeSource extends Model
 
     public const FREQUENCIES = ['weekly', 'biweekly', 'twice_monthly', 'monthly', 'quarterly', 'annual', 'irregular'];
 
-    protected $fillable = ['category_id', 'member_id', 'name', 'frequency', 'active'];
+    protected $fillable = ['category_id', 'member_id', 'name', 'frequency', 'active', 'archived_from'];
 
     protected $hidden = ['id', 'workspace_id', 'category_id', 'member_id'];
 

@@ -7,6 +7,7 @@
         </div>
         <x-button variant="ghost" :href="route('workspace.planning', $workspace)" icon="chevron-left">{{ __('nav.planning') }}</x-button>
     </x-slot:header>
+    @error('income')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-3 lg:col-span-2">
@@ -30,6 +31,26 @@
                             </form>
                         @endif
                     </div>
+                    @if ($source->archived_from)
+                        <p class="mt-2 text-xs text-muted">{{ __('planning.archived_since', ['month' => Format::month($source->archived_from)]) }}</p>
+                    @endif
+                    @if ($canEdit)
+                        <div class="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3" data-testid="income-actions">
+                            @if ($source->archived_from)
+                                <form method="POST" action="{{ route('workspace.income.restore', [$workspace, $source]) }}">@csrf <x-button size="sm" variant="ghost">{{ __('planning.restore') }}</x-button></form>
+                            @else
+                                <form method="POST" action="{{ route('workspace.income.archive', [$workspace, $source]) }}" class="flex items-end gap-2">
+                                    @csrf
+                                    <x-input name="month" :id="'src_arch_'.$source->public_id" type="month" :label="__('planning.archive_from')" :value="now()->addMonth()->format('Y-m')" class="w-40" required />
+                                    <x-button size="sm" variant="ghost" icon="lock">{{ __('planning.archive') }}</x-button>
+                                </form>
+                            @endif
+                            <form method="POST" action="{{ route('workspace.income.destroy', [$workspace, $source]) }}" x-data x-on:submit="if (! confirm(@js(__('planning.delete').' — '.$source->name))) $event.preventDefault()">
+                                @csrf @method('DELETE')
+                                <x-button size="sm" variant="danger" icon="trash">{{ __('planning.delete') }}</x-button>
+                            </form>
+                        </div>
+                    @endif
                 </x-card>
             @empty
                 <x-empty-state icon="income" :title="__('planning.no_income')" :text="__('planning.no_income_text')" />

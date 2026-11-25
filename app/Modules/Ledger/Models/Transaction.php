@@ -28,7 +28,7 @@ class Transaction extends Model
 
     protected $fillable = [
         'type', 'amount', 'occurred_on', 'category_id', 'member_id', 'description', 'merchant',
-        'payment_method', 'notes', 'plan_entry_id', 'recurring_rule_id', 'created_by',
+        'payment_method', 'notes', 'plan_entry_id', 'recurring_rule_id', 'created_by', 'is_auto',
     ];
 
     protected $hidden = ['id', 'workspace_id', 'category_id', 'member_id', 'plan_entry_id', 'recurring_rule_id', 'created_by', 'import_batch_id'];
@@ -39,6 +39,7 @@ class Transaction extends Model
             'amount' => 'decimal:2',
             'occurred_on' => 'immutable_date',
             'notes' => 'encrypted',
+            'is_auto' => 'boolean',
         ];
     }
 

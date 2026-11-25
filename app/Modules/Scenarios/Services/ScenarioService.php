@@ -345,23 +345,7 @@ class ScenarioService
      */
     private function splitRule(RecurringRule $rule, CarbonImmutable $from, string $amount): void
     {
-        $generator = app(RecurringGenerator::class);
-        if ($rule->anchor_date->gte($from)) {
-            $rule->update(['amount' => $amount]);
-            $generator->regenerateFuture($rule, $from);
-
-            return;
-        }
-
-        $first = $generator->occurrences($rule, $from, $from->addMonths(13))[0] ?? $from->setDay(min($rule->anchor_date->day, $from->daysInMonth));
-        $next = $rule->replicate(['public_id', 'generated_through']);
-        $next->amount = $amount;
-        $next->anchor_date = $first->toDateString();
-
-        $rule->update(['end_date' => $from->subDay()->toDateString()]);
-        $generator->deleteFuture($rule, $from);
-        $next->save();
-        $generator->generate($next);
+        app(RecurringGenerator::class)->changeFrom($rule, $from, $amount);
     }
 
     private function lineTotal(Workspace $workspace, string $type, int $targetId, CarbonImmutable $month): string

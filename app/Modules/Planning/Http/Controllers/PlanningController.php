@@ -47,7 +47,9 @@ class PlanningController extends Controller
         $row = $result->month($ym);
 
         $categories = Category::query()->active()->topLevel()->expense()->orderBy('sort')->orderBy('name')->get();
-        $sources = IncomeSource::query()->orderByDesc('active')->orderBy('name')->get();
+        // An archived income disappears from the month it was archived from (history kept).
+        $sources = IncomeSource::query()->where(fn ($q) => $q->whereNull('archived_from')->orWhereDate('archived_from', '>', $month->toDateString()))
+            ->orderByDesc('active')->orderBy('name')->get();
         $goals = Goal::query()->where('status', '!=', 'completed')->orderBy('priority')->orderBy('name')->get();
 
         $entries = PlanEntry::query()->whereDate('month', $month->toDateString())->with('incomeSource')->get();
@@ -95,7 +97,7 @@ class PlanningController extends Controller
         $rows = $result->range($from, $to);
 
         $categories = Category::query()->active()->topLevel()->expense()->orderBy('sort')->orderBy('name')->get();
-        $sources = IncomeSource::query()->where('active', true)->orderBy('name')->get();
+        $sources = IncomeSource::query()->where(fn ($q) => $q->where('active', true)->orWhereDate('archived_from', '>', $from.'-01'))->orderBy('name')->get();
 
         // Planned income per source and month (exact sums).
         $income = [];

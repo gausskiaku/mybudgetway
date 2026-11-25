@@ -61,4 +61,11 @@ return [
     'closed_month_warning' => ':month est clôturé. Rouvrez-le, ou enregistrez quand même (le mois sera marqué à vérifier).',
     'closed_reopen' => 'Rouvrir le mois et enregistrer',
     'closed_save_anyway' => 'Enregistrer quand même',
+    'per_page' => 'Par page',
+    'auto' => 'auto',
+    'auto_recorded' => 'Enregistré automatiquement à sa date (paiement automatique). Vous pouvez le modifier ou le supprimer.',
+    'put_aside' => 'Mettre de côté',
+    'save_part' => 'En épargner une partie (facultatif)',
+    'save_part_goal' => 'Dans l’objectif',
+    'saved_part' => ':amount mis de côté dans « :goal ».',
 ];

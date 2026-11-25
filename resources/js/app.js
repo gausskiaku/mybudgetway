@@ -101,3 +101,47 @@ try {
 } catch (e) {
     // Older browsers: the app default time zone is used.
 }
+
+// Forms: a one-time token (server-side duplicate guard) and no double submit:
+// once sent, the submit buttons are disabled and show a spinner.
+const newToken = () => (window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+const tokenize = (root) => {
+    root.querySelectorAll('form[method="POST" i], form[method="post"]').forEach((form) => {
+        if (form.hasAttribute('wire:submit') || form.querySelector('input[name="_idem"]')) return;
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = '_idem';
+        input.value = newToken();
+        form.appendChild(input);
+    });
+};
+document.addEventListener('DOMContentLoaded', () => tokenize(document));
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.hasAttribute('wire:submit')) return;
+    if (form.dataset.submitting === '1') {
+        event.preventDefault();
+        return;
+    }
+    // Let the browser start the submission first (the clicked button's value is kept).
+    setTimeout(() => {
+        if (event.defaultPrevented) return;
+        form.dataset.submitting = '1';
+        form.setAttribute('aria-busy', 'true');
+        form.querySelectorAll('button[type="submit"], button:not([type])').forEach((b) => {
+            b.disabled = true;
+            b.classList.add('is-submitting');
+        });
+    }, 0);
+});
+// Back/forward cache: restore usable forms with a fresh token.
+window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    document.querySelectorAll('form[data-submitting="1"]').forEach((form) => {
+        delete form.dataset.submitting;
+        form.removeAttribute('aria-busy');
+        form.querySelectorAll('button').forEach((b) => { b.disabled = false; b.classList.remove('is-submitting'); });
+        const t = form.querySelector('input[name="_idem"]');
+        if (t) t.value = newToken();
+    });
+});

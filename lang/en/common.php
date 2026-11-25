@@ -50,4 +50,6 @@ return [
     'today' => 'Today',
     'from' => 'From',
     'to' => 'To',
+    'already_saved' => 'Already saved — the form was sent twice, so it was recorded only once.',
+    'saving' => 'Saving…',
 ];

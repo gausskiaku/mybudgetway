@@ -8,6 +8,7 @@ use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -84,6 +85,21 @@ class CategoryController extends Controller
         $category->update(['archived_at' => now()]);
 
         return back()->with('toast', __('planning.category_archived'));
+    }
+
+    /**
+     * Delete only a category without transactions; otherwise archive it.
+     */
+    public function destroy(Workspace $workspace, Category $category): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $ids = Category::query()->where('parent_id', $category->id)->pluck('id')->push($category->id);
+        if (DB::table('transactions')->whereNull('deleted_at')->whereIn('category_id', $ids)->exists()) {
+            return back()->withErrors(['category' => __('planning.errors.category_has_transactions')]);
+        }
+        $category->delete();
+
+        return back()->with('toast', __('planning.category_deleted'));
     }
 
     public function restore(Workspace $workspace, Category $category): RedirectResponse

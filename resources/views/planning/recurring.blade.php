@@ -25,6 +25,7 @@
                                 {{ __('recurring.kinds.'.$rule->kind) }} · {{ $freqs[$rule->frequency] ?? $rule->frequency }} · {{ __('planning.since', ['date' => Format::date($rule->anchor_date)]) }}
                                 @if ($rule->end_date) · {{ __('recurring.until', ['date' => Format::date($rule->end_date)]) }} @endif
                                 @if ($rule->isPaused()) · <strong>{{ __('planning.paused') }}</strong> @endif
+                                @if ($rule->auto_pay) · <span class="rounded-full bg-mint/15 px-1.5 text-mint">{{ __('recurring.auto_badge') }}</span> @endif
                             </p>
                         </div>
                         <span class="amount font-semibold {{ $rule->kind === 'income' ? 'text-accent' : '' }}">{{ Format::money($rule->amount, $workspace->currency) }}</span>
@@ -46,6 +47,7 @@
                                         <x-input name="amount" :id="'rl_amount_'.$rule->public_id" inputmode="decimal" :label="__('finance.amount')" :value="$rule->amount" required />
                                         <x-select name="frequency" :id="'rl_freq_'.$rule->public_id" :label="__('planning.frequency')" :value="$rule->frequency" :options="$freqs" />
                                         <x-input name="end_date" :id="'rl_end_'.$rule->public_id" type="date" :label="__('recurring.end_date')" :value="$rule->end_date?->toDateString()" />
+                                        <label class="flex min-h-11 items-start gap-2 text-sm"><input type="checkbox" name="auto_pay" value="1" @checked($rule->auto_pay) class="mt-1 size-5 accent-[var(--c-accent)]"> <span>{{ __('recurring.auto_pay') }}<span class="block text-xs text-muted">{{ __('recurring.auto_pay_help') }}</span></span></label>
                                         <p class="text-xs text-muted">{{ __('recurring.future_only') }}</p>
                                         @include('planning.partials.recurring-conflict', ['form' => $rule->public_id])
                                         <x-button class="w-full">{{ __('common.save') }}</x-button>
@@ -81,6 +83,7 @@
                     @if ($workspace->type !== 'personal')
                         <x-select name="member" id="rr_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
                     @endif
+                    <label class="flex min-h-11 items-start gap-2 text-sm"><input type="checkbox" name="auto_pay" value="1"  class="mt-1 size-5 accent-[var(--c-accent)]"> <span>{{ __('recurring.auto_pay') }}<span class="block text-xs text-muted">{{ __('recurring.auto_pay_help') }}</span></span></label>
                     @include('planning.partials.recurring-conflict', ['form' => 'new'])
                     <x-button class="w-full" icon="plus">{{ __('recurring.add') }}</x-button>
                 </form>

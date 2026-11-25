@@ -1,13 +1,29 @@
 <form wire:submit="save" class="space-y-4" novalidate>
     {{-- Type --}}
-    <div class="grid grid-cols-2 gap-1 rounded-[12px] bg-elevated p-1 text-sm" role="group" aria-label="{{ __('ledger.type') }}">
+    <div class="grid {{ $goals->isNotEmpty() ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-[12px] bg-elevated p-1 text-sm" role="group" aria-label="{{ __('ledger.type') }}">
         <button type="button" wire:click="setType('expense')" class="rounded-[10px] py-2 font-medium {{ $type === 'expense' ? 'bg-card text-fg' : 'text-muted' }}" @if ($type === 'expense') aria-pressed="true" @endif>
             {{ __('ledger.expense') }}
         </button>
         <button type="button" wire:click="setType('income')" class="rounded-[10px] py-2 font-medium {{ $type === 'income' ? 'bg-card text-accent' : 'text-muted' }}" @if ($type === 'income') aria-pressed="true" @endif>
             {{ __('ledger.income') }}
         </button>
+        @if ($goals->isNotEmpty())
+            <button type="button" wire:click="setType('savings')" class="rounded-[10px] py-2 font-medium {{ $type === 'savings' ? 'bg-card text-mint' : 'text-muted' }}" @if ($type === 'savings') aria-pressed="true" @endif data-testid="qa-savings">
+                {{ __('ledger.put_aside') }}
+            </button>
+        @endif
     </div>
+    @if ($type === 'savings')
+        <p class="text-xs text-muted">{{ __('planning.savings_explained') }}</p>
+        <div class="space-y-1.5">
+            <label for="qa_goal" class="block text-sm font-medium">{{ __('ledger.save_part_goal') }}</label>
+            <select id="qa_goal" wire:model="goal" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
+                <option value="">—</option>
+                @foreach ($goals as $g)<option value="{{ $g->public_id }}">{{ $g->name }}</option>@endforeach
+            </select>
+            @error('goal')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
+        </div>
+    @endif
 
     {{-- Amount first --}}
     <div x-data="amountField('')">
@@ -28,7 +44,19 @@
     </div>
 
     {{-- Category chips, recent first --}}
-    <fieldset>
+    @if ($type === 'income' && $goals->isNotEmpty())
+        <details class="rounded-[12px] border border-line px-3 py-2 text-sm" data-testid="qa-save-part">
+            <summary class="cursor-pointer text-mint">{{ __('ledger.save_part') }}</summary>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                <input wire:model="savePart" inputmode="decimal" placeholder="0" aria-label="{{ __('ledger.save_part') }}" class="amount h-11 rounded-[12px] border border-line bg-surface px-3">
+                <select wire:model="saveGoal" aria-label="{{ __('ledger.save_part_goal') }}" class="h-11 rounded-[12px] border border-line bg-surface px-2">
+                    <option value="">—</option>
+                    @foreach ($goals as $g)<option value="{{ $g->public_id }}">{{ $g->name }}</option>@endforeach
+                </select>
+            </div>
+        </details>
+    @endif
+    <fieldset @if ($type === 'savings') hidden @endif>
         <legend class="mb-2 text-sm font-medium">{{ __('ledger.category') }}</legend>
         @if ($categories->isEmpty())
             <p class="text-sm text-muted">{{ __('ledger.no_category_kind') }}</p>

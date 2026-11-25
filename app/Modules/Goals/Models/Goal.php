@@ -14,7 +14,7 @@ class Goal extends Model
 
     public const STATUSES = ['active', 'paused', 'completed'];
 
-    protected $fillable = ['name', 'description', 'target_amount', 'target_date', 'priority', 'image_path', 'status', 'monthly_amount'];
+    protected $fillable = ['name', 'description', 'target_amount', 'target_date', 'priority', 'image_path', 'status', 'monthly_amount', 'type', 'cover_months'];
 
     protected $hidden = ['id', 'workspace_id', 'image_path'];
 
