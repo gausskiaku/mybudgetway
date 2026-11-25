@@ -118,7 +118,7 @@
                         </div>
                         <div class="mt-2 flex items-center gap-2">
                             <label class="sr-only" for="amt_{{ $change->public_id }}">{{ __('finance.amount') }}</label>
-                            <input id="amt_{{ $change->public_id }}" value="{{ $change->amount }}" inputmode="decimal" @disabled(! $canEdit)
+                            <input id="amt_{{ $change->public_id }}" value="{{ \App\Modules\Shared\Support\Format::input($change->amount) }}" inputmode="decimal" @disabled(! $canEdit)
                                    wire:change="updateAmount('{{ $change->public_id }}', $event.target.value)"
                                    wire:keyup.debounce.500ms="updateAmount('{{ $change->public_id }}', $event.target.value)"
                                    class="amount h-9 w-32 rounded-[10px] border border-line bg-card px-2 text-right">

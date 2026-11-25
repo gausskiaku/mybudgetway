@@ -122,6 +122,12 @@ return [
     'registration_closed_text' => 'New accounts cannot be created at the moment.',
     'registration_invite_text' => 'Registration is by invitation only. Open the invitation link you received to create your account.',
     'system' => [
+        'scheduler_stale_title' => 'The scheduler is not running',
+        'scheduler_stale_body' => 'The cron line is missing or stopped. Until it runs:',
+        'scheduler_stale_autopay' => 'automatic payments are not recorded;',
+        'scheduler_stale_recurring' => 'recurring items are no longer extended;',
+        'scheduler_stale_mail' => 'emails (invitations, contact) wait in the queue;',
+        'scheduler_stale_rates' => 'ECB exchange rates are not updated.',
         'rates' => 'Exchange rates (ECB) last update', 'rates_off' => 'switched off (manual rates)', 'rates_refresh' => 'Refresh exchange rates now', 'rates_ok' => ':count exchange rates updated (ECB).', 'rates_failed' => 'The rates could not be fetched right now. Manual rates still work.',
         'php' => 'PHP version', 'laravel' => 'Laravel version', 'database' => 'Database',
         'pending_jobs' => 'Pending jobs', 'failed_jobs' => 'Failed jobs',

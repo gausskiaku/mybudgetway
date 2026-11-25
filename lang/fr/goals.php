@@ -83,4 +83,13 @@ return [
         'status' => 'Statut inconnu.',
         'withdraw_too_much' => 'Vous pouvez retirer au plus :amount de cet objectif.',
     ],
+    'tabs' => [
+        'overview' => 'Aperçu',
+        'items' => 'Postes',
+        'funding' => 'Financement',
+        'movements' => 'Mouvements',
+        'settings' => 'Réglages',
+    ],
+    'no_items' => 'Aucun poste pour l’instant. Ajoutez les dépenses du projet pour suivre ce qui est prévu et payé.',
+    'no_funding' => 'Aucune source de financement pour l’instant (cadeau, prime, vente…).',
 ];

@@ -82,6 +82,9 @@ export function initCharts(root) {
             return base;
         });
 
+        // Axis numbers in the page language (8 000 in French, 8,000 in English).
+        const locale = document.documentElement.lang === 'fr' ? 'fr-CA' : 'en-CA';
+        const axisFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
         const isDoughnut = spec.type === 'doughnut';
         const chart = new Chart(canvas, {
             type: spec.type || 'line',
@@ -103,7 +106,7 @@ export function initCharts(root) {
                             ? {
                                   label: (ctx) => {
                                       const v = ctx.parsed.y ?? ctx.parsed;
-                                      const fmt = new Intl.NumberFormat(document.documentElement.lang === 'fr' ? 'fr-CA' : 'en-CA', {
+                                      const fmt = new Intl.NumberFormat(locale, {
                                           style: 'currency',
                                           currency: spec.currency,
                                       });
@@ -118,7 +121,7 @@ export function initCharts(root) {
                     : {
                           x: { ticks: { color: muted }, grid: { color: 'transparent' } },
                           y: {
-                              ticks: { color: muted },
+                              ticks: { color: muted, callback: (v) => axisFmt.format(v) },
                               grid: {
                                   color: (c) => (c.tick && c.tick.value === 0 ? muted : line),
                                   lineWidth: (c) => (c.tick && c.tick.value === 0 ? 1.5 : 1),

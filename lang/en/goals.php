@@ -83,4 +83,13 @@ return [
         'status' => 'Unknown status.',
         'withdraw_too_much' => 'You can withdraw at most :amount from this goal.',
     ],
+    'tabs' => [
+        'overview' => 'Overview',
+        'items' => 'Items',
+        'funding' => 'Funding',
+        'movements' => 'Movements',
+        'settings' => 'Settings',
+    ],
+    'no_items' => 'No items yet. Add the project costs to follow what is planned and paid.',
+    'no_funding' => 'No funding sources yet (gift, bonus, sale…).',
 ];

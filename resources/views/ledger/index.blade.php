@@ -19,7 +19,7 @@
             <x-button type="button" variant="secondary" icon="list" x-on:click="open = !open" x-bind:aria-expanded="open">{{ __('common.filter') }}</x-button>
         </div>
         <div x-show="open" x-cloak class="grid gap-3 rounded-[16px] border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <x-select name="type" id="f_type" :label="__('ledger.type')" :value="$filters['type'] ?? ''" :placeholder="__('common.all')" :options="['expense' => __('ledger.expense'), 'income' => __('ledger.income')]" />
+            <x-select name="type" id="f_type" :label="__('ledger.type')" :value="$filters['type'] ?? ''" :placeholder="__('common.all')" :options="['expense' => __('ledger.expense'), 'income' => __('ledger.income'), 'savings' => __('ledger.savings_badge')]" />
             <x-select name="category" id="f_category" :label="__('ledger.category')" :value="$filters['category'] ?? ''" :placeholder="__('common.all')" :options="$categories->mapWithKeys(fn ($c) => [$c->public_id => $c->name])->all()" />
             @if ($workspace->type !== 'personal')
                 <x-select name="member" id="f_member" :label="__('ledger.member')" :value="$filters['member'] ?? ''" :placeholder="__('common.all')" :options="['shared' => __('finance.shared')] + $members" />
@@ -50,7 +50,25 @@
                     <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ Format::date($date) }}</h2>
                     <ul class="divide-y divide-line overflow-hidden rounded-[16px] border border-line/60 bg-card">
                         @foreach ($items as $tx)
+                            @if ($tx instanceof \App\Modules\Goals\Models\GoalMovement)
+                                {{-- Money put aside in a goal: shown, never counted as spending. --}}
+                                <li class="flex items-center gap-3 px-4 py-3" data-testid="savings-row">
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-mint/15 text-mint"><x-icon name="piggy" class="size-[18px]" /></span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate font-medium">{{ $tx->goal?->name }} <span class="ml-1 rounded-full bg-mint/15 px-1.5 text-[11px] font-medium text-mint">{{ __('ledger.savings_badge') }}</span></p>
+                                        <p class="truncate text-xs text-muted">{{ __('goals.movement_types.'.$tx->type) }} @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif</p>
+                                    </div>
+                                    <span class="amount text-right font-semibold text-mint">
+                                        {{ $tx->type === 'withdrawal' ? '←' : '→' }} {{ Format::money($tx->amount, $cur) }}
+                                        <span class="sr-only">{{ __('ledger.savings_not_spending') }}</span>
+                                    </span>
+                                    <a href="{{ route('workspace.goals.show', [$workspace, $tx->goal]) }}" class="rounded-lg p-1.5 text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('ledger.open_goal', ['goal' => $tx->goal?->name]) }}"><x-icon name="chevron-right" class="size-4" /></a>
+                                </li>
+                                @continue
+                            @endif
                             @php($canEdit = auth()->user()->can('update', $tx))
+                            @php($catName = $tx->category?->name ?? ($tx->type === 'income' ? __('ledger.income') : __('planning.uncategorized')))
+                            @php($title = $tx->description ?: ($tx->merchant ?: $catName))
                             <li class="flex items-center gap-3 px-4 py-3" data-testid="transaction-row">
                                 @if ($tx->type === 'income')
                                     <span class="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-accent/15 text-accent"><x-icon name="income" class="size-[18px]" /></span>
@@ -58,10 +76,11 @@
                                     <x-category-dot :category="$tx->category" />
                                 @endif
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate font-medium">{{ $tx->description ?: ($tx->merchant ?: ($tx->category?->name ?? __('planning.uncategorized'))) }}
+                                    <p class="truncate font-medium">{{ $title }}
                                         @if ($tx->is_auto)<span class="ml-1 rounded-full bg-mint/15 px-1.5 text-[11px] font-medium text-mint" title="{{ __('ledger.auto_recorded') }}" data-testid="auto-badge">{{ __('ledger.auto') }}</span>@endif</p>
                                     <p class="truncate text-xs text-muted">
-                                        {{ $tx->category?->name ?? ($tx->type === 'income' ? __('ledger.income') : __('planning.uncategorized')) }}
+                                        {{-- No "Leisure / Leisure": the category is not repeated under itself. --}}
+                                        {{ $title === $catName ? ($tx->type === 'income' ? __('ledger.income') : __('ledger.expense')) : $catName }}
                                         @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif
                                         @if ($tx->merchant && $tx->description) · {{ $tx->merchant }} @endif
                                     </p>

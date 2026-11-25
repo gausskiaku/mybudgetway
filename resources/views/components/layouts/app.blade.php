@@ -238,7 +238,7 @@
     @if (session('toast'))
         <x-toast :message="session('toast')" :undo-url="session('undo_url')" :undo-method="session('undo_method', 'POST')" />
     @endif
-    @if ($errors->any() && ! isset($suppressErrorToast))
+    @if (collect($errors->getBags())->contains(fn ($bag) => $bag->any()) && ! isset($suppressErrorToast))
         <x-toast :message="__('common.fix_errors')" tone="error" />
     @endif
 </div>

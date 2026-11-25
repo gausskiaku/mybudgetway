@@ -3,6 +3,8 @@
 namespace App\Modules\Ledger\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Goals\Models\Goal;
+use App\Modules\Goals\Models\GoalMovement;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Ledger\Services\TransactionService;
@@ -13,6 +15,7 @@ use App\Modules\Workspaces\Models\WorkspaceMember;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -26,7 +29,7 @@ class TransactionController extends Controller
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
-            'type' => ['nullable', Rule::in(['income', 'expense'])],
+            'type' => ['nullable', Rule::in(['income', 'expense', 'savings'])],
             'category' => ['nullable', 'string', 'size:26'],
             'member' => ['nullable', 'string', 'max:26'],
             'from' => ['nullable', 'date'],
@@ -76,7 +79,41 @@ class TransactionController extends Controller
         } else {
             $perPage = in_array($request->user()->tx_per_page, [25, 50, 100], true) ? $request->user()->tx_per_page : 50;
         }
-        $transactions = $query->orderByDesc('occurred_on')->orderByDesc('id')->paginate($perPage)->withQueryString();
+        // Money put aside in goals is listed too (badge "Savings"), never as spending:
+        // one list from both tables, ordered by date, then each row loaded.
+        $withSavings = empty($filters['category']) && in_array($filters['type'] ?? null, [null, 'savings'], true);
+        $rows = ($filters['type'] ?? null) === 'savings'
+            ? null
+            : $query->toBase()->selectRaw("'tx' as kind, transactions.id, transactions.occurred_on");
+        if ($withSavings) {
+            $moves = GoalMovement::query()->whereIn('type', [GoalMovement::CONTRIBUTION, GoalMovement::WITHDRAWAL]);
+            if (! empty($filters['q'])) {
+                $moves->whereIn('goal_id', Goal::query()->where('name', 'like', '%'.addcslashes($filters['q'], '%_\\').'%')->select('id'));
+            }
+            if (! empty($filters['member'])) {
+                $filters['member'] === 'shared'
+                    ? $moves->whereNull('member_id')
+                    : $moves->whereIn('member_id', User::query()->where('public_id', $filters['member'])->select('id'));
+            }
+            foreach (['from' => '>=', 'to' => '<='] as $key => $op) {
+                if (! empty($filters[$key])) {
+                    $moves->whereDate('occurred_on', $op, $filters[$key]);
+                }
+            }
+            foreach (['min' => '>=', 'max' => '<='] as $key => $op) {
+                if (! empty($filters[$key])) {
+                    $moves->where('amount', $op, Dec::parseUserAmount($filters[$key], $key, allowZero: true));
+                }
+            }
+            $moves = $moves->toBase()->selectRaw("'mv' as kind, goal_movements.id, goal_movements.occurred_on");
+            $rows = $rows ? $rows->unionAll($moves) : $moves;
+        }
+        $transactions = DB::query()->fromSub($rows, 'u')->orderByDesc('occurred_on')->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $ids = $transactions->getCollection()->groupBy('kind')->map(fn ($g) => $g->pluck('id')->all());
+        $txs = Transaction::query()->with(['category:id,public_id,name,icon,color,parent_id', 'member:id,public_id,name', 'creator:id,name'])->whereIn('id', $ids['tx'] ?? [])->get()->keyBy('id');
+        $mvs = GoalMovement::query()->with(['goal:id,public_id,name', 'member:id,name'])->whereIn('id', $ids['mv'] ?? [])->get()->keyBy('id');
+        $transactions->setCollection($transactions->getCollection()
+            ->map(fn ($r) => $r->kind === 'tx' ? $txs->get($r->id) : $mvs->get($r->id))->filter()->values());
 
         return view('ledger.index', [
             'workspace' => $workspace,

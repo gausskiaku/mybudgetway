@@ -108,4 +108,6 @@ return [
     'entries_changed' => 'Montants prévus modifiés (:count)',
     'see_plan' => 'Voir le plan',
     'template_lines' => ['childcare' => 'Garde d’enfant', 'diapers_food' => 'Couches et alimentation du bébé', 'baby_equipment' => 'Équipement bébé (une fois)'],
+    'applied_by_you' => 'vous',
+    'applied_badge_no_name' => 'Appliquée le :date',
 ];

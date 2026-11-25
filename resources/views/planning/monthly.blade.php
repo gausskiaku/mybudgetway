@@ -59,15 +59,18 @@
                     <x-amount :value="$row->plannedResult" :currency="$cur" size="lg" />
                 </div>
             </div>
-            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-sm">
+            {{-- One headline (where the month is heading), the plan as a secondary figure with an explanation on demand. --}}
+            <div class="mt-4 border-t border-line pt-4" data-testid="month-end">
+                <p class="text-xs text-muted">{{ $row->isPast() ? __('finance.closing_balance') : __('planning.projected_closing') }}</p>
+                <x-amount :value="$closing" :currency="$cur" size="lg" :label="$closingNegative ? ($row->isPast() ? __('finance.actual_negative') : __('finance.accumulated_deficit')) : null" />
+                <p class="text-xs text-muted">{{ $row->isPast() ? __('planning.closing_hint_past') : __('planning.projected_closing_hint') }}</p>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <span class="text-muted">{{ __('finance.opening_balance') }} <x-amount :value="$row->isPast() ? $row->actualOpening : $row->projectedOpening" :currency="$cur" size="sm" :show-label="false" /></span>
-                <span class="text-muted">
-                    {{ $row->isPast() ? __('finance.closing_balance') : __('planning.projected_closing') }}
-                    <x-amount :value="$closing" :currency="$cur" size="sm" :label="$closingNegative ? ($row->isPast() ? __('finance.actual_negative') : __('finance.accumulated_deficit')) : null" />
-                    <span class="block text-[11px]">{{ $row->isPast() ? __('planning.closing_hint_past') : __('planning.projected_closing_hint') }}</span>
-                </span>
-                <span class="text-muted">{{ __('planning.planned_closing') }} <x-amount :value="$row->plannedClosing" :currency="$cur" size="sm" :show-label="false" />
-                    <span class="block text-[11px]">{{ __('planning.planned_closing_hint') }}</span>
+                <span class="relative text-muted" x-data="{ tip: false }" data-testid="planned-closing">
+                    {{ __('planning.planned_closing') }} <x-amount :value="$row->plannedClosing" :currency="$cur" size="sm" :show-label="false" />
+                    <button type="button" class="ml-0.5 inline-flex size-6 items-center justify-center rounded-full align-middle hover:bg-elevated" x-on:click="tip = ! tip" x-bind:aria-expanded="tip" aria-label="{{ __('planning.planned_closing_what') }}"><x-icon name="info" class="size-4" /></button>
+                    <span x-show="tip" x-cloak role="tooltip" class="absolute left-0 top-full z-20 mt-1 w-64 rounded-[12px] border border-line bg-elevated p-3 text-xs text-fg shadow-lg">{{ __('planning.planned_closing_tooltip') }}</span>
                 </span>
                 @if ($isClosed)
                     <span class="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-xs"><x-icon name="lock" class="size-3.5" /> {{ __('planning.closed') }}</span>
@@ -99,6 +102,11 @@
                         </x-empty-state>
                     </div>
                 @else
+                    @php
+                        // Lines with no budget and no spending this month stay out of the way.
+                        $quietCount = $categories->filter(fn ($cat) => ($row->categories[(string) $cat->id]->planned ?? '0.00') === '0.00' && ($row->categories[(string) $cat->id]->actual ?? '0.00') === '0.00')->count();
+                    @endphp
+                    <div x-data="{ all: false }">
                     <ul class="divide-y divide-line">
                         @foreach ($categories as $category)
                             @php
@@ -108,11 +116,12 @@
                                 $status = $c?->status ?? 'none';
                                 $remaining = $c?->remaining ?? '0.00';
                                 $original = $originals[$category->id] ?? null;
+                                $quiet = $planned === '0.00' && $actual === '0.00';
                             @endphp
-                            <li>
+                            <li @if ($quiet) x-show="all" x-cloak data-quiet @endif>
                                 <button type="button" @disabled(! $canEdit)
                                     class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-elevated/60 disabled:cursor-default sm:px-5"
-                                    x-on:click="edit = { type: 'category', target: @js($category->public_id), name: @js($category->name), amount: @js($planned), note: '' }; $dispatch('open-sheet', 'edit-line')"
+                                    x-on:click="edit = { type: 'category', target: @js($category->public_id), name: @js($category->name), amount: @js(Format::input($planned)), note: '' }; $dispatch('open-sheet', 'edit-line')"
                                     data-testid="category-row">
                                     <x-category-dot :category="$category" />
                                     <div class="min-w-0 flex-1">
@@ -146,6 +155,13 @@
                             </li>
                         @endisset
                     </ul>
+                    @if ($quietCount > 0)
+                        <button type="button" class="flex min-h-11 w-full items-center justify-center gap-1 border-t border-line text-sm text-mint hover:bg-elevated/60" x-on:click="all = ! all" x-bind:aria-expanded="all" data-testid="show-all-categories">
+                            <span x-show="! all">{{ __('planning.show_all_categories', ['count' => $quietCount]) }}</span>
+                            <span x-show="all" x-cloak>{{ __('planning.hide_empty_categories') }}</span>
+                        </button>
+                    @endif
+                    </div>
                 @endif
                 <div class="flex items-center justify-between border-t border-line px-4 py-3 text-sm sm:px-5">
                     <span class="font-semibold">{{ __('planning.total') }}</span>
@@ -173,7 +189,7 @@
                                 <li class="rounded-[12px] bg-surface p-3">
                                     <div class="flex items-center justify-between gap-2">
                                         <button type="button" class="truncate text-left font-medium hover:underline disabled:no-underline" @disabled(! $canEdit)
-                                            x-on:click="edit = { type: 'income_source', target: @js($source->public_id), name: @js($source->name), amount: @js((string) $sourcePlanned->toScale(2)), note: @js($lines->whereNotNull('recurring_rule_id')->isNotEmpty() ? __('planning.recurring_note') : '') }; $dispatch('open-sheet', 'edit-line')">
+                                            x-on:click="edit = { type: 'income_source', target: @js($source->public_id), name: @js($source->name), amount: @js(Format::input((string) $sourcePlanned->toScale(2))), note: @js($lines->whereNotNull('recurring_rule_id')->isNotEmpty() ? __('planning.recurring_note') : '') }; $dispatch('open-sheet', 'edit-line')">
                                             {{ $source->name }}
                                         </button>
                                         <span class="amount text-sm">{{ Format::money((string) $sourcePlanned->toScale(2), $cur) }}</span>
@@ -214,7 +230,7 @@
                                 @php($s = $row->savingsLines[(string) $goal->id] ?? ['planned' => '0.00', 'actual' => '0.00'])
                                 <li class="flex items-center justify-between gap-2 text-sm">
                                     <button type="button" class="truncate text-left hover:underline disabled:no-underline" @disabled(! $canEdit)
-                                        x-on:click="edit = { type: 'goal', target: @js($goal->public_id), name: @js($goal->name), amount: @js($s['planned']), note: '' }; $dispatch('open-sheet', 'edit-line')">{{ $goal->name }}</button>
+                                        x-on:click="edit = { type: 'goal', target: @js($goal->public_id), name: @js($goal->name), amount: @js(Format::input($s['planned'])), note: '' }; $dispatch('open-sheet', 'edit-line')">{{ $goal->name }}</button>
                                     <span class="amount">{{ Format::money($s['actual'], $cur) }} <span class="text-muted">/ {{ Format::money($s['planned'], $cur) }}</span></span>
                                 </li>
                             @endforeach

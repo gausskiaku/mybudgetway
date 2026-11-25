@@ -21,7 +21,8 @@
                             @csrf
                             <x-select name="personal" :id="'ar_personal_'.$link->public_id" :label="__('allowance.into_space')" :options="$personalSpaces->mapWithKeys(fn ($w) => [$w->public_id => $w->name.' ('.$w->currency.')'])->all()" x-model="personal" />
                             <div x-show="currencies[personal] !== @js($link->household->currency)" x-cloak class="space-y-2 rounded-[12px] border border-warning/40 bg-warning/10 p-3">
-                                <p class="text-sm text-warning" role="alert">{{ __('allowance.rate_warning', ['from' => $link->household->currency]) }}</p>
+                                <p class="text-sm text-warning" role="alert" x-show="! suggestion" data-testid="rate-warning-manual">{{ __('allowance.rate_warning', ['from' => $link->household->currency]) }}</p>
+                                <p class="text-sm" x-show="suggestion" x-cloak data-testid="rate-warning-ecb">{{ __('allowance.rate_warning_ecb', ['from' => $link->household->currency]) }}</p>
                                 <x-input name="exchange_rate" :id="'ar_rate_'.$link->public_id" inputmode="decimal" value="1.000000" x-bind:value="suggestion ? suggestion.rate : '1.000000'" :label="__('allowance.rate_field', ['from' => $link->household->currency])" :hint="__('allowance.rate_hint')" />
                                 <p class="text-xs text-mint" x-show="suggestion" x-text="suggestion ? suggestion.label : ''" data-testid="rate-source"></p>
                             </div>

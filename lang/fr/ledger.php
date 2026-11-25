@@ -32,7 +32,7 @@ return [
     'duplicated' => 'Transaction dupliquée à la date du jour.',
     'edit' => 'Modifier la transaction',
     'added_by' => 'Ajoutée par :name',
-    'search_placeholder' => 'Rechercher une description ou un marchand',
+    'search_placeholder' => 'Rechercher…',
     'min' => 'Min.',
     'max' => 'Max.',
     'empty_title' => 'Aucune transaction pour l’instant',
@@ -68,4 +68,7 @@ return [
     'save_part' => 'En épargner une partie (facultatif)',
     'save_part_goal' => 'Dans l’objectif',
     'saved_part' => ':amount mis de côté dans « :goal ».',
+    'savings_badge' => 'Épargne',
+    'savings_not_spending' => 'mis de côté, pas une dépense',
+    'open_goal' => 'Ouvrir l’objectif :goal',
 ];

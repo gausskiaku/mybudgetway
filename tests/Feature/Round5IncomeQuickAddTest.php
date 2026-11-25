@@ -60,7 +60,7 @@ it('#6 reactivating an income asks the resume month and amount and plans it agai
         ->assertSee('data-testid="restore-form"', false)->assertSee('value="2026-12"', false)->assertSee('value="2800,00"', false);
 
     // Month and amount are required.
-    $this->post(route('workspace.income.restore', [$this->ws, $salary]), [])->assertSessionHasErrors(['month', 'amount']);
+    $this->post(route('workspace.income.restore', [$this->ws, $salary]), [])->assertSessionHasErrorsIn('restore_'.$salary->public_id, ['month', 'amount']);
 
     $this->post(route('workspace.income.restore', [$this->ws, $salary]), ['month' => '2027-02', 'amount' => '2 950'])->assertSessionHasNoErrors();
     $r = engineFor($this->ws, '2026-11-25', '2027-04');

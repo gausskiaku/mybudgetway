@@ -24,7 +24,7 @@
                         @if ($canEdit)
                             <form method="POST" action="{{ route('workspace.income.update', [$workspace, $source]) }}" class="flex flex-wrap items-end gap-2">
                                 @csrf @method('PUT')
-                                <x-input name="name" :id="'src_name_'.$source->public_id" :label="__('workspaces.fields.name')" :value="$source->name" class="w-44" />
+                                <x-input name="name" :id="'src_name_'.$source->public_id" :label="__('workspaces.fields.name')" :value="$source->name" class="w-44" :bag="'income_'.$source->public_id" />
                                 @if ($workspace->type !== 'personal')<x-select name="member" :id="'src_member_'.$source->public_id" :label="__('planning.responsible')" :value="$source->member?->public_id" :placeholder="__('finance.shared')" :options="$members" class="w-40" />@endif
 
                                 <x-button size="sm" variant="secondary">{{ __('common.save') }}</x-button>
@@ -53,11 +53,11 @@
                         </div>
                         @push('sheets')
                             @if (isset($resume[$source->id]))
-                                <x-bottom-sheet :name="'restore-'.$sid" :title="__('planning.restore_title', ['name' => $source->name])">
+                                <x-bottom-sheet :name="'restore-'.$sid" :title="__('planning.restore_title', ['name' => $source->name])" x-init="@js($errors->getBag('restore_'.$sid)->any()) && $nextTick(() => show())">
                                     <form method="POST" action="{{ route('workspace.income.restore', [$workspace, $source]) }}" class="space-y-3" data-testid="restore-form">
                                         @csrf
-                                        <x-input name="month" :id="'src_resume_'.$sid" type="month" :label="__('planning.resume_from')" :value="$resume[$source->id]['month']" required />
-                                        <x-input name="amount" :id="'src_resume_amount_'.$sid" inputmode="decimal" :label="__('planning.amount_per_payment').' ('.$workspace->currency.')'" :value="Format::input($resume[$source->id]['amount'] ?: null)" required />
+                                        <x-input name="month" :id="'src_resume_'.$sid" type="month" :label="__('planning.resume_from')" :value="$resume[$source->id]['month']" required :bag="'restore_'.$sid" />
+                                        <x-input name="amount" :id="'src_resume_amount_'.$sid" inputmode="decimal" :label="__('planning.amount_per_payment').' ('.$workspace->currency.')'" :value="Format::input($resume[$source->id]['amount'] ?: null)" required :bag="'restore_'.$sid" />
                                         <p class="text-sm text-muted">{{ __('planning.restore_consequence') }}</p>
                                         <x-button class="w-full" icon="repeat">{{ __('planning.restore_confirm') }}</x-button>
                                     </form>
@@ -66,7 +66,7 @@
                                 <x-bottom-sheet :name="'archive-'.$sid" :title="__('planning.archive_title', ['name' => $source->name])">
                                     <form method="POST" action="{{ route('workspace.income.archive', [$workspace, $source]) }}" class="space-y-3" data-testid="archive-form">
                                         @csrf
-                                        <x-input name="month" :id="'src_arch_'.$sid" type="month" :label="__('planning.archive_from')" :value="now()->addMonth()->format('Y-m')" required />
+                                        <x-input name="month" :id="'src_arch_'.$sid" type="month" :label="__('planning.archive_from')" :value="now()->addMonth()->format('Y-m')" required :bag="'archive_'.$sid" />
                                         <ul class="list-disc space-y-1 pl-5 text-sm text-muted">
                                             <li>{{ __('planning.archive_consequence_1') }}</li>
                                             <li>{{ __('planning.archive_consequence_2') }}</li>
@@ -98,10 +98,10 @@
             <x-card :title="__('planning.add_income')" :subtitle="__('planning.add_income_hint')">
                 <form method="POST" action="{{ route('workspace.income.store', $workspace) }}" class="space-y-3">
                     @csrf
-                    <x-input name="name" id="new_income_name" :label="__('workspaces.fields.name')" :placeholder="__('planning.income_name_placeholder')" required maxlength="60" />
+                    <x-input name="name" id="new_income_name" :label="__('workspaces.fields.name')" :placeholder="__('planning.income_name_placeholder')" required maxlength="60" bag="newIncome" />
                     <x-select name="frequency" id="new_income_frequency" :label="__('planning.frequency')" value="monthly" :options="collect(IncomeSource::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
-                    <x-input name="amount" id="new_income_amount" inputmode="decimal" :label="__('planning.amount_per_payment')" />
-                    <x-input name="anchor_date" id="new_income_date" type="date" :label="__('planning.first_payment_date')" :value="now()->toDateString()" :hint="__('planning.first_payment_hint')" />
+                    <x-input name="amount" id="new_income_amount" inputmode="decimal" :label="__('planning.amount_per_payment')" bag="newIncome" />
+                    <x-input name="anchor_date" id="new_income_date" type="date" :label="__('planning.first_payment_date')" :value="now()->toDateString()" :hint="__('planning.first_payment_hint')" bag="newIncome" />
                     @if ($workspace->type !== 'personal')
                         <x-select name="member" id="new_income_member" :label="__('planning.responsible')" :placeholder="__('finance.shared')" :options="$members" :value="auth()->user()->public_id" />
                     @endif

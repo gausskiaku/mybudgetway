@@ -12,21 +12,34 @@
                 <p class="text-sm text-muted">{{ __('goals.statuses.'.$g->status) }} · {{ __('goals.priorities.'.$g->priority) }}</p>
             </div>
         </div>
-        @if ($canEdit)
-            <div class="flex flex-wrap gap-2">
-                @foreach (['active' => 'resume', 'paused' => 'pause', 'completed' => 'complete'] as $status => $verb)
-                    @continue($g->status === $status)
-                    <form method="POST" action="{{ route('workspace.goals.status', [$workspace, $g]) }}">@csrf
-                        <input type="hidden" name="status" value="{{ $status }}">
-                        <x-button variant="secondary" size="sm">{{ __('goals.actions.'.$verb) }}</x-button>
-                    </form>
-                @endforeach
-            </div>
-        @endif
     </x-slot:header>
 
-    <div class="grid gap-6 lg:grid-cols-3">
-        <div class="space-y-6 lg:col-span-2">
+    {{-- One section at a time: Overview, Items, Funding, Movements, Settings. --}}
+    @php
+        $errorTab = match (true) {
+            $errors->hasAny(['type', 'amount', 'occurred_on', 'note']) => 'movements',
+            $errors->hasAny(['planned_amount', 'paid_amount', 'paid_by']) => 'items',
+            $errors->hasAny(['status']) => 'funding',
+            $errors->hasAny(['name', 'target_amount', 'monthly_amount', 'target_date', 'priority', 'description', 'image']) => 'settings',
+            default => null,
+        };
+    @endphp
+    <div x-data="{ tab: @js($errorTab) || sessionStorage.getItem('goal-tab-{{ $g->public_id }}') || 'overview' }"
+         x-effect="sessionStorage.setItem('goal-tab-{{ $g->public_id }}', tab)" class="space-y-4">
+        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="{{ $g->name }}">
+            <button type="button" role="tab" id="goal-tab-overview" aria-controls="goal-panel-overview" x-on:click="tab = 'overview'" x-bind:aria-selected="tab === 'overview'" data-testid="goal-tab-overview"
+                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.overview') }}</button>
+            <button type="button" role="tab" id="goal-tab-items" aria-controls="goal-panel-items" x-on:click="tab = 'items'" x-bind:aria-selected="tab === 'items'" data-testid="goal-tab-items"
+                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.items') }}</button>
+            <button type="button" role="tab" id="goal-tab-funding" aria-controls="goal-panel-funding" x-on:click="tab = 'funding'" x-bind:aria-selected="tab === 'funding'" data-testid="goal-tab-funding"
+                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.funding') }}</button>
+            <button type="button" role="tab" id="goal-tab-movements" aria-controls="goal-panel-movements" x-on:click="tab = 'movements'" x-bind:aria-selected="tab === 'movements'" data-testid="goal-tab-movements"
+                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.movements') }}</button>
+            @if ($canEdit)<button type="button" role="tab" id="goal-tab-settings" aria-controls="goal-panel-settings" x-on:click="tab = 'settings'" x-bind:aria-selected="tab === 'settings'" data-testid="goal-tab-settings"
+                    class="min-h-11 shrink-0 rounded-full border border-line px-4 text-sm aria-selected:border-accent aria-selected:bg-accent/10">{{ __('goals.tabs.settings') }}</button>@endif
+        </div>
+
+        <section id="goal-panel-overview" role="tabpanel" aria-labelledby="goal-tab-overview" x-show="tab === 'overview'" class="space-y-4">
             <x-card>
                 <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
                     @if ($g->image_path)
@@ -56,7 +69,9 @@
                 <p class="mt-4 flex items-start gap-2 text-xs text-muted"><x-icon name="info" class="size-4 shrink-0" /> {{ __('goals.balance_explainer') }}</p>
             </x-card>
 
-            {{-- Project budget (optional) --}}
+        </section>
+
+        <section id="goal-panel-items" role="tabpanel" aria-labelledby="goal-tab-items" x-show="tab === 'items'" x-cloak class="space-y-4">
             <x-card :title="__('goals.project_title')" :subtitle="__('goals.project_subtitle')">
                 @if ($items->isNotEmpty())
                     <ul class="divide-y divide-line text-sm">
@@ -75,6 +90,29 @@
                         @endforeach
                     </ul>
                 @endif
+                @if ($items->isEmpty())
+                    <p class="text-sm text-muted">{{ __('goals.no_items') }}</p>
+                @endif
+                @if ($canEdit)
+                    <div class="mt-4">
+                        <form method="POST" action="{{ route('workspace.goals.items.store', [$workspace, $g]) }}" class="space-y-2 rounded-[12px] border border-line p-3">
+                            @csrf
+                            <p class="text-sm font-medium">{{ __('goals.add_item') }}</p>
+                            <x-input name="name" id="item_name" :label="__('workspaces.fields.name')" maxlength="80" required />
+                            <div class="grid grid-cols-2 gap-2">
+                                <x-input name="planned_amount" id="item_planned" inputmode="decimal" :label="__('finance.planned')" required />
+                                <x-input name="paid_amount" id="item_paid" inputmode="decimal" :label="__('goals.paid')" />
+                            </div>
+                            <x-select name="paid_by" id="item_by" :label="__('goals.paid_by')" :placeholder="__('common.none')" :options="$members" />
+                            <x-button size="sm" variant="secondary" class="w-full">{{ __('common.add') }}</x-button>
+                        </form>
+                    </div>
+                @endif
+            </x-card>
+        </section>
+
+        <section id="goal-panel-funding" role="tabpanel" aria-labelledby="goal-tab-funding" x-show="tab === 'funding'" x-cloak class="space-y-4">
+            <x-card :title="__('goals.funding')">
                 @if ($funding->isNotEmpty())
                     <h3 class="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{{ __('goals.funding') }}</h3>
                     <ul class="mt-2 space-y-1 text-sm">
@@ -101,30 +139,40 @@
                 @if ($p['funding_possible'] !== '0.00')
                     <p class="mt-2 text-xs text-muted">{{ __('goals.not_financed_if_possible', ['amount' => Format::money($p['not_financed_if_possible'], $cur)]) }}</p>
                 @endif
+                @if ($funding->isEmpty())
+                    <p class="text-sm text-muted">{{ __('goals.no_funding') }}</p>
+                @endif
                 @if ($canEdit)
-                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                        <form method="POST" action="{{ route('workspace.goals.items.store', [$workspace, $g]) }}" class="space-y-2 rounded-[12px] border border-line p-3">
-                            @csrf
-                            <p class="text-sm font-medium">{{ __('goals.add_item') }}</p>
-                            <x-input name="name" id="item_name" :label="__('workspaces.fields.name')" maxlength="80" required />
-                            <div class="grid grid-cols-2 gap-2">
-                                <x-input name="planned_amount" id="item_planned" inputmode="decimal" :label="__('finance.planned')" required />
-                                <x-input name="paid_amount" id="item_paid" inputmode="decimal" :label="__('goals.paid')" />
-                            </div>
-                            <x-select name="paid_by" id="item_by" :label="__('goals.paid_by')" :placeholder="__('common.none')" :options="$members" />
-                            <x-button size="sm" variant="secondary" class="w-full">{{ __('common.add') }}</x-button>
-                        </form>
+                    <div class="mt-4">
                         <form method="POST" action="{{ route('workspace.goals.funding.store', [$workspace, $g]) }}" class="space-y-2 rounded-[12px] border border-line p-3">
                             @csrf
                             <p class="text-sm font-medium">{{ __('goals.add_funding') }}</p>
                             <x-input name="name" id="fund_name" :label="__('workspaces.fields.name')" :placeholder="__('goals.funding_placeholder')" maxlength="80" required />
                             <x-input name="amount" id="fund_amount" inputmode="decimal" :label="__('finance.amount')" required />
-                            <x-select name="status" id="fund_status" :label="__('attributes.status')" value="possible" :options="['confirmed' => __('goals.funding_statuses.confirmed'), 'possible' => __('goals.funding_statuses.possible')]" />
+                            <x-select name="status" id="fund_status" :label="\Illuminate\Support\Str::ucfirst(__('attributes.status'))" value="possible" :options="['confirmed' => __('goals.funding_statuses.confirmed'), 'possible' => __('goals.funding_statuses.possible')]" />
                             <x-button size="sm" variant="secondary" class="w-full">{{ __('common.add') }}</x-button>
                         </form>
                     </div>
                 @endif
             </x-card>
+        </section>
+
+        <section id="goal-panel-movements" role="tabpanel" aria-labelledby="goal-tab-movements" x-show="tab === 'movements'" x-cloak class="grid gap-4 lg:grid-cols-2">
+            @can('createTransaction', $workspace)
+                <x-card :title="__('goals.move_money')">
+                    <form method="POST" action="{{ route('workspace.goals.movements.store', [$workspace, $g]) }}" class="space-y-3">
+                        @csrf
+                        <x-select name="type" id="mv_type" :label="__('ledger.type')" value="contribution" :options="['contribution' => __('goals.movement_types.contribution'), 'withdrawal' => __('goals.movement_types.withdrawal')]" />
+                        <x-input name="amount" id="mv_amount" inputmode="decimal" :label="__('finance.amount')" :value="Format::input($g->monthly_amount)" required />
+                        <x-input name="occurred_on" id="mv_date" type="date" :label="__('ledger.date')" :value="now()->toDateString()" required />
+                        @if ($workspace->type !== 'personal')
+                            <x-select name="member" id="mv_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
+                        @endif
+                        <x-input name="note" id="mv_note" :label="__('ledger.notes')" maxlength="300" />
+                        <x-button class="w-full">{{ __('common.save') }}</x-button>
+                    </form>
+                </x-card>
+            @endcan
 
             {{-- History --}}
             <x-card :title="__('goals.history')" padding="p-0">
@@ -138,32 +186,29 @@
                     <p class="px-5 py-4 text-sm text-muted">{{ __('goals.no_history') }}</p>
                 @endforelse
             </x-card>
-        </div>
+        </section>
 
-        <div class="space-y-6">
-            @can('createTransaction', $workspace)
-                <x-card :title="__('goals.move_money')">
-                    <form method="POST" action="{{ route('workspace.goals.movements.store', [$workspace, $g]) }}" class="space-y-3">
-                        @csrf
-                        <x-select name="type" id="mv_type" :label="__('ledger.type')" value="contribution" :options="['contribution' => __('goals.movement_types.contribution'), 'withdrawal' => __('goals.movement_types.withdrawal')]" />
-                        <x-input name="amount" id="mv_amount" inputmode="decimal" :label="__('finance.amount')" :value="$g->monthly_amount" required />
-                        <x-input name="occurred_on" id="mv_date" type="date" :label="__('ledger.date')" :value="now()->toDateString()" required />
-                        @if ($workspace->type !== 'personal')
-                            <x-select name="member" id="mv_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
-                        @endif
-                        <x-input name="note" id="mv_note" :label="__('ledger.notes')" maxlength="300" />
-                        <x-button class="w-full">{{ __('common.save') }}</x-button>
+        <section id="goal-panel-settings" role="tabpanel" aria-labelledby="goal-tab-settings" x-show="tab === 'settings'" x-cloak class="space-y-4">
+        @if ($canEdit)
+            <x-card :title="\Illuminate\Support\Str::ucfirst(__('attributes.status'))" :subtitle="__('goals.statuses.'.$g->status)">
+            <div class="flex flex-wrap gap-2" data-testid="goal-status-actions">
+                @foreach (['active' => 'resume', 'paused' => 'pause', 'completed' => 'complete'] as $status => $verb)
+                    @continue($g->status === $status)
+                    <form method="POST" action="{{ route('workspace.goals.status', [$workspace, $g]) }}">@csrf
+                        <input type="hidden" name="status" value="{{ $status }}">
+                        <x-button variant="secondary" size="sm">{{ __('goals.actions.'.$verb) }}</x-button>
                     </form>
-                </x-card>
-            @endcan
-
+                @endforeach
+            </div>
+            </x-card>
+        @endif
             @if ($canEdit)
                 <x-card :title="__('goals.edit')">
                     <form method="POST" action="{{ route('workspace.goals.update', [$workspace, $g]) }}" class="space-y-3">
                         @csrf @method('PUT')
                         <x-input name="name" id="ge_name" :label="__('workspaces.fields.name')" :value="$g->name" required maxlength="80" />
-                        <x-input name="target_amount" id="ge_target" inputmode="decimal" :label="__('goals.target_amount')" :value="$g->target_amount" required />
-                        <x-input name="monthly_amount" id="ge_monthly" inputmode="decimal" :label="__('goals.monthly_amount')" :value="$g->monthly_amount" :hint="__('goals.monthly_hint')" />
+                        <x-input name="target_amount" id="ge_target" inputmode="decimal" :label="__('goals.target_amount')" :value="Format::input($g->target_amount)" required />
+                        <x-input name="monthly_amount" id="ge_monthly" inputmode="decimal" :label="__('goals.monthly_amount')" :value="Format::input($g->monthly_amount)" :hint="__('goals.monthly_hint')" />
                         <x-input name="target_date" id="ge_date" type="date" :label="__('goals.target_date')" :value="$g->target_date?->toDateString()" />
                         <x-select name="priority" id="ge_priority" :label="__('goals.priority')" :value="$g->priority" :options="[1 => __('goals.priorities.1'), 2 => __('goals.priorities.2'), 3 => __('goals.priorities.3')]" />
                         <x-input name="description" id="ge_desc" :label="__('planning.description')" :value="$g->description" maxlength="1000" />
@@ -178,6 +223,6 @@
                     </form>
                 </x-card>
             @endif
-        </div>
+        </section>
     </div>
 </x-layouts.app>

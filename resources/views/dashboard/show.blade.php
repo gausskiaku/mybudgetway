@@ -126,8 +126,16 @@
                 <dl class="space-y-2 text-sm">
                     <p class="text-xs capitalize text-muted">{{ Format::month($healthRow->month.'-01') }}</p>
                     @php($status = \App\Modules\Insights\Services\PlanStatus::headline($healthRow))
-                    <div class="flex justify-between"><dt class="text-muted">{{ __('dashboard.planned_month_end') }}</dt><dd><x-amount :value="$healthRow->plannedClosing" :currency="$cur" size="sm" :show-label="false" /></dd></div>
-                    <div class="flex justify-between"><dt class="text-muted">{{ $status['basis'] === 'actual' ? __('dashboard.actual_month_end') : __('dashboard.projected_month_end') }}</dt><dd><x-amount :value="$status['basis'] === 'actual' ? $healthRow->actualClosing : $healthRow->projectedClosing" :currency="$cur" size="sm" :show-label="false" /></dd></div>
+                    {{-- Headline: where the month is heading; the plan is secondary, explained on demand. --}}
+                    <div class="flex items-baseline justify-between font-semibold"><dt>{{ $status['basis'] === 'actual' ? __('dashboard.actual_month_end') : __('dashboard.projected_month_end') }}</dt><dd><x-amount :value="$status['basis'] === 'actual' ? $healthRow->actualClosing : $healthRow->projectedClosing" :currency="$cur" :show-label="false" /></dd></div>
+                    <p class="text-xs text-muted">{{ $status['basis'] === 'actual' ? __('planning.closing_hint_past') : __('planning.projected_closing_hint') }}</p>
+                    <div class="relative flex items-center justify-between text-xs" x-data="{ tip: false }" data-testid="planned-closing">
+                        <dt class="text-muted">{{ __('dashboard.planned_month_end') }}
+                            <button type="button" class="ml-0.5 inline-flex size-6 items-center justify-center rounded-full align-middle hover:bg-elevated" x-on:click="tip = ! tip" x-bind:aria-expanded="tip" aria-label="{{ __('planning.planned_closing_what') }}"><x-icon name="info" class="size-4" /></button>
+                        </dt>
+                        <dd><x-amount :value="$healthRow->plannedClosing" :currency="$cur" size="sm" :show-label="false" /></dd>
+                        <span x-show="tip" x-cloak role="tooltip" class="absolute left-0 top-full z-20 mt-1 w-64 rounded-[12px] border border-line bg-elevated p-3 text-xs text-fg shadow-lg">{{ __('planning.planned_closing_tooltip') }}</span>
+                    </div>
                     <div class="flex justify-between border-t border-line pt-2" data-testid="plan-status" data-status="{{ $status['status'] }}">
                         <dt class="text-muted">{{ $status['basis'] === 'actual' ? __('dashboard.actual_vs_plan') : __('dashboard.projected_vs_plan') }}</dt>
                         <dd><x-amount :value="$status['diff']" :currency="$cur" size="sm" :label="__('dashboard.status.'.$status['status'])" /></dd>

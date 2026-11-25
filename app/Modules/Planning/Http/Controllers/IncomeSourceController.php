@@ -18,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class IncomeSourceController extends Controller
@@ -53,7 +54,7 @@ class IncomeSourceController extends Controller
     {
         $this->authorize('editPlan', $workspace);
 
-        $data = $request->validate([
+        $data = $request->validateWithBag('newIncome', [
             'name' => ['required', 'string', 'max:60'],
             'member' => ['nullable', 'string', 'size:26'],
             'frequency' => ['required', Rule::in(IncomeSource::FREQUENCIES)],
@@ -63,7 +64,11 @@ class IncomeSourceController extends Controller
         ]);
 
         $memberId = $this->memberId($workspace, $data['member'] ?? null);
-        $amount = Dec::parseUserAmount($data['amount']);
+        try {
+            $amount = Dec::parseUserAmount($data['amount']);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages($e->errors())->errorBag('newIncome');
+        }
 
         DB::transaction(function () use ($data, $memberId, $amount, $request, $workspace) {
             $source = IncomeSource::create([
@@ -99,7 +104,7 @@ class IncomeSourceController extends Controller
     {
         $this->authorize('editPlan', $workspace);
 
-        $data = $request->validate([
+        $data = $request->validateWithBag('income_'.$incomeSource->public_id, [
             'name' => ['required', 'string', 'max:60'],
             'member' => ['nullable', 'string', 'size:26'],
         ]);
@@ -124,7 +129,7 @@ class IncomeSourceController extends Controller
     public function archive(Request $request, Workspace $workspace, IncomeSource $incomeSource): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
-        $data = $request->validate(['month' => ['required', 'date_format:Y-m']]);
+        $data = $request->validateWithBag('archive_'.$incomeSource->public_id, ['month' => ['required', 'date_format:Y-m']]);
         $from = CarbonImmutable::parse($data['month'].'-01')->max($workspace->startMonth());
 
         DB::transaction(function () use ($incomeSource, $from) {
@@ -152,12 +157,16 @@ class IncomeSourceController extends Controller
     public function restore(Request $request, Workspace $workspace, IncomeSource $incomeSource): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
-        $data = $request->validate([
+        $data = $request->validateWithBag('restore_'.$incomeSource->public_id, [
             'month' => ['required', 'date_format:Y-m'],
             'amount' => ['required', 'string', 'max:60'],
         ]);
         $from = CarbonImmutable::parse($data['month'].'-01')->max($workspace->startMonth());
-        $amount = Dec::parseUserAmount($data['amount']);
+        try {
+            $amount = Dec::parseUserAmount($data['amount']);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages($e->errors())->errorBag('restore_'.$incomeSource->public_id);
+        }
         $last = RecurringRule::query()->where('income_source_id', $incomeSource->id)->orderByDesc('anchor_date')->first();
 
         DB::transaction(function () use ($incomeSource, $from, $amount, $last, $request, $workspace) {

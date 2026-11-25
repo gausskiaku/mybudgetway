@@ -200,4 +200,9 @@ return [
     'delete_income_consequence_1' => 'The income and all its planned amounts are deleted for good.',
     'delete_income_consequence_2' => 'Not possible if it was already received: archive it instead to keep its history.',
     'delete_income_confirm' => 'Delete for good',
+    'customize' => 'Customize (main category, icon, colour)',
+    'show_all_categories' => 'Show all (:count without budget)',
+    'hide_empty_categories' => 'Hide lines without budget',
+    'planned_closing_what' => 'What is the planned month end?',
+    'planned_closing_tooltip' => 'The balance if everything went exactly as planned (planned income, spending, savings and provisions). The main figure uses what was really received and spent.',
 ];

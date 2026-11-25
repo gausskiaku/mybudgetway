@@ -8,7 +8,10 @@
                 @if ($scenario->isApplied())
                     <p class="mt-1 inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent" data-testid="applied-badge">
                         <x-icon name="check" class="size-3.5" />
-                        {{ __('scenarios.applied_badge', ['date' => Format::date($scenario->applied_at->toImmutable()), 'name' => $scenario->applier?->name ?? '—']) }}
+                        @php($applierName = $scenario->applied_by === auth()->id() ? __('scenarios.applied_by_you') : $scenario->applier?->name)
+                        {{ $applierName
+                            ? __('scenarios.applied_badge', ['date' => Format::date($scenario->applied_at->toImmutable()), 'name' => $applierName])
+                            : __('scenarios.applied_badge_no_name', ['date' => Format::date($scenario->applied_at->toImmutable())]) }}
                     </p>
                 @else
                     <p class="text-sm text-muted">{{ __('scenarios.simulation_badge') }}</p>

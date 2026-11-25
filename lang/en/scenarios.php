@@ -108,4 +108,6 @@ return [
     'entries_changed' => 'Plan entries changed (:count)',
     'see_plan' => 'See the plan',
     'template_lines' => ['childcare' => 'Childcare', 'diapers_food' => 'Diapers and baby food', 'baby_equipment' => 'Baby equipment (one time)'],
+    'applied_by_you' => 'you',
+    'applied_badge_no_name' => 'Applied on :date',
 ];

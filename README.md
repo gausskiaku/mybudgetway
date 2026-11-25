@@ -104,14 +104,24 @@ Or with a WAMP virtual host: WAMP tray → Your VirtualHosts → VirtualHost Man
 `mybudgetway.test`, path `C:/wamp64/www/budget/public`, restart DNS, and set
 `APP_URL=http://mybudgetway.test` in `.env`.
 
-Scheduled jobs (recurring items for the next 12 months, purge of deleted spaces after 30 days,
-expired reset tokens) run with:
+Scheduled jobs run with:
 
 ```powershell
 php artisan schedule:work
 ```
 
-(on a server: one cron line `* * * * * php artisan schedule:run`, see docs/deployment.md).
+On a server: one cron line `* * * * * php artisan schedule:run` (see docs/deployment.md and,
+for HostPapa, docs/deploiement-hostpapa.md, step 9). **Without it, these do not happen:**
+
+| Job | When | Without the scheduler |
+|---|---|---|
+| Recurring items extended (24 months ahead) | daily 02:00 | plans stop after the horizon |
+| **Automatic payments** ("Paid automatically" recurring items recorded on their date) | daily 06:00 | nothing is recorded automatically |
+| ECB exchange rates | daily 17:00 | allowance rates are not prefilled |
+| Queued emails | every minute | invitations and contact emails wait |
+| Purge of deleted spaces (30 days), expired reset tokens | daily | data kept longer |
+
+**Admin → System** shows the last run and a warning when the scheduler has not run for 10 minutes.
 
 ### 8. Run the tests
 

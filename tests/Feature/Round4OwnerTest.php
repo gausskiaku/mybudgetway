@@ -118,7 +118,7 @@ it('changes a manually planned expense from a month (rent increase)', function (
 
 it('archives an income from a month and deletes only what was never received', function () {
     $this->actingAs($this->owner);
-    $this->post(route('workspace.income.store', $this->ws), ['name' => 'Pige', 'frequency' => 'monthly'])->assertSessionHasErrors(['amount', 'anchor_date']);
+    $this->post(route('workspace.income.store', $this->ws), ['name' => 'Pige', 'frequency' => 'monthly'])->assertSessionHasErrorsIn('newIncome', ['amount', 'anchor_date']);
     $this->post(route('workspace.income.store', $this->ws), ['name' => 'Salaire', 'frequency' => 'monthly', 'amount' => '2800', 'anchor_date' => '2026-11-25'])->assertSessionHasNoErrors();
     $salary = IncomeSource::query()->where('name', 'Salaire')->sole();
 

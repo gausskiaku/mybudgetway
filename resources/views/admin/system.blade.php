@@ -28,7 +28,18 @@
         </dl>
     </x-card>
     @if (! $scheduler || $scheduler->lt(now()->subMinutes(10)))
-        <p class="mt-2 text-xs text-muted">{{ __('admin_settings.system.scheduler_help') }}</p>
+        {{-- The cron line is missing or stopped: say what no longer happens. --}}
+        <div class="mt-3 rounded-[12px] border border-warning/40 bg-warning/10 p-4 text-sm" role="alert" data-testid="scheduler-warning">
+            <p class="font-semibold text-warning">{{ __('admin_settings.system.scheduler_stale_title') }}</p>
+            <p class="mt-1">{{ __('admin_settings.system.scheduler_stale_body') }}</p>
+            <ul class="mt-2 list-disc space-y-0.5 pl-5 text-xs text-muted">
+                <li>{{ __('admin_settings.system.scheduler_stale_autopay') }}</li>
+                <li>{{ __('admin_settings.system.scheduler_stale_recurring') }}</li>
+                <li>{{ __('admin_settings.system.scheduler_stale_mail') }}</li>
+                <li>{{ __('admin_settings.system.scheduler_stale_rates') }}</li>
+            </ul>
+            <p class="mt-2 text-xs text-muted">{{ __('admin_settings.system.scheduler_help') }}</p>
+        </div>
     @endif
 
     <div class="mt-4 grid gap-4 lg:grid-cols-2">

@@ -32,7 +32,7 @@ return [
     'duplicated' => 'Transaction duplicated with today’s date.',
     'edit' => 'Edit the transaction',
     'added_by' => 'Added by :name',
-    'search_placeholder' => 'Search a description or a merchant',
+    'search_placeholder' => 'Search…',
     'min' => 'Min',
     'max' => 'Max',
     'empty_title' => 'No transactions yet',
@@ -68,4 +68,7 @@ return [
     'save_part' => 'Save part of it (optional)',
     'save_part_goal' => 'Into the goal',
     'saved_part' => ':amount put aside in “:goal”.',
+    'savings_badge' => 'Savings',
+    'savings_not_spending' => 'put aside, not spending',
+    'open_goal' => 'Open the goal :goal',
 ];

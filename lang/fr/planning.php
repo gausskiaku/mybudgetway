@@ -200,4 +200,9 @@ return [
     'delete_income_consequence_1' => 'Le revenu et tous ses montants prévus sont supprimés définitivement.',
     'delete_income_consequence_2' => 'Impossible s’il a déjà été reçu : archivez-le plutôt pour garder l’historique.',
     'delete_income_confirm' => 'Supprimer définitivement',
+    'customize' => 'Personnaliser (catégorie principale, icône, couleur)',
+    'show_all_categories' => 'Afficher tout (:count sans budget)',
+    'hide_empty_categories' => 'Masquer les lignes sans budget',
+    'planned_closing_what' => 'Qu’est-ce que la fin de mois prévue ?',
+    'planned_closing_tooltip' => 'Le solde si tout se passait exactement comme dans le plan (revenus, dépenses, épargne et provisions prévus). Le chiffre principal, lui, tient compte de ce qui a vraiment été reçu et dépensé.',
 ];

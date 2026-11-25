@@ -31,7 +31,7 @@
                         @endif
                         <x-input name="start_month" type="month" :label="__('workspaces.fields.start_month')" :value="$workspace->start_month->format('Y-m')" required />
                     </div>
-                    <x-input name="opening_balance" inputmode="decimal" :label="__('workspaces.fields.opening_balance')" :value="$workspace->opening_balance" :hint="__('workspaces.opening_balance_hint')" required />
+                    <x-input name="opening_balance" inputmode="decimal" :label="__('workspaces.fields.opening_balance')" :value="\App\Modules\Shared\Support\Format::input($workspace->opening_balance)" :hint="__('workspaces.opening_balance_hint')" required />
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-input name="warn_pct" type="number" min="1" max="99" :label="__('workspaces.fields.warn_pct')" :value="$workspace->warn_pct" required />
                         <x-input name="exceed_pct" type="number" min="50" max="200" :label="__('workspaces.fields.exceed_pct')" :value="$workspace->exceed_pct" required />

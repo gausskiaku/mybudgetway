@@ -14,7 +14,7 @@
             <form method="POST" action="{{ route('workspace.income.receive', [$workspace, $entry]) }}" class="space-y-3">
                 @csrf
                 <p class="text-sm text-muted">{{ __('ledger.planned_was', ['amount' => \App\Modules\Shared\Support\Format::money($entry->amount, $workspace->currency)]) }}</p>
-                <x-input name="amount" :id="'rcv_amount_'.$entry->public_id" inputmode="decimal" :label="__('ledger.amount_received')" :value="$entry->amount" required />
+                <x-input name="amount" :id="'rcv_amount_'.$entry->public_id" inputmode="decimal" :label="__('ledger.amount_received')" :value="\App\Modules\Shared\Support\Format::input($entry->amount)" required />
                 <x-input name="occurred_on" :id="'rcv_date_'.$entry->public_id" type="date" :label="__('ledger.date')" :value="now()->toDateString()" />
                 <x-button class="w-full">{{ __('ledger.mark_received') }}</x-button>
             </form>
