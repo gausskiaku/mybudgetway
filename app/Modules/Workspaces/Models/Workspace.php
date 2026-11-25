@@ -1,0 +1,173 @@
+<?php
+
+namespace App\Modules\Workspaces\Models;
+
+use App\Modules\Goals\Models\Goal;
+use App\Modules\Identity\Models\User;
+use App\Modules\Ledger\Models\Transaction;
+use App\Modules\Planning\Models\BalanceAdjustment;
+use App\Modules\Planning\Models\Category;
+use App\Modules\Planning\Models\ImportBatch;
+use App\Modules\Planning\Models\IncomeSource;
+use App\Modules\Planning\Models\PlanEntry;
+use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Scenarios\Models\Scenario;
+use App\Modules\Shared\Concerns\Auditable;
+use App\Modules\Shared\Concerns\HasPublicId;
+use Carbon\CarbonImmutable;
+use Database\Factories\WorkspaceFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
+
+class Workspace extends Model
+{
+    /** @use HasFactory<WorkspaceFactory> */
+    use Auditable, HasFactory, HasPublicId, SoftDeletes;
+
+    public const TYPES = ['personal', 'household', 'trip', 'property', 'other'];
+
+    public const COLORS = ['#39B982', '#9FE3C4', '#5B9BD5', '#E8B04A', '#C678DD', '#E5534B', '#56B6C2', '#D19A66'];
+
+    public const CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'CHF', 'XOF', 'XAF', 'MAD', 'TND', 'DZD', 'AUD', 'MXN', 'BRL', 'SEK', 'NOK', 'DKK', 'PLN'];
+
+    /**
+     * Select options: "CAD — Canadian dollar" in the viewer's language.
+     *
+     * @return array<string, string>
+     */
+    public static function currencyOptions(): array
+    {
+        return collect(self::CURRENCIES)->mapWithKeys(fn ($c) => [$c => $c.' — '.__('workspaces.currencies.'.$c)])->all();
+    }
+
+    /** True once the space has plan entries or transactions (amounts are never converted). */
+    public function hasFinancialData(): bool
+    {
+        return DB::table('plan_entries')->where('workspace_id', $this->id)->exists()
+            || DB::table('transactions')->where('workspace_id', $this->id)->exists();
+    }
+
+    protected $fillable = [
+        'name', 'type', 'color', 'currency', 'start_month', 'opening_balance',
+        'warn_pct', 'exceed_pct', 'members_can_edit_plan',
+    ];
+
+    protected $hidden = ['id', 'owner_id'];
+
+    protected function casts(): array
+    {
+        return [
+            'start_month' => 'immutable_date',
+            'opening_balance' => 'decimal:2',
+            'warn_pct' => 'integer',
+            'exceed_pct' => 'integer',
+            'members_can_edit_plan' => 'boolean',
+        ];
+    }
+
+    protected static function newFactory(): WorkspaceFactory
+    {
+        return WorkspaceFactory::new();
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'workspace_members')
+            ->using(WorkspaceMember::class)
+            ->withPivot(['role', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(WorkspaceMember::class);
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
+    }
+
+    public function scopeForUser(Builder $query, User $user): Builder
+    {
+        return $query->whereIn('workspaces.id', WorkspaceMember::query()->select('workspace_id')->where('user_id', $user->id));
+    }
+
+    public function startMonth(): CarbonImmutable
+    {
+        return CarbonImmutable::parse($this->start_month)->startOfMonth();
+    }
+
+    // Financial relations used by scoped route bindings (child records must
+    // belong to the workspace in the URL).
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    public function incomeSources(): HasMany
+    {
+        return $this->hasMany(IncomeSource::class);
+    }
+
+    public function planEntries(): HasMany
+    {
+        return $this->hasMany(PlanEntry::class);
+    }
+
+    public function recurringRules(): HasMany
+    {
+        return $this->hasMany(RecurringRule::class);
+    }
+
+    public function balanceAdjustments(): HasMany
+    {
+        return $this->hasMany(BalanceAdjustment::class);
+    }
+
+    public function imports(): HasMany
+    {
+        return $this->hasMany(ImportBatch::class);
+    }
+
+    public function batches(): HasMany
+    {
+        return $this->imports();
+    }
+
+    public function entries(): HasMany
+    {
+        return $this->hasMany(PlanEntry::class);
+    }
+
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(BalanceAdjustment::class);
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function goals(): HasMany
+    {
+        return $this->hasMany(Goal::class);
+    }
+
+    public function scenarios(): HasMany
+    {
+        return $this->hasMany(Scenario::class);
+    }
+}

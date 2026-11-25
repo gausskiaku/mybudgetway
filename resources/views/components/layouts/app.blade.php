@@ -1,0 +1,248 @@
+@props(['title' => null, 'workspace' => null])
+@php
+    $user = auth()->user();
+    $ws = $workspace ?? ($currentWorkspace ?? null) ?? $user?->lastWorkspace;
+    $wsList = $user ? \App\Modules\Workspaces\Models\Workspace::query()->forUser($user)->orderByRaw("FIELD(type, 'personal') DESC")->orderBy('name')->get(['id', 'public_id', 'name', 'type', 'color']) : collect();
+    if ($ws && ! $wsList->contains('id', $ws->id)) { $ws = $wsList->first(); }
+    $route = request()->route()?->getName() ?? '';
+    $nav = $ws ? array_values(array_filter([
+        ['workspace.dashboard', 'home', __('nav.overview')],
+        ['workspace.planning', 'calendar', __('nav.planning')],
+        ['workspace.transactions', 'list', __('nav.transactions')],
+        feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')] : null,
+        ['workspace.reports', 'chart', __('nav.reports')],
+        feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : null,
+        ['workspace.settings', 'settings', __('nav.workspace_settings')],
+    ])) : [];
+    // Mobile bottom bar: Overview, Planning, +, Transactions, then Goals (or What-if, or Reports when switched off).
+    $bottomLast = feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')]
+        : (feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : ['workspace.reports', 'chart', __('nav.reports')]);
+    $isActive = fn (string $name) => $route === $name || str_starts_with($route, $name.'.');
+    // Allowance proposals waiting for MY answer: flagged in every space.
+    $pendingAllowances = $user && feature_enabled('allowance') ? \App\Modules\Planning\Models\AllowanceLink::query()->where('member_id', $user->id)->where('status', 'pending')->count() : 0;
+@endphp
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $user?->theme === 'light' ? 'light' : 'dark' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0B0D0F">
+    <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
+    @include('components.layouts.partials.head-brand')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+</head>
+<body class="min-h-dvh bg-bg font-sans text-fg antialiased">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-contrast">{{ __('nav.skip_to_content') }}</a>
+
+<div x-data="{ collapsed: $persist(false).as('mbw-sidebar') }" class="lg:flex">
+    {{-- Desktop sidebar --}}
+    <aside class="hidden lg:flex lg:sticky lg:top-0 lg:h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-150"
+           x-bind:class="collapsed ? 'w-[76px]' : 'w-64'" aria-label="{{ __('nav.main') }}">
+        <div class="flex items-center justify-between gap-2 px-4 pt-5 pb-3">
+            <a href="{{ route('app') }}" class="flex items-center gap-2 font-semibold" x-show="!collapsed">
+                <img src="{{ brand_icon_url() }}" alt="" class="size-7 rounded-md object-contain"> <span class="truncate">{{ brand_name() }}</span>
+            </a>
+            <button type="button" x-on:click="collapsed = !collapsed" class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-fg"
+                    x-bind:aria-label="collapsed ? @js(__('nav.expand')) : @js(__('nav.collapse'))">
+                <x-icon name="sidebar" />
+            </button>
+        </div>
+
+        @if ($ws)
+            {{-- Workspace selector --}}
+            <div class="relative px-3 pb-3" x-data="{ open: false }" x-on:click.outside="open = false">
+                <button type="button" x-on:click="open = !open" class="flex w-full items-center gap-2 rounded-[12px] bg-card px-3 py-2.5 text-left hover:bg-elevated"
+                        aria-haspopup="listbox" x-bind:aria-expanded="open" data-testid="workspace-selector">
+                    <span class="size-3 shrink-0 rounded-full" style="background: {{ $ws->color }}"></span>
+                    <span class="min-w-0 flex-1" x-show="!collapsed">
+                        <span class="block truncate text-sm font-semibold">{{ $ws->name }}</span>
+                        <span class="block text-xs text-muted">{{ __('workspaces.types.'.$ws->type) }}</span>
+                    </span>
+                    <x-icon name="chevron-down" class="size-4 text-muted" x-show="!collapsed" />
+                </button>
+                <div x-show="open" x-cloak class="absolute z-40 mt-2 w-60 rounded-[12px] border border-line bg-elevated p-1 shadow-xl" role="listbox">
+                    @foreach ($wsList as $item)
+                        <a href="{{ route('workspace.dashboard', $item) }}" role="option" @if ($item->id === $ws->id) aria-selected="true" @endif
+                           class="flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm hover:bg-card {{ $item->id === $ws->id ? 'font-semibold' : '' }}">
+                            <span class="size-2.5 rounded-full" style="background: {{ $item->color }}"></span>
+                            <span class="flex-1 truncate">{{ $item->name }}</span>
+                            @if ($item->id === $ws->id)<x-icon name="check" class="size-4 text-accent" />@endif
+                        </a>
+                    @endforeach
+                    <a href="{{ route('workspaces.create') }}" class="mt-1 flex items-center gap-2 rounded-[10px] border-t border-line px-3 py-2 text-sm text-mint hover:bg-card">
+                        <x-icon name="plus" class="size-4" /> {{ __('workspaces.create_new') }}
+                    </a>
+                </div>
+            </div>
+        @endif
+
+        @if ($ws)
+            <div class="px-3 pb-3">
+                <button type="button" x-on:click="$dispatch('open-sheet', 'quick-add')" class="flex w-full items-center justify-center gap-2 rounded-[12px] bg-accent px-3 py-2.5 text-sm font-semibold text-accent-contrast hover:brightness-110">
+                    <x-icon name="plus" class="size-4" /> <span x-show="!collapsed">{{ __('nav.add') }}</span>
+                </button>
+            </div>
+        @endif
+        <nav class="flex-1 space-y-0.5 overflow-y-auto px-3">
+            @foreach ($nav as [$name, $icon, $label])
+                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif
+                   class="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm font-medium {{ $isActive($name) ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-elevated hover:text-fg' }}"
+                   x-bind:title="collapsed ? @js($label) : null">
+                    <x-icon :name="$icon" />
+                    <span x-show="!collapsed">{{ $label }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="border-t border-line p-3">
+            @if ($pendingAllowances)
+                <a href="{{ route('allowance-requests') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-accent hover:bg-elevated" data-testid="allowance-badge-desktop">
+                    <span class="relative"><x-icon name="wallet" /><span class="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-contrast">{{ $pendingAllowances }}</span></span>
+                    <span x-show="!collapsed">{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}</span>
+                </a>
+            @endif
+            <a href="{{ route('help') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg {{ $route === 'help' ? 'bg-elevated text-fg' : '' }}" data-testid="nav-help">
+                <x-icon name="info" /> <span x-show="!collapsed">{{ __('nav.help') }}</span>
+            </a>
+            @if ($user?->isPlatformAdmin())
+                <a href="{{ route('admin.dashboard') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg">
+                    <x-icon name="shield" /> <span x-show="!collapsed">{{ __('nav.admin') }}</span>
+                </a>
+            @endif
+            <a href="{{ route('settings') }}" class="flex items-center gap-3 rounded-[12px] px-3 py-2 hover:bg-elevated {{ $route === 'settings' ? 'bg-elevated' : '' }}">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent">{{ $user?->initials() }}</span>
+                <span class="min-w-0 flex-1" x-show="!collapsed">
+                    <span class="block truncate text-sm font-medium">{{ $user?->name }}</span>
+                    <span class="block text-xs text-muted">{{ __('nav.profile_settings') }}</span>
+                </span>
+            </a>
+            <form method="POST" action="{{ route('logout') }}" class="mt-1">
+                @csrf
+                <button type="submit" class="flex w-full items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg">
+                    <x-icon name="logout" /> <span x-show="!collapsed">{{ __('auth.logout') }}</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    {{-- overflow-x: clip keeps wide content (tables, charts) from widening the page on phones,
+         which would make the fixed bottom bar look like it scrolls away. Sticky still works. --}}
+    <div class="relative min-w-0 flex-1 overflow-x-clip">
+        {{-- Mobile header (sticky): menu button, current workspace, profile --}}
+        <header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-bg/95 px-3 py-2.5 lg:hidden" data-testid="mobile-header">
+            <button type="button" x-on:click="$dispatch('open-sheet', 'menu')" class="flex shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-2 text-sm font-semibold" aria-haspopup="dialog" data-testid="mobile-menu-button">
+                <x-icon name="menu" class="size-5" /> <span>{{ __('nav.menu') }}</span>
+            </button>
+            @if ($ws)
+                <button type="button" x-on:click="$dispatch('open-sheet', 'workspaces')" class="flex min-w-0 items-center gap-2 rounded-full bg-card px-3 py-2" data-testid="workspace-pill" aria-label="{{ __('workspaces.switch') }} — {{ $ws->name }}">
+                    <span class="size-2.5 shrink-0 rounded-full" style="background: {{ $ws->color }}"></span>
+                    <span class="truncate text-sm font-semibold">{{ $ws->name }}</span>
+                    <x-icon name="chevron-down" class="size-4 shrink-0 text-muted" />
+                </button>
+            @else
+                <span class="truncate font-semibold">{{ brand_name() }}</span>
+            @endif
+            @if ($pendingAllowances)
+                <a href="{{ route('allowance-requests') }}" class="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-card" aria-label="{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}" data-testid="allowance-badge">
+                    <x-icon name="wallet" class="size-5" />
+                    <span class="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-contrast">{{ $pendingAllowances }}</span>
+                </a>
+            @endif
+            <a href="{{ route('settings') }}" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent" aria-label="{{ __('nav.profile_settings') }}">{{ $user?->initials() }}</a>
+        </header>
+
+        <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+            @include('components.layouts.partials.announcements')
+            {{-- On every space's overview (household too): a dismissible card; dismissing hides it until a new proposal arrives. --}}
+            @if ($pendingAllowances && ($ws?->type === 'personal' || request()->routeIs('workspace.dashboard')))
+                <div x-data="{ key: 'allowanceCard:{{ $user->id }}:{{ $pendingAllowances }}', hidden: false }" x-init="hidden = localStorage.getItem(key) === '1'" x-show="! hidden"
+                     class="mb-4 flex items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="allowance-request-card">
+                    <x-icon name="wallet" class="size-5 shrink-0 text-accent" />
+                    <a href="{{ route('allowance-requests') }}" class="flex-1 hover:underline">{{ trans_choice('allowance.pending_card', $pendingAllowances, ['count' => $pendingAllowances]) }}</a>
+                    <button type="button" x-on:click="localStorage.setItem(key, '1'); hidden = true" class="rounded-full p-1.5 text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}"><x-icon name="x" class="size-4" /></button>
+                </div>
+            @endif
+            @if (feature_enabled('pwa_prompt'))
+                <div x-data="installPrompt" x-show="available" x-cloak class="mb-4 flex items-center gap-3 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="install-prompt">
+                    <x-icon name="phone" class="size-5 shrink-0 text-mint" />
+                    <span class="flex-1">{{ __('common.install_text', ['app' => brand_name()]) }}</span>
+                    <x-button type="button" size="sm" x-on:click="install()">{{ __('common.install') }}</x-button>
+                    <button type="button" x-on:click="dismiss()" class="rounded-full p-1.5 text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}"><x-icon name="x" class="size-4" /></button>
+                </div>
+            @endif
+            @if (isset($header))
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">{{ $header }}</div>
+            @endif
+            {{ $slot }}
+        </main>
+    </div>
+</div>
+
+{{-- Mobile bottom navigation --}}
+@if ($ws)
+    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden safe-bottom" aria-label="{{ __('nav.main') }}">
+        <div class="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5 pb-1.5">
+            @foreach ([['workspace.dashboard', 'home', __('nav.overview')], ['workspace.planning', 'calendar', __('nav.planning')]] as [$name, $icon, $label])
+                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
+                    <x-icon :name="$icon" /> {{ $label }}
+                </a>
+            @endforeach
+            <div class="flex justify-center">
+                <button type="button" x-data x-on:click="$dispatch('open-sheet', 'quick-add')" class="-mt-5 flex size-14 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-lg shadow-accent/30" aria-label="{{ __('nav.add') }}" data-testid="quick-add-button">
+                    <x-icon name="plus" class="size-7" />
+                </button>
+            </div>
+            @foreach ([['workspace.transactions', 'list', __('nav.transactions')], $bottomLast] as [$name, $icon, $label])
+                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
+                    <x-icon :name="$icon" /> {{ $label }}
+                </a>
+            @endforeach
+        </div>
+    </nav>
+
+    <x-bottom-sheet name="quick-add" :title="__('nav.add')">
+        @livewire('quick-add', ['workspace' => $ws], key('quick-add-'.$ws->public_id))
+    </x-bottom-sheet>
+
+    <x-bottom-sheet name="workspaces" :title="__('workspaces.switch')">
+        <ul class="space-y-1" data-testid="workspace-sheet">
+            @foreach ($wsList as $item)
+                <li>
+                    <a href="{{ route('workspace.dashboard', $item) }}" class="flex items-center gap-3 rounded-[12px] px-3 py-3 hover:bg-elevated {{ $item->id === $ws->id ? 'bg-card' : '' }}">
+                        <span class="size-3 rounded-full" style="background: {{ $item->color }}"></span>
+                        <span class="flex-1">
+                            <span class="block font-medium">{{ $item->name }}</span>
+                            <span class="block text-xs text-muted">{{ __('workspaces.types.'.$item->type) }}</span>
+                        </span>
+                        @if ($item->id === $ws->id)<x-icon name="check" class="ml-auto size-4 shrink-0 text-accent" data-testid="current-space-check" />@endif
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+        <x-button variant="secondary" :href="route('workspaces.create')" icon="plus" class="mt-4 w-full">{{ __('workspaces.create_new') }}</x-button>
+    </x-bottom-sheet>
+@endif
+
+{{-- Full menu (mobile): every section in at most 2 taps --}}
+<x-bottom-sheet name="menu" :title="__('nav.menu')">
+    @include('components.layouts.partials.menu', ['ws' => $ws, 'wsList' => $wsList, 'user' => $user])
+</x-bottom-sheet>
+
+{{ $sheets ?? '' }}
+@stack('sheets')
+
+{{-- Toasts --}}
+<div class="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:items-end lg:pr-6">
+    @if (session('toast'))
+        <x-toast :message="session('toast')" :undo-url="session('undo_url')" :undo-method="session('undo_method', 'POST')" />
+    @endif
+    @if (collect($errors->getBags())->contains(fn ($bag) => $bag->any()) && ! isset($suppressErrorToast))
+        <x-toast :message="__('common.fix_errors')" tone="error" />
+    @endif
+</div>
+
+@livewireScriptConfig
+</body>
+</html>

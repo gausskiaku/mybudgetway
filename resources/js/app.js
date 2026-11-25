@@ -1,0 +1,176 @@
+import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
+import { initCharts } from './charts';
+import { evaluateAmountExpression } from './amount';
+
+// Small Alpine helpers shared by Blade components.
+Alpine.data('sheet', (name) => ({
+    open: false,
+    name,
+    init() {
+        window.addEventListener('open-sheet', (e) => {
+            if (e.detail === this.name) this.show();
+        });
+        window.addEventListener('close-sheets', () => this.hide());
+    },
+    show() {
+        this.open = true;
+        document.documentElement.classList.add('overflow-hidden');
+        this.$nextTick(() => {
+            const focusable =
+                this.$el.querySelector('[autofocus]') ||
+                this.$el.querySelector('input:not([type=hidden]), select, textarea, button');
+            focusable?.focus();
+        });
+    },
+    hide() {
+        this.open = false;
+        document.documentElement.classList.remove('overflow-hidden');
+    },
+}));
+
+// "Install the app" card (only rendered when the admin feature is on).
+// The browser fires beforeinstallprompt only over HTTPS (or localhost).
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    window.dispatchEvent(new CustomEvent('install-available'));
+});
+Alpine.data('installPrompt', () => ({
+    available: false,
+    init() {
+        if (localStorage.getItem('installDismissed') === '1') return;
+        this.available = deferredInstall !== null;
+        window.addEventListener('install-available', () => (this.available = true));
+    },
+    async install() {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        this.available = false;
+    },
+    dismiss() {
+        localStorage.setItem('installDismissed', '1');
+        this.available = false;
+    },
+}));
+
+Alpine.data('toast', (timeout = 6000) => ({
+    visible: true,
+    init() {
+        setTimeout(() => (this.visible = false), timeout);
+    },
+}));
+
+// Amount field: accepts "12+8+30" (the old Excel habit) and shows the total.
+Alpine.data('amountField', (initial = '') => ({
+    raw: initial,
+    get preview() {
+        const v = evaluateAmountExpression(this.raw);
+        return v === null || !/[+\-]/.test(this.raw.replace(/^\s*-/, '')) ? '' : v;
+    },
+    // Something typed that is not an amount: show an error instead of a stale total.
+    get invalid() {
+        return typeof this.raw === 'string' && this.raw.trim() !== '' && evaluateAmountExpression(this.raw) === null;
+    },
+}));
+
+// Catalogue: checked lines without an amount are not created at 0 unless
+// the person confirms it (the default button skips them).
+Alpine.data('catalogueForm', () => ({
+    asking: false,
+    emptyCount: 0,
+    check(e) {
+        if (e.submitter && e.submitter.name === 'empty_lines') return;
+        const isEmpty = (input) => {
+            const v = evaluateAmountExpression((input && input.value) || '');
+            return v === null || Number(v) <= 0;
+        };
+        let n = 0;
+        this.$el.querySelectorAll('[data-line]').forEach((li) => {
+            const box = li.querySelector('input[type=checkbox]');
+            if (box && box.checked && !box.disabled && isEmpty(li.querySelector('[data-amount]'))) n++;
+        });
+        this.$el.querySelectorAll('[data-custom]').forEach((li) => {
+            const name = li.querySelector('[data-name]');
+            if (name && name.value.trim() !== '' && isEmpty(li.querySelector('[data-amount]'))) n++;
+        });
+        if (n > 0) {
+            e.preventDefault();
+            this.emptyCount = n;
+            this.asking = true;
+            this.$nextTick(() => this.$el.querySelector('[data-default-choice]')?.focus());
+        }
+    },
+}));
+
+window.Alpine = Alpine;
+
+document.addEventListener('DOMContentLoaded', () => initCharts(document));
+document.addEventListener('livewire:navigated', () => initCharts(document));
+// Re-draw charts after every Livewire update (what-if builder updates as you type).
+Livewire.hook('commit', ({ succeed }) => {
+    succeed(() => queueMicrotask(() => initCharts(document)));
+});
+
+Livewire.start();
+
+// PWA: offline shell only (see public/sw.js — no financial data is cached).
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
+// The browser's time zone, so activity times show in local time (not secret).
+try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && !document.cookie.includes('tz=' + encodeURIComponent(tz))) {
+        document.cookie = 'tz=' + encodeURIComponent(tz) + '; path=/; max-age=31536000; SameSite=Lax';
+    }
+} catch (e) {
+    // Older browsers: the app default time zone is used.
+}
+
+// Forms: a one-time token (server-side duplicate guard) and no double submit:
+// once sent, the submit buttons are disabled and show a spinner.
+const newToken = () => (window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+const tokenize = (root) => {
+    root.querySelectorAll('form[method="POST" i], form[method="post"]').forEach((form) => {
+        if (form.hasAttribute('wire:submit') || form.querySelector('input[name="_idem"]')) return;
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = '_idem';
+        input.value = newToken();
+        form.appendChild(input);
+    });
+};
+document.addEventListener('DOMContentLoaded', () => tokenize(document));
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.hasAttribute('wire:submit')) return;
+    if (form.dataset.submitting === '1') {
+        event.preventDefault();
+        return;
+    }
+    // Let the browser start the submission first (the clicked button's value is kept).
+    setTimeout(() => {
+        if (event.defaultPrevented) return;
+        form.dataset.submitting = '1';
+        form.setAttribute('aria-busy', 'true');
+        form.querySelectorAll('button[type="submit"], button:not([type])').forEach((b) => {
+            b.disabled = true;
+            b.classList.add('is-submitting');
+        });
+    }, 0);
+});
+// Back/forward cache: restore usable forms with a fresh token.
+window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    document.querySelectorAll('form[data-submitting="1"]').forEach((form) => {
+        delete form.dataset.submitting;
+        form.removeAttribute('aria-busy');
+        form.querySelectorAll('button').forEach((b) => { b.disabled = false; b.classList.remove('is-submitting'); });
+        const t = form.querySelector('input[name="_idem"]');
+        if (t) t.value = newToken();
+    });
+});

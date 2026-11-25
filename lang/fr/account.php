@@ -1,0 +1,29 @@
+<?php
+
+return [
+    'deleted' => 'Votre compte a été supprimé. Merci d’avoir utilisé MyBudgetWay.',
+    'export' => [
+        'title' => 'Exporter mes données',
+        'text' => 'Téléchargez tout ce que vous pouvez voir (profil, plans, transactions, objectifs) dans un fichier Excel.',
+        'action' => 'Télécharger mes données',
+        'profile' => 'Profil',
+        'created' => 'Compte créé le',
+        'plan' => 'Plan',
+    ],
+    'delete' => [
+        'title' => 'Supprimer mon compte',
+        'text' => 'Vous quittez tous les espaces partagés. Les espaces où vous êtes seul sont effacés après :days jours. Rien ne pourra être récupéré ensuite.',
+        'confirm' => 'Je comprends que mon compte sera supprimé.',
+        'action' => 'Supprimer mon compte',
+        'transfer_link' => 'Transférer la propriété de « :name »',
+    ],
+    'errors' => [
+        'transfer_first' => 'Vous êtes propriétaire d’espaces partagés (:names). Transférez-en la propriété ou retirez d’abord les autres membres.',
+    ],
+    'activity' => [
+        'title' => 'Journal d’activité',
+        'subtitle' => 'Qui a changé quoi, et quand. Noms de champs seulement : les montants et descriptions ne sont jamais journalisés.',
+        'empty' => 'Aucune activité pour l’instant.',
+        'system' => 'Système',
+    ],
+];

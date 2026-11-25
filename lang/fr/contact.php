@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'title' => 'Nous écrire',
+    'subtitle' => 'Une question, une idée, un problème ? Écrivez-nous, nous répondons par courriel.',
+    'name' => 'Votre nom',
+    'email' => 'Votre courriel',
+    'subject' => 'Sujet',
+    'message' => 'Message',
+    'send' => 'Envoyer le message',
+    'sent' => 'Merci, votre message a été envoyé. Nous vous répondrons par courriel.',
+    'too_many' => 'Vous avez déjà envoyé plusieurs messages. Réessayez dans environ :minutes min.',
+    'mail_subject' => '[:app] Contact : :subject',
+    'mail_body' => "Message de :name <:email> :\n\n:message",
+    'admin_open' => 'À traiter (:count)',
+    'admin_handled' => 'Traités',
+    'admin_empty' => 'Aucun message.',
+    'mark_handled' => 'Marquer comme traité',
+    'reopen' => 'Rouvrir',
+    'not_mailed' => 'courriel non envoyé',
+    'from_app' => 'depuis l’app',
+    'reasons' => [
+        'not_configured' => 'l’envoi de courriels n’est pas configuré : renseignez le serveur SMTP dans Paramètres > Courriel.',
+        'no_address' => 'aucune adresse de contact : renseignez-la dans Paramètres > Marque.',
+        'failed' => 'le serveur de courriel a refusé l’envoi ou n’a pas répondu : vérifiez Paramètres > Courriel.',
+    ],
+    'open_mail_settings' => 'Ouvrir Paramètres > Courriel',
+    'open_branding_settings' => 'Ouvrir Paramètres > Marque',
+    'retry' => 'Réessayer l’envoi',
+    'retry_sent' => 'Message envoyé par courriel.',
+];

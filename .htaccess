@@ -1,0 +1,24 @@
+# MyBudgetWay chez HostPapa : ce fichier devient le .htaccess de public_html/budget.surmyway.com.
+# Le domaine pointe sur ce dossier, mais seul le sous-dossier « public » est servi.
+# Tout le reste (.env, storage, vendor, le code) est inaccessible depuis le web.
+# (Copié automatiquement par la mise en ligne GitHub : ne le modifiez pas sur le serveur.)
+Options -Indexes
+
+# Aucun fichier caché (.env, .git, .htaccess…) n'est jamais servi.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Validation du certificat SSL (AutoSSL) : laissée passer.
+    RewriteRule ^\.well-known/ - [L]
+    # Tout le reste est envoyé dans public/ (où Laravel répond 404 à ce qui n'existe pas).
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Sans mod_rewrite, rien n'est servi plutôt que d'exposer le code.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

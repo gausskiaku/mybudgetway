@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'title' => 'Contact us',
+    'subtitle' => 'A question, an idea, a problem? Write to us, we answer by email.',
+    'name' => 'Your name',
+    'email' => 'Your email',
+    'subject' => 'Subject',
+    'message' => 'Message',
+    'send' => 'Send the message',
+    'sent' => 'Thank you, your message was sent. We will answer by email.',
+    'too_many' => 'You already sent several messages. Please try again in about :minutes min.',
+    'mail_subject' => '[:app] Contact: :subject',
+    'mail_body' => "Message from :name <:email>:\n\n:message",
+    'admin_open' => 'To handle (:count)',
+    'admin_handled' => 'Handled',
+    'admin_empty' => 'No messages.',
+    'mark_handled' => 'Mark as handled',
+    'reopen' => 'Reopen',
+    'not_mailed' => 'email not sent',
+    'from_app' => 'from the app',
+    'reasons' => [
+        'not_configured' => 'email sending is not set up: enter the SMTP server in Settings > Email.',
+        'no_address' => 'no contact address: enter it in Settings > Branding.',
+        'failed' => 'the mail server refused it or did not answer: check Settings > Email.',
+    ],
+    'open_mail_settings' => 'Open Settings > Email',
+    'open_branding_settings' => 'Open Settings > Branding',
+    'retry' => 'Retry sending',
+    'retry_sent' => 'Message emailed.',
+];

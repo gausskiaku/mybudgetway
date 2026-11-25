@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Modules\Engine;
+
+use App\Modules\Engine\Input\EngineInput;
+use App\Modules\Engine\Input\IncomeLine;
+use App\Modules\Engine\Result\CategoryResult;
+use App\Modules\Engine\Result\EngineResult;
+use App\Modules\Engine\Result\MonthResult;
+use App\Modules\Engine\Support\M;
+use App\Modules\Engine\Support\Months;
+use Brick\Money\Money;
+
+/**
+ * The one and only place where money figures are computed.
+ * Dashboard, planning, reports, exports and what-if all call this.
+ *
+ *  Planned   PC_m = PC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m   PC_{start−1} = opening
+ *
+ *  Provisions (yearly bills): PROV_m = (target − reserve at start of m) ÷ months
+ *  left until the due month (min 1), half-up; the planned reserve carries
+ *  forward and pays the bill in the due month (REL = min(reserve, planned
+ *  bill)), so the bill does not hit the planned balance at once. The actual chain is real money: no provisions.
+ *  Actual    AC_m = AC_{m-1} + AI_m − AE_m − AS_m + ADJ_m        AC_{start−1} = opening
+ *  Projected FC_m = AC_m                                          (m < current, or current closed)
+ *            FC_cur = AC_{cur−1} + (AI + still expected) − Σc max(PE_c, AE_c) − max(PS, AS) + ADJ
+ *            FC_m = FC_{m-1} + PI_m − PE_m − PS_m + ADJ_m        (m > current)
+ *
+ * The chain runs over every month of the range, including empty ones,
+ * so a balance is never reset and never skipped.
+ */
+final class FinancialEngine
+{
+    public function run(EngineInput $input): EngineResult
+    {
+        $cur = $input->currency;
+        $opening = M::of($input->openingBalance, $cur);
+
+        $pc = $opening;
+        $ac = $opening;
+        $fc = $opening;
+        $months = [];
+        $schedule = Provisions::schedule($input);
+
+        foreach (Months::between($input->startMonth, $input->endMonth) as $ym) {
+            $month = $input->month($ym);
+            $period = $ym < $input->currentMonth ? 'past' : ($ym === $input->currentMonth ? 'current' : 'future');
+
+            // Income
+            $pi = M::zero($cur);
+            $aiLines = M::zero($cur);
+            $stillExpected = M::zero($cur);
+            $incomeOut = [];
+            foreach ($month->incomeLines as $line) {
+                $pi = $pi->plus(M::of($line->planned, $cur));
+                $aiLines = $aiLines->plus(M::of($line->actual, $cur));
+                if ($line->status === IncomeLine::EXPECTED) {
+                    $stillExpected = $stillExpected->plus(M::of($line->planned, $cur));
+                }
+                $incomeOut[$line->key] = [
+                    'key' => $line->key,
+                    'label' => $line->label,
+                    'planned' => M::str(M::of($line->planned, $cur)),
+                    'actual' => M::str(M::of($line->actual, $cur)),
+                    'status' => $line->status,
+                    'expected_date' => $line->expectedDate,
+                ];
+            }
+            $ai = $aiLines->plus(M::of($month->otherIncome, $cur));
+
+            // Expenses per category
+            $pe = M::zero($cur);
+            $ae = M::zero($cur);
+            $projectedExpenses = M::zero($cur);
+            $categories = [];
+            foreach ($month->expenseLines as $key => $line) {
+                $p = M::of($line->planned, $cur);
+                $a = M::of($line->actual, $cur);
+                $pe = $pe->plus($p);
+                $ae = $ae->plus($a);
+                $max = M::max($p, $a);
+                $projectedExpenses = $projectedExpenses->plus($max);
+
+                $categories[(string) $key] = new CategoryResult(
+                    key: (string) $key,
+                    label: $line->label,
+                    planned: M::str($p),
+                    actual: M::str($a),
+                    remaining: M::str($p->minus($a)),
+                    usedPct: M::percent($a, $p),
+                    status: CategoryStatus::evaluate($p, $a, $line->warnPct ?? $input->warnPct, $line->exceedPct ?? $input->exceedPct),
+                    projected: M::str($max),
+                );
+            }
+
+            // Savings (a separate flow, never counted as spending)
+            $ps = M::zero($cur);
+            $as = M::zero($cur);
+            $savingsOut = [];
+            foreach ($month->savingsLines as $key => $line) {
+                $ps = $ps->plus(M::of($line->planned, $cur));
+                $as = $as->plus(M::of($line->actual, $cur));
+                $savingsOut[(string) $key] = [
+                    'key' => (string) $key,
+                    'label' => $line->label,
+                    'planned' => M::str(M::of($line->planned, $cur)),
+                    'actual' => M::str(M::of($line->actual, $cur)),
+                ];
+            }
+
+            $adj = M::of($month->adjustments, $cur);
+
+            // Provisions for yearly bills (planned set-aside, released in the due month).
+            $prov = $schedule[$ym]['prov'];
+            $rel = $schedule[$ym]['rel'];
+            $provisionOut = $schedule[$ym]['lines'];
+
+            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj);
+            $actualResult = $ai->minus($ae)->minus($as)->plus($adj);
+
+            $pcOpening = $pc;
+            $acOpening = $ac;
+            $fcOpening = $fc;
+
+            $pc = $pc->plus($plannedResult);
+            $ac = $ac->plus($actualResult);
+
+            if ($period === 'past' || ($period === 'current' && $month->closed)) {
+                $fc = $ac;
+            } elseif ($period === 'current') {
+                // AC_{cur−1} is the actual opening of the current month.
+                $fc = $acOpening
+                    ->plus($ai)->plus($stillExpected)
+                    ->minus($projectedExpenses)
+                    ->minus(M::max($ps, $as))
+                    ->minus($prov)->plus($rel)
+                    ->plus($adj);
+            } else {
+                $fc = $fc->plus($plannedResult);
+            }
+
+            $months[$ym] = new MonthResult(
+                month: $ym,
+                period: $period,
+                closed: $month->closed,
+                plannedIncome: M::str($pi),
+                plannedExpenses: M::str($pe),
+                plannedSavings: M::str($ps),
+                actualIncome: M::str($ai),
+                actualExpenses: M::str($ae),
+                actualSavings: M::str($as),
+                adjustments: M::str($adj),
+                stillExpectedIncome: M::str($stillExpected),
+                plannedResult: M::str($plannedResult),
+                actualResult: M::str($actualResult),
+                projectedResult: M::str($fc->minus($fcOpening)),
+                plannedOpening: M::str($pcOpening),
+                plannedClosing: M::str($pc),
+                actualOpening: M::str($acOpening),
+                actualClosing: M::str($ac),
+                projectedOpening: M::str($fcOpening),
+                projectedClosing: M::str($fc),
+                categories: $categories,
+                incomeLines: $incomeOut,
+                savingsLines: $savingsOut,
+                plannedProvisions: M::str($prov),
+                provisionRelease: M::str($rel),
+                provisionLines: $provisionOut,
+            );
+        }
+
+        return new EngineResult($cur, M::str($opening), $input->currentMonth, $months, $input->warnPct, $input->exceedPct);
+    }
+
+    /**
+     * Convenience for callers holding Money objects.
+     */
+    public static function money(string $amount, string $currency): Money
+    {
+        return M::of($amount, $currency);
+    }
+}

@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Modules\Insights\Services;
+
+use App\Modules\Engine\FinancialEngine;
+use App\Modules\Engine\Input\EngineInput;
+use App\Modules\Engine\Input\ExpenseLine;
+use App\Modules\Engine\Input\IncomeLine;
+use App\Modules\Engine\Input\MonthInput;
+use App\Modules\Engine\Input\ProvisionLine;
+use App\Modules\Engine\Input\SavingsLine;
+use App\Modules\Engine\Result\EngineResult;
+use App\Modules\Engine\Support\Months;
+use App\Modules\Planning\Models\Category;
+use App\Modules\Shared\Support\Dec;
+use App\Modules\Workspaces\Models\Workspace;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The single path from the database to every number shown in the app:
+ * grouped SQL queries → EngineInput → FinancialEngine → EngineResult.
+ * Dashboard, planning, reports, exports and what-if all use it.
+ */
+class LedgerReader
+{
+    public const UNCATEGORIZED = 'uncategorized';
+
+    public function __construct(private FinancialEngine $engine) {}
+
+    /**
+     * Engine result from the workspace start month to $until (default:
+     * 12 months after the current month).
+     */
+    public function result(Workspace $workspace, ?string $until = null, ?CarbonImmutable $today = null): EngineResult
+    {
+        // No caching: totals are never stored and always recomputed from the data.
+        return $this->engine->run($this->input($workspace, $until, $today));
+    }
+
+    /**
+     * Kept for callers/tests that want to be explicit; there is no cache.
+     */
+    public function forget(): void {}
+
+    public function input(Workspace $workspace, ?string $until = null, ?CarbonImmutable $today = null): EngineInput
+    {
+        $today ??= CarbonImmutable::today();
+        $start = $workspace->startMonth()->format('Y-m');
+        $current = $today->format('Y-m');
+        $end = max($until ?? Months::add($current, 12), $start);
+        $endDate = Months::lastDay($end);
+        $startDate = $start.'-01';
+        $ws = $workspace->id;
+
+        $labels = $this->categoryMeta($ws);
+
+        $months = [];
+        $get = function (string $ym) use (&$months) {
+            return $months[$ym] ??= ['income' => [], 'expense' => [], 'savings' => [], 'other' => '0', 'adj' => '0', 'closed' => false];
+        };
+
+        // Planned expenses per month and root category.
+        $rows = DB::table('plan_entries as p')
+            ->join('categories as c', 'c.id', '=', 'p.category_id')
+            ->where('p.workspace_id', $ws)->where('p.kind', 'expense')
+            ->whereBetween('p.month', [$startDate, $endDate])
+            ->groupBy('p.month', DB::raw('COALESCE(c.parent_id, c.id)'))
+            ->selectRaw("DATE_FORMAT(p.month, '%Y-%m') as ym, COALESCE(c.parent_id, c.id) as cat, SUM(p.amount) as total")
+            ->get();
+        foreach ($rows as $r) {
+            $get($r->ym);
+            $months[$r->ym]['expense'][$r->cat]['planned'] = Dec::normalize($r->total);
+        }
+
+        // Actual expenses per month and root category (subcategories roll up).
+        $rows = DB::table('transactions as t')
+            ->leftJoin('categories as c', 'c.id', '=', 't.category_id')
+            ->where('t.workspace_id', $ws)->where('t.type', 'expense')->whereNull('t.deleted_at')
+            ->whereBetween('t.occurred_on', [$startDate, $endDate])
+            ->groupBy(DB::raw("DATE_FORMAT(t.occurred_on, '%Y-%m')"), DB::raw('COALESCE(c.parent_id, c.id)'))
+            ->selectRaw("DATE_FORMAT(t.occurred_on, '%Y-%m') as ym, COALESCE(c.parent_id, c.id) as cat, SUM(t.amount) as total")
+            ->get();
+        foreach ($rows as $r) {
+            $get($r->ym);
+            $cat = $r->cat ?? self::UNCATEGORIZED;
+            $months[$r->ym]['expense'][$cat]['actual'] = Dec::normalize($r->total);
+        }
+
+        // Planned income lines with what was received against each.
+        $rows = DB::table('plan_entries as p')
+            ->leftJoin('income_sources as s', 's.id', '=', 'p.income_source_id')
+            ->where('p.workspace_id', $ws)->where('p.kind', 'income')
+            ->whereBetween('p.month', [$startDate, $endDate])
+            ->selectRaw("p.id, DATE_FORMAT(p.month, '%Y-%m') as ym, p.amount, p.status, p.expected_date, s.name,
+                (SELECT COALESCE(SUM(t.amount), 0) FROM transactions t WHERE t.plan_entry_id = p.id AND t.deleted_at IS NULL AND t.type = 'income') as received")
+            ->orderBy('p.month')->orderBy('p.expected_date')->orderBy('p.id')
+            ->get();
+        foreach ($rows as $r) {
+            $get($r->ym);
+            $received = Dec::normalize($r->received);
+            // Money already received against a line means it is no longer "still expected".
+            $status = $r->status === IncomeLine::EXPECTED && $received !== '0.00' ? IncomeLine::RECEIVED : $r->status;
+            $months[$r->ym]['income'][] = new IncomeLine(
+                key: 'entry-'.$r->id,
+                planned: Dec::normalize($r->amount),
+                status: $status,
+                actual: Dec::normalize($r->received),
+                expectedDate: $r->expected_date,
+                label: (string) $r->name,
+            );
+        }
+
+        // Income received without a planned line.
+        $rows = DB::table('transactions')
+            ->where('workspace_id', $ws)->where('type', 'income')->whereNull('deleted_at')->whereNull('plan_entry_id')
+            ->whereBetween('occurred_on', [$startDate, $endDate])
+            ->groupBy(DB::raw("DATE_FORMAT(occurred_on, '%Y-%m')"))
+            ->selectRaw("DATE_FORMAT(occurred_on, '%Y-%m') as ym, SUM(amount) as total")
+            ->get();
+        foreach ($rows as $r) {
+            $get($r->ym);
+            $months[$r->ym]['other'] = Dec::normalize($r->total);
+        }
+
+        // Planned savings per goal.
+        $rows = DB::table('plan_entries')
+            ->where('workspace_id', $ws)->where('kind', 'savings')
+            ->whereBetween('month', [$startDate, $endDate])
+            ->groupBy('month', 'goal_id')
+            ->selectRaw("DATE_FORMAT(month, '%Y-%m') as ym, goal_id, SUM(amount) as total")
+            ->get();
+        foreach ($rows as $r) {
+            $get($r->ym);
+            $months[$r->ym]['savings'][$r->goal_id]['planned'] = Dec::normalize($r->total);
+        }
+
+        // Actual savings: contributions − withdrawals (initial amounts excluded).
+        $rows = DB::table('goal_movements')
+            ->where('workspace_id', $ws)->whereIn('type', ['contribution', 'withdrawal'])
+            ->whereBetween('occurred_on', [$startDate, $endDate])
+            ->groupBy(DB::raw("DATE_FORMAT(occurred_on, '%Y-%m')"), 'goal_id')
+            ->selectRaw("DATE_FORMAT(occurred_on, '%Y-%m') as ym, goal_id,
+                SUM(CASE WHEN type = 'contribution' THEN amount ELSE -amount END) as total")
+            ->get();
+        foreach ($rows as $r) {
+            $get($r->ym);
+            $months[$r->ym]['savings'][$r->goal_id]['actual'] = Dec::normalize($r->total);
+        }
+
+        // Adjustments and closures.
+        $rows = DB::table('balance_adjustments')->where('workspace_id', $ws)
+            ->whereBetween('month', [$startDate, $endDate])
+            ->groupBy('month')->selectRaw("DATE_FORMAT(month, '%Y-%m') as ym, SUM(amount) as total")->get();
+        foreach ($rows as $r) {
+            $get($r->ym);
+            $months[$r->ym]['adj'] = Dec::normalize($r->total);
+        }
+        foreach (DB::table('month_closures')->where('workspace_id', $ws)->pluck('month') as $m) {
+            $ym = substr((string) $m, 0, 7);
+            $get($ym);
+            $months[$ym]['closed'] = true;
+        }
+
+        $goalNames = DB::table('goals')->where('workspace_id', $ws)->pluck('name', 'id')->all();
+
+        $inputs = [];
+        foreach ($months as $ym => $m) {
+            $expense = [];
+            foreach ($m['expense'] as $cat => $v) {
+                $meta = $labels[$cat] ?? ['name' => '', 'warn' => null, 'exceed' => null];
+                $expense[(string) $cat] = new ExpenseLine(
+                    key: (string) $cat,
+                    planned: $v['planned'] ?? '0',
+                    actual: $v['actual'] ?? '0',
+                    label: $cat === self::UNCATEGORIZED ? __('planning.uncategorized') : $meta['name'],
+                    warnPct: $meta['warn'],
+                    exceedPct: $meta['exceed'],
+                );
+            }
+            $savings = [];
+            foreach ($m['savings'] as $goal => $v) {
+                $savings[(string) $goal] = new SavingsLine((string) $goal, $v['planned'] ?? '0', $v['actual'] ?? '0', (string) ($goalNames[$goal] ?? ''));
+            }
+            $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed']);
+        }
+
+        return new EngineInput(
+            currency: $workspace->currency,
+            openingBalance: Dec::normalize($workspace->opening_balance),
+            startMonth: $start,
+            endMonth: $end,
+            currentMonth: $current,
+            months: $inputs,
+            warnPct: (int) $workspace->warn_pct,
+            exceedPct: (int) $workspace->exceed_pct,
+            today: $today->toDateString(),
+            provisions: $this->provisions($workspace->id),
+        );
+    }
+
+    /**
+     * Categories with a yearly amount are provisioned monthly (sinking funds).
+     * Only categories with a due month are yearly bills; an annual amount
+     * without a due month stays an indication (it is planned month by month).
+     *
+     * @return array<string, ProvisionLine>
+     */
+    private function provisions(int $workspaceId): array
+    {
+        $out = [];
+        foreach (DB::table('categories')->where('workspace_id', $workspaceId)->whereNull('parent_id')->whereNull('archived_at')
+            ->where('annual_target', '>', 0)->whereNotNull('due_month')->get(['id', 'name', 'system_key', 'annual_target', 'due_month', 'provision_from']) as $c) {
+            $out[(string) $c->id] = new ProvisionLine((string) $c->id, Dec::normalize($c->annual_target), (int) $c->due_month, Category::displayName($c->system_key, $c->name), $c->provision_from ? substr((string) $c->provision_from, 0, 7) : null);
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return array<int|string, array{name: string, warn: int|null, exceed: int|null}>
+     */
+    private function categoryMeta(int $workspaceId): array
+    {
+        $meta = [];
+        foreach (DB::table('categories')->where('workspace_id', $workspaceId)->get(['id', 'name', 'system_key', 'warn_pct', 'exceed_pct']) as $c) {
+            $meta[$c->id] = ['name' => Category::displayName($c->system_key, $c->name), 'warn' => $c->warn_pct, 'exceed' => $c->exceed_pct];
+        }
+
+        return $meta;
+    }
+}
