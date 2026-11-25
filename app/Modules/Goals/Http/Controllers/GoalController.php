@@ -95,8 +95,8 @@ class GoalController extends Controller
             'member' => ['nullable', 'string', 'max:26'],
         ]);
 
-        $memberId = null;
-        if (! empty($data['member']) && $data['member'] !== 'shared') {
+        $memberId = $workspace->type === 'personal' ? $workspace->owner_id : null;
+        if ($memberId === null && ! empty($data['member']) && $data['member'] !== 'shared') {
             $memberId = WorkspaceMember::query()->where('workspace_id', $workspace->id)
                 ->whereHas('user', fn ($q) => $q->where('public_id', $data['member']))->value('user_id');
         }

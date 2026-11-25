@@ -20,6 +20,29 @@ class BrandedTranslator extends Translator
         return $this->brand($line);
     }
 
+    /**
+     * French elision: "de :month" + "octobre" gives "d’octobre", not
+     * "de octobre" (also "avril", "août", names starting with a vowel or a
+     * mute h). Only the words that come from a replacement are touched.
+     */
+    protected function makeReplacements($line, array $replace)
+    {
+        if (is_string($line) && str_starts_with((string) $this->getLocale(), 'fr')) {
+            foreach ($replace as $key => $value) {
+                if (is_string($value) && self::startsWithVowel($value)) {
+                    $line = preg_replace('/\b([dD])e :'.preg_quote((string) $key, '/').'\b/u', '$1’:'.$key, $line);
+                }
+            }
+        }
+
+        return parent::makeReplacements($line, $replace);
+    }
+
+    public static function startsWithVowel(string $value): bool
+    {
+        return (bool) preg_match('/^(?:[aeiouyàâäéèêëîïôöûùü]|h(?!a(?:ut|ricot|ïr)))/iu', $value);
+    }
+
     private function brand(mixed $line): mixed
     {
         $name = brand_name();

@@ -42,6 +42,7 @@
             </x-card>
 
             @if ($batch->kind === 'actual' && ! empty($preview['members']))
+                @if ($workspace->type !== 'personal')
                 <x-card :title="__('import.members')">
                     <div class="space-y-2">
                         @foreach ($preview['members'] as $i => $label)
@@ -58,6 +59,7 @@
                         @endforeach
                     </div>
                 </x-card>
+                @endif
             @endif
 
             <x-card :title="__('import.by_month')" padding="p-0">

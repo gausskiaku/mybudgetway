@@ -19,8 +19,8 @@
                 @endif
             @else
                 <div class="mt-6 flex flex-col gap-3">
-                    <x-button :href="route('login', ['email' => $invitation->email])" size="lg">{{ __('auth.login_action') }}</x-button>
-                    <x-button :href="route('register', ['email' => $invitation->email])" variant="secondary" size="lg">{{ __('auth.register_action') }}</x-button>
+                    <x-button :href="route('login')" size="lg">{{ __('auth.login_action') }}</x-button>
+                    <x-button :href="route('register')" variant="secondary" size="lg">{{ __('auth.register_action') }}</x-button>
                 </div>
             @endauth
         @elseif ($state === 'member')

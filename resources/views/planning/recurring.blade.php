@@ -63,7 +63,7 @@
         </div>
 
         @if ($canEdit)
-            <x-card :title="__('recurring.add')" :subtitle="__('recurring.add_hint')">
+            <x-card :title="__('recurring.add')" :subtitle="__('recurring.add_hint', ['months' => \App\Modules\Planning\Services\RecurringGenerator::HORIZON_MONTHS])">
                 <form method="POST" action="{{ route('workspace.recurring.store', $workspace) }}" class="space-y-3" x-data="{ kind: @js(old('kind', 'expense')) }">
                     @csrf
                     <x-select name="kind" id="rr_kind" :label="__('ledger.type')" :value="old('kind', 'expense')" x-model="kind" :options="['expense' => __('ledger.expense'), 'income' => __('ledger.income')]" />

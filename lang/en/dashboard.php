@@ -30,6 +30,7 @@ return [
         'underspent' => 'Lower spending: :category',
         'other' => 'Other differences',
     ],
+    'more_alerts' => '{1} 1 more alert|[2,*] :count more alerts',
     'variance_hint' => 'These parts add up exactly to the difference.',
     'budget_status' => 'Budget status',
     'within_budget' => 'within budget',
@@ -52,7 +53,7 @@ return [
         'projected_negative' => 'At this pace, the month ends with an accumulated deficit of :amount.',
         'first_deficit' => 'The balance is projected to turn negative in :month (:amount).',
         'actual_over_resources' => 'Spending is :amount above the money available this month.',
-        'gap' => 'Reality differs from the plan by :amount. See “Planned vs actual” below.',
+        'gap' => ':basis: :amount. See “Planned vs actual” below.',
     ],
     'narrative' => [
         'past' => [

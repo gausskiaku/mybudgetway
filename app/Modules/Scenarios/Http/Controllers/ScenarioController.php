@@ -3,6 +3,7 @@
 namespace App\Modules\Scenarios\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Scenarios\Exceptions\ScenarioAlreadyApplied;
 use App\Modules\Scenarios\Models\Scenario;
 use App\Modules\Scenarios\Services\ScenarioService;
 use App\Modules\Scenarios\Services\ScenarioTemplates;
@@ -123,9 +124,12 @@ class ScenarioController extends Controller
     /**
      * Shows the exact list of plan entries that will change.
      */
-    public function preview(Workspace $workspace, Scenario $scenario): View
+    public function preview(Workspace $workspace, Scenario $scenario): View|RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
+        if ($scenario->isApplied()) {
+            return redirect()->route('workspace.whatif.show', [$workspace, $scenario])->with('toast', __('scenarios.already_applied'));
+        }
         $scenario->load('changes');
 
         return view('scenarios.apply', [
@@ -142,8 +146,16 @@ class ScenarioController extends Controller
         $request->validate(['confirm' => ['accepted']]);
         $scenario->load('changes');
 
+        if ($scenario->isApplied()) {
+            return redirect()->route('workspace.whatif.show', [$workspace, $scenario])
+                ->withErrors(['scenario' => __('scenarios.already_applied')])->setStatusCode(303);
+        }
         $rules = count($this->service->ruleChanges($workspace, $scenario));
-        $count = $this->service->apply($workspace, $scenario, $request->user());
+        try {
+            $count = $this->service->apply($workspace, $scenario, $request->user());
+        } catch (ScenarioAlreadyApplied) {
+            return redirect()->route('workspace.whatif.show', [$workspace, $scenario])->withErrors(['scenario' => __('scenarios.already_applied')]);
+        }
 
         return redirect()->route('workspace.planning', [$workspace, 'month' => $scenario->start_month->format('Y-m')])
             ->with('toast', trans_choice('scenarios.applied', $count - $rules, ['count' => $count - $rules]).($rules ? ' '.trans_choice('scenarios.applied_rules', $rules, ['count' => $rules]) : ''));

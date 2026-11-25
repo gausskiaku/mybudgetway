@@ -240,7 +240,9 @@ class TransactionService
         }
 
         $memberId = null;
-        if (! empty($data['member']) && $data['member'] !== 'shared') {
+        if ($workspace->type === 'personal') {
+            $memberId = $workspace->owner_id; // no "shared" in a personal space
+        } elseif (! empty($data['member']) && $data['member'] !== 'shared') {
             $memberId = WorkspaceMember::query()->where('workspace_id', $workspace->id)
                 ->whereHas('user', fn ($q) => $q->where('public_id', $data['member']))->value('user_id');
             if (! $memberId) {

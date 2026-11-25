@@ -18,6 +18,8 @@
     $bottomLast = feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')]
         : (feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : ['workspace.reports', 'chart', __('nav.reports')]);
     $isActive = fn (string $name) => $route === $name || str_starts_with($route, $name.'.');
+    // Allowance proposals waiting for MY answer: flagged in every space.
+    $pendingAllowances = $user && feature_enabled('allowance') ? \App\Modules\Planning\Models\AllowanceLink::query()->where('member_id', $user->id)->where('status', 'pending')->count() : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $user?->theme === 'light' ? 'light' : 'dark' }}">
@@ -95,6 +97,12 @@
         </nav>
 
         <div class="border-t border-line p-3">
+            @if ($pendingAllowances)
+                <a href="{{ route('allowance-requests') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-accent hover:bg-elevated" data-testid="allowance-badge-desktop">
+                    <span class="relative"><x-icon name="wallet" /><span class="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-contrast">{{ $pendingAllowances }}</span></span>
+                    <span x-show="!collapsed">{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}</span>
+                </a>
+            @endif
             @if ($user?->isPlatformAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg">
                     <x-icon name="shield" /> <span x-show="!collapsed">{{ __('nav.admin') }}</span>
@@ -133,17 +141,25 @@
             @else
                 <span class="truncate font-semibold">{{ brand_name() }}</span>
             @endif
+            @if ($pendingAllowances)
+                <a href="{{ route('allowance-requests') }}" class="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-card" aria-label="{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}" data-testid="allowance-badge">
+                    <x-icon name="wallet" class="size-5" />
+                    <span class="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-contrast">{{ $pendingAllowances }}</span>
+                </a>
+            @endif
             <a href="{{ route('settings') }}" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent" aria-label="{{ __('nav.profile_settings') }}">{{ $user?->initials() }}</a>
         </header>
 
         <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
             @include('components.layouts.partials.announcements')
-            @if ($ws?->type === 'personal' && feature_enabled('allowance') && ($pendingAllowances = \App\Modules\Planning\Models\AllowanceLink::query()->where('member_id', $user->id)->where('status', 'pending')->count()))
-                <a href="{{ route('allowance-requests') }}" class="mb-4 flex items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="allowance-request-card">
+            {{-- On every space's overview (household too): a dismissible card; dismissing hides it until a new proposal arrives. --}}
+            @if ($pendingAllowances && ($ws?->type === 'personal' || request()->routeIs('workspace.dashboard')))
+                <div x-data="{ key: 'allowanceCard:{{ $user->id }}:{{ $pendingAllowances }}', hidden: false }" x-init="hidden = localStorage.getItem(key) === '1'" x-show="! hidden"
+                     class="mb-4 flex items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="allowance-request-card">
                     <x-icon name="wallet" class="size-5 shrink-0 text-accent" />
-                    <span class="flex-1">{{ trans_choice('allowance.pending_card', $pendingAllowances, ['count' => $pendingAllowances]) }}</span>
-                    <x-icon name="chevron-right" class="size-4 text-muted" />
-                </a>
+                    <a href="{{ route('allowance-requests') }}" class="flex-1 hover:underline">{{ trans_choice('allowance.pending_card', $pendingAllowances, ['count' => $pendingAllowances]) }}</a>
+                    <button type="button" x-on:click="localStorage.setItem(key, '1'); hidden = true" class="rounded-full p-1.5 text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}"><x-icon name="x" class="size-4" /></button>
+                </div>
             @endif
             @if (feature_enabled('pwa_prompt'))
                 <div x-data="installPrompt" x-show="available" x-cloak class="mb-4 flex items-center gap-3 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="install-prompt">

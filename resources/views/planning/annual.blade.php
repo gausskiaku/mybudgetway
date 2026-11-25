@@ -35,7 +35,7 @@
                         <tr><th colspan="15" scope="rowgroup" class="bg-surface px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-muted">{{ __('planning.income') }}</th></tr>
                         @foreach ($sources as $source)
                             @php
-                                $values = array_map(fn ($mk) => $income[$source->id][$mk] ?? '0.00', $monthKeys);
+                                $values = array_map(fn ($mk) => Format::number($income[$source->id][$mk] ?? '0.00'), $monthKeys);
                             @endphp
                             @include('planning.partials.annual-row', [
                                 'type' => 'income_source', 'target' => $source->public_id, 'name' => $source->name,
@@ -46,7 +46,7 @@
                         <tr><th colspan="15" scope="rowgroup" class="bg-surface px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-muted">{{ __('planning.expenses') }}</th></tr>
                         @foreach ($categories as $category)
                             @php
-                                $values = array_map(fn ($mk) => ($rowsByMonth[$mk] ?? null)?->categories[(string) $category->id]?->planned ?? '0.00', $monthKeys);
+                                $values = array_map(fn ($mk) => Format::number(($rowsByMonth[$mk] ?? null)?->categories[(string) $category->id]?->planned ?? '0.00'), $monthKeys);
                                 $ct = $categoryTotals[(string) $category->id] ?? null;
                             @endphp
                             @include('planning.partials.annual-row', [

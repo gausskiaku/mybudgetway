@@ -10,7 +10,7 @@ return [
     ],
     'until' => 'until :date',
     'add' => 'Add a recurring item',
-    'add_hint' => 'Creates the planned amounts for the next 12 months. Nothing is paid automatically.',
+    'add_hint' => 'Creates the planned amounts for the next :months months, extended automatically every day. Nothing is paid automatically.',
     'edit' => 'Edit the recurring item',
     'label' => 'Label (optional)',
     'label_placeholder' => 'e.g. Phone plan',

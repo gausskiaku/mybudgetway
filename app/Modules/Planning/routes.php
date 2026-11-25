@@ -26,7 +26,7 @@ Route::post('/categories/{category}/archive', [CategoryController::class, 'archi
 Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
 
 Route::get('/import', [ImportController::class, 'index'])->middleware('feature:import')->name('import');
-Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:10,1')->middleware('feature:import')->name('import.store');
+Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:import')->middleware('feature:import')->name('import.store');
 Route::get('/import/template', [ImportController::class, 'template'])->middleware('feature:import')->name('import.template');
 Route::get('/import/{batch}', [ImportController::class, 'show'])->middleware('feature:import')->name('import.show');
 Route::post('/import/{batch}/confirm', [ImportController::class, 'confirm'])->middleware('feature:import')->name('import.confirm');

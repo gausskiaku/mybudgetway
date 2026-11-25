@@ -147,7 +147,9 @@
                         <x-select name="type" id="mv_type" :label="__('ledger.type')" value="contribution" :options="['contribution' => __('goals.movement_types.contribution'), 'withdrawal' => __('goals.movement_types.withdrawal')]" />
                         <x-input name="amount" id="mv_amount" inputmode="decimal" :label="__('finance.amount')" :value="$g->monthly_amount" required />
                         <x-input name="occurred_on" id="mv_date" type="date" :label="__('ledger.date')" :value="now()->toDateString()" required />
-                        <x-select name="member" id="mv_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
+                        @if ($workspace->type !== 'personal')
+                            <x-select name="member" id="mv_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
+                        @endif
                         <x-input name="note" id="mv_note" :label="__('ledger.notes')" maxlength="300" />
                         <x-button class="w-full">{{ __('common.save') }}</x-button>
                     </form>

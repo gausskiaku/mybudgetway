@@ -58,4 +58,5 @@ return [
         'personal_only' => 'Choose one of your own personal spaces.',
         'rate' => 'Enter an exchange rate greater than 0, with up to 6 decimals.',
     ],
+    'pending_badge' => '{1} 1 allowance proposal to review|[2,*] :count allowance proposals to review',
 ];

@@ -122,6 +122,9 @@ class IncomeSourceController extends Controller
 
     private function memberId(Workspace $workspace, ?string $publicId): ?int
     {
+        if ($workspace->type === 'personal') {
+            return $workspace->owner_id;
+        }
         if (! $publicId) {
             return null;
         }

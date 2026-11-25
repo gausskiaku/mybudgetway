@@ -81,8 +81,8 @@ it('finding 22/32: the invitation says who invites, prefills the email, and lets
 
     $this->get(route('invitations.show', ['token' => $token]))
         ->assertSee('Ines invites you to join “Okafor family”', false)
-        ->assertSee(route('register', ['email' => 'tom@example.test']), false);
-    $this->get(route('register', ['email' => 'tom@example.test']))->assertSee('value="tom@example.test"', false);
+        ->assertSee(route('register'), false)->assertDontSee('?email=', false); // round 4 H: no email in URLs
+    $this->get(route('register'))->assertSee('value="tom@example.test"', false); // prefilled from the session
 
     $tom = User::factory()->create(['email' => 'tom@example.test']);
     $this->actingAs($tom)->get(route('invitations.show', ['token' => $token]))

@@ -11,7 +11,7 @@ Route::put('/goals/{goal}', [GoalController::class, 'update'])->name('goals.upda
 Route::post('/goals/{goal}/status', [GoalController::class, 'status'])->name('goals.status');
 Route::post('/goals/{goal}/movements', [GoalController::class, 'storeMovement'])->name('goals.movements.store');
 Route::delete('/goals/{goal}/movements/{movement}', [GoalController::class, 'destroyMovement'])->name('goals.movements.destroy');
-Route::post('/goals/{goal}/image', [GoalController::class, 'uploadImage'])->middleware('throttle:20,1')->name('goals.image.store');
+Route::post('/goals/{goal}/image', [GoalController::class, 'uploadImage'])->middleware('throttle:goal-image')->name('goals.image.store');
 Route::get('/goals/{goal}/image', [GoalController::class, 'image'])->name('goals.image');
 
 Route::post('/goals/{goal}/items', [GoalProjectController::class, 'storeItem'])->name('goals.items.store');

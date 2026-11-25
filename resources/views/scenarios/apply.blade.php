@@ -44,7 +44,7 @@
             <ul class="divide-y divide-line text-sm">
                 @foreach ($ruleChanges as $rc)
                     <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-                        <span><x-icon name="repeat" class="mr-1 inline size-4 text-mint" /> {{ $rc['line'] }} · <span class="capitalize">{{ __('scenarios.from_month', ['month' => Format::month($rc['from'])]) }}</span></span>
+                        <span><x-icon name="repeat" class="mr-1 inline size-4 text-mint" /> {{ $rc['line'] }} · <span>{{ __('scenarios.from_month', ['month' => Format::month($rc['from'])]) }}</span></span>
                         <span class="amount"><span class="text-muted">{{ Format::money($rc['old'], $cur) }}</span> → <strong>{{ Format::money($rc['new'], $cur) }}</strong></span>
                     </li>
                 @endforeach

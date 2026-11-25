@@ -57,19 +57,31 @@
         </x-card>
     @endif
 
-    {{-- Overall warnings: shown once, here only --}}
+    {{-- Overall warnings: the most important one, the others collapsed. --}}
     @if (! empty($warnings))
-        <div class="mb-6 space-y-2" role="region" aria-label="{{ __('dashboard.warnings') }}">
-            @foreach ($warnings as $w)
-                <p class="flex items-start gap-2 rounded-[12px] border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
-                    <x-icon name="alert" class="mt-0.5 size-4 shrink-0 text-warning" />
-                    <span>{{ __('dashboard.warning.'.$w['code'], [
-                        // A balance keeps its sign ("turns negative … (−2,106.90)"); a deficit amount is shown positive.
-                        'amount' => isset($w['params']['amount']) ? Format::money($w['code'] === 'first_deficit' ? $w['params']['amount'] : ltrim($w['params']['amount'], '-'), $cur) : '',
-                        'month' => isset($w['params']['month']) ? Format::month($w['params']['month'].'-01') : '',
-                    ]) }}</span>
-                </p>
-            @endforeach
+        @php
+            $warningText = fn ($w) => __('dashboard.warning.'.$w['code'], [
+                // A balance or a gap keeps its sign; a deficit amount is shown positive.
+                'amount' => isset($w['params']['amount']) ? Format::money(in_array($w['code'], ['first_deficit', 'gap'], true) ? $w['params']['amount'] : ltrim($w['params']['amount'], '-'), $cur, $w['code'] === 'gap') : '',
+                'month' => isset($w['params']['month']) ? Format::month($w['params']['month'].'-01') : '',
+                'basis' => isset($w['params']['basis']) ? __('dashboard.'.$w['params']['basis'].'_vs_plan') : '',
+            ]);
+        @endphp
+        <div class="mb-6 space-y-2" role="region" aria-label="{{ __('dashboard.warnings') }}" data-testid="warnings">
+            <p class="flex items-start gap-2 rounded-[12px] border border-warning/30 bg-warning/10 px-3 py-2 text-sm" data-warning="{{ $warnings[0]['code'] }}">
+                <x-icon name="alert" class="mt-0.5 size-4 shrink-0 text-warning" />
+                <span>{{ $warningText($warnings[0]) }}</span>
+            </p>
+            @if (count($warnings) > 1)
+                <details class="rounded-[12px] border border-line px-3 py-2 text-sm">
+                    <summary class="cursor-pointer text-muted">{{ trans_choice('dashboard.more_alerts', count($warnings) - 1, ['count' => count($warnings) - 1]) }}</summary>
+                    <ul class="mt-2 space-y-1.5">
+                        @foreach (array_slice($warnings, 1) as $w)
+                            <li class="flex items-start gap-2" data-warning="{{ $w['code'] }}"><x-icon name="alert" class="mt-0.5 size-4 shrink-0 text-warning" /> {{ $warningText($w) }}</li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endif
         </div>
     @endif
 

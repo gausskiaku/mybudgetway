@@ -41,6 +41,51 @@ Tests faits dans le navigateur à taille téléphone (375×812), avec des compte
 
 Inscription et vérification d'e-mail, retour sur l'invitation après inscription, calculs exacts (report du déficit vers le mois suivant, maximum entre prévu et réel, revenu reçu partiel, paie toutes les deux semaines), alertes à 80 % et 100 %, objectif avec date estimée, simulation +5 %, import CSV « à la française » (point-virgule, « Fév », virgule décimale), exports CSV (avec BOM), XLSX et PDF. Isolation entre espaces : 404 sur tous les accès croisés (y compris objectifs, scénarios et imports d'autres espaces, et /admin). Rôles : le membre reçoit un 403 sur les réglages et, quand l'édition est désactivée, sur plan, objectifs, scénarios, catégories, récurrents, ajustements, clôture et import. Une invitation renvoyée annule l'ancien lien. Une invitation ne peut pas être acceptée par un autre compte.
 
+## Tour 2 après corrections (25/11/2026) : note 17/20 (contre 13/20)
+
+Nouveaux comptes : Sofia (sofia@test.test, budget perso en EUR et colocation « Coloc Benali »). Tom (tom@test.test) s'est inscrit par invitation, puis j'ai supprimé son compte pendant le test. J'ai repris Noah, Inès et Camille.
+
+### Corrections vérifiées
+
+| N° | Résultat |
+|---|---|
+| 1 | ✓ Le lien devient une proposition. Noah l'accepte depuis « Propositions de montant personnel ». Un autre compte reçoit 404 sur accepter, refuser, taux et retirer. |
+| 2 | ✓ Taux demandé à l'acceptation : 150 € × 1,47 donne 220,50 $ CA dans le budget CAD. |
+| 3 | ✓ L'onboarding crée des récurrents ouverts : dépenses présentes jusqu'en octobre 2028. |
+| 5 | ✓ « Cette ligne est déjà planifiée » propose Remplacer (recommandé) ou Ajouter en plus. Avec Remplacer, l'ancien récurrent s'arrête au 30 nov. et le loyer vaut 820 € sans double compte. |
+| 27 | ✓ L'aperçu liste « Récurrents mis à jour ». Après application, le salaire vaut 2 520 € en novembre 2027 et en octobre 2028, et le récurrent est coupé en deux. |
+| 4 | ✓ « Autres écarts » est ajouté : −2 400 + 800 + 90 + 70 + 60 − 12 = −1 392 €. |
+| 6, 7 | ✓ Catégories en français, devise demandée à l'onboarding, affichage « $ CA ». |
+| 8 | ✓ « -250,00 » est accepté à la création d'un espace. |
+| 9 | ✓ La carte compare la fin de mois projetée au plan (« conforme au plan », « −12 € en retard »), avec en plus le réel à ce jour. Voir le point A ci-dessous pour le bandeau. |
+| 10, 11, 14, 25 | ✓ Statut par mois dans les rapports, journal d'activité lisible et filtrable, modèles d'import avec les vraies catégories et le vrai membre, PDF de 22 Ko. |
+| 13, 15, 18, 21, 22, 23, 28, 29, 30, 32 | ✓ Simulation sans débordement, radios lisibles par les lecteurs d'écran et piège anti-robot caché, vue annuelle qui démarre au premier mois, nom de simulation pré-rempli, invitation avec le nom de l'invitant et e-mail pré-rempli, langue gardée après déconnexion, clôture anticipée refusée sans la case « Clôturer quand même », message après suppression du compte, admin dirigé vers /admin, « Vous êtes déjà membre – Ouvrir l'espace ». |
+
+### Nouveaux constats ou restes
+
+- **A. Moyen : une simulation déjà appliquée peut être réappliquée.** Elle n'est pas marquée « appliquée » : la page affiche encore « Écart +1 260 € » et propose « Appliquer à mon plan ». Une 2e application empile une nouvelle hausse de +5 % (aperçu : 2 520 € → 2 646 €).
+- **B. Mineur : le bandeau du haut de l'aperçu dit encore « La réalité s'écarte du plan de 1 392 € »** alors que la carte dit −12 € (ou « conforme au plan » pour la famille). Dans l'espace famille, 4 bandeaux s'empilent en haut de l'aperçu.
+- **C. Mineur : l'ajout rapide propose encore « Partagé » dans un espace personnel** (le point 16 est corrigé pour les récurrents, pas ici). Le bouton Enregistrer de l'ajout rapide n'a pas de nom accessible.
+- **D. Mineur : sur mobile, la vue annuelle coupe les montants** (« 2400.0 ») et affiche un point décimal en français.
+- **E. Mineur : la suppression de compte peut tomber sur une page brute « 429 Trop de requêtes »** juste après quelques autres actions limitées (ouvrir des invitations, accepter). Le compteur semble partagé entre ces routes, et la page n'explique rien.
+- **F. Mineur : une proposition de montant personnel en attente n'est signalée que dans l'espace personnel.** Elle n'apparaît pas si l'utilisateur arrive sur le foyer, même si l'e-mail est bien envoyé.
+- **G. Mineur (textes) :** la page Récurrents dit « 12 prochains mois » alors que l'horizon est de 24 mois. Il y a aussi « À Partir De Janvier 2027 » (majuscules) et « le plan de octobre » (au lieu de « d'octobre ») dans le journal d'activité.
+- **H. Mineur (confidentialité) : l'adresse e-mail apparaît dans l'URL des liens d'invitation** (`/register?email=…`), donc dans l'historique et les journaux du serveur.
+
+### Note du tour 2 : 17/20
+
+| Critère | Tour 1 | Tour 2 |
+|---|---|---|
+| Justesse des calculs | 16 | 18 |
+| Fiabilité de la projection | 9 | 17 (point A) |
+| Sécurité et isolation | 14 | 18 |
+| Foyer et famille | 11 | 17 |
+| Ergonomie mobile | 13 | 15 |
+| Langues FR/EN | 11 | 17 |
+| Administration | 17 | 18 |
+
+Les 5 problèmes graves du tour 1 sont réglés. Pour viser 18-19/20, il reste à corriger A, puis B à E.
+
 ## Deuxième passage (25/11/2026) : scénarios restants
 
 ### Nouveaux constats

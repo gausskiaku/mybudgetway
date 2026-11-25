@@ -57,11 +57,11 @@ Route::get('/manifest.webmanifest', function () {
 // Brand images uploaded by the admin, maintenance bypass link.
 Route::get('/brand/{name}', [PlatformController::class, 'asset'])->where('name', '[a-z0-9-]+')->name('brand.asset');
 Route::get('/maintenance/bypass/{secret}', [PlatformController::class, 'bypass'])
-    ->middleware('throttle:10,1')->where('secret', '[A-Za-z0-9]{16,64}')->name('maintenance.bypass');
+    ->middleware('throttle:maintenance-bypass')->where('secret', '[A-Za-z0-9]{16,64}')->name('maintenance.bypass');
 
 // Invitation landing page (guests are asked to log in or register first).
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:invitation-view')
     ->where('token', '[A-Za-z0-9]{64}')
     ->name('invitations.show');
 
@@ -79,15 +79,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:invitation-accept')
         ->where('token', '[A-Za-z0-9]{64}')
         ->name('invitations.accept');
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::put('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences');
     Route::post('/settings/theme', [SettingsController::class, 'toggleTheme'])->name('settings.theme');
-    Route::get('/settings/export', [AccountController::class, 'export'])->middleware('throttle:5,1')->name('account.export');
-    Route::delete('/settings/account', [AccountController::class, 'destroy'])->middleware('throttle:5,1')->name('account.destroy');
+    Route::get('/settings/export', [AccountController::class, 'export'])->middleware('throttle:account-export')->name('account.export');
+    Route::delete('/settings/account', [AccountController::class, 'destroy'])->middleware('throttle:account-delete')->name('account.destroy');
 
     Route::get('/workspaces/create', [WorkspaceController::class, 'create'])->name('workspaces.create');
     Route::post('/workspaces', [WorkspaceController::class, 'store'])->name('workspaces.store');
@@ -111,8 +111,8 @@ Route::prefix('admin')
         Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
         Route::post('/users/{user}/suspend', [AdminController::class, 'suspend'])->name('users.suspend');
         Route::post('/users/{user}/activate', [AdminController::class, 'activate'])->name('users.activate');
-        Route::post('/users/{user}/verification', [AdminController::class, 'resendVerification'])->middleware('throttle:6,1')->name('users.verification');
-        Route::post('/users/{user}/reset', [AdminController::class, 'forceReset'])->middleware('throttle:6,1')->name('users.reset');
+        Route::post('/users/{user}/verification', [AdminController::class, 'resendVerification'])->middleware('throttle:admin-user-mail')->name('users.verification');
+        Route::post('/users/{user}/reset', [AdminController::class, 'forceReset'])->middleware('throttle:admin-user-reset')->name('users.reset');
         Route::post('/users/{user}/promote', [AdminController::class, 'promote'])->name('users.promote');
         Route::post('/users/{user}/demote', [AdminController::class, 'demote'])->name('users.demote');
         Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
@@ -120,9 +120,9 @@ Route::prefix('admin')
         Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 
         Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
-        Route::post('/settings/assets', [AdminSettingsController::class, 'upload'])->middleware('throttle:20,1')->name('settings.upload');
+        Route::post('/settings/assets', [AdminSettingsController::class, 'upload'])->middleware('throttle:admin-upload')->name('settings.upload');
         Route::delete('/settings/assets/{kind}', [AdminSettingsController::class, 'removeAsset'])->name('settings.asset.remove');
-        Route::post('/settings/mail/test', [AdminSettingsController::class, 'testMail'])->middleware('throttle:5,1')->name('settings.mail.test');
+        Route::post('/settings/mail/test', [AdminSettingsController::class, 'testMail'])->middleware('throttle:admin-mail-test')->name('settings.mail.test');
         Route::get('/settings/{section}', [AdminSettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings/{section}', [AdminSettingsController::class, 'update'])->name('settings.update');
 
@@ -134,7 +134,7 @@ Route::prefix('admin')
 
         Route::get('/system', [SystemController::class, 'show'])->name('system');
         Route::post('/system/caches', [SystemController::class, 'clearCaches'])->name('system.caches');
-        Route::post('/system/backup', [SystemController::class, 'backup'])->middleware('throttle:6,10')->name('system.backup');
+        Route::post('/system/backup', [SystemController::class, 'backup'])->middleware('throttle:admin-backup')->name('system.backup');
         Route::get('/security', [AdminController::class, 'securityEvents'])->name('security');
     });
 

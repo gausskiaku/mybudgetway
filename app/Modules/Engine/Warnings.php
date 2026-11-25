@@ -62,15 +62,22 @@ final class Warnings
                 ]];
             }
 
-            $gap = M::of($row->actualClosing, $cur)->minus(M::of($row->plannedClosing, $cur));
+            // Same figure as the "Planned vs actual" card: the projected month end
+            // during the month, the actual month end once it is over.
+            $end = $row->isPast() ? $row->actualClosing : $row->projectedClosing;
+            $gap = M::of($end, $cur)->minus(M::of($row->plannedClosing, $cur));
             $plannedAbs = M::of($row->plannedClosing, $cur)->abs();
             $overAmount = $gap->abs()->isGreaterThanOrEqualTo(M::of($gapAmount, $cur));
             $overPct = ! $plannedAbs->isZero() && $gap->abs()->getAmount()->multipliedBy(100)
                 ->dividedBy($plannedAbs->getAmount(), 2, RoundingMode::HALF_UP)->isGreaterThanOrEqualTo($gapPct);
             if ($overAmount && ($overPct || $plannedAbs->isZero())) {
-                $out[] = ['code' => self::GAP, 'params' => ['amount' => M::str($gap)]];
+                $out[] = ['code' => self::GAP, 'params' => ['amount' => M::str($gap), 'basis' => $row->isPast() ? 'actual' : 'projected']];
             }
         }
+
+        // Most important first: the dashboard shows one, the others collapsed.
+        $priority = [self::PROJECTED_NEGATIVE => 0, self::ACTUAL_OVER_RESOURCES => 1, self::FIRST_DEFICIT => 2, self::PLAN_OVER_INCOME => 3, self::GAP => 4];
+        usort($out, fn ($a, $b) => $priority[$a['code']] <=> $priority[$b['code']]);
 
         return $out;
     }

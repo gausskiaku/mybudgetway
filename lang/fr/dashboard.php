@@ -30,6 +30,7 @@ return [
         'underspent' => 'Dépenses plus faibles : :category',
         'other' => 'Autres écarts',
     ],
+    'more_alerts' => '{1} 1 autre alerte|[2,*] :count autres alertes',
     'variance_hint' => 'Ces éléments s’additionnent exactement pour former l’écart.',
     'budget_status' => 'État du budget',
     'within_budget' => 'dans le budget',
@@ -52,7 +53,7 @@ return [
         'projected_negative' => 'À ce rythme, le mois se termine avec un déficit accumulé de :amount.',
         'first_deficit' => 'Le solde devrait devenir négatif en :month (:amount).',
         'actual_over_resources' => 'Les dépenses dépassent de :amount l’argent disponible ce mois-ci.',
-        'gap' => 'La réalité s’écarte du plan de :amount. Voir « Prévu ou réel » ci-dessous.',
+        'gap' => ':basis : :amount. Voir « Prévu ou réel » ci-dessous.',
     ],
     'narrative' => [
         'past' => [

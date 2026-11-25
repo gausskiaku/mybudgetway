@@ -97,4 +97,11 @@ return [
     'rule_changes_help' => 'These changes have no end month: the recurring item itself changes, so months after the horizon keep the new amount.',
     'from_month' => 'from :month',
     'applied_rules' => '{1} 1 recurring item updated.|[2,*] :count recurring items updated.',
+    'already_applied' => 'This scenario was already applied: its changes are part of your plan. Duplicate it to try a new version.',
+    'applied_badge' => 'Applied on :date by :name',
+    'duplicate_as_new' => 'Duplicate as a new scenario',
+    'applied_title' => 'Now part of your plan',
+    'applied_text' => 'These changes were written to the plan when the scenario was applied. It can no longer be applied again.',
+    'entries_changed' => 'Plan entries changed (:count)',
+    'see_plan' => 'See the plan',
 ];

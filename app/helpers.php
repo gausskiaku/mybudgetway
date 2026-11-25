@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Platform\Settings;
+use App\Modules\Workspaces\Services\WorkspaceService;
 
 if (! function_exists('settings')) {
     /**
@@ -54,6 +55,19 @@ if (! function_exists('suspended_message')) {
         $email = (string) settings('brand.support_email');
 
         return $email !== '' ? __('auth.suspended_with', ['email' => $email]) : __('auth.suspended_no_email');
+    }
+}
+
+if (! function_exists('invitation_email')) {
+    /**
+     * Email of the invitation opened in this browser (kept in the session,
+     * never in a URL), to prefill the sign-up and login forms.
+     */
+    function invitation_email(): ?string
+    {
+        $token = session('invitation_token');
+
+        return $token ? app(WorkspaceService::class)->findByToken((string) $token)?->email : null;
     }
 }
 

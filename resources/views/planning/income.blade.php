@@ -15,7 +15,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <p class="font-semibold">{{ $source->name }} @unless ($source->active)<span class="text-xs text-muted">({{ __('planning.inactive') }})</span>@endunless</p>
-                            <p class="text-xs text-muted">{{ __('planning.frequencies.'.$source->frequency) }} · {{ $source->member?->name ?? __('finance.shared') }}</p>
+                            <p class="text-xs text-muted">{{ __('planning.frequencies.'.$source->frequency) }} @if ($workspace->type !== 'personal') · {{ $source->member?->name ?? __('finance.shared') }} @endif</p>
                             @foreach ($rules[$source->id] ?? [] as $rule)
                                 <p class="mt-1 text-sm"><span class="amount">{{ Format::money($rule->amount, $workspace->currency) }}</span> · {{ __('planning.frequencies.'.$rule->frequency) }} · {{ __('planning.since', ['date' => Format::date($rule->anchor_date)]) }} @if ($rule->isPaused())<span class="text-muted">({{ __('planning.paused') }})</span>@endif</p>
                             @endforeach
@@ -24,7 +24,7 @@
                             <form method="POST" action="{{ route('workspace.income.update', [$workspace, $source]) }}" class="flex flex-wrap items-end gap-2">
                                 @csrf @method('PUT')
                                 <x-input name="name" :id="'src_name_'.$source->public_id" :label="__('workspaces.fields.name')" :value="$source->name" class="w-44" />
-                                <x-select name="member" :id="'src_member_'.$source->public_id" :label="__('planning.responsible')" :value="$source->member?->public_id" :placeholder="__('finance.shared')" :options="$members" class="w-40" />
+                                @if ($workspace->type !== 'personal')<x-select name="member" :id="'src_member_'.$source->public_id" :label="__('planning.responsible')" :value="$source->member?->public_id" :placeholder="__('finance.shared')" :options="$members" class="w-40" />@endif
                                 <label class="flex h-11 items-center gap-2 text-sm"><input type="checkbox" name="active" value="1" class="accent-[var(--c-accent)]" @checked($source->active)> {{ __('planning.active') }}</label>
                                 <x-button size="sm" variant="secondary">{{ __('common.save') }}</x-button>
                             </form>
@@ -44,7 +44,9 @@
                     <x-select name="frequency" id="new_income_frequency" :label="__('planning.frequency')" value="monthly" :options="collect(IncomeSource::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
                     <x-input name="amount" id="new_income_amount" inputmode="decimal" :label="__('planning.amount_per_payment')" />
                     <x-input name="anchor_date" id="new_income_date" type="date" :label="__('planning.first_payment_date')" :value="now()->toDateString()" :hint="__('planning.first_payment_hint')" />
-                    <x-select name="member" id="new_income_member" :label="__('planning.responsible')" :placeholder="__('finance.shared')" :options="$members" :value="auth()->user()->public_id" />
+                    @if ($workspace->type !== 'personal')
+                        <x-select name="member" id="new_income_member" :label="__('planning.responsible')" :placeholder="__('finance.shared')" :options="$members" :value="auth()->user()->public_id" />
+                    @endif
                     <x-button class="w-full" icon="plus">{{ __('planning.add_income') }}</x-button>
                 </form>
             </x-card>

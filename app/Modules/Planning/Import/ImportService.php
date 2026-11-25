@@ -152,7 +152,8 @@ class ImportService
                 }
             }
 
-            $members = $this->memberIds($workspace, $memberMap);
+            // In a personal space every row belongs to its owner (no "shared").
+            $members = $workspace->type === 'personal' ? array_fill_keys(array_keys($memberMap), $workspace->owner_id) : $this->memberIds($workspace, $memberMap);
             $count = 0;
 
             if ($batch->kind === ImportBatch::PLAN) {

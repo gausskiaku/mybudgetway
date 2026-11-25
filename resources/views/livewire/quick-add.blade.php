@@ -48,6 +48,7 @@
     </fieldset>
 
     <div class="grid grid-cols-2 gap-3">
+        @if ($workspace->type !== 'personal')
         <div class="space-y-1.5">
             <label for="qa_member" class="block text-sm font-medium">{{ __('ledger.member') }}</label>
             <select id="qa_member" wire:model="member" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
@@ -57,6 +58,7 @@
                 @endforeach
             </select>
         </div>
+        @endif
         <div class="space-y-1.5">
             <label for="qa_date" class="block text-sm font-medium">{{ __('ledger.date') }}</label>
             <input id="qa_date" type="date" wire:model="occurred_on" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
@@ -101,7 +103,7 @@
             </div>
         </div>
     @enderror
-    <x-button class="w-full" size="lg" wire:loading.attr="disabled">
+    <x-button class="w-full" size="lg" wire:loading.attr="disabled" :aria-label="__('ledger.save')" data-testid="qa-save">
         <span wire:loading.remove wire:target="save">{{ __('ledger.save') }}</span>
         <span wire:loading wire:target="save">{{ __('ledger.saving') }}</span>
     </x-button>

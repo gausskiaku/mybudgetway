@@ -10,7 +10,7 @@ return [
     ],
     'until' => 'jusqu’au :date',
     'add' => 'Ajouter un élément récurrent',
-    'add_hint' => 'Crée les montants prévus pour les 12 prochains mois. Rien n’est payé automatiquement.',
+    'add_hint' => 'Crée les montants prévus pour les :months prochains mois, prolongés automatiquement chaque jour. Rien n’est payé automatiquement.',
     'edit' => 'Modifier l’élément récurrent',
     'label' => 'Libellé (facultatif)',
     'label_placeholder' => 'ex. Forfait cellulaire',

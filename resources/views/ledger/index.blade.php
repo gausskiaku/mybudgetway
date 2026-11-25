@@ -21,7 +21,9 @@
         <div x-show="open" x-cloak class="grid gap-3 rounded-[16px] border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
             <x-select name="type" id="f_type" :label="__('ledger.type')" :value="$filters['type'] ?? ''" :placeholder="__('common.all')" :options="['expense' => __('ledger.expense'), 'income' => __('ledger.income')]" />
             <x-select name="category" id="f_category" :label="__('ledger.category')" :value="$filters['category'] ?? ''" :placeholder="__('common.all')" :options="$categories->mapWithKeys(fn ($c) => [$c->public_id => $c->name])->all()" />
-            <x-select name="member" id="f_member" :label="__('ledger.member')" :value="$filters['member'] ?? ''" :placeholder="__('common.all')" :options="['shared' => __('finance.shared')] + $members" />
+            @if ($workspace->type !== 'personal')
+                <x-select name="member" id="f_member" :label="__('ledger.member')" :value="$filters['member'] ?? ''" :placeholder="__('common.all')" :options="['shared' => __('finance.shared')] + $members" />
+            @endif
             <div class="grid grid-cols-2 gap-2">
                 <x-input name="min" id="f_min" inputmode="decimal" :label="__('ledger.min')" :value="$filters['min'] ?? ''" />
                 <x-input name="max" id="f_max" inputmode="decimal" :label="__('ledger.max')" :value="$filters['max'] ?? ''" />
@@ -59,7 +61,7 @@
                                     <p class="truncate font-medium">{{ $tx->description ?: ($tx->merchant ?: ($tx->category?->name ?? __('planning.uncategorized'))) }}</p>
                                     <p class="truncate text-xs text-muted">
                                         {{ $tx->category?->name ?? ($tx->type === 'income' ? __('ledger.income') : __('planning.uncategorized')) }}
-                                        · {{ $tx->member?->name ?? __('finance.shared') }}
+                                        @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif
                                         @if ($tx->merchant && $tx->description) · {{ $tx->merchant }} @endif
                                     </p>
                                 </div>

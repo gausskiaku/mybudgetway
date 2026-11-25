@@ -22,6 +22,7 @@ use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Planning\Services\RecurringGenerator;
+use App\Modules\Scenarios\Exceptions\ScenarioAlreadyApplied;
 use App\Modules\Scenarios\Models\Scenario;
 use App\Modules\Scenarios\Models\ScenarioChange;
 use App\Modules\Shared\Support\Dec;
@@ -236,10 +237,18 @@ class ScenarioService
      */
     public function apply(Workspace $workspace, Scenario $scenario, User $by): int
     {
+        // Applying is done once: a second apply would stack the changes again.
+        if ($scenario->isApplied()) {
+            throw new ScenarioAlreadyApplied;
+        }
         $diff = $this->diff($workspace, $scenario);
         $ruleChanges = $this->ruleChanges($workspace, $scenario);
 
         DB::transaction(function () use ($workspace, $scenario, $by, $diff, $ruleChanges) {
+            // Two clicks at the same time: only one gets through.
+            if (Scenario::query()->whereKey($scenario->id)->lockForUpdate()->value('applied_at') !== null) {
+                throw new ScenarioAlreadyApplied;
+            }
             // 1. Open-ended changes on lines driven by a recurring item update
             //    the item itself from the start month (split: old amount until
             //    the month before, new amount after), so later months and the
@@ -273,7 +282,16 @@ class ScenarioService
                 $this->planning->setLineTotal($workspace, $target, $month, $d['new'], PlanningService::SCOPE_MONTH, $by, 'scenario', $scenario->id);
             }
 
-            $scenario->update(['status' => 'applied', 'applied_at' => now()]);
+            $scenario->update([
+                'status' => 'applied',
+                'applied_at' => now(),
+                'applied_by' => $by->id,
+                // What applying changed, kept for the scenario page (field values, same space only).
+                'applied_summary' => [
+                    'entries' => array_map(fn ($d) => ['month' => $d['month'], 'line' => $d['line'], 'old' => $d['old'], 'new' => $d['new']], $diff),
+                    'rules' => array_map(fn ($r) => ['line' => $r['line'], 'from' => $r['from']->format('Y-m'), 'old' => $r['old'], 'new' => $r['new']], $ruleChanges),
+                ],
+            ]);
         });
 
         return count($diff) + count($ruleChanges);
@@ -357,7 +375,7 @@ class ScenarioService
     public function duplicate(Scenario $scenario, User $by): Scenario
     {
         return DB::transaction(function () use ($scenario, $by) {
-            $copy = $scenario->replicate(['public_id', 'status', 'applied_at']);
+            $copy = $scenario->replicate(['public_id', 'status', 'applied_at', 'applied_by', 'applied_summary']);
             $copy->name = __('scenarios.copy_of', ['name' => $scenario->name]);
             $copy->status = 'draft';
             $copy->created_by = $by->id;
