@@ -125,12 +125,20 @@ for HostPapa, docs/deploiement-hostpapa.md, step 9). **Without it, these do not 
 
 ### 8. Run the tests
 
-The tests use the separate `mybudgetway_test` database (see `phpunit.xml`). Xdebug slows them
-down a lot; turn it off for the run:
+The tests use the separate `mybudgetway_test` database and **never touch the app database
+`mybudgetway`**: `phpunit.xml` forces `DB_DATABASE=mybudgetway_test` (`force="true"`), and
+`tests/TestCase.php` stops the run before anything happens if the connected database name does
+not end in `_test` (parallel runs use `mybudgetway_test_test_1`, `_2`…) or if a cached config
+exists (`bootstrap/cache/config.php` would override `phpunit.xml`). Clear the config cache first.
+Xdebug slows the tests down a lot; turn it off for the run:
 
 ```powershell
-$env:XDEBUG_MODE='off'; php vendor/bin/pest
+php artisan config:clear
+$env:XDEBUG_MODE='off'; php vendor/bin/pest --parallel
 ```
+
+Note: `php artisan migrate:fresh --seed` on the app database **does** reset it to the demo data
+(test accounts created by hand are lost); use it only on purpose.
 
 Code style: `php vendor/bin/pint --test` (or `pint` to fix). Routes: `php artisan route:list`.
 
