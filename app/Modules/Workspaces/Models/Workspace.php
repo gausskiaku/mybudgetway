@@ -2,6 +2,7 @@
 
 namespace App\Modules\Workspaces\Models;
 
+use App\Modules\Debts\Models\Debt;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\Transaction;
@@ -164,6 +165,11 @@ class Workspace extends Model
     public function goals(): HasMany
     {
         return $this->hasMany(Goal::class);
+    }
+
+    public function debts(): HasMany
+    {
+        return $this->hasMany(Debt::class);
     }
 
     public function scenarios(): HasMany

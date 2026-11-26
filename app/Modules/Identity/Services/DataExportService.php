@@ -68,6 +68,20 @@ class DataExportService
                 [[__('nav.goals'), __('goals.target_amount'), __('reports.columns.type'), __('reports.columns.amount'), __('reports.columns.date')]],
                 $moves->map(fn ($m) => [ExportService::safe($m->name), ['n', $m->target_amount], $m->type, ['n', $m->amount], $m->occurred_on])->all(),
             ));
+
+            // Debts and their repayments (one row per debt, then one per repayment).
+            $debts = DB::table('debts')->where('workspace_id', $ws->id)->orderBy('started_on')->orderBy('id')
+                ->get(['id', 'direction', 'person_name', 'amount', 'started_on', 'due_date', 'status']);
+            $payments = DB::table('debt_payments')->where('workspace_id', $ws->id)->orderBy('paid_on')->get(['debt_id', 'amount', 'paid_on'])->groupBy('debt_id');
+            $rows = [[__('debts.person'), __('reports.columns.type'), __('reports.columns.amount'), __('reports.columns.date'), __('debts.due'), __('reports.columns.status')]];
+            foreach ($debts as $d) {
+                $rows[] = [ExportService::safe($d->person_name), __('debts.directions.'.$d->direction), ['n', $d->amount], $d->started_on, (string) $d->due_date, __('debts.states.'.$d->status)];
+                foreach ($payments->get($d->id, collect()) as $p) {
+                    $rows[] = [ExportService::safe($d->person_name), __('debts.payments'), ['n', $p->amount], $p->paid_on, '', ''];
+                }
+            }
+            $sheet = $book->createSheet()->setTitle($this->title($prefix.' '.__('debts.title')));
+            $this->rows($sheet, $rows);
         }
 
         $book->setActiveSheetIndex(0);

@@ -109,14 +109,18 @@ final class FinancialEngine
             }
 
             $adj = M::of($month->adjustments, $cur);
+            // Debts between people: real cash movements, never income or spending.
+            $debt = M::of($month->debtFlows, $cur);
+            // Repayments still due this month: only the projection expects them (never planned or actual).
+            $due = M::of($month->debtDue, $cur);
 
             // Provisions for yearly bills (planned set-aside, released in the due month).
             $prov = $schedule[$ym]['prov'];
             $rel = $schedule[$ym]['rel'];
             $provisionOut = $schedule[$ym]['lines'];
 
-            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj);
-            $actualResult = $ai->minus($ae)->minus($as)->plus($adj);
+            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj)->plus($debt);
+            $actualResult = $ai->minus($ae)->minus($as)->plus($adj)->plus($debt);
 
             $pcOpening = $pc;
             $acOpening = $ac;
@@ -134,9 +138,9 @@ final class FinancialEngine
                     ->minus($projectedExpenses)
                     ->minus(M::max($ps, $as))
                     ->minus($prov)->plus($rel)
-                    ->plus($adj);
+                    ->plus($adj)->plus($debt)->plus($due);
             } else {
-                $fc = $fc->plus($plannedResult);
+                $fc = $fc->plus($plannedResult)->plus($due);
             }
 
             $months[$ym] = new MonthResult(
@@ -166,6 +170,8 @@ final class FinancialEngine
                 plannedProvisions: M::str($prov),
                 provisionRelease: M::str($rel),
                 provisionLines: $provisionOut,
+                debtFlows: M::str($debt),
+                debtDue: M::str($due),
             );
         }
 

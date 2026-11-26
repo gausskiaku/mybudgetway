@@ -239,6 +239,23 @@
         </x-card>
         @endif
 
+        {{-- Debts between people (only when some are open) --}}
+        @if ($debts)
+        <x-card :title="__('debts.dashboard_title')" data-testid="dashboard-debts">
+            <dl class="mb-3 grid grid-cols-2 gap-3 text-sm">
+                <div><dt class="text-xs text-muted">{{ __('debts.totals.i_owe') }}</dt><dd class="amount font-semibold {{ $debts['totals']['i_owe'] !== '0.00' ? 'text-danger' : '' }}">{{ Format::money($debts['totals']['i_owe'], $cur) }}</dd></div>
+                <div><dt class="text-xs text-muted">{{ __('debts.totals.owed_to_me') }}</dt><dd class="amount font-semibold {{ $debts['totals']['owed_to_me'] !== '0.00' ? 'text-accent' : '' }}">{{ Format::money($debts['totals']['owed_to_me'], $cur) }}</dd></div>
+            </dl>
+            @foreach ($debts['next'] as $s)
+                <div class="mb-2 flex items-center justify-between gap-2 text-sm">
+                    <span class="min-w-0 truncate">{{ __('debts.directions.'.$s['debt']->direction) }} · {{ $s['debt']->person_name }}</span>
+                    <span class="amount shrink-0 text-xs {{ $s['overdue'] ? 'text-danger' : 'text-muted' }}">{{ Format::money($s['remaining'], $cur) }}@if ($s['overdue']) · {{ trans_choice('debts.overdue_days', $s['days_overdue'], ['count' => $s['days_overdue']]) }}@elseif ($s['debt']->due_date) · {{ Format::date($s['debt']->due_date) }}@endif</span>
+                </div>
+            @endforeach
+            <a href="{{ route('workspace.debts', $workspace) }}" class="block text-center text-sm text-mint hover:underline">{{ __('debts.see_all') }}</a>
+        </x-card>
+        @endif
+
         {{-- Recent activity --}}
         <x-card :title="__('dashboard.recent_activity')">
             @forelse ($recent as $tx)

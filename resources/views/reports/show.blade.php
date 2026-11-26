@@ -130,6 +130,7 @@
                         <th class="px-2 py-2 text-right">{{ __('finance.planned_expenses') }}</th>
                         <th class="px-2 py-2 text-right">{{ __('finance.actual_expenses') }}</th>
                         <th class="px-2 py-2 text-right">{{ __('planning.savings') }}</th>
+                        <th class="px-2 py-2 text-right" title="{{ __('finance.debts_hint') }}">{{ __('finance.debts') }}</th>
                         <th class="px-2 py-2 text-right">{{ __('reports.actual_result') }}</th>
                         <th class="px-2 py-2 text-right">{{ __('finance.planned_balance') }}</th>
                         <th class="px-4 py-2 text-right">{{ __('finance.actual_balance') }}</th>
@@ -144,6 +145,7 @@
                             <td class="amount px-2 py-2 text-right text-muted">{{ Format::number($r->plannedExpenses) }}</td>
                             <td class="amount px-2 py-2 text-right">{{ Format::number($r->actualExpenses) }}</td>
                             <td class="amount px-2 py-2 text-right">{{ Format::number($r->actualSavings) }}</td>
+                            <td class="amount px-2 py-2 text-right text-muted">{{ $r->debtFlows !== '0.00' ? Format::number($r->debtFlows) : '' }}</td>
                             <td class="amount px-2 py-2 text-right {{ str_starts_with($r->actualResult, '-') ? 'text-danger' : '' }}">{{ Format::number($r->actualResult) }}</td>
                             <td class="amount px-2 py-2 text-right text-muted">{{ Format::number($r->plannedClosing) }}</td>
                             <td class="amount px-4 py-2 text-right font-semibold {{ str_starts_with($r->actualClosing, '-') ? 'text-danger' : '' }}">{{ Format::number($r->actualClosing) }}</td>
@@ -158,6 +160,7 @@
                         <td class="amount px-2 py-2 text-right">{{ Format::number($t['plannedExpenses']) }}</td>
                         <td class="amount px-2 py-2 text-right">{{ Format::number($t['actualExpenses']) }}</td>
                         <td class="amount px-2 py-2 text-right">{{ Format::number($t['actualSavings']) }}</td>
+                        <td class="amount px-2 py-2 text-right">{{ $t['debtFlows'] !== '0.00' ? Format::number($t['debtFlows']) : '' }}</td>
                         <td class="amount px-2 py-2 text-right">{{ Format::number($t['actualResult']) }}</td>
                         <td class="amount px-2 py-2 text-right">{{ Format::number($t['plannedClosing']) }}</td>
                         <td class="amount px-4 py-2 text-right">{{ Format::number($t['actualClosing']) }}</td>

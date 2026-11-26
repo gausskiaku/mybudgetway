@@ -10,6 +10,7 @@
         ['workspace.planning', 'calendar', __('nav.planning')],
         ['workspace.transactions', 'list', __('nav.transactions')],
         feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')] : null,
+        feature_enabled('debts') ? ['workspace.debts', 'debt', __('nav.debts')] : null,
         ['workspace.reports', 'chart', __('nav.reports')],
         feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : null,
         ['workspace.settings', 'settings', __('nav.workspace_settings')],
