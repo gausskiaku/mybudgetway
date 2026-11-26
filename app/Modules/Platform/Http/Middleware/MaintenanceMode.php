@@ -36,7 +36,7 @@ class MaintenanceMode
 
         $path = trim($request->path(), '/');
         if ($path === '' || in_array($path, self::ALWAYS_ALLOWED, true)
-            || str_starts_with($path, 'admin') || str_starts_with($path, 'maintenance/')
+            || $path === config('app.admin_path') || str_starts_with($path, config('app.admin_path').'/') || str_starts_with($path, 'maintenance/')
             || str_starts_with($path, 'locale/') || str_starts_with($path, 'brand/')
             || $request->session()->get('maintenance_bypass') === true
             || $request->user()?->isPlatformAdmin()) {
