@@ -32,13 +32,15 @@ One continuous monthly timeline from the workspace start month; no yearly reset.
   (the "already saved" initial amount is excluded).
 - `ADJ` balance adjustments (in all three chains).
 - `DEBT` debts between people (signed, in all three chains): +borrowed / −lent on the loan date (unless the debt existed before), −repaid / +received for each repayment. Never income, spending or savings.
-- `DUE` what is still owed on my debts due this month (an overdue one in the current month): projection only. Money owed to me is not counted in advance (prudence).
+- `DUE` what is still owed on my debts due this month (an overdue one in the current month): projection only. Money owed to me is not counted in advance (prudence). For a debt with planned repayments, `DUE` is the occurrences not confirmed yet up to the end of the current month (the due date is then not counted).
+- `PDEBT` debt flows of the plan: `DEBT` with the confirmed scheduled repayments replaced by the schedule itself (every occurrence: "100 a month to Mum"), so a planned repayment lowers the planned balance and "left to assign" every month, and confirming it is never counted twice. Occurrences still to come are amortized from the remaining principal (interest per period = annual rate ÷ periods per year, half up); the schedule stops when the debt is repaid. Interest paid is kept on each repayment and never lowers the principal.
+- Net worth (`Engine\NetWorth`): assets valued by hand (last value carried forward) − principal still owed on my debts, month by month. Household split (`Engine\Split`): equal, typed percentages (total 100), income, fixed contributions; cents half up, the last member takes the rest so the shares add up exactly.
 - `PROV` planned provisions for yearly bills, `REL` the reserve released to pay a bill (see below).
 
 ## Chains
 
 ```
-Planned    PC_m = PC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m + DEBT_m     PC_{start−1} = opening balance
+Planned    PC_m = PC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m + PDEBT_m    PC_{start−1} = opening balance
 Actual     AC_m = AC_{m-1} + AI_m − AE_m − AS_m + ADJ_m + DEBT_m             AC_{start−1} = opening balance
 Projected  FC_m = AC_m                                          past months, or current month closed
            FC_cur = AC_{cur−1} + (AI + still expected) − Σc max(PE_c, AE_c) − max(PS, AS) − PROV + REL + ADJ + DEBT + DUE

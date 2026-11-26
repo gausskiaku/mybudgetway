@@ -17,6 +17,8 @@ arch('admin and platform modules do not use financial modules')
         'App\Modules\Ledger',
         'App\Modules\Goals',
         'App\Modules\Debts',
+        'App\Modules\Wealth',
+        'App\Modules\Household',
         'App\Modules\Scenarios',
         'App\Modules\Insights',
         'App\Modules\Engine',
@@ -25,7 +27,8 @@ arch('admin and platform modules do not use financial modules')
 it('admin and platform sources never name a financial table', function () {
     $tables = ['transactions', 'plan_entries', 'plan_revisions', 'categories', 'income_sources', 'goals',
         'goal_movements', 'goal_items', 'goal_funding_sources', 'scenarios', 'scenario_changes',
-        'balance_adjustments', 'recurring_rules', 'merchant_rules', 'month_closures', 'debts', 'debt_payments'];
+        'balance_adjustments', 'recurring_rules', 'merchant_rules', 'month_closures', 'debts', 'debt_payments',
+        'debt_schedules', 'assets', 'asset_values', 'reconciliations', 'split_shares', 'household_settlements'];
 
     // The encrypted backup (Platform\DatabaseBackup) dumps every table generically,
     // without naming any: it is the documented exception for 2FA admins.
@@ -51,7 +54,7 @@ arch('no debugging statements')
 
 arch('the financial engine is framework-free')
     ->expect('App\Modules\Engine')
-    ->not->toUse(['Illuminate', 'App\Modules\Planning', 'App\Modules\Ledger', 'App\Modules\Goals', 'App\Modules\Scenarios', 'App\Modules\Workspaces', 'App\Modules\Insights', 'DB', 'Carbon']);
+    ->not->toUse(['Illuminate', 'App\Modules\Wealth', 'App\Modules\Household', 'App\Modules\Debts', 'App\Modules\Planning', 'App\Modules\Ledger', 'App\Modules\Goals', 'App\Modules\Scenarios', 'App\Modules\Workspaces', 'App\Modules\Insights', 'DB', 'Carbon']);
 
 it('the engine never casts money to float', function () {
     foreach (File::allFiles(app_path('Modules/Engine')) as $file) {

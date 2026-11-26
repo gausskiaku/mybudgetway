@@ -20,10 +20,23 @@ class ExchangeRates
 
     public const FALLBACK = 'https://api.frankfurter.app/latest';
 
+    /** Currencies published by the ECB (reference rates against the euro). */
+    public const ECB = ['AUD', 'BGN', 'BRL', 'CAD', 'CHF', 'CNY', 'CZK', 'DKK', 'GBP', 'HKD', 'HUF', 'IDR', 'ILS', 'INR', 'ISK', 'JPY', 'KRW',
+        'MXN', 'MYR', 'NOK', 'NZD', 'PHP', 'PLN', 'RON', 'SEK', 'SGD', 'THB', 'TRY', 'USD', 'ZAR'];
+
     /** Fixed parities to the euro. */
     public const PEGS = ['XOF' => '655.957', 'XAF' => '655.957'];
 
     public function __construct(private Settings $settings) {}
+
+    /**
+     * True when a rate for this currency comes on its own (euro, fixed
+     * parity or ECB). Otherwise (CDF, MAD, TND, DZD...) the person enters it.
+     */
+    public static function hasAutomatic(string $currency): bool
+    {
+        return $currency === 'EUR' || isset(self::PEGS[$currency]) || in_array($currency, self::ECB, true);
+    }
 
     public function enabled(): bool
     {

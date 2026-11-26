@@ -20,6 +20,10 @@ use Brick\Money\Money;
  *  - savings:          PS − AS
  *  - provisions:       Σ(PROV − REL): money set aside for yearly bills is
  *                      not spent, so it shows up as a positive gap
+ *  - debts:            scheduled debt repayments: confirmed − planned (a
+ *                      repayment not made yet shows as a positive gap)
+ *  - member_paid:      shared spending paid personally by members (it did not
+ *                      leave the space's account)
  *  - adjustments:      always 0 (present in both chains), kept for completeness
  *
  * The parts always add up exactly to the gap.
@@ -38,6 +42,8 @@ final class VarianceBreakdown
         $incomeDiff = M::zero($cur);
         $delayed = M::zero($cur);
         $savings = M::zero($cur);
+        $debts = M::zero($cur);
+        $memberPaid = M::zero($cur);
         /** @var array<string, Money> $cats */
         $cats = [];
         $labels = [];
@@ -64,6 +70,9 @@ final class VarianceBreakdown
                 $labels[$key] = $line->label;
             }
 
+            $memberPaid = $memberPaid->plus(M::of($month->memberPaid, $cur));
+            $debts = $debts->plus(M::of($month->debtScheduledActual, $cur))->minus(M::of($month->debtPlanned, $cur));
+
             foreach ($month->savingsLines as $line) {
                 $savings = $savings->plus(M::of($line->planned, $cur))->minus(M::of($line->actual, $cur));
             }
@@ -84,7 +93,7 @@ final class VarianceBreakdown
             }
         }
 
-        $total = $incomeDiff->plus($delayed)->plus($savings)->plus($provisions);
+        $total = $incomeDiff->plus($delayed)->plus($savings)->plus($provisions)->plus($debts)->plus($memberPaid);
         foreach ($cats as $amount) {
             $total = $total->plus($amount);
         }
@@ -99,6 +108,8 @@ final class VarianceBreakdown
             'income_delayed' => M::str($delayed),
             'savings' => M::str($savings),
             'provisions' => M::str($provisions),
+            'debts' => M::str($debts),
+            'member_paid' => M::str($memberPaid),
             'adjustments' => M::str(M::zero($cur)),
             'categories' => $categories,
             // Should always be 0.00; exposed so callers and tests can assert it.
@@ -118,7 +129,7 @@ final class VarianceBreakdown
     {
         $items = [];
         $shown = M::zero($currency);
-        foreach (['income_difference', 'income_delayed', 'savings', 'provisions'] as $part) {
+        foreach (['income_difference', 'income_delayed', 'savings', 'provisions', 'debts', 'member_paid'] as $part) {
             if (! M::of($variance[$part] ?? '0', $currency)->isZero()) {
                 $items[] = ['type' => $part, 'label' => null, 'amount' => $variance[$part]];
                 $shown = $shown->plus(M::of($variance[$part], $currency));

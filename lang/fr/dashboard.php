@@ -27,6 +27,8 @@ return [
         'income_delayed' => 'Revenus en retard (pas encore reçus)',
         'savings' => 'Épargne par rapport au plan',
         'provisions' => 'Réserve des factures annuelles (mise de côté)',
+        'debts' => 'Remboursements de dettes prévus par rapport à ceux faits',
+        'member_paid' => 'Dépenses payées personnellement par des membres',
         'overspent' => 'Dépenses plus élevées : :category',
         'underspent' => 'Dépenses plus faibles : :category',
         'other' => 'Autres écarts',

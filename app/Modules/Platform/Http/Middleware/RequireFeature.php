@@ -2,7 +2,6 @@
 
 namespace App\Modules\Platform\Http\Middleware;
 
-use App\Modules\Platform\Settings;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +14,8 @@ class RequireFeature
 {
     public function handle(Request $request, Closure $next, string $feature): Response
     {
-        abort_unless(app(Settings::class)->feature($feature), 404);
+        // feature_enabled() also hides a module whose tables are not migrated yet.
+        abort_unless(feature_enabled($feature), 404);
 
         return $next($request);
     }

@@ -5,11 +5,14 @@ namespace App\Modules\Workspaces\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\ActivityFeed;
+use App\Modules\Platform\ExchangeRates;
 use App\Modules\Shared\Audit\AuditLog;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use App\Modules\Workspaces\Services\WorkspaceService;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -98,6 +101,36 @@ class WorkspaceController extends Controller
         $workspace->fill($data)->save();
 
         return redirect()->route('workspace.settings', $workspace)->with('toast', __('common.saved'));
+    }
+
+    /**
+     * Manual exchange rate (only for a currency without an automatic rate):
+     * 1 unit of another currency = X units of this space's currency.
+     */
+    public function updateRate(Request $request, Workspace $workspace): RedirectResponse
+    {
+        $this->authorize('update', $workspace);
+        abort_unless(Installed::manualRate() && ! ExchangeRates::hasAutomatic($workspace->currency), 404);
+        if ($request->boolean('clear')) {
+            $workspace->forceFill(['manual_rate' => null, 'manual_rate_currency' => null, 'manual_rate_on' => null])->save();
+
+            return back()->with('toast', __('common.saved'));
+        }
+        $data = $request->validate([
+            'manual_rate_currency' => ['required', Rule::in(array_diff(Workspace::CURRENCIES, [$workspace->currency]))],
+            'manual_rate' => ['required', 'string', 'max:30'],
+        ]);
+        $clean = str_replace([' ', "\u{00A0}", "\u{202F}", ','], ['', '', '', '.'], trim($data['manual_rate']));
+        if (! preg_match('/^\d{1,12}(\.\d{1,6})?$/', $clean) || BigDecimal::of($clean)->isZero()) {
+            return back()->withInput()->withErrors(['manual_rate' => __('workspaces.manual_rate.error')]);
+        }
+        $workspace->forceFill([
+            'manual_rate' => (string) BigDecimal::of($clean)->toScale(6),
+            'manual_rate_currency' => $data['manual_rate_currency'],
+            'manual_rate_on' => now()->toDateString(),
+        ])->save();
+
+        return back()->with('toast', __('workspaces.manual_rate.saved'));
     }
 
     public function destroy(Request $request, Workspace $workspace): RedirectResponse

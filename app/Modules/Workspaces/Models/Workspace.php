@@ -4,6 +4,7 @@ namespace App\Modules\Workspaces\Models;
 
 use App\Modules\Debts\Models\Debt;
 use App\Modules\Goals\Models\Goal;
+use App\Modules\Household\Models\HouseholdSettlement;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\BalanceAdjustment;
@@ -15,6 +16,8 @@ use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Scenarios\Models\Scenario;
 use App\Modules\Shared\Concerns\Auditable;
 use App\Modules\Shared\Concerns\HasPublicId;
+use App\Modules\Wealth\Models\Asset;
+use App\Modules\Wealth\Models\Reconciliation;
 use Carbon\CarbonImmutable;
 use Database\Factories\WorkspaceFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +38,10 @@ class Workspace extends Model
 
     public const COLORS = ['#39B982', '#9FE3C4', '#5B9BD5', '#E8B04A', '#C678DD', '#E5534B', '#56B6C2', '#D19A66'];
 
-    public const CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'CHF', 'XOF', 'XAF', 'MAD', 'TND', 'DZD', 'AUD', 'MXN', 'BRL', 'SEK', 'NOK', 'DKK', 'PLN'];
+    public const CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'CHF', 'XOF', 'XAF', 'MAD', 'TND', 'DZD', 'AUD', 'MXN', 'BRL', 'SEK', 'NOK', 'DKK', 'PLN', 'CDF'];
+
+    /** Days after which a manual exchange rate gets a reminder. */
+    public const MANUAL_RATE_DAYS = 30;
 
     /**
      * Select options: "CAD — Canadian dollar" in the viewer's language.
@@ -69,6 +75,8 @@ class Workspace extends Model
             'warn_pct' => 'integer',
             'exceed_pct' => 'integer',
             'members_can_edit_plan' => 'boolean',
+            'manual_rate' => 'decimal:6',
+            'manual_rate_on' => 'immutable_date',
         ];
     }
 
@@ -103,6 +111,26 @@ class Workspace extends Model
     public function scopeForUser(Builder $query, User $user): Builder
     {
         return $query->whereIn('workspaces.id', WorkspaceMember::query()->select('workspace_id')->where('user_id', $user->id));
+    }
+
+    /**
+     * The manual rate of this space against $other: 1 $other = rate units
+     * of this space's currency. Null when none is entered for that currency.
+     *
+     * @return array{rate: string, date: ?string, stale: bool}|null
+     */
+    public function manualRateFor(string $other): ?array
+    {
+        if ($this->manual_rate === null || $this->manual_rate_currency !== $other) {
+            return null;
+        }
+        $date = $this->manual_rate_on;
+
+        return [
+            'rate' => (string) $this->manual_rate,
+            'date' => $date?->toDateString(),
+            'stale' => $date === null || $date->lt(CarbonImmutable::today()->subDays(self::MANUAL_RATE_DAYS)),
+        ];
     }
 
     public function startMonth(): CarbonImmutable
@@ -170,6 +198,21 @@ class Workspace extends Model
     public function debts(): HasMany
     {
         return $this->hasMany(Debt::class);
+    }
+
+    public function assets(): HasMany
+    {
+        return $this->hasMany(Asset::class);
+    }
+
+    public function reconciliations(): HasMany
+    {
+        return $this->hasMany(Reconciliation::class);
+    }
+
+    public function settlements(): HasMany
+    {
+        return $this->hasMany(HouseholdSettlement::class);
     }
 
     public function scenarios(): HasMany

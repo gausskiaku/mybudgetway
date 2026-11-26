@@ -6,6 +6,7 @@ use App\Modules\Debts\Services\DebtService;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\ExportService;
 use App\Modules\Shared\Audit\SecurityLogger;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -69,6 +70,19 @@ class DataExportService
                 [[__('nav.goals'), __('goals.target_amount'), __('reports.columns.type'), __('reports.columns.amount'), __('reports.columns.date')]],
                 $moves->map(fn ($m) => [ExportService::safe($m->name), ['n', $m->target_amount], $m->type, ['n', $m->amount], $m->occurred_on])->all(),
             ));
+
+            // Net worth: accounts and property with their monthly values.
+            if (Installed::netWorth()) {
+                $values = DB::table('asset_values as v')->join('assets as a', 'a.id', '=', 'v.asset_id')->where('v.workspace_id', $ws->id)
+                    ->orderBy('a.name')->orderBy('v.month')->get(['a.name', 'a.kind', 'v.month', 'v.value']);
+                if ($values->isNotEmpty()) {
+                    $rows = [[__('wealth.asset_name'), __('wealth.kind'), __('wealth.month'), __('wealth.value')]];
+                    foreach ($values as $v) {
+                        $rows[] = [ExportService::safe($v->name), __('wealth.kinds.'.$v->kind), substr((string) $v->month, 0, 7), ['n', $v->value]];
+                    }
+                    $this->rows($book->createSheet()->setTitle($this->title($prefix.' '.__('wealth.title'))), $rows);
+                }
+            }
 
             // Debts and their repayments (one row per debt, then one per repayment).
             if (! DebtService::installed()) {

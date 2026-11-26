@@ -1,14 +1,104 @@
 # MyBudgetWay vu par un planificateur financier
 
+## Revue du 26/11/2026 : note 17/20 (module dettes 18/20)
+
+Cette revue porte sur cinq ajouts : patrimoine et valeur nette, rapprochement bancaire, partage dans le couple, dettes planifiées, franc congolais avec taux manuel. Un premier passage a donné **15,5/20**, avec 3 erreurs de chiffres (priorité 1) et 7 points importants (priorité 2). Les 10 ont été corrigés puis revérifiés dans le code et par les tests.
+
+### En résumé
+
+L'application ne fait plus seulement de la trésorerie mensuelle, c'est maintenant un vrai plan financier. Elle sait :
+- ce que vous possédez et ce que vous devez, mois par mois ;
+- si votre solde correspond à la banque ;
+- qui doit quoi dans le couple ;
+- quand chaque dette sera remboursée, avec quels intérêts, et quelle stratégie coûte le moins cher.
+
+Le seul critère encore faible est celui des revenus variables et de l'inflation, qui n'a pas été traité dans cette série.
+
+### Ce qui est bien fait
+
+- **Valeur nette** (ce que vous possédez moins ce que vous devez) :
+  - comptes et biens saisis à la main, une valeur par mois, la dernière connue est reportée ;
+  - seul le capital restant d'une dette est soustrait ;
+  - ce qu'on vous doit n'est pas ajouté, par prudence ;
+  - un historique mois par mois (tableau et graphique) ;
+  - une seule petite carte « Valeur nette » sur l'accueil.
+- **Rapprochement bancaire** :
+  - « Mon compte affiche X » crée l'ajustement nécessaire, avec sa raison ;
+  - l'historique et la date du dernier rapprochement sont affichés, et on peut annuler ;
+  - l'app signale les rapprochements suivants à refaire quand un mois plus ancien change.
+- **Couple** :
+  - 4 règles de partage : moitié-moitié, pourcentages (total 100 % obligatoire), au prorata des revenus, montants fixes. Avec 2 300 et 1 650, les parts sont 58,23 % et 41,77 % ;
+  - les parts sont arrondies au centime, le dernier centime va au dernier membre ;
+  - la règle est datée : un changement ne réécrit pas les mois passés ;
+  - le solde est cumulé, apports au compte commun et « payé par » compris ;
+  - le nombre de virements pour régulariser est le plus petit possible ;
+  - une dépense payée avec la carte d'un membre ne baisse plus le solde du compte commun.
+- **Dettes** :
+  - type, taux annuel, paiement minimum ;
+  - remboursements planifiés (« 100 $ par mois à maman »), comptés dans le plan et le solde projeté, jamais comme des dépenses, et confirmés en vrais paiements ;
+  - un paiement saisi à la main est rattaché à l'échéance prévue, il n'est jamais compté deux fois ;
+  - les intérêts sont séparés du capital ; l'app donne la date de fin estimée et les intérêts au total ;
+  - elle compare les stratégies avalanche (le taux le plus élevé d'abord) et boule de neige (le plus petit solde d'abord) ;
+  - elle affiche la part des revenus nets, avec et sans hypothèque ;
+  - changer un plan ne réécrit pas le passé ;
+  - les remboursements qu'on vous doit ne sont comptés qu'une fois reçus.
+- **Fonds d'urgence et 50/30/20** : les paiements minimums des dettes comptent dans les dépenses essentielles. Ce qui est remboursé au-delà du minimum compte avec l'épargne.
+- **Franc congolais (FC)** :
+  - un taux manuel par espace, seulement pour les devises sans taux automatique de la BCE, avec sa date et un rappel après 30 jours ;
+  - les conversions sont exactes au centime : le taux est gardé avec 10 décimales.
+
+### Recommandations restantes
+
+**Priorité 2, prochaine étape conseillée**
+- **Revenus variables** : un revenu de base prudent (le mois le plus faible ou une moyenne basse), un tampon, et le surplus d'un bon mois envoyé vers un objectif.
+- **Inflation** : une option « + 3 % » quand on copie une année.
+- **Ordre de priorité pour un surplus** : petit coussin, puis dettes chères, puis fonds d'urgence complet, puis objectifs.
+- **Cartes de crédit** : un mode de paiement « carte de crédit » qui fait monter la dette au lieu de baisser le compte. Pour l'instant, une consigne demande de mettre à jour le solde dû chaque mois.
+
+**Priorité 3, confort**
+- Découper automatiquement un paiement plus gros que l'échéance en « échéance + surplus ».
+- 50/30/20 sur une période passée : utiliser les minimums de chaque mois.
+- Ajouter les intérêts d'une échéance manquée.
+- Expliquer plus clairement ce qui compte comme apport au compte commun.
+- En mode « au prorata des revenus », proposer les revenus prévus des espaces personnels.
+- Pour la valeur nette :
+  - la date réelle de vente d'un bien ;
+  - « on me doit » affiché à part ;
+  - une valeur nette du foyer ;
+  - une projection sur 12 mois.
+- Rapprochement du mois en cours : comparer au solde « à aujourd'hui », sans les opérations saisies d'avance.
+- Un bilan annuel.
+
+### Note du planificateur : 17/20
+
+| Critère | 1er passage | Après corrections |
+|---|---|---|
+| 1. Méthodes de budget (base zéro, 50/30/20, enveloppes) | 16 | 17/20 |
+| 2. Fonds d'urgence | 15 | 17/20 |
+| 3. Provisions pour factures irrégulières | 17 | 17/20 |
+| 4. Se payer d'abord, taux d'épargne | 16 | 16/20 |
+| 5. Dettes | 15 | 18/20 |
+| 6. Valeur nette et rapprochement | 16 | 17/20 |
+| 7. Revenus variables, salaire, inflation | 11 | 11/20 |
+| 8. Couple et famille | 15 | 18/20 |
+| 9. Rigueur des chiffres | 14 | 17/20 |
+
+**Note globale : 17/20. Module dettes : 18/20.** Avec les revenus variables et l'ordre de priorité du surplus, l'app passerait à 18/20.
+
+---
+
+## Revue précédente (25/11/2026)
+
+
 Revue du 25/11/2026. J'ai lu le cahier des charges (`context.txt`), `docs/final-report.md`, `docs/financial-engine.md`, `docs/rapport-tests-utilisateur.md` et le code de la planification, du moteur de soldes (prévu, réel, projeté), des récurrents, des objectifs d'épargne, des simulations, du montant personnel du foyer et des rapports. Aucun code n'a été modifié pour cette revue.
 
-## En résumé
+### En résumé
 
 MyBudgetWay est déjà un très bon outil de **trésorerie mensuelle** : il sait ce que vous prévoyez, ce qui s'est réellement passé et où vous allez finir le mois, et il reporte chaque déficit ou surplus sur les mois suivants, exactement comme votre fichier Excel. C'est la base la plus difficile, et elle est solide.
 
 Ce qui manque, ce sont les outils qui transforment un budget en **plan financier** : un coussin de sécurité mesuré, des provisions pour les grosses factures annuelles, un taux d'épargne visible, la gestion des dettes et une vue de votre patrimoine. Plusieurs de ces briques sont déjà à moitié là (la case « essentielle » et l'« objectif annuel » des catégories sont enregistrés mais ne servent à rien aujourd'hui), donc une partie des améliorations est peu coûteuse.
 
-## Ce qui est déjà bien fait
+### Ce qui est déjà bien fait
 
 - **Trois soldes distincts** (prévu, réel, projeté) qui ne se mélangent jamais. Peu d'applications grand public font cette distinction.
 - **Report cumulatif** des déficits et surplus d'un mois à l'autre, sans remise à zéro en janvier. C'est le cœur de votre méthode Excel, il est conservé.
@@ -20,7 +110,7 @@ Ce qui manque, ce sont les outils qui transforment un budget en **plan financier
 - **Couple** : espaces personnels et espace commun séparés, montant personnel versé par le foyer avec accord du membre, conversion de devise.
 - **Explication des écarts** (« pourquoi suis-je sous le plan ? ») qui s'additionne exactement.
 
-## Recommandations par ordre de priorité
+### Recommandations par ordre de priorité
 
 ### Priorité 1 : indispensable pour un vrai plan
 
@@ -78,7 +168,7 @@ Ce qui manque, ce sont les outils qui transforment un budget en **plan financier
 
 **15. Bilan annuel** : un rapport de fin d'année qui résume taux d'épargne, part des besoins, évolution de la valeur nette, plus gros écarts et factures irrégulières de l'année, avec 2 ou 3 suggestions pour l'année suivante.
 
-## Ordre de mise en œuvre conseillé
+### Ordre de mise en œuvre conseillé
 
 1. Taux d'épargne + étape épargne dans l'accueil + « Reste à attribuer » (points 3 et 4) : rapide, réutilise ce qui existe.
 2. Fonds d'urgence et case « essentielle » (point 1), puis la répartition Besoins / Envies / Épargne (point 7), qui utilise la même donnée.
@@ -87,7 +177,7 @@ Ce qui manque, ce sont les outils qui transforment un budget en **plan financier
 5. Dettes, puis patrimoine (points 5 et 6) : nouveaux modules plus lourds.
 6. Revenus variables, partage dans le couple, ordre des priorités (points 8, 9, 10), puis le reste.
 
-## Note du planificateur : 13/20
+### Note du planificateur : 13/20
 
 | Critère | Appréciation |
 |---|---|

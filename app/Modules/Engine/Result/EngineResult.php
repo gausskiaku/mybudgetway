@@ -65,7 +65,7 @@ final class EngineResult
      */
     public function totals(string $from, string $to): array
     {
-        $keys = ['plannedIncome', 'plannedExpenses', 'plannedSavings', 'actualIncome', 'actualExpenses', 'actualSavings', 'adjustments', 'debtFlows', 'plannedResult', 'actualResult', 'projectedResult'];
+        $keys = ['plannedIncome', 'plannedExpenses', 'plannedSavings', 'actualIncome', 'actualExpenses', 'actualSavings', 'adjustments', 'debtFlows', 'plannedDebtFlows', 'scheduledDebt', 'memberPaid', 'plannedResult', 'actualResult', 'projectedResult'];
         $sum = array_fill_keys($keys, M::zero($this->currency));
         $rows = $this->range($from, $to);
 

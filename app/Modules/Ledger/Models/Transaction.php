@@ -27,11 +27,11 @@ class Transaction extends Model
     public const PAYMENT_METHODS = ['card', 'debit', 'cash', 'transfer', 'cheque', 'other'];
 
     protected $fillable = [
-        'type', 'amount', 'occurred_on', 'category_id', 'member_id', 'description', 'merchant',
+        'type', 'amount', 'occurred_on', 'category_id', 'member_id', 'paid_by', 'description', 'merchant',
         'payment_method', 'notes', 'plan_entry_id', 'recurring_rule_id', 'created_by', 'is_auto',
     ];
 
-    protected $hidden = ['id', 'workspace_id', 'category_id', 'member_id', 'plan_entry_id', 'recurring_rule_id', 'created_by', 'import_batch_id'];
+    protected $hidden = ['id', 'workspace_id', 'category_id', 'member_id', 'paid_by', 'plan_entry_id', 'recurring_rule_id', 'created_by', 'import_batch_id'];
 
     protected function casts(): array
     {
@@ -51,6 +51,11 @@ class Transaction extends Model
     public function member(): BelongsTo
     {
         return $this->belongsTo(User::class, 'member_id');
+    }
+
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'paid_by');
     }
 
     public function creator(): BelongsTo

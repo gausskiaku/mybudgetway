@@ -108,17 +108,17 @@ it('finding 2: converts amounts with the accepted exchange rate when currencies 
     expect(personalRows($this))->toBe([0, 0, 0]);
 
     $this->actingAs($this->lea)->post(route('allowance-requests.accept', $link->public_id), ['personal' => $this->leaPersonal->public_id, 'exchange_rate' => '1,4567895'])->assertSessionHasNoErrors();
-    expect((string) $link->fresh()->exchange_rate)->toBe('1.456790');
+    expect((string) $link->fresh()->exchange_rate)->toBe('1.4567895000');
 
     $this->actingAs($this->owner)->put(route('workspace.allowances.plan', [$this->household, $link->public_id]), ['month' => '2027-03', 'amount' => '300', 'scope' => 'forward']);
-    // 300 EUR × 1.456790 = 437.037 → 437.04 CAD (half-up)
+    // 300 EUR × 1.4567895 = 437.03685 → 437.04 CAD (half-up; the typed rate is kept with 10 decimals)
     expect(engineFor($this->leaPersonal, '2027-03-10', '2027-12')->month('2027-04')->plannedIncome)->toBe('437.04');
 
     spend($this->household, $this->cat, '100.01', '2027-03-04', $this->lea);
     expect(Transaction::query()->withoutGlobalScopes()->where('workspace_id', $this->leaPersonal->id)->sole()->amount)->toBe('145.69');
 
     $this->actingAs($this->owner)->get(route('workspace.allowances', $this->household))
-        ->assertSee('data-testid="allowance-amounts"', false)->assertSee('1 EUR = 1.45679 CAD');
+        ->assertSee('data-testid="allowance-amounts"', false)->assertSee('1 EUR = 1.4567895 CAD');
 
     // New rate: planned entries from this month on follow, recorded payments do not.
     $this->actingAs($this->lea)->put(route('allowance-requests.rate', $link->public_id), ['exchange_rate' => '1.5'])->assertSessionHasNoErrors();

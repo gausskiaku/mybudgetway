@@ -31,6 +31,11 @@ class Format
             $text = app()->getLocale() === 'fr' ? str_replace('$', '$ CA', $text) : str_replace('$', 'CA$', $text);
         }
 
+        // Congolese franc: written FC locally.
+        if ($currency === 'CDF') {
+            $text = trim(str_replace('CDF', 'FC', $text));
+        }
+
         if ($value->isNegative()) {
             return '−'.$text;
         }
@@ -74,6 +79,22 @@ class Format
         }
 
         return BigDecimal::of($pct)->toScale(0, RoundingMode::HALF_UP).' %';
+    }
+
+    /**
+     * A percentage with its decimals (interest rates, shares): "19,99 %",
+     * "58,23 %", "4,5 %", "50 %". Trailing zeros dropped, never rounded
+     * beyond two decimals.
+     */
+    public static function rate(?string $pct): string
+    {
+        if ($pct === null || $pct === '') {
+            return '—';
+        }
+        $value = rtrim(rtrim((string) BigDecimal::of($pct)->toScale(2, RoundingMode::HALF_UP), '0'), '.');
+        $decimal = app()->getLocale() === 'fr' ? ',' : '.';
+
+        return str_replace('.', $decimal, $value).' %';
     }
 
     public static function month(CarbonImmutable|string $month, bool $short = false): string

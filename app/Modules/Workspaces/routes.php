@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/settings', [WorkspaceController::class, 'edit'])->name('settings');
 Route::put('/settings', [WorkspaceController::class, 'update'])->name('settings.update');
+Route::put('/settings/rate', [WorkspaceController::class, 'updateRate'])->name('settings.rate');
 Route::delete('/', [WorkspaceController::class, 'destroy'])->name('destroy');
 
 Route::get('/activity', [WorkspaceController::class, 'activity'])->name('activity');

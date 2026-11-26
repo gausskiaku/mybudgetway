@@ -32,6 +32,23 @@ class Dec
     }
 
     /**
+     * Parses an annual rate in % ("19,99", "4.5 %"): 0 to 100, up to 4
+     * decimals. Null when empty.
+     */
+    public static function parseRate(?string $input, string $field = 'interest_rate'): ?string
+    {
+        $clean = str_replace([' ', "\u{00A0}", "\u{202F}", '%', ','], ['', '', '', '', '.'], trim((string) $input));
+        if ($clean === '') {
+            return null;
+        }
+        if (! preg_match('/^\d{1,3}(\.\d{1,4})?$/', $clean) || BigDecimal::of($clean)->isGreaterThan(100)) {
+            throw ValidationException::withMessages([$field => __('debts.errors.rate')]);
+        }
+
+        return (string) BigDecimal::of($clean)->toScale(4);
+    }
+
+    /**
      * Parses a user amount. Accepts "1 234,56", "1234.56" and simple sums
      * such as "12+8+30" (the Excel habit). Returns an exact string with two
      * decimals, or throws a translated validation error.

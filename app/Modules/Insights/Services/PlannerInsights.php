@@ -2,12 +2,17 @@
 
 namespace App\Modules\Insights\Services;
 
+use App\Modules\Debts\Services\DebtScheduleService;
+use App\Modules\Debts\Services\DebtService;
 use App\Modules\Engine\Result\EngineResult;
 use App\Modules\Engine\Support\M;
+use App\Modules\Engine\Support\Months;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Services\GoalService;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Installed;
+use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -38,21 +43,52 @@ class PlannerInsights
 
     /**
      * "Left to assign" (zero-based budget): planned income − expenses − savings
-     * − provisions set aside for yearly bills + the reserve that pays a bill this month.
+     * − provisions set aside for yearly bills + the reserve that pays a bill this month
+     * + planned debt repayments (signed: what I repay is negative).
      */
-    public static function leftToAssign(string $plannedIncome, string $plannedExpenses, string $plannedSavings, string $currency, string $provisions = '0', string $release = '0'): string
+    public static function leftToAssign(string $plannedIncome, string $plannedExpenses, string $plannedSavings, string $currency, string $provisions = '0', string $release = '0', string $scheduledDebt = '0'): string
     {
         return M::str(M::of($plannedIncome, $currency)->minus(M::of($plannedExpenses, $currency))->minus(M::of($plannedSavings, $currency))
-            ->minus(M::of($provisions, $currency))->plus(M::of($release, $currency)));
+            ->minus(M::of($provisions, $currency))->plus(M::of($release, $currency))->plus(M::of($scheduledDebt, $currency)));
     }
 
     /**
-     * Planned monthly spending of the categories marked essential.
+     * What I must pay every month on the debts I owe: the minimum payment, or
+     * the planned repayment (per month) when there is no minimum. These are
+     * needs: a loan keeps running when income stops.
+     */
+    public function debtObligations(?int $workspaceId = null): string
+    {
+        $workspaceId ??= app(CurrentWorkspace::class)->id();
+        if ($workspaceId === null || ! DebtService::installed() || ! Installed::debtPlans()) {
+            return '0.00';
+        }
+        $today = CarbonImmutable::today()->toDateString();
+        $schedules = DB::table('debt_schedules')->where('workspace_id', $workspaceId)->whereNull('paused_at')
+            ->where('starts_on', '<=', CarbonImmutable::today()->addYear()->toDateString())
+            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
+            ->orderBy('starts_on')->get(['debt_id', 'amount', 'frequency'])->keyBy('debt_id');
+        $currency = (string) DB::table('workspaces')->where('id', $workspaceId)->value('currency');
+        $total = BigDecimal::zero();
+        foreach (DB::table('debts')->where('workspace_id', $workspaceId)->where('direction', 'i_owe')->where('status', 'open')->get(['id', 'minimum_payment']) as $d) {
+            if ($d->minimum_payment !== null) {
+                $total = $total->plus((string) $d->minimum_payment);
+            } elseif (isset($schedules[$d->id])) {
+                $total = $total->plus(DebtScheduleService::monthlyEquivalent((string) $schedules[$d->id]->amount, $schedules[$d->id]->frequency, $currency));
+            }
+        }
+
+        return (string) $total->toScale(2);
+    }
+
+    /**
+     * Planned monthly spending of the categories marked essential, plus the
+     * minimum debt repayments.
      */
     public function essentialMonthly(EngineResult $result, string $month): string
     {
         $essential = Category::query()->where('is_essential', true)->pluck('id')->map(fn ($id) => (string) $id)->all();
-        $total = BigDecimal::zero();
+        $total = BigDecimal::of($this->debtObligations());
         if ($result->has($month)) {
             foreach ($result->month($month)->categories as $key => $c) {
                 if (in_array((string) $key, $essential, true)) {
@@ -110,13 +146,38 @@ class PlannerInsights
             $sum[$bucket][1] = $sum[$bucket][1]->plus($c->actual);
         }
         $t = $result->totals($from, $to);
+        // Debt repayments: the minimums are needs, anything above goes with savings (the "20").
+        $months = count($result->range($from, $to));
+        $minimums = BigDecimal::of($this->debtObligations())->multipliedBy($months);
+        $repaid = [BigDecimal::of($t['scheduledDebt'] ?? '0')->negated(), BigDecimal::of($this->debtRepaid($from, $to))];
+        $debtSavings = [];
+        foreach ([0, 1] as $i) {
+            $need = $repaid[$i]->isLessThan($minimums) ? $repaid[$i] : $minimums;
+            $sum['needs'][$i] = $sum['needs'][$i]->plus($need);
+            $debtSavings[$i] = $repaid[$i]->minus($need);
+        }
         $pct = fn (BigDecimal $part, string $income) => M::percent(M::of((string) $part->toScale(2), $currency), M::of($income, $currency));
 
         return [
             'needs' => ['planned' => $pct($sum['needs'][0], $t['plannedIncome']), 'actual' => $pct($sum['needs'][1], $t['actualIncome']), 'guide' => 50],
             'wants' => ['planned' => $pct($sum['wants'][0], $t['plannedIncome']), 'actual' => $pct($sum['wants'][1], $t['actualIncome']), 'guide' => 30],
-            'savings' => ['planned' => $pct(BigDecimal::of($t['plannedSavings']), $t['plannedIncome']), 'actual' => $pct(BigDecimal::of($t['actualSavings']), $t['actualIncome']), 'guide' => 20],
+            'savings' => ['planned' => $pct(BigDecimal::of($t['plannedSavings'])->plus($debtSavings[0]), $t['plannedIncome']), 'actual' => $pct(BigDecimal::of($t['actualSavings'])->plus($debtSavings[1]), $t['actualIncome']), 'guide' => 20],
         ];
+    }
+
+    /**
+     * What was really repaid on the debts I owe over the months (Y-m).
+     */
+    private function debtRepaid(string $from, string $to): string
+    {
+        $id = app(CurrentWorkspace::class)->id();
+        if ($id === null || ! DebtService::installed()) {
+            return '0.00';
+        }
+
+        return Dec::sum(DB::table('debt_payments as p')->join('debts as d', 'd.id', '=', 'p.debt_id')
+            ->where('p.workspace_id', $id)->where('d.direction', 'i_owe')
+            ->whereBetween('p.paid_on', [$from.'-01', Months::lastDay($to)]), 'p.amount');
     }
 
     /**

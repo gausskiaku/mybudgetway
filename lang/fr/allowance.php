@@ -40,7 +40,7 @@ return [
     'nothing_to_extend' => 'Aucun montant prévu à prolonger.',
     'into_space' => 'Dans quel espace personnel ?',
     'no_personal_space' => 'Vous n’avez pas encore d’espace personnel. Créez-en un pour accepter.',
-    'rate_warning' => 'Le foyer utilise :from et cet espace une autre devise. Aucun taux automatique n’est disponible : saisissez le taux de conversion (1,000000 n’est qu’une valeur de départ).',
+    'rate_warning' => 'Le foyer utilise :from et cet espace une autre devise. Aucun taux automatique ni manuel : saisissez le taux ici, ou enregistrez-le dans les réglages de l’espace (1,000000 n’est qu’une valeur de départ).',
     'rate_warning_ecb' => 'Le foyer utilise :from et cet espace une autre devise. Les montants seront convertis avec le taux ci-dessous, prérempli avec le taux de référence de la BCE.',
     'rate_field' => 'Taux de change : 1 :from =',
     'rate_field_to' => 'Taux de change : 1 :from = … :to',
@@ -67,5 +67,7 @@ return [
     ],
     'pending_badge' => '{1} 1 proposition de montant personnel à examiner|[2,*] :count propositions de montant personnel à examiner',
     'rate_ecb' => 'Taux de référence BCE du :date — vous pouvez le modifier.',
+    'rate_manual' => 'Taux manuel du :date — vous pouvez le modifier.',
+    'rate_manual_stale' => 'Il a plus de 30 jours.',
     'rate_peg' => 'Parité fixe avec l’euro — vous pouvez la modifier.',
 ];

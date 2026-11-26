@@ -41,7 +41,7 @@ return [
     'into_space' => 'In which personal space?',
     'no_personal_space' => 'You have no personal space yet. Create one to accept.',
     'rate_warning_ecb' => 'The household uses :from and this space another currency. Amounts will be converted with the rate below, prefilled with the ECB reference rate.',
-    'rate_warning' => 'The household uses :from and this space another currency. No automatic rate is available: enter the conversion rate (1.000000 is only a starting value).',
+    'rate_warning' => 'The household uses :from and this space another currency. No automatic or manual rate: enter the rate here, or save it in the space settings (1.000000 is only a starting value).',
     'rate_field' => 'Exchange rate: 1 :from =',
     'rate_field_to' => 'Exchange rate: 1 :from = … :to',
     'rate_hint' => 'Up to 6 decimals. You can change it later (future months only).',
@@ -67,5 +67,7 @@ return [
     ],
     'pending_badge' => '{1} 1 allowance proposal to review|[2,*] :count allowance proposals to review',
     'rate_ecb' => 'ECB reference rate of :date — you can change it.',
+    'rate_manual' => 'Manual rate of :date — you can change it.',
+    'rate_manual_stale' => 'It is more than 30 days old.',
     'rate_peg' => 'Fixed parity to the euro — you can change it.',
 ];

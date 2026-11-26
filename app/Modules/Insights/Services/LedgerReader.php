@@ -2,6 +2,7 @@
 
 namespace App\Modules\Insights\Services;
 
+use App\Modules\Debts\Services\DebtScheduleService;
 use App\Modules\Debts\Services\DebtService;
 use App\Modules\Engine\FinancialEngine;
 use App\Modules\Engine\Input\EngineInput;
@@ -14,6 +15,7 @@ use App\Modules\Engine\Result\EngineResult;
 use App\Modules\Engine\Support\Months;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -59,7 +61,7 @@ class LedgerReader
 
         $months = [];
         $get = function (string $ym) use (&$months) {
-            return $months[$ym] ??= ['income' => [], 'expense' => [], 'savings' => [], 'other' => '0', 'adj' => '0', 'debt' => '0', 'due' => '0', 'closed' => false];
+            return $months[$ym] ??= ['income' => [], 'expense' => [], 'savings' => [], 'other' => '0', 'adj' => '0', 'debt' => '0', 'due' => '0', 'debt_planned' => '0', 'debt_sched' => '0', 'paid' => '0', 'closed' => false];
         };
 
         // Planned expenses per month and root category.
@@ -178,14 +180,30 @@ class LedgerReader
                 $months[$ym]['debt'] = (string) array_reduce($parts, fn ($c, $v) => $c->plus($v), BigDecimal::zero());
             }
 
+            // Planned recurring repayments: in the plan every month, and what is
+            // not done yet in the projection of the current month.
+            $flows = app(DebtScheduleService::class)->engineFlows($workspace, $startDate, $endDate, $today);
+            foreach (['planned' => 'debt_planned', 'scheduled_actual' => 'debt_sched'] as $from => $to) {
+                foreach ($flows[$from] as $ym => $total) {
+                    $get($ym);
+                    $months[$ym][$to] = $total;
+                }
+            }
+
             // Debts I owe with a due date: what is still to repay is expected by the
             // projection in the due month (an overdue one in the current month).
-            // Money owed to me is not counted in advance (prudence).
+            // Money owed to me is not counted in advance (prudence). A debt with
+            // planned repayments is followed by its schedule instead.
+            $principal = Installed::debtPlans() ? 'p.amount - p.interest' : 'p.amount';
             $rows = DB::table('debts as d')
                 ->where('d.workspace_id', $ws)->where('d.status', 'open')->where('d.direction', 'i_owe')->whereNotNull('d.due_date')
-                ->selectRaw('d.due_date, d.amount - (SELECT COALESCE(SUM(p.amount), 0) FROM debt_payments p WHERE p.debt_id = d.id) as remaining')
+                ->whereNotIn('d.id', $flows['debt_ids'] ?: [0])
+                ->selectRaw("d.due_date, d.amount - (SELECT COALESCE(SUM({$principal}), 0) FROM debt_payments p WHERE p.debt_id = d.id) as remaining")
                 ->get();
             $due = [];
+            foreach ($flows['due'] as $ym => $total) {
+                $due[$ym] = BigDecimal::of($total);
+            }
             foreach ($rows as $r) {
                 $ym = max(substr((string) $r->due_date, 0, 7), $current);
                 if ($ym > $end || BigDecimal::of((string) $r->remaining)->isLessThanOrEqualTo(0)) {
@@ -196,6 +214,20 @@ class LedgerReader
             foreach ($due as $ym => $total) {
                 $get($ym);
                 $months[$ym]['due'] = (string) $total->toScale(2);
+            }
+        }
+
+        // Shared spaces: spending paid personally by a member did not leave the space's account.
+        if ($workspace->type !== 'personal' && Installed::split()) {
+            $rows = DB::table('transactions')
+                ->where('workspace_id', $ws)->where('type', 'expense')->whereNull('deleted_at')->whereNotNull('paid_by')
+                ->whereBetween('occurred_on', [$startDate, $endDate])
+                ->groupBy(DB::raw("DATE_FORMAT(occurred_on, '%Y-%m')"))
+                ->selectRaw("DATE_FORMAT(occurred_on, '%Y-%m') as ym, SUM(amount) as total")
+                ->get();
+            foreach ($rows as $r) {
+                $get($r->ym);
+                $months[$r->ym]['paid'] = Dec::normalize($r->total);
             }
         }
 
@@ -233,7 +265,7 @@ class LedgerReader
             foreach ($m['savings'] as $goal => $v) {
                 $savings[(string) $goal] = new SavingsLine((string) $goal, $v['planned'] ?? '0', $v['actual'] ?? '0', (string) ($goalNames[$goal] ?? ''));
             }
-            $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed'], $m['debt'], $m['due']);
+            $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed'], $m['debt'], $m['due'], $m['debt_planned'], $m['debt_sched'], $m['paid']);
         }
 
         return new EngineInput(

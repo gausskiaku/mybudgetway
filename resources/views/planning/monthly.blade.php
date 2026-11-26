@@ -67,6 +67,12 @@
                 @if ($row->debtFlows !== '0.00')
                     <p class="mt-1 text-xs text-muted" data-testid="month-debts" title="{{ __('finance.debts_hint') }}">{{ __('finance.debts') }} : <span class="amount">{{ Format::money($row->debtFlows, $cur, signed: true) }}</span></p>
                 @endif
+                @if ($row->memberPaid !== '0.00')
+                    <p class="mt-1 text-xs text-muted" data-testid="month-member-paid">{{ __('finance.member_paid') }} : <span class="amount">{{ Format::money($row->memberPaid, $cur, signed: true) }}</span></p>
+                @endif
+                @if ($row->scheduledDebt !== '0.00')
+                    <p class="mt-1 text-xs text-muted" data-testid="month-debt-planned">{{ __('finance.debt_planned') }} : <span class="amount">{{ Format::money($row->scheduledDebt, $cur, signed: true) }}</span></p>
+                @endif
                 @if ($row->debtDue !== '0.00' && ! $row->isPast())
                     <p class="mt-1 text-xs text-warning" data-testid="month-debt-due">{{ __('finance.debt_due') }} : <span class="amount">{{ Format::money($row->debtDue, $cur, signed: true) }}</span></p>
                 @endif

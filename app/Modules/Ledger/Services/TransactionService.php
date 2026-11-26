@@ -10,6 +10,7 @@ use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Carbon\CarbonImmutable;
@@ -37,6 +38,7 @@ class TransactionService
             'occurred_on' => ['required', 'date'],
             'category' => ['nullable', 'string', 'size:26'],
             'member' => ['nullable', 'string', 'max:26'],
+            'paid_by' => ['nullable', 'string', 'max:26'],
             'description' => ['nullable', 'string', 'max:140'],
             'merchant' => ['nullable', 'string', 'max:80'],
             'payment_method' => ['nullable', Rule::in(Transaction::PAYMENT_METHODS)],
@@ -250,7 +252,20 @@ class TransactionService
             }
         }
 
-        return [
+        // Who really paid (shared spaces): a member, or the joint account.
+        $paidBy = [];
+        if ($workspace->type !== 'personal' && Installed::split() && array_key_exists('paid_by', $data)) {
+            $paidBy['paid_by'] = null;
+            if (! empty($data['paid_by']) && $data['paid_by'] !== 'joint') {
+                $paidBy['paid_by'] = WorkspaceMember::query()->where('workspace_id', $workspace->id)
+                    ->whereHas('user', fn ($q) => $q->where('public_id', $data['paid_by']))->value('user_id');
+                if (! $paidBy['paid_by']) {
+                    throw ValidationException::withMessages(['paid_by' => __('ledger.errors.member')]);
+                }
+            }
+        }
+
+        return $paidBy + [
             'type' => $data['type'],
             'amount' => $amount,
             'occurred_on' => $date->toDateString(),
