@@ -39,6 +39,7 @@ Pour créer `DEPLOY_TOKEN` sur votre PC (PowerShell) :
 
 1. Chez HostPapa : le domaine `budget.surmyway.com` doit avoir pour racine `public_html/budget.surmyway.com` (cPanel → **Domaines**), en **PHP 8.3** (cPanel → **Select PHP Version**), avec un certificat SSL (cPanel → **SSL/TLS Status** → **Run AutoSSL**).
 2. Créez la base MySQL et son utilisateur (cPanel → **Bases de données MySQL**, **tous les privilèges**). Notez les noms complets (avec le préfixe) et le mot de passe.
+   Facultatif : vous pouvez importer d'avance toutes les tables avec `deploy/mybudgetway-structure.sql` (cPanel → **phpMyAdmin** → la base vide → **Importer**). Il contient la structure et la liste des migrations déjà passées, sans aucune donnée. Sinon, `/api/deploy` crée les tables lui-même.
 3. Créez les secrets (section 1), puis envoyez sur `main` ou lancez **Actions → Production → Run workflow**.
 4. Le premier envoi FTP est long (plusieurs milliers de fichiers dans `vendor`) : comptez 10 à 30 minutes. Les suivants n'envoient que les fichiers modifiés.
 5. Le site crée alors son `.env` (clé `APP_KEY` neuve et votre `DEPLOY_TOKEN`) et répond **202**. Production s'arrête en rouge avec le message « Premier envoi : il reste DB_PASSWORD ». **C'est normal.**
