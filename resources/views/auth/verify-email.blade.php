@@ -10,7 +10,9 @@
         <li>{{ __('auth.verify_step3') }}</li>
     </ol>
 
-    @if (session('status') === 'verification-link-sent')
+    @if (session()->pull(\App\Modules\Identity\Models\User::VERIFICATION_MAIL_FAILED))
+        <p class="mt-4 rounded-[12px] bg-elevated px-3 py-2 text-sm" role="alert">{{ __('auth.verify_mail_failed') }}</p>
+    @elseif (session('status') === 'verification-link-sent')
         <p class="mt-4 rounded-[12px] bg-accent/15 px-3 py-2 text-sm text-accent" role="status">{{ __('auth.verify_sent') }}</p>
     @endif
 

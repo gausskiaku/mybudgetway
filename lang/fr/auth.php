@@ -47,6 +47,7 @@ return [
     'verify_step2' => 'Cliquez sur « Confirmer mon courriel ».',
     'verify_step3' => 'Vous arrivez dans votre budget personnel, prêt à planifier.',
     'verify_sent' => 'Un nouveau lien a été envoyé. L’ancien ne fonctionne plus.',
+    'verify_mail_failed' => "Nous n’avons pas pu envoyer le courriel pour le moment. Votre compte est bien créé : réessayez « Envoyer un nouveau lien » dans quelques minutes. Si le problème persiste, contactez le support.",
     'verify_resend' => 'Envoyer un nouveau lien',
     'verified' => 'Votre courriel est confirmé. Bienvenue !',
 

@@ -26,7 +26,11 @@ class InvitationController extends Controller
             'role' => ['required', Rule::in([WorkspaceMember::ADMIN, WorkspaceMember::MEMBER])],
         ]);
 
-        $this->service->invite($workspace, $request->user(), $data['email'], $data['role']);
+        [, $token, $mailed] = $this->service->invite($workspace, $request->user(), $data['email'], $data['role']);
+
+        if (! $mailed) {
+            return back()->with('toast', __('workspaces.invitations.mail_failed', ['url' => route('invitations.show', $token)]));
+        }
 
         return back()->with('toast', __('workspaces.invitations.sent'));
     }

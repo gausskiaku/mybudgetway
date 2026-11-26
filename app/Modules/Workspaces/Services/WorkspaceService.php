@@ -11,6 +11,7 @@ use App\Modules\Workspaces\Models\Invitation;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -72,7 +73,7 @@ class WorkspaceService
     }
 
     /**
-     * @return array{0: Invitation, 1: string} invitation and the clear token (sent by mail only)
+     * @return array{0: Invitation, 1: string, 2: bool} invitation, the clear token (sent by mail only) and whether the mail left
      */
     public function invite(Workspace $workspace, User $inviter, string $email, string $role): array
     {
@@ -111,11 +112,27 @@ class WorkspaceService
             ]);
         });
 
-        Mail::to($email)->send(new WorkspaceInvitationMail($invitation, $token, $inviter));
+        // A refused mail server must not lose the invitation or answer 500:
+        // the inviter is told and can share the link by hand.
+        $mailed = true;
+        try {
+            Mail::to($email)->send(new WorkspaceInvitationMail($invitation, $token, $inviter));
+        } catch (\Throwable $e) {
+            $mailed = false;
+            Log::error('Mail could not be sent (invitation). Check the MAIL_* settings in .env.', [
+                'invitation_id' => $invitation->id,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'scheme' => config('mail.mailers.smtp.scheme'),
+                'exception' => get_class($e),
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         SecurityLogger::audit('invitation.sent', $invitation, ['email', 'role'], $workspace->id);
 
-        return [$invitation, $token];
+        return [$invitation, $token, $mailed];
     }
 
     public function findByToken(string $token): ?Invitation
