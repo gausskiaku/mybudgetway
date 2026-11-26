@@ -2,6 +2,7 @@
 
 use App\Modules\Platform\Http\Controllers\DeployController;
 use Illuminate\Support\Facades\Artisan;
+use Symfony\Component\Process\Process;
 
 /*
 | Automatic deployment GitHub > HostPapa: POST /api/deploy (X-Deploy-Token),
@@ -135,7 +136,20 @@ it('deploys only after the tests pass, without ever uploading the .env', functio
         ->toContain('**/.env')
         ->toContain('bootstrap/cache/*.php')
         ->toContain('X-Deploy-Token')
-        ->toContain('deploy/htaccess-racine');
+        ->toContain('deploy/htaccess-racine')
+        // vendor goes as one zip (thousands of small files are too slow over FTP).
+        ->toContain('vendor/**')
+        ->toContain('deploy-vendor.php');
+});
+
+it('keeps the vendor unpacker closed without the token hash written by GitHub', function () {
+    expect(is_file(base_path('deploy/token.sha256')))->toBeFalse();
+
+    $run = fn (array $env) => (new Process([PHP_BINARY, public_path('deploy-vendor.php')], null, $env + ['XDEBUG_MODE' => 'off']))->mustRun()->getOutput();
+
+    expect($run(['REQUEST_METHOD' => 'POST', 'HTTP_X_DEPLOY_TOKEN' => str_repeat('a', 40)]))->toBe('')
+        ->and($run(['REQUEST_METHOD' => 'GET', 'HTTP_X_DEPLOY_TOKEN' => str_repeat('a', 40)]))->toBe('')
+        ->and(file_get_contents(base_path('.gitignore')))->toContain('/deploy/token.sha256');
 });
 
 it('serves the administration under ADMIN_PATH (root in production)', function () {

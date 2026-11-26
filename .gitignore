@@ -31,3 +31,11 @@ yarn-error.log
 !tests/fixtures/**/*.csv
 /storage/logs/*.log
 /dist
+
+# Automatic deployment: written by GitHub Actions, never committed
+/deploy/vendor.zip
+/deploy/vendor.sha256
+/deploy/token.sha256
+/prod.env
+*.env
+!.env.example

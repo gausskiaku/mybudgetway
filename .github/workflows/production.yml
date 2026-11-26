@@ -115,6 +115,23 @@ jobs:
             exit 1
           fi
 
+      # Des milliers de petits fichiers dans vendor/ : trop long en FTP (HostPapa coupe la connexion).
+      # vendor part donc en un seul zip (identique d'un envoi à l'autre si composer.lock ne change pas),
+      # décompressé sur le serveur par public/deploy-vendor.php.
+      - name: Paquet vendor (un seul fichier)
+        if: env.HAS_FTP == 'true'
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          cd build
+          find vendor -exec touch -h -d '2000-01-01 00:00:00 UTC' {} +
+          rm -f deploy/vendor.zip
+          find vendor -type f | LC_ALL=C sort | zip -q -X -9 -@ deploy/vendor.zip
+          sha256sum deploy/vendor.zip | cut -d' ' -f1 > deploy/vendor.sha256
+          printf '%s' "$DEPLOY_TOKEN" | sha256sum | cut -d' ' -f1 > deploy/token.sha256
+          ls -la deploy/vendor.zip
+          echo "Fichiers envoyés un par un (hors vendor) : $(find . -type f -not -path './vendor/*' | wc -l)"
+
       - name: Envoi FTPS (fichiers modifiés seulement)
         if: env.HAS_FTP == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -134,6 +151,7 @@ jobs:
             .env
             **/.env
             bootstrap/cache/*.php
+            vendor/**
 
       - name: Migrations et caches (POST /api/deploy)
         if: env.HAS_FTP == 'true'
@@ -149,6 +167,18 @@ jobs:
           fi
           : > "$RUNNER_TEMP/resolve"
           if [ ${#resolve[@]} -gt 0 ]; then printf '%s\n' "${resolve[@]}" > "$RUNNER_TEMP/resolve"; fi
+
+          echo "----- vendor (deploy-vendor.php) -----"
+          vcode=$(curl -sS --max-time 600 -o vendor.json -w '%{http_code}' "${resolve[@]}" \
+                  -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" "$url/deploy-vendor.php" || true)
+          vcode=${vcode:-000}
+          php -r '$j = json_decode((string) @file_get_contents("vendor.json"), true); foreach (($j["log"] ?? ["(pas de journal)"]) as $l) { echo $l, PHP_EOL; }' | tee vendor.txt
+          { echo "### vendor (HTTP $vcode)"; echo '```'; cat vendor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$vcode" != "200" ]; then
+            echo "::error title=vendor non décompressé (HTTP $vcode)::Voir le journal ci-dessus. 404 = fichiers envoyés dans un autre dossier que celui du domaine, ou site injoignable (SITE_IP ?)."
+            exit 1
+          fi
+
           code=$(curl -sS --max-time 300 -o response.json -w '%{http_code}' "${resolve[@]}" \
                  -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" -H 'Accept: application/json' "$url/api/deploy" || true)
           code=${code:-000}
