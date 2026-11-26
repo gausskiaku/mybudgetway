@@ -32,12 +32,12 @@
     "src": "node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CI9D0ODq.css",
+    "file": "assets/app-0T-4naC0.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BSjZSgA2.js",
+    "file": "assets/app-BEi2w4bY.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

@@ -66,6 +66,7 @@ return [
         'subtitle' => 'La personne reçoit un courriel en français et en anglais, valable 7 jours.',
         'send' => 'Envoyer l’invitation',
         'sent' => 'Invitation envoyée.',
+        'mail_failed' => 'L’invitation est enregistrée mais le courriel n’a pas pu partir. Envoyez ce lien à la personne : :url',
         'pending' => 'Invitations en attente',
         'revoke' => 'Révoquer',
         'revoked' => 'Invitation révoquée.',

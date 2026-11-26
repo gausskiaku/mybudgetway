@@ -148,3 +148,10 @@ button.is-submitting::after {
 /* Tab bars scroll sideways on small screens without showing a scrollbar. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Phones: grid and flex children may shrink below their content width, so a
+   long word, a select or a row of buttons never pushes a card off screen. */
+@layer base {
+    .grid > *, .flex-1 { min-width: 0; }
+    input, select, textarea { max-width: 100%; }
+}

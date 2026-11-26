@@ -204,7 +204,11 @@
                                             x-on:click="edit = { type: 'income_source', target: @js($source->public_id), name: @js($source->name), amount: @js(Format::input((string) $sourcePlanned->toScale(2))), note: @js($lines->whereNotNull('recurring_rule_id')->isNotEmpty() ? __('planning.recurring_note') : '') }; $dispatch('open-sheet', 'edit-line')">
                                             {{ $source->name }}
                                         </button>
-                                        <span class="amount text-sm">{{ Format::money((string) $sourcePlanned->toScale(2), $cur) }}</span>
+                                        @php($payCount = $lines->where('status', '!=', 'cancelled')->count())
+                                        @if (($source->frequency === 'biweekly' && $payCount >= 3) || ($source->frequency === 'weekly' && $payCount >= 5))
+                                            <span class="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-xs text-accent" title="{{ __('planning.extra_pay_hint') }}" data-testid="extra-pay">{{ __('planning.pay_count', ['count' => $payCount]) }}</span>
+                                        @endif
+                                        <span class="ml-auto shrink-0 amount text-sm">{{ Format::money((string) $sourcePlanned->toScale(2), $cur) }}</span>
                                     </div>
                                     @foreach ($lines as $entry)
                                         @php($line = $row->incomeLines['entry-'.$entry->id] ?? null)

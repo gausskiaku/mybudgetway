@@ -48,6 +48,7 @@ return [
     'verify_step2' => 'Click “Confirm my email”.',
     'verify_step3' => 'You land in your personal budget, ready to plan.',
     'verify_sent' => 'A new link has been sent. The previous one no longer works.',
+    'verify_mail_failed' => "We could not send the email right now. Your account is created: try \"Send a new link\" in a few minutes. If it keeps failing, contact support.",
     'verify_resend' => 'Send a new link',
     'verified' => 'Your email is confirmed. Welcome!',
 

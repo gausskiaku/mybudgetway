@@ -131,6 +131,32 @@ try {
     // Older browsers: the app default time zone is used.
 }
 
+// Amount fields: a prefilled zero ("0", "0.00", "0,00") is cleared on focus so
+// the person types the amount directly. Left empty, it comes back on blur.
+const isZeroAmount = (v) => /^\s*0+([.,]0*)?\s*$/.test(v || '');
+const isAmountInput = (el) =>
+    el instanceof HTMLInputElement &&
+    !el.readOnly &&
+    !el.disabled &&
+    (el.inputMode === 'decimal' || el.type === 'number' || el.hasAttribute('data-amount'));
+const setValue = (el, value) => {
+    el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+};
+document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!isAmountInput(el) || !isZeroAmount(el.value)) return;
+    el.dataset.zeroCleared = el.value;
+    setValue(el, '');
+});
+document.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement) || el.dataset.zeroCleared === undefined) return;
+    const original = el.dataset.zeroCleared;
+    delete el.dataset.zeroCleared;
+    if (el.value.trim() === '') setValue(el, original);
+});
+
 // Forms: a one-time token (server-side duplicate guard) and no double submit:
 // once sent, the submit buttons are disabled and show a spinner.
 const newToken = () => (window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
@@ -166,6 +192,9 @@ document.addEventListener('submit', (event) => {
 // Back/forward cache: restore usable forms with a fresh token.
 window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
+    // A sheet left open when leaving the page must not keep the page locked.
+    window.dispatchEvent(new CustomEvent('close-sheets'));
+    document.documentElement.classList.remove('overflow-hidden');
     document.querySelectorAll('form[data-submitting="1"]').forEach((form) => {
         delete form.dataset.submitting;
         form.removeAttribute('aria-busy');

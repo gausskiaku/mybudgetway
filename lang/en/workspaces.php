@@ -66,6 +66,7 @@ return [
         'subtitle' => 'They receive an email in French and English, valid 7 days.',
         'send' => 'Send the invitation',
         'sent' => 'Invitation sent.',
+        'mail_failed' => 'The invitation is saved but the email could not be sent. Share this link with the person: :url',
         'pending' => 'Pending invitations',
         'revoke' => 'Revoke',
         'revoked' => 'Invitation revoked.',

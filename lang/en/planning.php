@@ -205,4 +205,6 @@ return [
     'hide_empty_categories' => 'Hide lines without budget',
     'planned_closing_what' => 'What is the planned month end?',
     'planned_closing_tooltip' => 'The balance if everything went exactly as planned (planned income, spending, savings and provisions). The main figure uses what was really received and spent.',
+    'pay_count' => ':count paychecks',
+    'extra_pay_hint' => 'An extra paycheck this month: it adds to the month’s surplus.',
 ];

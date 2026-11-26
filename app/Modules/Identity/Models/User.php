@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
@@ -23,6 +25,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     use HasFactory, HasPublicId, Notifiable, TwoFactorAuthenticatable;
 
     public const ROLE_PLATFORM_ADMIN = 'admin';
+
+    /** Session flag read (and cleared) by the "check your inbox" screen. */
+    public const VERIFICATION_MAIL_FAILED = 'verification_mail_failed';
 
     protected $fillable = [
         'name',
@@ -99,14 +104,49 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->roleIn($workspace) !== null;
     }
 
+    /**
+     * A mail server that refuses the message must not turn sign-up or
+     * "send a new link" into a 500: the account exists either way. The
+     * failure is logged and the verification screen says so.
+     */
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify(new VerifyEmailNotification);
+        if (! $this->notifySafely(new VerifyEmailNotification, 'verification')) {
+            if (request()->hasSession()) {
+                request()->session()->put(self::VERIFICATION_MAIL_FAILED, true);
+            }
+        }
     }
 
+    /**
+     * Logged only: the reset screen keeps its neutral message so it never
+     * reveals whether an address has an account.
+     */
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
-        $this->notify(new ResetPasswordNotification($token));
+        $this->notifySafely(new ResetPasswordNotification($token), 'password_reset');
+    }
+
+    private function notifySafely(Notification $notification, string $kind): bool
+    {
+        try {
+            $this->notify($notification);
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::error("Mail could not be sent ({$kind}). Check the MAIL_* settings in .env.", [
+                'user_id' => $this->id,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'scheme' => config('mail.mailers.smtp.scheme'),
+                'username' => config('mail.mailers.smtp.username'),
+                'exception' => get_class($e),
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 
     /**

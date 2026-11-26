@@ -21,6 +21,7 @@
         'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
         'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
         'sidebar' => '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+        'archive' => '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
         'trash' => '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
         'edit' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
         'download' => '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
