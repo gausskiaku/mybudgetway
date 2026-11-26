@@ -118,7 +118,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Platform administration: its own route group and middleware.
-Route::prefix('admin')
+Route::prefix(config('app.admin_path'))
     ->middleware(['auth', 'verified', 'platform.admin'])
     ->name('admin.')
     ->group(function () {

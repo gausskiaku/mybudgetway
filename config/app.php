@@ -21,6 +21,9 @@ return [
     // Automatic deployment: secret sent by GitHub Actions to POST /api/deploy (32+ characters).
     'deploy_token' => env('DEPLOY_TOKEN'),
 
+    // Address of the platform administration, without slashes (ADMIN_PATH=root gives /root).
+    'admin_path' => trim((string) env('ADMIN_PATH', 'admin'), '/') ?: 'admin',
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

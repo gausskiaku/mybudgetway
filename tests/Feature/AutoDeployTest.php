@@ -137,3 +137,8 @@ it('deploys only after the tests pass, without ever uploading the .env', functio
         ->toContain('X-Deploy-Token')
         ->toContain('deploy/htaccess-racine');
 });
+
+it('serves the administration under ADMIN_PATH (root in production)', function () {
+    expect(route('admin.dashboard', [], false))->toBe('/'.config('app.admin_path'))
+        ->and(file_get_contents(base_path('deploy/env.production.example')))->toMatch('/^ADMIN_PATH=root$/m');
+});
