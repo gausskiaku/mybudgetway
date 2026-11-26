@@ -122,7 +122,7 @@ Si `php` n'est pas la bonne version dans le Terminal, utilisez `/opt/cpanel/ea-p
    ```
 2. Dans `.env`, mettez `INSTALL_TOKEN=` suivi d'une longue suite d'au moins 32 lettres et chiffres (inventez-la, par exemple avec un gestionnaire de mots de passe).
 3. Ouvrez `https://budget.surmyway.com/install/VOTRE_JETON`.
-4. Cliquez sur **Créer les tables**, puis remplissez **Créer le premier administrateur** (12 caractères minimum, avec des lettres et des chiffres).
+4. Cliquez sur **Créer les tables**, puis remplissez **Créer le premier administrateur** (8 caractères minimum, avec des lettres et des chiffres).
 5. L'installateur **se désactive tout seul**, avec un fichier `storage/app/installed.lock`. Supprimez quand même la ligne `INSTALL_TOKEN` du `.env`.
 
 ## 8. Vérifier les droits des dossiers

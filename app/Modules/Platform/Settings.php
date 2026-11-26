@@ -49,7 +49,7 @@ class Settings
         // Registration and access
         'access.registration' => ['string', 'open', false], // open | closed | invite
         'access.require_verification' => ['bool', true, false],
-        'access.password_min' => ['int', 10, false],
+        'access.password_min' => ['int', 8, false],
         'access.session_lifetime' => ['int', 120, false],
         'access.admin_2fa' => ['bool', false, false],
         'access.login_attempts' => ['int', 5, false],
