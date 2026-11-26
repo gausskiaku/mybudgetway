@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Debts\Services\DebtService;
 use App\Modules\Platform\Settings;
 use App\Modules\Workspaces\Services\WorkspaceService;
 
@@ -74,6 +75,11 @@ if (! function_exists('invitation_email')) {
 if (! function_exists('feature_enabled')) {
     function feature_enabled(string $feature): bool
     {
+        // Debts: hidden until their tables exist (code online before the migration).
+        if ($feature === 'debts' && ! DebtService::installed()) {
+            return false;
+        }
+
         return app(Settings::class)->feature($feature);
     }
 }

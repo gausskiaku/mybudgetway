@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Services;
 
+use App\Modules\Debts\Services\DebtService;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\ExportService;
 use App\Modules\Shared\Audit\SecurityLogger;
@@ -70,6 +71,9 @@ class DataExportService
             ));
 
             // Debts and their repayments (one row per debt, then one per repayment).
+            if (! DebtService::installed()) {
+                continue;
+            }
             $debts = DB::table('debts')->where('workspace_id', $ws->id)->orderBy('started_on')->orderBy('id')
                 ->get(['id', 'direction', 'person_name', 'amount', 'started_on', 'due_date', 'status']);
             $payments = DB::table('debt_payments')->where('workspace_id', $ws->id)->orderBy('paid_on')->get(['debt_id', 'amount', 'paid_on'])->groupBy('debt_id');
