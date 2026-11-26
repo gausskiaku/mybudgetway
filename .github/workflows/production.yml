@@ -77,6 +77,9 @@ jobs:
           rm -f bootstrap/cache/*.php
           for d in storage/app/public storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; do mkdir -p "$d"; done
           echo "$SHA" > public/version.txt
+          # Un fichier vide fait couper la connexion FTPS de HostPapa (« Server sent FIN packet unexpectedly ») :
+          # on lui donne un retour à la ligne (sans effet pour PHP, CSS, JS ou les fichiers .gitignore).
+          find . -path ./vendor -prune -o -type f -empty -print -exec sh -c 'printf "\n" > "$1"' _ {} \;
           du -sh . vendor
 
       - name: Branche « production »
