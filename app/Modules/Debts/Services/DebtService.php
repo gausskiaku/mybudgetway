@@ -13,6 +13,7 @@ use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,6 +31,22 @@ use Illuminate\Validation\ValidationException;
  */
 class DebtService
 {
+    private static ?bool $installed = null;
+
+    /**
+     * False until the debts migration has run (a deployment can put the code
+     * online before the database is migrated): every reader skips debts then.
+     */
+    public static function installed(): bool
+    {
+        return self::$installed ??= Schema::hasTable('debts') && Schema::hasTable('debt_payments');
+    }
+
+    public static function forgetInstalled(): void
+    {
+        self::$installed = null;
+    }
+
     public function paid(Debt $debt): string
     {
         return Dec::sum(DebtPayment::query()->withoutGlobalScope('workspace')->where('debt_id', $debt->id)->getQuery());

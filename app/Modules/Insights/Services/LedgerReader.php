@@ -2,6 +2,7 @@
 
 namespace App\Modules\Insights\Services;
 
+use App\Modules\Debts\Services\DebtService;
 use App\Modules\Engine\FinancialEngine;
 use App\Modules\Engine\Input\EngineInput;
 use App\Modules\Engine\Input\ExpenseLine;
@@ -149,51 +150,53 @@ class LedgerReader
             $months[$r->ym]['savings'][$r->goal_id]['actual'] = Dec::normalize($r->total);
         }
 
-        // Debts between people (signed): money borrowed or lent now, then repayments.
-        $debtFlows = [];
-        $rows = DB::table('debts')
-            ->where('workspace_id', $ws)->where('affects_balance', true)
-            ->whereBetween('started_on', [$startDate, $endDate])
-            ->groupBy(DB::raw("DATE_FORMAT(started_on, '%Y-%m')"))
-            ->selectRaw("DATE_FORMAT(started_on, '%Y-%m') as ym,
-                SUM(CASE WHEN direction = 'i_owe' THEN amount ELSE -amount END) as total")
-            ->get();
-        foreach ($rows as $r) {
-            $debtFlows[$r->ym][] = Dec::normalize($r->total);
-        }
-        $rows = DB::table('debt_payments as p')->join('debts as d', 'd.id', '=', 'p.debt_id')
-            ->where('p.workspace_id', $ws)
-            ->whereBetween('p.paid_on', [$startDate, $endDate])
-            ->groupBy(DB::raw("DATE_FORMAT(p.paid_on, '%Y-%m')"))
-            ->selectRaw("DATE_FORMAT(p.paid_on, '%Y-%m') as ym,
-                SUM(CASE WHEN d.direction = 'i_owe' THEN -p.amount ELSE p.amount END) as total")
-            ->get();
-        foreach ($rows as $r) {
-            $debtFlows[$r->ym][] = Dec::normalize($r->total);
-        }
-        foreach ($debtFlows as $ym => $parts) {
-            $get($ym);
-            $months[$ym]['debt'] = (string) array_reduce($parts, fn ($c, $v) => $c->plus($v), BigDecimal::zero());
-        }
-
-        // Debts I owe with a due date: what is still to repay is expected by the
-        // projection in the due month (an overdue one in the current month).
-        // Money owed to me is not counted in advance (prudence).
-        $rows = DB::table('debts as d')
-            ->where('d.workspace_id', $ws)->where('d.status', 'open')->where('d.direction', 'i_owe')->whereNotNull('d.due_date')
-            ->selectRaw('d.due_date, d.amount - (SELECT COALESCE(SUM(p.amount), 0) FROM debt_payments p WHERE p.debt_id = d.id) as remaining')
-            ->get();
-        $due = [];
-        foreach ($rows as $r) {
-            $ym = max(substr((string) $r->due_date, 0, 7), $current);
-            if ($ym > $end || BigDecimal::of((string) $r->remaining)->isLessThanOrEqualTo(0)) {
-                continue;
+        if (DebtService::installed()) {
+            // Debts between people (signed): money borrowed or lent now, then repayments.
+            $debtFlows = [];
+            $rows = DB::table('debts')
+                ->where('workspace_id', $ws)->where('affects_balance', true)
+                ->whereBetween('started_on', [$startDate, $endDate])
+                ->groupBy(DB::raw("DATE_FORMAT(started_on, '%Y-%m')"))
+                ->selectRaw("DATE_FORMAT(started_on, '%Y-%m') as ym,
+                    SUM(CASE WHEN direction = 'i_owe' THEN amount ELSE -amount END) as total")
+                ->get();
+            foreach ($rows as $r) {
+                $debtFlows[$r->ym][] = Dec::normalize($r->total);
             }
-            $due[$ym] = ($due[$ym] ?? BigDecimal::zero())->minus((string) $r->remaining);
-        }
-        foreach ($due as $ym => $total) {
-            $get($ym);
-            $months[$ym]['due'] = (string) $total->toScale(2);
+            $rows = DB::table('debt_payments as p')->join('debts as d', 'd.id', '=', 'p.debt_id')
+                ->where('p.workspace_id', $ws)
+                ->whereBetween('p.paid_on', [$startDate, $endDate])
+                ->groupBy(DB::raw("DATE_FORMAT(p.paid_on, '%Y-%m')"))
+                ->selectRaw("DATE_FORMAT(p.paid_on, '%Y-%m') as ym,
+                    SUM(CASE WHEN d.direction = 'i_owe' THEN -p.amount ELSE p.amount END) as total")
+                ->get();
+            foreach ($rows as $r) {
+                $debtFlows[$r->ym][] = Dec::normalize($r->total);
+            }
+            foreach ($debtFlows as $ym => $parts) {
+                $get($ym);
+                $months[$ym]['debt'] = (string) array_reduce($parts, fn ($c, $v) => $c->plus($v), BigDecimal::zero());
+            }
+
+            // Debts I owe with a due date: what is still to repay is expected by the
+            // projection in the due month (an overdue one in the current month).
+            // Money owed to me is not counted in advance (prudence).
+            $rows = DB::table('debts as d')
+                ->where('d.workspace_id', $ws)->where('d.status', 'open')->where('d.direction', 'i_owe')->whereNotNull('d.due_date')
+                ->selectRaw('d.due_date, d.amount - (SELECT COALESCE(SUM(p.amount), 0) FROM debt_payments p WHERE p.debt_id = d.id) as remaining')
+                ->get();
+            $due = [];
+            foreach ($rows as $r) {
+                $ym = max(substr((string) $r->due_date, 0, 7), $current);
+                if ($ym > $end || BigDecimal::of((string) $r->remaining)->isLessThanOrEqualTo(0)) {
+                    continue;
+                }
+                $due[$ym] = ($due[$ym] ?? BigDecimal::zero())->minus((string) $r->remaining);
+            }
+            foreach ($due as $ym => $total) {
+                $get($ym);
+                $months[$ym]['due'] = (string) $total->toScale(2);
+            }
         }
 
         // Adjustments and closures.
