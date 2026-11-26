@@ -57,7 +57,7 @@ class InstallController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(12)->letters()->numbers()],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
 
         $user = new User(['name' => $data['name'], 'email' => mb_strtolower($data['email']), 'locale' => app()->getLocale()]);
