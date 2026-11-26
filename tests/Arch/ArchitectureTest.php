@@ -16,6 +16,7 @@ arch('admin and platform modules do not use financial modules')
         'App\Modules\Planning',
         'App\Modules\Ledger',
         'App\Modules\Goals',
+        'App\Modules\Debts',
         'App\Modules\Scenarios',
         'App\Modules\Insights',
         'App\Modules\Engine',
@@ -24,7 +25,7 @@ arch('admin and platform modules do not use financial modules')
 it('admin and platform sources never name a financial table', function () {
     $tables = ['transactions', 'plan_entries', 'plan_revisions', 'categories', 'income_sources', 'goals',
         'goal_movements', 'goal_items', 'goal_funding_sources', 'scenarios', 'scenario_changes',
-        'balance_adjustments', 'recurring_rules', 'merchant_rules', 'month_closures'];
+        'balance_adjustments', 'recurring_rules', 'merchant_rules', 'month_closures', 'debts', 'debt_payments'];
 
     // The encrypted backup (Platform\DatabaseBackup) dumps every table generically,
     // without naming any: it is the documented exception for 2FA admins.

@@ -46,6 +46,7 @@ return [
         'locale_date_format' => ['label' => 'Format de date'],
         'features_whatif' => ['label' => 'Et si… (scénarios)'],
         'features_goals' => ['label' => 'Objectifs et projets'],
+        'features_debts' => ['label' => 'Dettes (qui doit quoi à qui)'],
         'features_exports' => ['label' => 'Exports des rapports (Excel, PDF)'],
         'features_import' => ['label' => 'Import Excel/CSV'],
         'features_allowance' => ['label' => 'Lien d’allocation du ménage'],

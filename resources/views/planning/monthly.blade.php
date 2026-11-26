@@ -64,6 +64,12 @@
                 <p class="text-xs text-muted">{{ $row->isPast() ? __('finance.closing_balance') : __('planning.projected_closing') }}</p>
                 <x-amount :value="$closing" :currency="$cur" size="lg" :label="$closingNegative ? ($row->isPast() ? __('finance.actual_negative') : __('finance.accumulated_deficit')) : null" />
                 <p class="text-xs text-muted">{{ $row->isPast() ? __('planning.closing_hint_past') : __('planning.projected_closing_hint') }}</p>
+                @if ($row->debtFlows !== '0.00')
+                    <p class="mt-1 text-xs text-muted" data-testid="month-debts" title="{{ __('finance.debts_hint') }}">{{ __('finance.debts') }} : <span class="amount">{{ Format::money($row->debtFlows, $cur, signed: true) }}</span></p>
+                @endif
+                @if ($row->debtDue !== '0.00' && ! $row->isPast())
+                    <p class="mt-1 text-xs text-warning" data-testid="month-debt-due">{{ __('finance.debt_due') }} : <span class="amount">{{ Format::money($row->debtDue, $cur, signed: true) }}</span></p>
+                @endif
             </div>
             <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <span class="text-muted">{{ __('finance.opening_balance') }} <x-amount :value="$row->isPast() ? $row->actualOpening : $row->projectedOpening" :currency="$cur" size="sm" :show-label="false" /></span>

@@ -62,6 +62,7 @@ class Settings
         // Features
         'features.whatif' => ['bool', true, false],
         'features.goals' => ['bool', true, false],
+        'features.debts' => ['bool', true, false],
         'features.exports' => ['bool', true, false],
         'features.import' => ['bool', true, false],
         'features.allowance' => ['bool', true, false],

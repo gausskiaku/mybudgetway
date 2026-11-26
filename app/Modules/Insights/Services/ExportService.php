@@ -133,6 +133,7 @@ class ExportService
             __('finance.planned_expenses'), __('finance.actual_expenses'), __('finance.planned_savings'), __('finance.actual_savings'),
             __('finance.adjustments'), __('planning.planned_result'), __('reports.columns.actual_result'),
             __('finance.planned_balance'), __('finance.actual_balance'), __('finance.projected_balance'),
+            __('finance.debts'),
         ];
     }
 
@@ -145,6 +146,7 @@ class ExportService
             $r->month, $r->plannedIncome, $r->actualIncome, $r->plannedExpenses, $r->actualExpenses,
             $r->plannedSavings, $r->actualSavings, $r->adjustments, $r->plannedResult, $r->actualResult,
             $r->plannedClosing, $r->actualClosing, $r->projectedClosing,
+            $r->debtFlows,
         ];
     }
 

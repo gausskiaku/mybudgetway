@@ -75,7 +75,7 @@ it('exports all of my data as an Excel workbook', function () {
     $book = IOFactory::load($path);
     @unlink($path);
 
-    expect($book->getSheetCount())->toBe(4)
+    expect($book->getSheetCount())->toBe(5) // profile + plan, transactions, goals, debts
         ->and($book->getSheet(0)->getCell('B2')->getValue())->toBe($user->email)
         ->and($book->getSheet(2)->getCell('F2')->getValue())->toBe('Bakery');
 });

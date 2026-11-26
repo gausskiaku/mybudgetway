@@ -46,6 +46,7 @@ return [
         'locale_date_format' => ['label' => 'Date format'],
         'features_whatif' => ['label' => 'What if (scenarios)'],
         'features_goals' => ['label' => 'Goals and projects'],
+        'features_debts' => ['label' => 'Debts (who owes whom)'],
         'features_exports' => ['label' => 'Report exports (Excel, PDF)'],
         'features_import' => ['label' => 'Excel/CSV import'],
         'features_allowance' => ['label' => 'Household allowance link'],

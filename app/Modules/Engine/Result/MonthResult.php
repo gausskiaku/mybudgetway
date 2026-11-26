@@ -24,8 +24,8 @@ final class MonthResult
         public readonly string $actualSavings,      // AS
         public readonly string $adjustments,        // ADJ
         public readonly string $stillExpectedIncome,
-        public readonly string $plannedResult,      // PI − PE − PS + ADJ
-        public readonly string $actualResult,       // AI − AE − AS + ADJ
+        public readonly string $plannedResult,      // PI − PE − PS − PROV + REL + ADJ + DEBT
+        public readonly string $actualResult,       // AI − AE − AS + ADJ + DEBT
         public readonly string $projectedResult,    // FC − FC(previous)
         public readonly string $plannedOpening,
         public readonly string $plannedClosing,     // PC
@@ -42,6 +42,8 @@ final class MonthResult
         public readonly string $provisionRelease = '0.00',   // REL: reserve released in the due month
         /** @var array<string, array{key: string, label: string, target: string, set_aside: string, reserve: string, release: string, due: string, months_left: int}> */
         public readonly array $provisionLines = [],
+        public readonly string $debtFlows = '0.00',          // DEBT: borrowed/lent/repaid (signed)
+        public readonly string $debtDue = '0.00',            // still to repay on debts due this month (projection only)
     ) {}
 
     public function isPast(): bool

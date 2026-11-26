@@ -3,6 +3,7 @@
 namespace App\Modules\Insights\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Debts\Services\DebtService;
 use App\Modules\Engine\CategoryStatus;
 use App\Modules\Engine\Support\Months;
 use App\Modules\Engine\VarianceBreakdown;
@@ -115,6 +116,17 @@ class DashboardController extends Controller
 
         $goals = class_exists(GoalService::class) ? app(GoalService::class)->summaries($workspace, limit: 3) : collect();
 
+        // Debts between people: totals of the open ones, shown only when there are some.
+        $debts = null;
+        if (feature_enabled('debts')) {
+            $service = app(DebtService::class);
+            $all = $service->summaries($workspace);
+            $debts = ['totals' => $service->totals($workspace, $all), 'next' => $all->filter(fn ($s) => in_array($s['state'], ['open', 'overdue'], true))->take(3)->values()];
+            if ($debts['totals']['open'] === 0) {
+                $debts = null;
+            }
+        }
+
         $isEmpty = ! PlanEntry::query()->exists() && ! Transaction::query()->exists();
 
         // Financial-planner indicators (same engine figures).
@@ -147,6 +159,7 @@ class DashboardController extends Controller
             'recent' => $recent,
             'changes' => $changes,
             'goals' => $goals,
+            'debts' => $debts,
             'isEmpty' => $isEmpty,
             'currentMonth' => $current,
             'startMonth' => $start,

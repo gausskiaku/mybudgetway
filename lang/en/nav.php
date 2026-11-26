@@ -7,6 +7,7 @@ return [
     'planning' => 'Planning',
     'transactions' => 'Transactions',
     'goals' => 'Goals',
+    'debts' => 'Debts',
     'reports' => 'Reports',
     'whatif' => 'What if',
     'settings' => 'Settings',
