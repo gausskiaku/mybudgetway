@@ -15,3 +15,5 @@ Route::middleware('feature:goals')->group(app_path('Modules/Goals/routes.php'));
 Route::middleware('feature:whatif')->group(app_path('Modules/Scenarios/routes.php'));
 require app_path('Modules/Insights/routes.php');
 Route::middleware('feature:debts')->group(app_path('Modules/Debts/routes.php'));
+require app_path('Modules/Wealth/routes.php');
+require app_path('Modules/Household/routes.php');

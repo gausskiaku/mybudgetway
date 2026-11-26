@@ -24,8 +24,8 @@ final class MonthResult
         public readonly string $actualSavings,      // AS
         public readonly string $adjustments,        // ADJ
         public readonly string $stillExpectedIncome,
-        public readonly string $plannedResult,      // PI − PE − PS − PROV + REL + ADJ + DEBT
-        public readonly string $actualResult,       // AI − AE − AS + ADJ + DEBT
+        public readonly string $plannedResult,      // PI − PE − PS − PROV + REL + ADJ + PDEBT
+        public readonly string $actualResult,       // AI − AE − AS + ADJ + DEBT + PAID
         public readonly string $projectedResult,    // FC − FC(previous)
         public readonly string $plannedOpening,
         public readonly string $plannedClosing,     // PC
@@ -44,6 +44,9 @@ final class MonthResult
         public readonly array $provisionLines = [],
         public readonly string $debtFlows = '0.00',          // DEBT: borrowed/lent/repaid (signed)
         public readonly string $debtDue = '0.00',            // still to repay on debts due this month (projection only)
+        public readonly string $plannedDebtFlows = '0.00',   // PDEBT: debt flows of the plan (scheduled repayments included)
+        public readonly string $scheduledDebt = '0.00',      // planned recurring debt repayments (signed)
+        public readonly string $memberPaid = '0.00',         // PAID: shared spending paid personally by members (actual only)
     ) {}
 
     public function isPast(): bool

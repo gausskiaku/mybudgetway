@@ -9,6 +9,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
@@ -42,6 +43,9 @@ class QuickAdd extends Component
 
     public string $member = 'shared';
 
+    /** Who paid (shared spaces): a member's public id, or 'joint'. */
+    public string $paid_by = 'joint';
+
     public string $occurred_on = '';
 
     public string $description = '';
@@ -60,6 +64,8 @@ class QuickAdd extends Component
         $this->returnUrl = url()->current();
         $this->occurred_on = now()->toDateString();
         $this->member = $workspace->type === 'personal' ? auth()->user()->public_id : 'shared';
+        // The joint account by default: "paid by me" is chosen on purpose (it creates a balance between members).
+        $this->paid_by = 'joint';
     }
 
     public function workspace(): Workspace
@@ -152,6 +158,11 @@ class QuickAdd extends Component
         }
 
         $data = $this->validate(collect(TransactionService::rules())->all());
+        if ($workspace->type !== 'personal' && $this->type === 'expense' && Installed::split()) {
+            $data['paid_by'] = $this->paid_by;
+        } else {
+            unset($data['paid_by']);
+        }
         app(TransactionService::class)->guardClosedMonth($workspace, $data['occurred_on'], $this->closedMonth);
         $tx = app(TransactionService::class)->create($workspace, auth()->user(), $data);
 

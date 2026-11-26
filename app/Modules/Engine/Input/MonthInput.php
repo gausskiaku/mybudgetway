@@ -16,6 +16,9 @@ final class MonthInput
      * @param  bool  $closed  a closed month projects with actual figures only
      * @param  string  $debtFlows  money borrowed, lent or repaid (signed; neither income nor spending)
      * @param  string  $debtDue  what is still to repay on debts due this month (signed, projected balance only)
+     * @param  string  $debtPlanned  scheduled debt repayments of the month (signed): the planned chain uses them
+     * @param  string  $debtScheduledActual  the part of $debtFlows that confirms a scheduled repayment (signed)
+     * @param  string  $memberPaid  shared-space spending paid personally by members: the space's account did not pay it (actual only)
      */
     public function __construct(
         public readonly array $incomeLines = [],
@@ -26,6 +29,9 @@ final class MonthInput
         public readonly bool $closed = false,
         public readonly string $debtFlows = '0',
         public readonly string $debtDue = '0',
+        public readonly string $debtPlanned = '0',
+        public readonly string $debtScheduledActual = '0',
+        public readonly string $memberPaid = '0',
     ) {}
 
     public static function empty(): self

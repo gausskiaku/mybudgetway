@@ -14,7 +14,7 @@
         <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="truncate font-semibold">{{ $d->person_name }}</p>
-                <p class="text-xs text-muted">{{ __('debts.directions.'.$d->direction) }}</p>
+                <p class="text-xs text-muted">{{ __('debts.directions.'.$d->direction) }}@if ($d->kindName() !== 'personal') · {{ __('debts.kinds.'.$d->kindName()) }}@endif @if ($d->interest_rate !== null) · {{ Format::rate((string) $d->interest_rate) }}@endif</p>
             </div>
             <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium {{ $badge }}">{{ __('debts.states.'.$s['state']) }}</span>
         </div>

@@ -88,6 +88,17 @@
             </select>
         </div>
         @endif
+        @if ($workspace->type !== 'personal' && $type === 'expense' && \App\Modules\Shared\Support\Installed::split())
+        <div class="space-y-1.5">
+            <label for="qa_paid_by" class="block text-sm font-medium">{{ __('ledger.paid_by') }}</label>
+            <select id="qa_paid_by" wire:model="paid_by" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
+                <option value="joint">{{ __('ledger.joint_account') }}</option>
+                @foreach ($members as $m)
+                    <option value="{{ $m->public_id }}">{{ $m->id === auth()->id() ? __('ledger.me', ['name' => $m->name]) : $m->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        @endif
         <div class="space-y-1.5">
             <label for="qa_date" class="block text-sm font-medium">{{ __('ledger.date') }}</label>
             <input id="qa_date" type="date" wire:model="occurred_on" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">

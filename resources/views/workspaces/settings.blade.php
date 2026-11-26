@@ -50,6 +50,26 @@
             </form>
         </x-card>
 
+        @if (\App\Modules\Shared\Support\Installed::manualRate() && ! \App\Modules\Platform\ExchangeRates::hasAutomatic($workspace->currency))
+            @php $mr = $workspace->manual_rate_currency ? $workspace->manualRateFor($workspace->manual_rate_currency) : null; @endphp
+            <x-card :title="__('workspaces.manual_rate.title')" class="lg:col-span-2" data-testid="manual-rate">
+                @if ($mr)
+                    <p class="text-sm" data-testid="manual-rate-current">1 {{ $workspace->manual_rate_currency }} = {{ \App\Modules\Shared\Support\Format::number($workspace->manual_rate) }} {{ $workspace->currency }} · {{ __('workspaces.manual_rate.on', ['date' => \App\Modules\Shared\Support\Format::date($mr['date'])]) }}</p>
+                    @if ($mr['stale'])<p class="text-xs text-warning" data-testid="manual-rate-stale">{{ __('workspaces.manual_rate.stale') }}</p>@endif
+                @else
+                    <p class="text-sm text-muted">{{ __('workspaces.manual_rate.none', ['currency' => $workspace->currency]) }}</p>
+                @endif
+                @if ($canEdit)
+                    <form method="POST" action="{{ route('workspace.settings.rate', $workspace) }}" class="mt-3 flex flex-wrap items-end gap-3">
+                        @csrf @method('PUT')
+                        <x-select name="manual_rate_currency" id="mr_currency" :label="__('workspaces.manual_rate.one')" :value="$workspace->manual_rate_currency ?? 'USD'" :options="collect(\App\Modules\Workspaces\Models\Workspace::CURRENCIES)->reject(fn ($c) => $c === $workspace->currency)->mapWithKeys(fn ($c) => [$c => '1 '.$c])->all()" />
+                        <x-input name="manual_rate" id="mr_rate" inputmode="decimal" :label="__('workspaces.manual_rate.equals', ['currency' => $workspace->currency])" :value="$workspace->manual_rate !== null ? rtrim(rtrim((string) $workspace->manual_rate, '0'), '.') : null" placeholder="2850" required class="min-w-32 flex-1" />
+                        <x-button variant="secondary">{{ __('common.save') }}</x-button>
+                    </form>
+                @endif
+            </x-card>
+        @endif
+
         <div class="space-y-6">
             @can('leave', $workspace)
                 <x-card :title="__('workspaces.leave_title')">

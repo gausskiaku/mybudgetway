@@ -15,7 +15,16 @@ use Brick\Money\Money;
  * The one and only place where money figures are computed.
  * Dashboard, planning, reports, exports and what-if all call this.
  *
- *  Planned   PC_m = PC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m   PC_{start−1} = opening
+ *  Planned   PC_m = PC_{m-1} + PI_m − PE_m − PS_m − PROV_m + REL_m + ADJ_m + PDEBT_m   PC_{start−1} = opening
+ *
+ *  Debts: DEBT = money borrowed, lent or repaid (actual). PDEBT = DEBT with the
+ *  confirmed scheduled repayments replaced by the schedule itself, so a planned
+ *  "100 a month to Mum" lowers the planned balance every month, and confirming
+ *  it does not count it twice.
+ *
+ *  PAID: in a shared space, spending paid personally by a member ("paid by
+ *  Noah") is spending of the household but did not leave the joint account:
+ *  it is added back to the actual and projected balances (never planned).
  *
  *  Provisions (yearly bills): PROV_m = (target − reserve at start of m) ÷ months
  *  left until the due month (min 1), half-up; the planned reserve carries
@@ -113,14 +122,16 @@ final class FinancialEngine
             $debt = M::of($month->debtFlows, $cur);
             // Repayments still due this month: only the projection expects them (never planned or actual).
             $due = M::of($month->debtDue, $cur);
+            $plannedDebt = $debt->minus(M::of($month->debtScheduledActual, $cur))->plus(M::of($month->debtPlanned, $cur));
 
             // Provisions for yearly bills (planned set-aside, released in the due month).
             $prov = $schedule[$ym]['prov'];
             $rel = $schedule[$ym]['rel'];
             $provisionOut = $schedule[$ym]['lines'];
 
-            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj)->plus($debt);
-            $actualResult = $ai->minus($ae)->minus($as)->plus($adj)->plus($debt);
+            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj)->plus($plannedDebt);
+            $paidByMembers = M::of($month->memberPaid, $cur);
+            $actualResult = $ai->minus($ae)->minus($as)->plus($adj)->plus($debt)->plus($paidByMembers);
 
             $pcOpening = $pc;
             $acOpening = $ac;
@@ -138,7 +149,7 @@ final class FinancialEngine
                     ->minus($projectedExpenses)
                     ->minus(M::max($ps, $as))
                     ->minus($prov)->plus($rel)
-                    ->plus($adj)->plus($debt)->plus($due);
+                    ->plus($adj)->plus($debt)->plus($due)->plus($paidByMembers);
             } else {
                 $fc = $fc->plus($plannedResult)->plus($due);
             }
@@ -172,6 +183,9 @@ final class FinancialEngine
                 provisionLines: $provisionOut,
                 debtFlows: M::str($debt),
                 debtDue: M::str($due),
+                plannedDebtFlows: M::str($plannedDebt),
+                scheduledDebt: M::str(M::of($month->debtPlanned, $cur)),
+                memberPaid: M::str($paidByMembers),
             );
         }
 

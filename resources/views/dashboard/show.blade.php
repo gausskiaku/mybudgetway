@@ -239,6 +239,14 @@
         </x-card>
         @endif
 
+        {{-- Net worth: one figure, the detail is on its own page --}}
+        @if ($netWorth)
+        <a href="{{ route('workspace.wealth', $workspace) }}" class="block rounded-[16px] border border-line/60 bg-card p-4 hover:border-accent/50" data-testid="dashboard-net-worth">
+            <p class="text-xs text-muted">{{ __('wealth.dashboard') }}</p>
+            <p class="amount text-xl font-semibold">{{ Format::money($netWorth['net'], $cur) }}</p>
+        </a>
+        @endif
+
         {{-- Debts between people (only when some are open) --}}
         @if ($debts)
         <x-card :title="__('debts.dashboard_title')" data-testid="dashboard-debts">

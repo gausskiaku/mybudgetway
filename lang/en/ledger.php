@@ -8,6 +8,8 @@ return [
     'category' => 'Category',
     'member' => 'Who',
     'me' => ':name (me)',
+    'paid_by' => 'Paid by',
+    'joint_account' => 'Joint account',
     'date' => 'Date',
     'merchant' => 'Merchant',
     'description' => 'Description',

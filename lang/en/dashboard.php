@@ -27,6 +27,8 @@ return [
         'income_delayed' => 'Income delayed (not received yet)',
         'savings' => 'Savings vs plan',
         'provisions' => 'Annual bills reserve (set aside)',
+        'debts' => 'Planned debt repayments compared with those made',
+        'member_paid' => 'Spending paid personally by members',
         'overspent' => 'Higher spending: :category',
         'underspent' => 'Lower spending: :category',
         'other' => 'Other differences',

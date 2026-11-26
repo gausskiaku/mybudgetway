@@ -4,11 +4,13 @@ namespace App\Modules\Debts\Services;
 
 use App\Modules\Debts\Models\Debt;
 use App\Modules\Debts\Models\DebtPayment;
+use App\Modules\Engine\DebtMath;
 use App\Modules\Engine\Support\M;
 use App\Modules\Identity\Models\User;
 use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -47,9 +49,52 @@ class DebtService
         self::$installed = null;
     }
 
+    /**
+     * What has been repaid on what was borrowed (principal): repayments minus
+     * their interest part. Interest never lowers what is left to repay.
+     */
     public function paid(Debt $debt): string
     {
+        $q = DebtPayment::query()->withoutGlobalScope('workspace')->where('debt_id', $debt->id)->getQuery();
+        if (! Installed::debtPlans()) {
+            return Dec::sum($q);
+        }
+
+        return Dec::normalize($q->selectRaw('COALESCE(SUM(amount - interest), 0) as t')->value('t'));
+    }
+
+    /** Interest paid so far (part of the repayments). */
+    public function interestPaid(Debt $debt): string
+    {
+        if (! Installed::debtPlans()) {
+            return '0.00';
+        }
+
+        return Dec::sum(DebtPayment::query()->withoutGlobalScope('workspace')->where('debt_id', $debt->id)->getQuery(), 'interest');
+    }
+
+    /** Everything paid (principal and interest). */
+    public function paidTotal(Debt $debt): string
+    {
         return Dec::sum(DebtPayment::query()->withoutGlobalScope('workspace')->where('debt_id', $debt->id)->getQuery());
+    }
+
+    /**
+     * Interest due on a repayment typed by hand: annual rate × days since the
+     * previous repayment (or the start of the debt) ÷ 365, on what is left.
+     */
+    public function suggestedInterest(Workspace $workspace, Debt $debt, string $date): string
+    {
+        if (! Installed::debtPlans() || $debt->interest_rate === null) {
+            return '0.00';
+        }
+        $cur = $workspace->currency;
+        $remaining = M::of((string) $debt->amount, $cur)->minus(M::of($this->paid($debt), $cur));
+        $last = DebtPayment::query()->withoutGlobalScope('workspace')->where('debt_id', $debt->id)->where('paid_on', '<=', $date)->max('paid_on');
+        $from = $last ? CarbonImmutable::parse($last) : $debt->started_on;
+        $days = (int) max(0, $from->diffInDays(CarbonImmutable::parse($date)));
+
+        return DebtMath::dailyInterest(M::str($remaining), (string) $debt->interest_rate, $days, $cur);
     }
 
     /**
@@ -74,6 +119,8 @@ class DebtService
             // Forgiven part of a cancelled debt (no money moved).
             'cancelled' => $debt->status === Debt::CANCELLED ? M::str($remaining) : '0.00',
             'paid' => M::str($paid),
+            'interest_paid' => $this->interestPaid($debt),
+            'kind' => $debt->kindName(),
             'remaining' => M::str($remaining),
             'progress_pct' => M::percent($paid, $amount) ?? '0',
             'state' => $overdue ? 'overdue' : ($debt->status === Debt::OPEN && ! $remaining->isPositive() ? Debt::SETTLED : $debt->status),
@@ -144,6 +191,7 @@ class DebtService
             'created_by' => $by->id,
         ]);
         $debt->workspace_id = $workspace->id;
+        $this->fillPlan($debt, $data);
         $debt->save();
 
         return $debt;
@@ -183,6 +231,7 @@ class DebtService
                 'affects_balance' => $affects,
                 'note' => $data['note'] ?? null,
             ]);
+            $this->fillPlan($debt, $data);
             $touched = $debt->isDirty(['amount', 'started_on', 'affects_balance', 'direction']);
             $debt->save();
             $this->syncStatus($workspace, $debt);
@@ -194,9 +243,12 @@ class DebtService
         });
     }
 
-    public function addPayment(Workspace $workspace, Debt $debt, User $by, string $amount, string $date, ?string $note = null): DebtPayment
+    /**
+     * @param  string|null  $interest  interest part of the repayment; null: computed from the rate (0 without rate)
+     */
+    public function addPayment(Workspace $workspace, Debt $debt, User $by, string $amount, string $date, ?string $note = null, ?string $interest = null, ?int $scheduleId = null, ?string $scheduledOn = null): DebtPayment
     {
-        return DB::transaction(function () use ($workspace, $debt, $by, $amount, $date, $note) {
+        return DB::transaction(function () use ($workspace, $debt, $by, $amount, $date, $note, $interest, $scheduleId, $scheduledOn) {
             // Lock the debt row: two repayments sent together cannot both pass the check.
             Debt::query()->withoutGlobalScope('workspace')->whereKey($debt->id)->lockForUpdate()->first();
             $debt->refresh();
@@ -205,9 +257,15 @@ class DebtService
             }
             $cur = $workspace->currency;
             $remaining = M::of((string) $debt->amount, $cur)->minus(M::of($this->paid($debt), $cur));
-            if (M::of($amount, $cur)->isGreaterThan($remaining)) {
+            $plans = Installed::debtPlans();
+            $interest = $plans ? ($interest ?? $this->suggestedInterest($workspace, $debt, $date)) : '0.00';
+            if (M::of($interest, $cur)->isNegative() || M::of($interest, $cur)->isGreaterThan(M::of($amount, $cur))) {
+                throw ValidationException::withMessages(['interest' => __('debts.errors.interest')]);
+            }
+            // Only the principal part lowers what is left to repay.
+            if (M::of($amount, $cur)->minus(M::of($interest, $cur))->isGreaterThan($remaining)) {
                 throw ValidationException::withMessages(['amount' => __('debts.errors.too_much', [
-                    'amount' => Format::money(M::str($remaining->isNegative() ? M::zero($cur) : $remaining), $cur),
+                    'amount' => Format::money(M::str(($remaining->isNegative() ? M::zero($cur) : $remaining)->plus(M::of($interest, $cur))), $cur),
                 ])]);
             }
             $day = CarbonImmutable::parse($date);
@@ -222,7 +280,7 @@ class DebtService
                 'paid_on' => $date,
                 'note' => $note,
                 'created_by' => $by->id,
-            ]);
+            ] + ($plans ? ['interest' => $interest, 'debt_schedule_id' => $scheduleId, 'scheduled_on' => $scheduledOn] : []));
             $payment->workspace_id = $workspace->id;
             $payment->save();
             $this->syncStatus($workspace, $debt);
@@ -282,6 +340,27 @@ class DebtService
         }
         $debt->delete();
         $this->flagClosedMonths($workspace, $dates);
+    }
+
+    /**
+     * Type, annual rate and minimum payment (once the columns exist).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function fillPlan(Debt $debt, array $data): void
+    {
+        if (! Installed::debtPlans()) {
+            return;
+        }
+        if (array_key_exists('kind', $data)) {
+            $debt->kind = in_array($data['kind'], Debt::KINDS, true) ? $data['kind'] : 'personal';
+        }
+        if (array_key_exists('interest_rate', $data)) {
+            $debt->interest_rate = $data['interest_rate'];
+        }
+        if (array_key_exists('minimum_payment', $data)) {
+            $debt->minimum_payment = $data['minimum_payment'];
+        }
     }
 
     /**

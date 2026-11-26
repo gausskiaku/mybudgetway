@@ -19,6 +19,7 @@ use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\PlanRevision;
 use App\Modules\Shared\Support\Format;
+use App\Modules\Wealth\Services\WealthService;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -160,6 +161,7 @@ class DashboardController extends Controller
             'changes' => $changes,
             'goals' => $goals,
             'debts' => $debts,
+            'netWorth' => app(WealthService::class)->current($workspace),
             'isEmpty' => $isEmpty,
             'currentMonth' => $current,
             'startMonth' => $start,

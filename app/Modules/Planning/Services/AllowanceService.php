@@ -259,7 +259,8 @@ class AllowanceService
             throw ValidationException::withMessages(['exchange_rate' => __('allowance.errors.rate')]);
         }
 
-        return (string) BigDecimal::of($clean)->toScale(6, RoundingMode::HALF_UP);
+        // 10 decimals: a weak currency (1 CDF = 0.0003508772 USD) still converts to the exact cent.
+        return (string) BigDecimal::of($clean)->toScale(10, RoundingMode::HALF_UP);
     }
 
     private function resyncFrom(AllowanceLink $link, CarbonImmutable $from, bool $withPayments): void

@@ -8,6 +8,9 @@
         @if ($workspace->type !== 'personal')
             <x-select name="member" :id="'tx_member_'.$uid" :label="__('ledger.member')" :value="$tx->member?->public_id ?? 'shared'" :options="['shared' => __('finance.shared')] + $members" />
         @endif
+        @if ($workspace->type !== 'personal' && \App\Modules\Shared\Support\Installed::split())
+            <x-select name="paid_by" :id="'tx_paid_'.$uid" :label="__('ledger.paid_by')" :value="$tx->payer?->public_id ?? 'joint'" :options="['joint' => __('ledger.joint_account')] + $members" />
+        @endif
         <x-input name="occurred_on" :id="'tx_date_'.$uid" type="date" :label="__('ledger.date')" :value="$tx->occurred_on->toDateString()" required />
     </div>
     <x-input name="description" :id="'tx_desc_'.$uid" :label="__('ledger.description')" :value="$tx->description" maxlength="140" />

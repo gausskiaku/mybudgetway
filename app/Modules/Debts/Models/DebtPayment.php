@@ -16,15 +16,17 @@ class DebtPayment extends Model
 {
     use Auditable, BelongsToWorkspace, HasPublicId;
 
-    protected $fillable = ['debt_id', 'amount', 'paid_on', 'note', 'created_by'];
+    protected $fillable = ['debt_id', 'debt_schedule_id', 'amount', 'interest', 'paid_on', 'scheduled_on', 'note', 'created_by'];
 
-    protected $hidden = ['id', 'workspace_id', 'debt_id', 'created_by'];
+    protected $hidden = ['id', 'workspace_id', 'debt_id', 'debt_schedule_id', 'created_by'];
 
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
+            'interest' => 'decimal:2',
             'paid_on' => 'immutable_date',
+            'scheduled_on' => 'immutable_date',
             'note' => 'encrypted',
         ];
     }

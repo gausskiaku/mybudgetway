@@ -8,6 +8,8 @@ return [
     'transactions' => 'Transactions',
     'goals' => 'Objectifs',
     'debts' => 'Dettes',
+    'wealth' => 'Patrimoine',
+    'household' => 'Partage',
     'reports' => 'Rapports',
     'whatif' => 'Et si',
     'settings' => 'Paramètres',
