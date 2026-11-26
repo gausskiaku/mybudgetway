@@ -52,6 +52,8 @@ class OnboardingController extends Controller
             'income_date' => ['nullable', 'date'],
             'spend' => ['array', 'max:30'],
             'spend.*' => ['nullable', 'string', 'max:60'],
+            'names' => ['array', 'max:30'],
+            'names.*' => ['nullable', 'string', 'max:60'],
             'opening_balance' => ['nullable', 'string', 'max:60'],
             'savings_amount' => ['nullable', 'string', 'max:60'],
             'currency' => ['nullable', Rule::in(Workspace::CURRENCIES)],
@@ -95,16 +97,25 @@ class OnboardingController extends Controller
             // Every planned expense becomes an open-ended monthly recurring item,
             // generated over the standard horizon and extended by the scheduler,
             // exactly like the Recurring module (no 2-month cliff).
+            $this->renameCategories($data['names'] ?? []);
+
+            // A category left at 0 (or empty) is not needed: it is archived, as soon as
+            // at least one amount was given (it can be restored on the Categories page).
+            $unused = [];
+            $planned = 0;
             foreach ($data['spend'] ?? [] as $publicId => $raw) {
-                if ($raw === null || trim($raw) === '') {
-                    continue;
-                }
                 $category = Category::query()->where('public_id', $publicId)->firstOrFail();
-                $amount = Dec::parseUserAmount($raw, "spend.{$publicId}", allowZero: true);
+                $amount = $raw === null || trim($raw) === '' ? '0' : Dec::parseUserAmount($raw, "spend.{$publicId}", allowZero: true);
                 if (BigDecimal::of($amount)->isZero()) {
+                    $unused[] = $category;
+
                     continue;
                 }
+                $planned++;
                 $this->openEndedRule($workspace, $request, PlanEntry::EXPENSE, $category, $memberId, $amount, 'monthly', $month);
+            }
+            if ($planned > 0) {
+                $this->archiveUnused($unused);
             }
 
             if (! empty($data['opening_balance']) && $request->user()->can('update', $workspace)) {
@@ -115,6 +126,43 @@ class OnboardingController extends Controller
         });
 
         return redirect()->route('workspace.dashboard', $workspace)->with('toast', __('dashboard.onboarding.done'));
+    }
+
+    /**
+     * Default categories renamed during set-up ("Transportation" -> "Gas").
+     * A custom name replaces the translated default in every language.
+     *
+     * @param  array<string, string|null>  $names
+     */
+    private function renameCategories(array $names): void
+    {
+        foreach ($names as $publicId => $name) {
+            $name = trim((string) $name);
+            if ($name === '') {
+                continue;
+            }
+            $category = Category::query()->where('public_id', $publicId)->first();
+            if ($category && $name !== $category->name) {
+                $category->update(['name' => $name, 'system_key' => null]);
+            }
+        }
+    }
+
+    /**
+     * Archives categories that are not used yet (no plan line, no transaction).
+     *
+     * @param  list<Category>  $categories
+     */
+    private function archiveUnused(array $categories): void
+    {
+        foreach ($categories as $category) {
+            $used = PlanEntry::query()->where('category_id', $category->id)->exists()
+                || DB::table('transactions')->whereNull('deleted_at')->where('category_id', $category->id)->exists()
+                || RecurringRule::query()->where('category_id', $category->id)->whereNull('end_date')->exists();
+            if (! $used && $category->archived_at === null) {
+                $category->update(['archived_at' => now()]);
+            }
+        }
     }
 
     /**

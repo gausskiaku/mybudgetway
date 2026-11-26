@@ -205,4 +205,6 @@ return [
     'hide_empty_categories' => 'Masquer les lignes sans budget',
     'planned_closing_what' => 'Qu’est-ce que la fin de mois prévue ?',
     'planned_closing_tooltip' => 'Le solde si tout se passait exactement comme dans le plan (revenus, dépenses, épargne et provisions prévus). Le chiffre principal, lui, tient compte de ce qui a vraiment été reçu et dépensé.',
+    'pay_count' => ':count paies',
+    'extra_pay_hint' => 'Paie en plus ce mois-ci : elle s’ajoute au surplus du mois.',
 ];

@@ -47,13 +47,14 @@
             <p class="text-sm text-muted">{{ __('dashboard.onboarding.q2_hint') }}</p>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @foreach ($categories as $c)
-                    <label class="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-2">
+                    <div class="flex min-w-0 items-center gap-2 rounded-[12px] border border-line bg-surface px-2 py-2 sm:gap-3 sm:px-3" data-testid="onboarding-category">
                         <x-category-dot :category="$c" size="size-8" />
-                        <span class="min-w-0 flex-1 truncate text-sm">{{ $c->name }}</span>
-                        <span class="text-xs text-muted" x-text="currency">{{ old('currency', $workspace->currency) }}</span>
+                        <input name="names[{{ $c->public_id }}]" value="{{ old('names.'.$c->public_id, $c->name) }}" maxlength="60" aria-label="{{ __('dashboard.onboarding.rename', ['name' => $c->name]) }}"
+                               class="h-9 min-w-0 flex-1 rounded-[10px] border border-transparent bg-transparent px-2 text-sm hover:border-line focus:border-line focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent">
+                        <span class="hidden shrink-0 text-xs text-muted sm:inline" x-text="currency">{{ old('currency', $workspace->currency) }}</span>
                         <input name="spend[{{ $c->public_id }}]" value="{{ old('spend.'.$c->public_id) }}" inputmode="decimal" placeholder="0" aria-label="{{ $c->name }}"
                                class="amount h-9 w-20 shrink-0 rounded-[10px] border border-line bg-card px-2 text-right">
-                    </label>
+                    </div>
                 @endforeach
             </div>
             @error('spend.*')<p class="mt-2 text-sm text-danger" role="alert">{{ $message }}</p>@enderror

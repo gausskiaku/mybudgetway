@@ -5,7 +5,7 @@
      role="dialog" aria-modal="true" @if ($title) aria-label="{{ $title }}" @endif>
     <div class="absolute inset-0 bg-black/60 fade-enter" x-on:click="hide()"></div>
     <div x-show="open" x-transition.opacity.duration.150ms data-sheet-panel
-         {{ $attributes->merge(['class' => 'relative w-full max-h-[90vh] overflow-y-auto rounded-t-[20px] sm:rounded-[16px] bg-surface border border-line p-5 safe-bottom sm:max-w-lg']) }}>
+         {{ $attributes->merge(['class' => 'relative w-full max-h-[90vh] max-h-[90dvh] overflow-y-auto rounded-t-[20px] sm:rounded-[16px] bg-surface border border-line p-5 safe-bottom sm:max-w-lg']) }}>
         <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-line sm:hidden" aria-hidden="true"></div>
         @if ($title)
             <div class="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between border-b border-line/60 bg-surface px-5 pb-3 pt-5">
