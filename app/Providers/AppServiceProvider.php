@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Household\Services\MemberPeriods;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Statistics\FeatureUsageCounts;
 use App\Modules\Ledger\Livewire\QuickAdd;
@@ -17,6 +18,7 @@ use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Shared\Tenancy\RoleCache;
 use App\Modules\Workspaces\Events\WorkspaceCreated;
 use App\Modules\Workspaces\Models\Workspace;
+use App\Modules\Workspaces\Models\WorkspaceMember;
 use App\Modules\Workspaces\Services\WorkspaceService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
@@ -43,6 +45,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        WorkspaceMember::created(fn (WorkspaceMember $m) => app(MemberPeriods::class)->joined($m));
+        WorkspaceMember::deleted(fn (WorkspaceMember $m) => app(MemberPeriods::class)->left($m->workspace_id, $m->user_id));
+
         // Behind a hosting proxy, generate https:// links when the site is HTTPS.
         if ($this->app->environment('production') && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

@@ -7,6 +7,7 @@ use App\Modules\Engine\Support\M;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Models\GoalMovement;
 use App\Modules\Identity\Models\User;
+use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\RecurringGenerator;
@@ -35,6 +36,18 @@ class GoalService
             ->selectRaw("COALESCE(SUM(CASE WHEN type = 'withdrawal' THEN -amount ELSE amount END), 0) as v")->value('v'));
     }
 
+    /**
+     * What each person put in (contributions − withdrawals), biggest first.
+     *
+     * @return list<array{name: ?string, amount: string}>
+     */
+    public function byMember(Goal $goal): array
+    {
+        return DB::table('goal_movements as m')->leftJoin('users as u', 'u.id', '=', 'm.member_id')->where('m.goal_id', $goal->id)->whereIn('m.type', ['contribution', 'withdrawal'])
+            ->groupBy('m.member_id', 'u.name')->selectRaw("u.name, SUM(CASE WHEN m.type = 'withdrawal' THEN -m.amount ELSE m.amount END) as total")->orderByDesc('total')->get()
+            ->map(fn ($r) => ['name' => $r->name, 'amount' => Dec::normalize($r->total)])->all();
+    }
+
     /** Saved before using the app. */
     public function initial(Goal $goal): string
     {
@@ -58,6 +71,7 @@ class GoalService
     {
         DB::transaction(function () use ($workspace, $goal, $movement) {
             $movement->delete();
+            TransactionService::markReview($workspace, $movement->occurred_on->toDateString());
             $this->assertNotNegative($workspace, $goal, 'amount');
         });
     }
@@ -245,6 +259,9 @@ class GoalService
         ]);
         $m->workspace_id = $workspace->id;
         $m->save();
+        if ($type !== GoalMovement::INITIAL) {
+            TransactionService::markReview($workspace, $m->occurred_on->toDateString());
+        }
 
         return $m;
     }

@@ -26,6 +26,8 @@ return [
         'needs_amount' => 'Plan an amount for this line first.',
     ],
     'pay' => [
+        'second_day' => 'The other pay day of the month',
+        'second_hint' => 'Empty: fifteen days apart. 31 means the last day of the month.',
         'next' => 'Next dates: :dates',
         'change' => 'Pay day',
         'title' => 'Pay day: :name',

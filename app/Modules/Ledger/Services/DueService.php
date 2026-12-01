@@ -10,6 +10,7 @@ use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -44,17 +45,43 @@ class DueService
     }
 
     /**
-     * The same amount was already typed by hand on that line this month.
+     * The payment was already typed by hand. One typed transaction covers one
+     * occurrence only, the nearest one (four weekly 50 are not all covered by
+     * a single 50).
      */
     public static function alreadyTyped(PlanEntry $entry): bool
     {
         $lines = Category::query()->withoutGlobalScopes()->where('parent_id', $entry->category_id)->pluck('id')->push($entry->category_id);
-
-        return Transaction::query()->withoutGlobalScopes()->where('workspace_id', $entry->workspace_id)->whereNull('deleted_at')
+        $month = [$entry->month->startOfMonth()->toDateString(), $entry->month->endOfMonth()->toDateString()];
+        $typed = Transaction::query()->withoutGlobalScopes()->where('workspace_id', $entry->workspace_id)->whereNull('deleted_at')
             ->where('type', Transaction::EXPENSE)->whereIn('category_id', $lines)->where('amount', $entry->amount)
-            ->where('is_auto', false)->whereNull('recurring_rule_id')
-            ->whereBetween('occurred_on', [$entry->month->startOfMonth()->toDateString(), $entry->month->endOfMonth()->toDateString()])
-            ->exists();
+            ->where('is_auto', false)->whereNull('recurring_rule_id')->whereBetween('occurred_on', $month)
+            ->orderBy('occurred_on')->pluck('occurred_on');
+        if ($typed->isEmpty()) {
+            return false;
+        }
+        // Occurrences of this amount in the month that have no payment of their own.
+        $open = PlanEntry::query()->withoutGlobalScopes()->where('workspace_id', $entry->workspace_id)->where('category_id', $entry->category_id)
+            ->where('kind', PlanEntry::EXPENSE)->whereNotNull('recurring_rule_id')->whereNotNull('expected_date')->where('amount', $entry->amount)
+            ->whereDate('month', $month[0])->whereNull('unpaid_at')->get()
+            ->reject(fn (PlanEntry $e) => Transaction::withTrashed()->withoutGlobalScopes()->where('workspace_id', $e->workspace_id)
+                ->where('recurring_rule_id', $e->recurring_rule_id)->whereDate('occurred_on', $e->expected_date->toDateString())->exists());
+        foreach ($typed as $date) {
+            $nearest = $open->sortBy(fn (PlanEntry $e) => abs((int) $e->expected_date->diffInDays($date, false)))->first();
+            if ($nearest?->id === $entry->id) {
+                return true;
+            }
+            $open = $open->reject(fn (PlanEntry $e) => $e->id === $nearest?->id);
+        }
+
+        return false;
+    }
+
+    /** Still owed: never settled, or settled by a payment deleted since. */
+    public static function notSettled(): Closure
+    {
+        return fn ($q) => $q->whereNull('settled_by')->orWhereExists(fn ($t) => $t->select(DB::raw(1))->from('transactions')
+            ->whereColumn('transactions.id', 'plan_entries.settled_by')->whereNotNull('transactions.deleted_at'));
     }
 
     public function confirm(Workspace $workspace, PlanEntry $entry, User $by, ?string $amount = null): ?Transaction
@@ -121,7 +148,7 @@ class DueService
     {
         return Installed::unpaid()
             ? PlanEntry::query()->withoutGlobalScopes()->with(['recurringRule', 'category'])->where('workspace_id', $workspace->id)
-                ->where('kind', PlanEntry::EXPENSE)->whereNotNull('unpaid_at')->whereNull('settled_by')->orderBy('expected_date')->orderBy('id')->get()
+                ->where('kind', PlanEntry::EXPENSE)->whereNotNull('unpaid_at')->where(self::notSettled())->orderBy('expected_date')->orderBy('id')->get()
             : collect();
     }
 
@@ -130,7 +157,7 @@ class DueService
     {
         return DB::transaction(function () use ($workspace, $entry, $by, $date, $amount) {
             $fresh = PlanEntry::query()->withoutGlobalScopes()->lockForUpdate()->find($entry->id);
-            if (! $fresh || $fresh->unpaid_at === null || $fresh->settled_by !== null) {
+            if (! $fresh || $fresh->unpaid_at === null || ($fresh->settled_by !== null && Transaction::query()->withoutGlobalScopes()->whereKey($fresh->settled_by)->whereNull('deleted_at')->exists())) {
                 return null;
             }
             $tx = new Transaction([
@@ -154,11 +181,11 @@ class DueService
     /** Dropped: it will not be paid, nothing is owed any more. */
     public function drop(PlanEntry $entry): void
     {
-        $entry->forceFill(['unpaid_at' => null])->saveQuietly();
+        $entry->forceFill(['unpaid_at' => null, 'status' => PlanEntry::CANCELLED])->saveQuietly();
     }
 
     public function skip(PlanEntry $entry): void
     {
-        $entry->forceFill(['auto_recorded_at' => now()])->saveQuietly();
+        $entry->forceFill(['auto_recorded_at' => now(), 'status' => PlanEntry::CANCELLED])->saveQuietly();
     }
 }

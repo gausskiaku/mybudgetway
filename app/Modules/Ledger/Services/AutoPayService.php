@@ -67,6 +67,7 @@ class AutoPayService
                             ]);
                             $tx->workspace_id = $workspace->id;
                             $tx->save();
+                            TransactionService::markReview($workspace, $tx->occurred_on->toDateString());
 
                             $fresh->forceFill([
                                 'auto_recorded_at' => now(),

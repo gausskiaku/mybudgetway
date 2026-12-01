@@ -107,10 +107,20 @@ class QuickAdd extends Component
         ]);
         $goal = Goal::query()->where('public_id', $this->goal)->firstOrFail();
         $amount = Dec::parseUserAmount($this->amount);
-        app(GoalService::class)->movement($workspace, $goal, auth()->user(), GoalMovement::CONTRIBUTION, $amount, $this->occurred_on, $this->description ?: null, $workspace->type === 'personal' ? $workspace->owner_id : null);
+        app(GoalService::class)->movement($workspace, $goal, auth()->user(), GoalMovement::CONTRIBUTION, $amount, $this->occurred_on, $this->description ?: null, $this->memberId($workspace));
 
         session()->flash('toast', __('ledger.saved_part', ['amount' => Format::money($amount, $workspace->currency), 'goal' => $goal->name]));
         $this->redirect($this->returnUrl ?: route('workspace.dashboard', $workspace));
+    }
+
+    private function memberId(Workspace $workspace): ?int
+    {
+        if ($workspace->type === 'personal') {
+            return $workspace->owner_id;
+        }
+
+        return $this->member === 'shared' ? null : WorkspaceMember::query()->where('workspace_id', $workspace->id)
+            ->whereHas('user', fn ($q) => $q->where('public_id', $this->member))->value('user_id');
     }
 
     public function updatedMerchant(): void

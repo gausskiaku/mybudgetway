@@ -176,6 +176,13 @@
                 </x-card>
             @endcan
 
+            @if ($workspace->type !== 'personal' && $byMember !== [])
+                <x-card :title="__('goals.by_member')" data-testid="goal-by-member">
+                    <ul class="space-y-2 text-sm">
+                        @foreach ($byMember as $row)<li class="flex justify-between gap-3"><span>{{ $row['name'] ?? __('finance.shared') }}</span><span class="amount font-semibold">{{ Format::money($row['amount'], $cur) }}</span></li>@endforeach
+                    </ul>
+                </x-card>
+            @endif
             {{-- History --}}
             <x-card :title="__('goals.history')" padding="p-0">
                 @forelse ($movements as $mv)

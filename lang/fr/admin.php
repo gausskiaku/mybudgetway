@@ -2,8 +2,9 @@
 
 return [
     'errors_page' => [
+        'browser' => 'navigateur',
         'title' => 'Erreurs',
-        'intro' => 'Les pages qui ont échoué pour quelqu’un, regroupées. Aucun montant, nom ni adresse n’y figure. Vous recevez un courriel dès la première fois.',
+        'intro' => 'Tout ce qui a échoué pour quelqu’un : pages (4xx, 5xx) et navigateur (scripts, réseau, fichiers). Aucun montant, nom ni adresse n’y figure. Vous recevez un courriel dès la première fois.',
         'open_tab' => 'À corriger',
         'resolved_tab' => 'Corrigées',
         'resolve' => 'Marquer comme corrigée',

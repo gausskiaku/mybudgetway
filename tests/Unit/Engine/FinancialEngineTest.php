@@ -252,8 +252,10 @@ it('case 13 / scenario G: warns at 80 %', function () {
         ->and($g->remaining)->toBe('200.00');
 });
 
-it('case 14 / scenario G: is exceeded at 100 %', function () {
+it('case 14 / scenario G: is complete at 100 % and exceeded above', function () {
     $r = runEngine(['2027-01' => plannedMonth('0', ['groceries' => ['1000', '1000']])], '2027-01', '2027-01', '2027-01');
+    expect($r->month('2027-01')->categories['groceries']->status)->toBe(CategoryStatus::FULL);
+    $r = runEngine(['2027-01' => plannedMonth('0', ['groceries' => ['1000', '1000.01']])], '2027-01', '2027-01', '2027-01');
     expect($r->month('2027-01')->categories['groceries']->status)->toBe(CategoryStatus::EXCEEDED);
 });
 
@@ -265,7 +267,8 @@ it('applies the threshold boundaries exactly', function (string $actual, string 
     ['800', CategoryStatus::WARNING],
     ['850', CategoryStatus::WARNING],
     ['999.99', CategoryStatus::WARNING],
-    ['1000', CategoryStatus::EXCEEDED],
+    ['1000', CategoryStatus::FULL],
+    ['1000.01', CategoryStatus::EXCEEDED],
     ['1200', CategoryStatus::EXCEEDED],
 ]);
 

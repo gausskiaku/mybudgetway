@@ -77,7 +77,11 @@ class CategoryController extends Controller
         $this->authorize('editPlan', $workspace);
 
         $data = $this->validated($request, $category);
+        $target = $this->annualTarget($data);
+        $due = isset($data['due_month']) ? (int) $data['due_month'] : null;
+        $changed = (string) $category->annual_target !== (string) $target || (int) $category->due_month !== (int) $due;
         $category->update([
+            'provision_history' => $changed ? $category->provisionHistoryWith($target, $due) : $category->provision_history,
             'name' => $data['name'],
             // A renamed default category keeps its custom name in every language.
             'system_key' => $data['name'] === $category->name ? $category->system_key : null,
@@ -206,10 +210,9 @@ class CategoryController extends Controller
         if ($target === null || $due === null || ! BigDecimal::of($target)->isPositive()) {
             return null;
         }
-        $unchanged = $category && $category->provision_from
-            && (string) $category->annual_target === $target && (int) $category->due_month === (int) $due;
 
-        return $unchanged ? $category->provision_from->toDateString() : now()->startOfMonth()->toDateString();
+        // A bill that changes keeps its start (and the reserve already built).
+        return $category?->provision_from ? $category->provision_from->toDateString() : now()->startOfMonth()->toDateString();
     }
 
     private function annualTarget(array $data): ?string

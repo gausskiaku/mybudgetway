@@ -36,6 +36,9 @@ final class Warnings
         $out = [];
 
         $plannedOut = M::of($row->plannedExpenses, $cur)->plus(M::of($row->plannedSavings, $cur));
+        // The same sum as "left to assign": a yearly bill paid by its reserve is no overrun.
+        $plannedOut = $plannedOut->plus(M::of($row->plannedProvisions, $cur))->minus(M::of($row->provisionRelease, $cur))
+            ->minus(M::of($row->scheduledDebt, $cur))->minus(M::of($row->circlePlanned, $cur))->minus(M::of($row->circleReserve, $cur));
         if ($plannedOut->isGreaterThan(M::of($row->plannedIncome, $cur))) {
             $out[] = ['code' => self::PLAN_OVER_INCOME, 'params' => [
                 'amount' => M::str($plannedOut->minus(M::of($row->plannedIncome, $cur))),

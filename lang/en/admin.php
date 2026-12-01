@@ -2,8 +2,9 @@
 
 return [
     'errors_page' => [
+        'browser' => 'browser',
         'title' => 'Errors',
-        'intro' => 'Pages that failed for someone, grouped. No amount, name or address is kept. You receive an email the first time.',
+        'intro' => 'Everything that failed for someone: pages (4xx, 5xx) and the browser (scripts, network, files). No amount, name or address is kept. You receive an email the first time.',
         'open_tab' => 'To fix',
         'resolved_tab' => 'Fixed',
         'resolve' => 'Mark as fixed',

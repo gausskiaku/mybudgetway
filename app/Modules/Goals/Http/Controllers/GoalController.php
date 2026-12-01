@@ -41,7 +41,7 @@ class GoalController extends Controller
             'monthly' => $all->filter(fn ($g) => $g['goal']->status === 'active' && $g['goal']->monthly_amount)->values(),
             'canEdit' => $request->user()->can('editPlan', $workspace),
             // Planned essential spending this month, for the emergency fund suggestion.
-            'essentialMonthly' => app(PlannerInsights::class)->essentialMonthly(app(LedgerReader::class)->result($workspace, now()->format('Y-m')), now()->format('Y-m')),
+            'essentialMonthly' => app(PlannerInsights::class)->essentialMonthly(app(LedgerReader::class)->result($workspace), now()->format('Y-m')),
         ]);
     }
 
@@ -52,6 +52,7 @@ class GoalController extends Controller
         return view('goals.show', [
             'workspace' => $workspace,
             'summary' => $this->goals->summary($goal, $workspace),
+            'byMember' => $this->goals->byMember($goal),
             'initial' => $this->goals->initial($goal),
             'deletable' => $this->goals->deletable($goal),
             'movements' => $goal->movements()->with('member:id,name')->orderByDesc('occurred_on')->orderByDesc('id')->get(),
@@ -60,7 +61,7 @@ class GoalController extends Controller
             'members' => $this->members($workspace),
             'canEdit' => $request->user()->can('editPlan', $workspace),
             // Planned essential spending this month, for the emergency fund suggestion.
-            'essentialMonthly' => app(PlannerInsights::class)->essentialMonthly(app(LedgerReader::class)->result($workspace, now()->format('Y-m')), now()->format('Y-m')),
+            'essentialMonthly' => app(PlannerInsights::class)->essentialMonthly(app(LedgerReader::class)->result($workspace), now()->format('Y-m')),
         ]);
     }
 
@@ -209,7 +210,7 @@ class GoalController extends Controller
         if (($data['type'] ?? null) === 'emergency' && empty($data['target_amount'])) {
             $workspace = app(CurrentWorkspace::class)->get();
             $month = now()->format('Y-m');
-            $result = app(LedgerReader::class)->result($workspace, $month);
+            $result = app(LedgerReader::class)->result($workspace);
             $monthly = app(PlannerInsights::class)->essentialMonthly($result, $month);
             $data['target_amount'] = PlannerInsights::emergencyTarget($monthly, (int) ($data['cover_months'] ?? 3));
             // Nothing essential planned yet: a goal of 0 would look "reached"; ask for a target.

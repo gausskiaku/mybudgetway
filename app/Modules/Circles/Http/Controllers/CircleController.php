@@ -175,6 +175,7 @@ class CircleController extends Controller
         if (! $movement->counts) {
             return back()->withErrors(['circle' => __('circles.errors.before_app')]);
         }
+        TransactionService::markReview($workspace, $movement->occurred_on->toDateString());
         $movement->delete();
 
         return back()->with('toast', __('common.deleted'));

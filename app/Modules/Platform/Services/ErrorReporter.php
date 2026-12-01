@@ -14,7 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
- * Pages that failed for someone (500, and 403/404/419 met inside the app) are
+ * Everything that failed for someone — pages (5xx, and every 4xx met inside the
+ * app) and the browser itself (scripts, network, files) — is
  * grouped, shown in Administration > Errors and emailed at once. A report
  * never carries an amount, a name, an address, an identifier or a query
  * string, and reporting an error can never cause another one.
@@ -26,11 +27,19 @@ class ErrorReporter
 
     private const MAX_MAILS_PER_DAY = 30;
 
-    private const FOLLOWED = [403, 404, 419];
+    /** Normal answers: not logged in, form to correct, maintenance. */
+    private const NORMAL = [401, 422];
+
+    private const CLIENT_KINDS = ['script', 'promise', 'network', 'file', 'policy'];
 
     public function handle(Response $response, Throwable $e, Request $request): void
     {
         try {
+            // Laravel may render the same failure twice (error view): one report per request.
+            if ($request->attributes->get('error_reported')) {
+                return;
+            }
+            $request->attributes->set('error_reported', true);
             $status = $response->getStatusCode();
             if (! settings('alerts.enabled') || ! ($status >= 500 || $this->followed($status, $request)) || ($status === 503 && app()->isDownForMaintenance())) {
                 return;
@@ -38,17 +47,49 @@ class ErrorReporter
             $report = $this->record($status, $e, $request);
             if ($this->shouldMail($report)) {
                 // After the answer is sent: the person does not wait for the mail server.
-                app()->terminating(fn () => $this->mail($report));
+                $this->mailLater($report);
             }
         } catch (Throwable) {
             // Table not created yet, database down... the log has the error.
         }
     }
 
+    /**
+     * An error seen by the browser (sent by app.js).
+     *
+     * @param  array{kind: string, message: string, place?: ?string, page: string}  $data
+     */
+    public function handleClient(array $data): void
+    {
+        try {
+            if (! settings('alerts.enabled') || ! in_array($data['kind'], self::CLIENT_KINDS, true)) {
+                return;
+            }
+            $report = $this->save(0, 'browser: '.$data['kind'], self::scrub($data['message']), isset($data['place']) ? self::place0($data['place']) : null, '/'.self::path(ltrim(explode('?', $data['page'])[0], '/')));
+            if ($this->shouldMail($report)) {
+                $this->mailLater($report);
+            }
+        } catch (Throwable) {
+            // Never an error because of an error.
+        }
+    }
+
+    /** After the answer is sent: the person does not wait for the mail server. */
+    private function mailLater(ErrorReport $report): void
+    {
+        $sent = false;
+        app()->terminating(function () use ($report, &$sent) {
+            if (! $sent) {
+                $sent = true;
+                $this->mail($report);
+            }
+        });
+    }
+
     /** Robots probing addresses are ignored: only links followed inside the app count. */
     private function followed(int $status, Request $request): bool
     {
-        return settings('alerts.not_found') && in_array($status, self::FOLLOWED, true) && ! $request->ajax()
+        return settings('alerts.not_found') && $status >= 400 && ! in_array($status, self::NORMAL, true)
             && parse_url((string) $request->headers->get('referer'), PHP_URL_HOST) === $request->getHost();
     }
 
@@ -58,8 +99,14 @@ class ErrorReporter
         $root = $status >= 500 && $e->getPrevious() && ! $e instanceof QueryException && str_contains($e::class, 'ViewException') ? $e->getPrevious() : $e;
         $place = $status >= 500 ? self::place($root) : null;
         $kind = $status >= 500 ? class_basename($root) : 'HTTP '.$status;
-        $message = $status >= 500 ? self::clean($root) : (string) Response::$statusTexts[$status];
-        $fingerprint = sha1($status.'|'.$kind.'|'.($place ?? $path));
+        $message = $status >= 500 ? self::clean($root) : (string) (Response::$statusTexts[$status] ?? 'HTTP '.$status);
+
+        return $this->save($status, $kind, $message, $place, $path);
+    }
+
+    private function save(int $status, string $kind, string $message, ?string $place, string $path): ErrorReport
+    {
+        $fingerprint = sha1($status.'|'.$kind.'|'.($place ?? $path).($status === 0 ? '|'.$message : ''));
 
         $report = ErrorReport::query()->where('fingerprint', $fingerprint)->first();
         if (! $report) {
@@ -112,15 +159,28 @@ class ErrorReporter
     public static function clean(Throwable $e): string
     {
         $text = $e instanceof QueryException ? (string) $e->getPrevious()?->getMessage().' — '.$e->getSql() : $e->getMessage();
-        $text = preg_replace('/\b[\w.+-]+@[\w-]+\.[\w.]+/', '{email}', $text);
         if ($e instanceof QueryException) {
             $text = preg_replace("/Duplicate entry '.*?' for/", "Duplicate entry '…' for", $text);
             $text = preg_replace("/value: '.*?' for/", "value: '…' for", $text);
         }
-        $text = preg_replace('/\b\d+[.,]\d{2}\b/', '{amount}', (string) $text);
+
+        return trim(str_replace(base_path(), '', self::scrub((string) $text)));
+    }
+
+    /** No address, amount, identifier nor query string in what is kept. */
+    private static function scrub(string $text): string
+    {
+        $text = preg_replace('/\b[\w.+-]+@[\w-]+\.[\w.]+/', '{email}', $text);
+        $text = preg_replace('/\b\d[\d\s\x{00A0}\x{202F}]*[.,]\d{2}\b/u', '{amount}', (string) $text);
         $text = preg_replace('/\b[0-9A-HJKMNP-TV-Z]{26}\b/i', '{id}', (string) $text);
 
-        return trim(str_replace(base_path(), '', (string) $text));
+        return (string) preg_replace('/\?[^\s)]*/', '', (string) $text);
+    }
+
+    /** app-Ab12Cd.js:1:2345 — the file of the site, without its address. */
+    private static function place0(string $place): string
+    {
+        return Str::limit(self::scrub(basename(parse_url($place, PHP_URL_PATH) ?: $place)), 190);
     }
 
     /** First line of our own code in the trace (file:line). */

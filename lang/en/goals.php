@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'by_member' => 'Put in by person',
     'states' => [
         'active' => 'In progress',
         'late' => 'Behind',

@@ -136,6 +136,37 @@ it('can be switched off or sent elsewhere, and never breaks the error page', fun
     $this->artisan('migrate:fresh');
 });
 
+it('reports every refused page of the app, whatever the code', function (int $status) {
+    Mail::fake();
+    Route::middleware('web')->get('/refused', fn () => abort($status));
+    $this->get('/refused', ['referer' => config('app.url').'/guide'])->assertStatus($status);
+    expect(ErrorReport::query()->where('status', $status)->count())->toBe(in_array($status, [401, 422], true) ? 0 : 1);
+})->with([400, 401, 403, 404, 405, 408, 409, 410, 413, 419, 422, 429]);
+
+it('reports what fails in the browser, once, without private data', function () {
+    Mail::fake();
+    $send = fn (array $d = []) => $this->postJson('/client-errors', $d + ['kind' => 'script', 'message' => 'x is undefined for me@example.test, balance 1 234,56', 'place' => 'https://budget.example/build/assets/app-Ab12.js?x=1', 'page' => '/w/01M8RY35WZA3T29MK51NK954FA/goals?secret=1']);
+    $send()->assertNoContent();
+    $send()->assertNoContent();
+    $r = ErrorReport::query()->sole();
+    expect($r->hits)->toBe(2)->and($r->status)->toBe(0)->and($r->kind)->toBe('browser: script')
+        ->and($r->message)->toBe('x is undefined for {email}, balance {amount}')
+        ->and($r->path)->not->toContain('01M8RY')->not->toContain('secret')->and($r->place)->toContain('app-Ab12.js');
+    Mail::assertSentCount(1);
+    foreach (['promise', 'network', 'file', 'policy'] as $kind) {
+        $send(['kind' => $kind])->assertNoContent();
+    }
+    expect(ErrorReport::query()->count())->toBe(5);
+    $this->actingAs($this->admin)->get(route('admin.errors'))->assertOk()->assertSee('browser: network');
+});
+
+it('ignores anything else sent to the browser error address', function () {
+    foreach ([[], ['kind' => 'other', 'message' => 'x', 'page' => '/'], ['kind' => ['a'], 'message' => ['b'], 'page' => '/'], ['kind' => 'script', 'message' => '', 'page' => '/']] as $d) {
+        $this->postJson('/client-errors', $d)->assertNoContent();
+    }
+    expect(ErrorReport::query()->count())->toBe(0);
+});
+
 // ---- Light bulb --------------------------------------------------------------------------
 it('explains the circles with a light bulb, in both languages', function () {
     $ws = workspaceFor($this->user);

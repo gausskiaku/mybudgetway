@@ -7,6 +7,7 @@ use App\Modules\Engine\Support\Months;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Insights\Services\LedgerReader;
 use App\Modules\Insights\Services\PlannerInsights;
+use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Planning\Models\BalanceAdjustment;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
@@ -283,6 +284,7 @@ class PlanningController extends Controller
         $month = CarbonImmutable::parse($data['month'].'-01');
         $this->planning->assertWithinTimeline($workspace, $month);
 
+        TransactionService::markReview($workspace, $month->toDateString());
         BalanceAdjustment::create([
             'month' => $month->toDateString(),
             'amount' => Dec::parseUserAmount($data['amount'], 'amount', allowNegative: true),
@@ -296,6 +298,7 @@ class PlanningController extends Controller
     public function destroyAdjustment(Workspace $workspace, BalanceAdjustment $adjustment): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
+        TransactionService::markReview($workspace, $adjustment->month->toDateString());
         $adjustment->delete();
 
         return back()->with('toast', __('common.deleted'));

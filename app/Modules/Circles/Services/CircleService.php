@@ -175,7 +175,8 @@ class CircleService
                 $add($ym, 'planned', $amount);
                 // What is still to pay after the month of the pot is kept aside from it.
                 $potMonth = $circle->dateOf($circle->my_round)->format('Y-m');
-                if ($turn['type'] === CircleMovement::CONTRIBUTION && $ym > $potMonth && $potMonth.'-31' >= $startDate) {
+                $pot = $movements->get($circle->my_round.':'.CircleMovement::PAYOUT);
+                if (($pot === null || $pot->counts) && $turn['type'] === CircleMovement::CONTRIBUTION && $ym > $potMonth && $potMonth.'-31' >= $startDate) {
                     $add($potMonth, 'reserve', $amount);
                     $add($ym, 'reserve', $amount->negated());
                 }

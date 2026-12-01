@@ -65,6 +65,7 @@ class IncomeSourceController extends Controller
             // An income always comes with its amount (no empty line in the plan).
             'amount' => ['required', 'string', 'max:60'],
             'anchor_date' => ['required', 'date'],
+            'second_day' => ['nullable', 'integer', 'between:1,31'],
         ]);
 
         $memberId = $this->memberId($workspace, $data['member'] ?? null);
@@ -95,6 +96,7 @@ class IncomeSourceController extends Controller
                     'frequency' => $data['frequency'],
                     'interval' => 1,
                     'anchor_date' => $anchor->toDateString(),
+                    'second_day' => $data['frequency'] === 'twice_monthly' ? ($data['second_day'] ?? null) : null,
                     'created_by' => $request->user()->id,
                 ]);
                 $this->generator->generate($rule);
@@ -135,6 +137,7 @@ class IncomeSourceController extends Controller
             'next_date' => ['required', 'date', 'after_or_equal:today', 'before:'.now()->addYear()->toDateString()],
             'frequency' => ['required', Rule::in(RecurringRule::FREQUENCIES)],
             'amount' => ['required', 'string', 'max:60'],
+            'second_day' => ['nullable', 'integer', 'between:1,31'],
         ]);
         try {
             $amount = Dec::parseUserAmount($data['amount']);
@@ -153,7 +156,7 @@ class IncomeSourceController extends Controller
             }
             $incomeSource->update(['frequency' => $data['frequency']]);
             if ($main) {
-                $this->generator->changeSchedule($main, $next, $data['frequency'], $amount);
+                $this->generator->changeSchedule($main, $next, $data['frequency'], $amount, isset($data['second_day']) ? (int) $data['second_day'] : null);
 
                 return;
             }

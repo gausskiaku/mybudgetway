@@ -13,7 +13,7 @@
         @forelse ($errorsList as $e)
             <li class="rounded-[16px] border border-line/60 bg-card p-4 text-sm">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $e->status >= 500 ? 'bg-exceeded text-on-exceeded' : 'bg-warning/15 text-warning' }}">{{ $e->status }}</span>
+                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $e->status >= 500 ? 'bg-exceeded text-on-exceeded' : 'bg-warning/15 text-warning' }}">{{ $e->status ?: __('admin.errors_page.browser') }}</span>
                     <span class="min-w-0 break-all font-medium">{{ $e->path }}</span>
                     <span class="ml-auto text-xs text-muted">{{ trans_choice('admin.errors_page.hits', $e->hits, ['count' => $e->hits]) }} · {{ $e->last_at->format('Y-m-d H:i') }}</span>
                 </div>

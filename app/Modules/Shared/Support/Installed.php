@@ -67,6 +67,12 @@ final class Installed
         return self::check('unpaid', fn () => Schema::hasColumn('plan_entries', 'unpaid_at') && Schema::hasColumn('plan_entries', 'settled_by'));
     }
 
+    /** Who was in a shared space, and when. */
+    public static function memberPeriods(): bool
+    {
+        return self::check('member_periods', fn () => Schema::hasTable('member_periods'));
+    }
+
     /** Deleted accounts kept 30 days. */
     public static function accountRestore(): bool
     {

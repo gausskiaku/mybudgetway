@@ -69,6 +69,7 @@
                                         @csrf @method('PUT')
                                         <x-select name="frequency" :id="'src_freq_'.$sid" :label="__('planning.frequency')" :value="$lastRule?->frequency ?? 'monthly'" :options="collect(\App\Modules\Planning\Models\RecurringRule::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
                                         <x-input name="next_date" :id="'src_next_'.$sid" type="date" :min="now()->toDateString()" :label="__('planning.pay.next_date')" :value="($nextPays[$source->id] ?? collect())->first()?->toDateString() ?? now()->toDateString()" :hint="__('planning.pay.next_hint')" required :bag="'schedule_'.$sid" />
+                                        <div x-show="twice" x-cloak><x-input name="second_day" :id="'src_second_'.$sid" type="number" min="1" max="31" :label="__('planning.pay.second_day')" :value="$lastRule?->second_day" :hint="__('planning.pay.second_hint')" :bag="'schedule_'.$sid" /></div>
                                         <p class="rounded-[12px] bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
                                         <x-input name="amount" :id="'src_amount_'.$sid" inputmode="decimal" :label="__('planning.amount_per_payment').' ('.$workspace->currency.')'" :value="Format::input($lastRule?->amount)" required :bag="'schedule_'.$sid" />
                                         <p class="text-xs text-muted">{{ __('planning.pay.help') }}</p>
@@ -126,6 +127,7 @@
                     <x-select name="frequency" id="new_income_frequency" :label="__('planning.frequency')" value="monthly" :options="collect(IncomeSource::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
                     <x-input name="amount" id="new_income_amount" inputmode="decimal" :label="__('planning.amount_per_payment')" bag="newIncome" />
                     <x-input name="anchor_date" id="new_income_date" type="date" :label="__('planning.first_payment_date')" :value="now()->toDateString()" :hint="__('planning.first_payment_hint')" bag="newIncome" />
+                    <div x-show="twice" x-cloak><x-input name="second_day" id="new_income_second" type="number" min="1" max="31" :label="__('planning.pay.second_day')"  :hint="__('planning.pay.second_hint')" bag="newIncome" /></div>
                     <p class="rounded-[12px] bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
                     @if ($workspace->type !== 'personal')
                         <x-select name="member" id="new_income_member" :label="__('planning.responsible')" :placeholder="__('finance.shared')" :options="$members" :value="auth()->user()->public_id" />

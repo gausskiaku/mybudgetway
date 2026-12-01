@@ -5,6 +5,7 @@ return [
     'nav' => 'Sharing',
     'rule' => 'How contributions are split',
     'modes' => [
+        'pool' => 'All together',
         'equal' => 'Half and half',
         'percent' => 'Percentages',
         'income' => 'In proportion to income',

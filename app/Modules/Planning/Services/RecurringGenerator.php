@@ -57,10 +57,11 @@ class RecurringGenerator
                 break;
 
             case 'twice_monthly':
-                $day = min($anchor->day, 28);
+                // Two days of the month, the last day included (15 and 30 gives 15 and 28 in February).
+                [$one, $two] = self::twiceDays($anchor->day, $rule->second_day);
                 for ($m = $from->startOfMonth(); $m->lte($end); $m = $m->addMonth()) {
-                    $first = $m->setDay(min($day, $m->daysInMonth));
-                    $second = $m->setDay(min($day + 15, $m->daysInMonth));
+                    $first = $m->setDay(min($one, $m->daysInMonth));
+                    $second = $m->setDay(min($two, $m->daysInMonth));
                     $push($first);
                     if ($second->ne($first)) {
                         $push($second);
@@ -84,6 +85,18 @@ class RecurringGenerator
         }
 
         return $dates;
+    }
+
+    /**
+     * The two pay days, in order: the one typed, or fifteen days apart.
+     *
+     * @return array{0: int, 1: int}
+     */
+    public static function twiceDays(int $day, ?int $second = null): array
+    {
+        $other = $second ?: ($day === 31 ? 15 : ($day > 15 ? $day - 15 : $day + 15));
+
+        return [min($day, $other), max($day, $other)];
     }
 
     /**
@@ -275,11 +288,11 @@ class RecurringGenerator
      * date, which also says which weeks for a pay every two weeks). Planned
      * dates from today on are replaced; what was received stays.
      */
-    public function changeSchedule(RecurringRule $rule, CarbonImmutable $next, string $frequency, string $amount): RecurringRule
+    public function changeSchedule(RecurringRule $rule, CarbonImmutable $next, string $frequency, string $amount, ?int $secondDay = null): RecurringRule
     {
         $today = CarbonImmutable::today();
 
-        return DB::transaction(function () use ($rule, $next, $frequency, $amount, $today) {
+        return DB::transaction(function () use ($rule, $next, $frequency, $amount, $today, $secondDay) {
             $workspace = Workspace::query()->findOrFail($rule->workspace_id);
             PlanEntry::query()->withoutGlobalScopes()->where('recurring_rule_id', $rule->id)
                 ->where('status', PlanEntry::EXPECTED)->whereNull('auto_recorded_at')
@@ -292,7 +305,7 @@ class RecurringGenerator
                 });
 
             $new = $rule->replicate(['public_id', 'generated_through']);
-            $new->fill(['anchor_date' => $next->toDateString(), 'frequency' => $frequency, 'amount' => $amount, 'end_date' => null]);
+            $new->fill(['anchor_date' => $next->toDateString(), 'frequency' => $frequency, 'amount' => $amount, 'end_date' => null, 'second_day' => $frequency === 'twice_monthly' ? $secondDay : null]);
             // The old item ends; with nothing left of it, it goes away.
             if (PlanEntry::query()->withoutGlobalScopes()->where('recurring_rule_id', $rule->id)->exists()) {
                 $rule->update(['end_date' => $today->subDay()->max($rule->anchor_date)->toDateString()]);

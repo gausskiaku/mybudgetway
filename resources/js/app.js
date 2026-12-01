@@ -1,3 +1,4 @@
+import './errors';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { evaluateAmountExpression } from './amount';
 import { initLines } from './lines';
@@ -144,12 +145,14 @@ Alpine.data('lazySheet', () => ({
 Alpine.data('payDates', () => ({
     text: '',
     next: '',
+    twice: false,
     init() {
         this.refresh();
     },
     refresh() {
         const raw = this.$root.querySelector('input[type=date]')?.value;
         const freq = this.$root.querySelector('select[name=frequency]')?.value;
+        this.twice = freq === 'twice_monthly';
         const start = raw ? new Date(raw + 'T12:00:00') : null;
         this.text = this.next = '';
         if (!start || isNaN(start)) return;

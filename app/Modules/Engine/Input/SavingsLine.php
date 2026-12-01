@@ -13,5 +13,6 @@ final class SavingsLine
         public readonly string $planned = '0',
         public readonly string $actual = '0',
         public readonly string $label = '',
+        public readonly string $withdrawn = '0', // taken back this month (already deducted from $actual)
     ) {}
 }

@@ -26,6 +26,8 @@ return [
         'needs_amount' => 'Prévoyez d’abord un montant pour ce poste.',
     ],
     'pay' => [
+        'second_day' => 'L’autre jour de paie du mois',
+        'second_hint' => 'Vide : quinze jours d’écart. 31 veut dire le dernier jour du mois.',
         'next' => 'Prochaines dates : :dates',
         'change' => 'Jour de paie',
         'title' => 'Jour de paie : :name',

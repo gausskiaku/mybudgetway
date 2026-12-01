@@ -82,22 +82,33 @@ class PlannerInsights
     }
 
     /**
-     * Planned monthly spending of the categories marked essential, plus the
+     * Average planned monthly spending of the categories marked essential, plus the
      * minimum debt repayments.
      */
     public function essentialMonthly(EngineResult $result, string $month): string
     {
         $essential = Category::query()->where('is_essential', true)->pluck('id')->map(fn ($id) => (string) $id)->all();
-        $total = BigDecimal::of($this->debtObligations());
-        if ($result->has($month)) {
-            foreach ($result->month($month)->categories as $key => $c) {
+        $total = BigDecimal::zero();
+        $months = 0;
+        // The average of the coming year: a yearly insurance counts for a twelfth,
+        // whatever the month. Months not planned yet do not lower it.
+        foreach ($result->range($month, Months::add($month, 11)) as $row) {
+            $sum = BigDecimal::zero();
+            foreach ($row->categories as $key => $c) {
                 if (in_array((string) $key, $essential, true)) {
-                    $total = $total->plus($c->planned);
+                    $sum = $sum->plus($c->planned);
                 }
             }
+            if ($sum->isPositive()) {
+                $total = $total->plus($sum);
+                $months++;
+            }
+        }
+        if ($months > 0) {
+            $total = $total->dividedBy($months, 2, RoundingMode::HALF_UP);
         }
 
-        return (string) $total->toScale(2);
+        return (string) $total->plus($this->debtObligations())->toScale(2);
     }
 
     /**

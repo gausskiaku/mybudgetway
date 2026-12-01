@@ -58,7 +58,7 @@ class AccountService
                 $workspace->delete();
             }
 
-            WorkspaceMember::query()->where('user_id', $user->id)->delete();
+            WorkspaceMember::query()->where('user_id', $user->id)->get()->each->delete();
             DB::table('sessions')->where('user_id', $user->id)->delete();
 
             SecurityLogger::event(SecurityEvent::ACCOUNT_DELETED, $user->id);

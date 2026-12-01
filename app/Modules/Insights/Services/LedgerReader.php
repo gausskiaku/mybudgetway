@@ -14,6 +14,7 @@ use App\Modules\Engine\Input\ProvisionLine;
 use App\Modules\Engine\Input\SavingsLine;
 use App\Modules\Engine\Result\EngineResult;
 use App\Modules\Engine\Support\Months;
+use App\Modules\Ledger\Services\DueService;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Installed;
@@ -146,10 +147,11 @@ class LedgerReader
             ->whereBetween('occurred_on', [$startDate, $endDate])
             ->groupBy(DB::raw("DATE_FORMAT(occurred_on, '%Y-%m')"), 'goal_id')
             ->selectRaw("DATE_FORMAT(occurred_on, '%Y-%m') as ym, goal_id,
-                SUM(CASE WHEN type = 'contribution' THEN amount ELSE -amount END) as total")
+                SUM(CASE WHEN type = 'contribution' THEN amount ELSE -amount END) as total, SUM(CASE WHEN type = 'withdrawal' THEN amount ELSE 0 END) as withdrawn")
             ->get();
         foreach ($rows as $r) {
             $get($r->ym);
+            $months[$r->ym]['savings'][$r->goal_id]['withdrawn'] = Dec::normalize($r->withdrawn);
             $months[$r->ym]['savings'][$r->goal_id]['actual'] = Dec::normalize($r->total);
         }
 
@@ -240,11 +242,15 @@ class LedgerReader
 
         if (Installed::unpaid()) {
             $owed = Dec::sum(DB::table('plan_entries')->where('workspace_id', $ws)->where('kind', 'expense')
-                ->whereNotNull('unpaid_at')->whereNull('settled_by')->where('month', '<', $current.'-01'));
+                ->whereNotNull('unpaid_at')->where(DueService::notSettled())->where('month', '<', $current.'-01'));
             $late = DB::table('plan_entries as p')->join('transactions as t', 't.id', '=', 'p.settled_by')->join('categories as c', 'c.id', '=', 't.category_id')
                 ->where('p.workspace_id', $ws)->whereNull('t.deleted_at')->where('p.month', '<', $current.'-01')
                 ->whereBetween('t.occurred_on', [$current.'-01', Months::lastDay($current)])
                 ->groupBy(DB::raw('COALESCE(c.parent_id, c.id)'))->selectRaw('COALESCE(c.parent_id, c.id) as cat, SUM(t.amount) as total')->get();
+            // Skipped or dropped this month: planned, but nobody will pay it.
+            $dropped = DB::table('plan_entries as p')->join('categories as c', 'c.id', '=', 'p.category_id')
+                ->where('p.workspace_id', $ws)->where('p.kind', 'expense')->where('p.status', 'cancelled')->where('p.month', $current.'-01')
+                ->groupBy(DB::raw('COALESCE(c.parent_id, c.id)'))->selectRaw('COALESCE(c.parent_id, c.id) as cat, SUM(p.amount) as total')->get();
             $get($current);
             $due = BigDecimal::of($months[$current]['due'])->minus($owed);
             foreach ($late as $r) {
@@ -253,6 +259,11 @@ class LedgerReader
                 $own = $actual->minus(Dec::normalize($r->total));
                 $expected = BigDecimal::max($planned, $own)->plus(Dec::normalize($r->total));
                 $due = $due->minus($expected->minus(BigDecimal::max($planned, $actual)));
+            }
+            foreach ($dropped as $r) {
+                $planned = BigDecimal::of($months[$current]['expense'][$r->cat]['planned'] ?? '0');
+                $actual = BigDecimal::of($months[$current]['expense'][$r->cat]['actual'] ?? '0');
+                $due = $due->plus(BigDecimal::max($planned, $actual)->minus(BigDecimal::max($planned->minus(Dec::normalize($r->total)), $actual)));
             }
             $months[$current]['due'] = (string) $due->toScale(2);
         }
@@ -289,7 +300,7 @@ class LedgerReader
             }
             $savings = [];
             foreach ($m['savings'] as $goal => $v) {
-                $savings[(string) $goal] = new SavingsLine((string) $goal, $v['planned'] ?? '0', $v['actual'] ?? '0', (string) ($goalNames[$goal] ?? ''));
+                $savings[(string) $goal] = new SavingsLine((string) $goal, $v['planned'] ?? '0', $v['actual'] ?? '0', (string) ($goalNames[$goal] ?? ''), $v['withdrawn'] ?? '0');
             }
             $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed'], $m['debt'], $m['due'], $m['debt_planned'], $m['debt_sched'], $m['paid'], $m['circle']['planned'] ?? '0', $m['circle']['actual'] ?? '0', $m['circle']['due'] ?? '0', $m['circle']['reserve'] ?? '0');
         }
@@ -319,8 +330,8 @@ class LedgerReader
     {
         $out = [];
         foreach (DB::table('categories')->where('workspace_id', $workspaceId)->whereNull('parent_id')->whereNull('archived_at')
-            ->where('annual_target', '>', 0)->whereNotNull('due_month')->get(['id', 'name', 'system_key', 'annual_target', 'due_month', 'provision_from']) as $c) {
-            $out[(string) $c->id] = new ProvisionLine((string) $c->id, Dec::normalize($c->annual_target), (int) $c->due_month, Category::displayName($c->system_key, $c->name), $c->provision_from ? substr((string) $c->provision_from, 0, 7) : null);
+            ->where('annual_target', '>', 0)->whereNotNull('due_month')->get(['id', 'name', 'system_key', 'annual_target', 'due_month', 'provision_from', 'provision_history']) as $c) {
+            $out[(string) $c->id] = new ProvisionLine((string) $c->id, Dec::normalize($c->annual_target), (int) $c->due_month, Category::displayName($c->system_key, $c->name), $c->provision_from ? substr((string) $c->provision_from, 0, 7) : null, (array) json_decode((string) $c->provision_history, true));
         }
 
         return $out;

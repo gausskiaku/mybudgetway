@@ -45,6 +45,7 @@ final class Provisions
                 if ($p->fromMonth !== null && $ym < $p->fromMonth) {
                     continue;
                 }
+                $p = $p->at($ym);
                 $target = M::of($p->annualTarget, $cur);
                 $left = $p->dueMonth >= $mo ? $p->dueMonth - $mo + 1 : 12 - $mo + $p->dueMonth + 1;
                 $start = $reserve[$key] ?? M::zero($cur);

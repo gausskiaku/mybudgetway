@@ -66,7 +66,7 @@ it('keeps an unused reserve for the next cycle when the planned bill is lower', 
     expect($r->month('2027-11')->provisionLines['tax']['set_aside'])->toBe('41.67');
 });
 
-it('includes the provisions in the projected balance and keeps the variance breakdown exact', function () {
+it('keeps the reserve in the projected balance (real money) and keeps the variance breakdown exact', function () {
     $months = [
         '2027-04' => plannedMonth('2000', ['food' => ['500', '450']], incomeStatus: 'received', actualIncome: '2000'),
         '2027-05' => plannedMonth('2000', ['food' => ['500', '0']]),
@@ -76,7 +76,7 @@ it('includes the provisions in the projected balance and keeps the variance brea
     $r = (new FinancialEngine)->run($input);
 
     expect($r->month('2027-04')->plannedProvisions)->toBe('300.00')
-        ->and($r->month('2027-05')->projectedResult)->toBe('1200.00'); // 2000 − 500 − 300
+        ->and($r->month('2027-05')->projectedResult)->toBe('1500.00'); // 2000 − 500, the 300 set aside are still in the account
     $v = VarianceBreakdown::compute($input, '2027-05', '2027-05-31');
     expect($v['check'])->toBe('0.00')->and($v['provisions'])->toBe('600.00');
 });

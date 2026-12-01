@@ -1,5 +1,5 @@
 <x-mail::message>
-# {{ __('admin.errors_page.mail_title', ['status' => $r->status]) }}
+# {{ __('admin.errors_page.mail_title', ['status' => $r->status ?: __('admin.errors_page.browser')]) }}
 
 **{{ __('admin.errors_page.page') }}** {{ $r->path }}
 

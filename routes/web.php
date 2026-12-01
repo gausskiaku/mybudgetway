@@ -13,6 +13,7 @@ use App\Modules\Identity\Http\Controllers\LocaleController;
 use App\Modules\Identity\Http\Controllers\RestoreAccountController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
 use App\Modules\Planning\Http\Controllers\AllowanceRequestController;
+use App\Modules\Platform\Http\Controllers\ClientErrorController;
 use App\Modules\Platform\Http\Controllers\ContactController;
 use App\Modules\Platform\Http\Controllers\GuideController;
 use App\Modules\Platform\Http\Controllers\InstallController;
@@ -72,6 +73,9 @@ Route::middleware('throttle:installer')->prefix('install/{token}')->where(['toke
     Route::post('/migrate', [InstallController::class, 'migrate'])->name('install.migrate');
     Route::post('/admin', [InstallController::class, 'admin'])->name('install.admin');
 });
+
+// Errors seen by the browser (scripts, network, files).
+Route::post('/client-errors', ClientErrorController::class)->middleware('throttle:20,1')->name('client-errors');
 
 // Public contact form of the home page.
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');

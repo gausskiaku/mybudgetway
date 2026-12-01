@@ -11,6 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B0D0F">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">

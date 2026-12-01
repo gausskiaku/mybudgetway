@@ -6,9 +6,11 @@ use App\Modules\Engine\Split;
 use App\Modules\Engine\Support\M;
 use App\Modules\Engine\Support\Months;
 use App\Modules\Household\Models\HouseholdSettlement;
+use App\Modules\Household\Models\MemberPeriod;
 use App\Modules\Household\Models\SplitShare;
 use App\Modules\Identity\Models\User;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -45,6 +47,38 @@ class SplitService
     }
 
     /**
+     * Everyone who is or was in the space.
+     *
+     * @return Collection<int, User>
+     */
+    public function everyone(Workspace $workspace): Collection
+    {
+        $current = $this->members($workspace);
+        if (! Installed::memberPeriods()) {
+            return $current;
+        }
+
+        return $current->concat(User::query()->whereIn('id', MemberPeriod::query()->where('workspace_id', $workspace->id)->select('user_id'))
+            ->whereNotIn('id', $current->pluck('id'))->orderBy('id')->get(['id', 'public_id', 'name']));
+    }
+
+    /**
+     * The people of a month: earlier months are never shared with someone who
+     * arrived later, nor rewritten when someone leaves.
+     *
+     * @return Collection<int, User>
+     */
+    public function membersAt(Workspace $workspace, string $ym): Collection
+    {
+        if (! Installed::memberPeriods()) {
+            return $this->members($workspace);
+        }
+        $periods = MemberPeriod::query()->where('workspace_id', $workspace->id)->get()->groupBy('user_id');
+
+        return $this->everyone($workspace)->filter(fn (User $u) => ($periods[$u->id] ?? collect())->contains(fn (MemberPeriod $p) => $p->covers($ym)))->values();
+    }
+
+    /**
      * The rule in force for a month (default: the current one).
      *
      * @return array{mode: string, configured: bool, from: ?string, values: array<string, ?string>}
@@ -59,7 +93,7 @@ class SplitService
         $chosen = $from ? $rows->filter(fn ($r) => $r->from_month->format('Y-m') === $from) : collect();
         $byUser = $chosen->keyBy('user_id');
         $values = [];
-        foreach ($this->members($workspace) as $u) {
+        foreach ($this->membersAt($workspace, $ym) as $u) {
             $v = $byUser[$u->id]->value ?? null;
             $values[$u->public_id] = $v !== null ? Dec::normalize($v) : null;
         }
@@ -81,7 +115,7 @@ class SplitService
         $clean = [];
         foreach ($members as $pid => $u) {
             $raw = $values[$pid] ?? null;
-            $clean[$pid] = $mode === Split::EQUAL || $raw === null || trim((string) $raw) === ''
+            $clean[$pid] = in_array($mode, [Split::EQUAL, Split::POOL], true) || $raw === null || trim((string) $raw) === ''
                 ? null
                 : Dec::parseUserAmount((string) $raw, 'values.'.$pid, allowZero: true);
         }
@@ -116,26 +150,32 @@ class SplitService
     {
         $cur = $workspace->currency;
         $rule = $this->rule($workspace, $ym);
-        $members = $this->members($workspace)->keyBy('public_id');
+        $members = $this->everyone($workspace)->keyBy('public_id');
         $ids = $members->mapWithKeys(fn ($u) => [$u->id => $u->public_id]);
         $flows = $this->flows($workspace, Months::add($ym, 0), $ym, $ids);
         $m = $flows[$ym] ?? ['total' => '0.00', 'joint' => '0.00', 'paid' => [], 'contributed' => []];
         $weights = Split::weights($rule['mode'], $rule['values']);
         $shareOfTotal = Split::allocate($m['total'], $weights, $cur);
-        $month = Split::balances($this->putIn($m, array_keys($weights), $cur), $weights, $cur);
+        $month = $this->balancesOf($m, $rule['mode'], $weights, $cur);
 
         $cumulative = $this->cumulative($workspace, $ym);
+        // Someone who left stays visible until the accounts are even.
+        foreach ($cumulative['balances'] as $pid => $b) {
+            if (! isset($weights[$pid]) && $b !== '0.00') {
+                $weights[$pid] = '0';
+            }
+        }
         $out = [];
         foreach ($weights as $pid => $w) {
             $out[] = [
                 'key' => $pid,
                 'name' => (string) $members[$pid]->name,
                 'percent' => Split::percentages($weights)[$pid],
-                'share_total' => $shareOfTotal[$pid],
+                'share_total' => $shareOfTotal[$pid] ?? '0.00',
                 'contributed' => $m['contributed'][$pid] ?? '0.00',
                 'paid' => $m['paid'][$pid] ?? '0.00',
-                'share' => $month['shares'][$pid],
-                'month_balance' => $month['balances'][$pid],
+                'share' => $month['shares'][$pid] ?? '0.00',
+                'month_balance' => $month['balances'][$pid] ?? '0.00',
                 'balance' => $cumulative['balances'][$pid] ?? '0.00',
             ];
         }
@@ -163,14 +203,14 @@ class SplitService
     public function cumulative(Workspace $workspace, string $upTo): array
     {
         $cur = $workspace->currency;
-        $members = $this->members($workspace);
+        $members = $this->everyone($workspace);
         $keys = $members->pluck('public_id')->all();
         $ids = $members->mapWithKeys(fn ($u) => [$u->id => $u->public_id]);
         $start = $workspace->startMonth()->format('Y-m');
         $balances = array_fill_keys($keys, M::zero($cur));
         foreach ($this->flows($workspace, $start, $upTo, $ids) as $ym => $m) {
             $rule = $this->rule($workspace, $ym);
-            $b = Split::balances($this->putIn($m, $keys, $cur), Split::weights($rule['mode'], $rule['values']), $cur);
+            $b = $this->balancesOf($m, $rule['mode'], Split::weights($rule['mode'], $rule['values']), $cur);
             foreach ($b['balances'] as $pid => $v) {
                 $balances[$pid] = $balances[$pid]->plus(M::of($v, $cur));
             }
@@ -196,7 +236,7 @@ class SplitService
     public function settle(Workspace $workspace, User $by, string $ym): int
     {
         return DB::transaction(function () use ($workspace, $by, $ym) {
-            $members = $this->members($workspace)->keyBy('public_id');
+            $members = $this->everyone($workspace)->keyBy('public_id');
             $count = 0;
             foreach ($this->cumulative($workspace, $ym)['transfers'] as $t) {
                 $s = new HouseholdSettlement([
@@ -262,6 +302,25 @@ class SplitService
         ksort($out);
 
         return $out;
+    }
+
+    /**
+     * @param  array<string, string>  $weights
+     * @return array{shares: array<string, string>, balances: array<string, string>}
+     */
+    private function balancesOf(array $m, string $mode, array $weights, string $cur): array
+    {
+        if ($mode === Split::POOL || $weights === []) {
+            $zero = array_map(fn () => '0.00', $weights);
+
+            return ['shares' => $zero, 'balances' => $zero];
+        }
+        // Someone who paid without being a member that month is paid back entirely.
+        foreach (array_keys($m['paid'] + $m['contributed']) as $pid) {
+            $weights[$pid] ??= '0';
+        }
+
+        return Split::balances($this->putIn($m, array_keys($weights), $cur), $weights, $cur);
     }
 
     /**

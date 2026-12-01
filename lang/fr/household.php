@@ -5,6 +5,7 @@ return [
     'nav' => 'Partage',
     'rule' => 'Répartition des contributions',
     'modes' => [
+        'pool' => 'Tout en commun',
         'equal' => 'Moitié-moitié',
         'percent' => 'Pourcentages',
         'income' => 'Au prorata des revenus',

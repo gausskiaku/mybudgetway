@@ -42,7 +42,7 @@ return [
         'mail_footer_fr' => ['label' => 'Pied des courriels (français)', 'help' => 'Vide = texte intégré.'],
         'mail_footer_en' => ['label' => 'Pied des courriels (anglais)', 'help' => 'Vide = texte intégré.'],
         'alerts_enabled' => ['label' => 'M’envoyer un courriel à chaque nouvelle erreur'],
-        'alerts_not_found' => ['label' => 'Inclure les pages introuvables ou refusées (404, 403, 419)', 'help' => 'Seulement quand un lien de l’application y mène, pour ignorer les robots.'],
+        'alerts_not_found' => ['label' => 'Inclure les pages refusées ou introuvables (toutes les erreurs 4xx)', 'help' => 'Seulement quand un lien de l’application y mène, pour ignorer les robots.'],
         'alerts_email' => ['label' => 'Adresse des alertes', 'help' => 'Vide = tous les administrateurs.'],
         'maintenance_enabled' => ['label' => 'Mode maintenance activé', 'help' => 'Les utilisateurs voient le message ci-dessous. Les admins gardent l’accès complet.'],
         'maintenance_message_fr' => ['label' => 'Message (français)'],

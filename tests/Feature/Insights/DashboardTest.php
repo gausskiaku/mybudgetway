@@ -42,7 +42,7 @@ it('shows budget status counts and the 80 % warning (scenario G)', function () {
         ->assertSee('Groceries')
         ->assertSee('80 %');
 
-    spend($this->ws, $groceries, '200', '2027-04-11');
+    spend($this->ws, $groceries, '200.01', '2027-04-11');
     $this->actingAs($this->owner)->get(route('workspace.dashboard', $this->ws))->assertSee(__('finance.status.exceeded'));
 });
 

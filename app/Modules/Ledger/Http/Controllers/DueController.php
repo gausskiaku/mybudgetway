@@ -99,7 +99,7 @@ class DueController extends Controller
     public function drop(Workspace $workspace, PlanEntry $entry): RedirectResponse
     {
         $this->authorize('createTransaction', $workspace);
-        abort_unless($entry->unpaid_at !== null && $entry->settled_by === null, 404);
+        abort_unless($entry->unpaid_at !== null, 404);
         $this->due->drop($entry);
 
         return back()->with('toast', __('recurring.due.dropped'));

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'by_member' => 'Versé par personne',
     'states' => [
         'active' => 'En cours',
         'late' => 'En retard',
