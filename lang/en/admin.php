@@ -3,7 +3,7 @@
 return [
     'versions' => [
         'title' => 'Versions',
-        'help' => 'What is live, what each version brought and the deployments received by the server.',
+        'help' => 'What is live, what each version brought and the deployments received by the server. The number and the news are added automatically with each deployment.',
         'live' => 'Live version',
         'number' => 'Number',
         'commit' => 'Commit',

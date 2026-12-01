@@ -39,8 +39,8 @@
             @foreach ($releases as $release)
                 <li>
                     <p class="flex flex-wrap items-baseline justify-between gap-x-3">
-                        <span class="font-semibold tabular">{{ $release['version'] }} @if ($loop->first)<span class="ml-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">{{ __('admin.versions.online') }}</span>@endif</span>
-                        <span class="tabular text-xs text-muted">{{ \App\Modules\Shared\Support\Format::date(\Carbon\CarbonImmutable::parse($release['date'])) }}</span>
+                        <span class="font-semibold tabular">{{ $release['version'] }} @if ($release['version'] === $current)<span class="ml-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">{{ __('admin.versions.online') }}</span>@endif</span>
+                        <span class="tabular text-xs text-muted">{{ strlen($release['date']) > 10 ? $when($release['date']) : \App\Modules\Shared\Support\Format::date(\Carbon\CarbonImmutable::parse($release['date'])) }}</span>
                     </p>
                     <ul class="mt-1 list-disc space-y-0.5 pl-5 text-sm text-muted">@foreach ($release[$locale] as $note)<li>{{ $note }}</li>@endforeach</ul>
                 </li>

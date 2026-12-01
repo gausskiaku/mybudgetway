@@ -1,8 +1,9 @@
 <?php
 
 /*
-| Versions of the site, newest first: the first one is the version shown in
-| Admin > Versions. Add an entry here with every change put online.
+| Written versions of the site, newest first. Nothing to do for an ordinary change:
+| each deployment gets the next number and the titles of its commits by itself
+| (App\Modules\Platform\Versions). Add an entry here for a big version (1.5.0...).
 */
 return [
     [
