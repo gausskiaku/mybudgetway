@@ -177,7 +177,7 @@ Connectez-vous avec le compte administrateur. Vous arrivez sur `/admin`.
 ## 13. Sauvegardes
 
 - **cPanel → Fichiers → Sauvegarde** (ou **JetBackup**) : téléchargez une sauvegarde complète une fois par mois, et avant chaque mise à jour. Elle contient le dossier `mybudgetway`, le `.env` et la base de données.
-- **Dans l'application : Admin → Système → Sauvegarde de la base**. Elle produit un zip chiffré (AES-256) avec un mot de passe que vous choisissez au moment du téléchargement. Rangez-le hors du serveur, avec le mot de passe dans votre gestionnaire de mots de passe.
+- **Dans l'application : Admin → Système → Sauvegarde du site**. « Tout le site » contient la base, les fichiers envoyés, le code et le `.env` (pas `vendor`, réinstallé par GitHub) ; la marche à suivre pour restaurer est dans `RESTAURER.txt`. « La base seulement » est plus légère. Elle produit un zip chiffré (AES-256) avec un mot de passe que vous choisissez au moment du téléchargement. Rangez-le hors du serveur, avec le mot de passe dans votre gestionnaire de mots de passe.
 - **Gardez une copie du `.env`** (en lieu sûr). Sans la même `APP_KEY`, les données chiffrées d'une sauvegarde ne peuvent pas être relues.
 
 ## 14. Mettre à jour plus tard

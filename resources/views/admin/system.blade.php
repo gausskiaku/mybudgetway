@@ -57,8 +57,17 @@
 
         <x-card :title="__('admin_settings.system.backup')" :subtitle="__('admin_settings.system.backup_help')">
             @if (auth()->user()->two_factor_confirmed_at)
-                <form method="POST" action="{{ route('admin.system.backup') }}" class="space-y-3" data-testid="backup-form">
+                <form method="POST" action="{{ route('admin.system.backup') }}" class="space-y-3" data-testid="backup-form" data-download>
                     @csrf
+                    <fieldset class="space-y-2">
+                        <legend class="mb-1 text-sm font-medium">{{ __('admin_settings.system.backup_contents') }}</legend>
+                        @foreach (['site', 'database'] as $kind)
+                            <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-[12px] border border-line px-3 py-2.5 text-sm">
+                                <input type="radio" name="contents" value="{{ $kind }}" class="mt-0.5 size-4 shrink-0 accent-accent" @checked(old('contents', 'site') === $kind)>
+                                <span><span class="font-medium">{{ __('admin_settings.system.backup_'.$kind) }}</span><span class="block text-xs text-muted">{{ __('admin_settings.system.backup_'.$kind.'_help') }}</span></span>
+                            </label>
+                        @endforeach
+                    </fieldset>
                     <div class="space-y-1.5">
                         <label for="bk_password" class="block text-sm font-medium">{{ __('admin_settings.system.your_password') }}</label>
                         <input id="bk_password" type="password" name="password" required autocomplete="current-password" class="{{ $inputClass }}">
@@ -73,9 +82,12 @@
                     </div>
                     <x-button icon="download" class="w-full">{{ __('admin_settings.system.download_backup') }}</x-button>
                 </form>
+                <p class="mt-3 text-xs text-muted">{{ __('admin_settings.system.backup_wait') }}</p>
             @else
                 <p class="flex items-start gap-2 rounded-[12px] bg-warning/15 px-3 py-2.5 text-sm text-warning"><x-icon name="lock" class="mt-0.5 size-4 shrink-0" /> {{ __('admin_settings.errors.backup_2fa') }}</p>
+                <x-button :href="route('settings')" variant="secondary" icon="lock" class="mt-3 w-full">{{ __('admin_settings.system.enable_2fa') }}</x-button>
             @endif
+            <p class="mt-3 text-xs text-muted" data-testid="last-backup">{{ __('admin_settings.system.last_backup') }} : {{ $health['last_backup'] ? \Carbon\CarbonImmutable::parse($health['last_backup'])->diffForHumans() : __('admin_settings.system.never') }}</p>
         </x-card>
     </div>
 @endsection

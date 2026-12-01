@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Modules\Platform\DatabaseBackup;
 use App\Modules\Platform\ExchangeRates;
 use App\Modules\Platform\Settings;
+use App\Modules\Platform\SiteBackup;
 use App\Modules\Platform\Versions;
+use App\Modules\Shared\Audit\AuditLog;
 use App\Modules\Shared\Audit\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +37,7 @@ class SystemController extends Controller
                 'disk_total_gb' => $total ? round($total / 1073741824, 1) : null,
                 'mailer' => config('mail.default'),
                 'environment' => app()->environment(),
+                'last_backup' => AuditLog::query()->whereIn('action', ['admin.system.backup_downloaded', 'admin.system.site_backup_downloaded'])->max('created_at'),
                 'debug' => (bool) config('app.debug'),
                 'rates' => settings('features.exchange_rates') ? (settings('rates.last_update') ?: null) : false,
             ],
@@ -74,19 +77,28 @@ class SystemController extends Controller
     /**
      * Encrypted database backup. Only for admins with two-step verification.
      */
-    public function backup(Request $request, DatabaseBackup $backup): BinaryFileResponse|RedirectResponse
+    public function backup(Request $request, DatabaseBackup $backup, SiteBackup $site): BinaryFileResponse|RedirectResponse
     {
         if (! $request->user()->two_factor_confirmed_at) {
             return back()->withErrors(['backup' => __('admin_settings.errors.backup_2fa')]);
         }
         $data = $request->validate([
             'password' => ['required', 'string', 'current_password:web'],
+            'contents' => ['nullable', 'in:site,database'],
             'archive_password' => ['required', 'string', 'min:12', 'max:128', 'confirmed'],
         ]);
 
-        SecurityLogger::audit('admin.system.backup_downloaded', null, [], null);
+        $full = ($data['contents'] ?? 'database') === 'site';
+        try {
+            $file = $full ? $site->create($data['archive_password']) : $backup->create($data['archive_password']);
+        } catch (\Throwable $e) {
+            report($e);
 
-        return response()->download($backup->create($data['archive_password']))->deleteFileAfterSend(true);
+            return back()->withErrors(['backup' => __('admin_settings.errors.backup_failed')]);
+        }
+        SecurityLogger::audit($full ? 'admin.system.site_backup_downloaded' : 'admin.system.backup_downloaded', null, [], null);
+
+        return response()->download($file)->deleteFileAfterSend(true);
     }
 
     private function databaseOk(): bool

@@ -34,17 +34,26 @@ class DatabaseBackup
         $zip->setPassword($password);
         $zip->addFile($sqlPath, 'database.sql');
         $zip->setEncryptionName('database.sql', ZipArchive::EM_AES_256, $password);
-        $zip->close();
+        $closed = $zip->close();
         @unlink($sqlPath);
+        if (! $closed) {
+            @unlink($zipPath);
+            throw new RuntimeException('Cannot write the archive.');
+        }
 
         return $zipPath;
     }
 
-    private function dump(string $path): void
+    public function dump(string $path): void
     {
         $pdo = DB::connection()->getPdo();
         $out = fopen($path, 'w');
-        fwrite($out, '-- Database backup '.now()->toIso8601String()."\nSET FOREIGN_KEY_CHECKS=0;\n\n");
+        if ($out === false) {
+            throw new RuntimeException('Cannot write the database dump.');
+        }
+        // Amounts and their totals from the same instant, even if someone is typing.
+        $snapshot = DB::transactionLevel() === 0 && DB::statement('START TRANSACTION WITH CONSISTENT SNAPSHOT');
+        fwrite($out, '-- Database backup '.now()->toIso8601String()."\nSET NAMES utf8mb4;\nSET SESSION sql_mode='NO_AUTO_VALUE_ON_ZERO';\nSET FOREIGN_KEY_CHECKS=0;\n\n");
 
         foreach (DB::select('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"') as $row) {
             $table = array_values((array) $row)[0];
@@ -59,6 +68,13 @@ class DatabaseBackup
         }
 
         fwrite($out, "SET FOREIGN_KEY_CHECKS=1;\n");
+        $written = fflush($out);
         fclose($out);
+        if ($snapshot) {
+            DB::statement('COMMIT');
+        }
+        if (! $written) {
+            throw new RuntimeException('Cannot write the database dump.');
+        }
     }
 }

@@ -306,6 +306,19 @@ document.addEventListener('submit', (event) => {
             b.disabled = true;
             b.classList.add('is-submitting');
         });
+        // A download leaves the page in place: the form becomes usable again.
+        if (form.hasAttribute('data-download')) {
+            setTimeout(() => {
+                delete form.dataset.submitting;
+                form.removeAttribute('aria-busy');
+                form.querySelectorAll('.is-submitting').forEach((b) => {
+                    b.disabled = false;
+                    b.classList.remove('is-submitting');
+                });
+                form.querySelectorAll('input[name="_idem"]').forEach((i) => (i.value = newToken()));
+                form.querySelectorAll('input[type=password]').forEach((i) => (i.value = ''));
+            }, 20000);
+        }
     }, 0);
 });
 // Back/forward cache: restore usable forms with a fresh token.
