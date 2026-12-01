@@ -24,7 +24,7 @@ return [
         'backup_ok' => 'base sauvegardée',
         'backup_failed' => 'sauvegarde impossible',
         'migrations' => '{0} aucune migration|{1} :count migration|[2,*] :count migrations',
-        'github' => 'Voir les déploiements sur GitHub',
+        'github' => 'Voir sur GitHub',
         'rollback' => 'Revenir à une version précédente',
         'rollback_help' => 'Le retour se fait sur GitHub : Revert du commit sur main, la version précédente repart en ligne après les tests. Les changements de la base ne sont pas annulés, c’est pourquoi il n’y a pas de bouton ici. Téléchargez d’abord une sauvegarde dans Système.',
     ],

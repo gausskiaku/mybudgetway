@@ -24,7 +24,7 @@ return [
         'backup_ok' => 'database saved',
         'backup_failed' => 'backup failed',
         'migrations' => '{0} no migration|{1} :count migration|[2,*] :count migrations',
-        'github' => 'See deployments on GitHub',
+        'github' => 'See on GitHub',
         'rollback' => 'Return to a previous version',
         'rollback_help' => 'This is done on GitHub: Revert the commit on main, and the previous version goes live again after the tests. Database changes are not undone, which is why there is no button here. Download a backup in System first.',
     ],

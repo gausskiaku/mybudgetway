@@ -93,3 +93,10 @@ it('lists the versions from the newest to the oldest, in both languages', functi
         expect(count($r['fr']))->toBe(count($r['en']))->toBeGreaterThan(0);
     }
 });
+
+it('shows the hours in the time zone of the admin', function () {
+    $this->versions->record(true, true, 0, null);
+    DB::table('deployments')->update(['deployed_at' => '2026-12-01 03:20:00']);
+    $admin = User::factory()->platformAdmin()->create(['locale' => 'en', 'timezone' => 'America/Toronto']);
+    $this->actingAs($admin)->get(route('admin.versions'))->assertSee('Nov 30, 2026 22:20');
+});

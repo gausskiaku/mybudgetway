@@ -1,6 +1,11 @@
 @extends('admin.layout')
 @php
-    $when = fn (string $at) => \App\Modules\Shared\Support\Format::date(\Carbon\CarbonImmutable::parse($at)).' '.\Carbon\CarbonImmutable::parse($at)->format('H:i');
+    // Stored in UTC, shown in the admin's own time.
+    $when = function (string $at) {
+        $local = \Carbon\CarbonImmutable::parse($at)->setTimezone(auth()->user()->timezone ?: config('app.timezone'));
+
+        return \App\Modules\Shared\Support\Format::date($local).' '.$local->format('H:i');
+    };
     $last = $deployments->first();
     $locale = app()->getLocale() === 'en' ? 'en' : 'fr';
 @endphp
