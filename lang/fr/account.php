@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'restore' => [
+        'title' => 'Restaurer mon compte',
+        'text' => 'Le compte :email a été supprimé. Il peut être restauré, avec ses espaces, jusqu’au :date.',
+        'action' => 'Restaurer mon compte',
+        'keep_deleted' => 'Non, garder le compte supprimé',
+        'nothing' => 'Aucun compte à restaurer avec ce lien.',
+        'done' => 'Compte restauré. Connectez-vous.',
+        'register' => 'Cette adresse a un compte en cours de suppression. Connectez-vous pour le restaurer.',
+    ],
     'deleted' => 'Votre compte a été supprimé. Merci d’avoir utilisé MyBudgetWay.',
     'export' => [
         'title' => 'Exporter mes données',
@@ -13,7 +22,7 @@ return [
     'delete' => [
         'dialog' => 'Votre compte est désactivé tout de suite et vous êtes déconnecté. Vous pouvez le restaurer pendant :days jours. Ensuite, tout est effacé définitivement.',
         'title' => 'Supprimer mon compte',
-        'text' => 'Vous quittez tous les espaces partagés. Les espaces où vous êtes seul sont effacés après :days jours. Rien ne pourra être récupéré ensuite.',
+        'text' => 'Vous quittez tous les espaces partagés. Les espaces où vous êtes seul sont effacés après :days jours. Pendant ces :days jours, vous pouvez tout restaurer en vous reconnectant.',
         'confirm' => 'Je comprends que mon compte sera supprimé.',
         'action' => 'Supprimer mon compte',
         'transfer_link' => 'Transférer la propriété de « :name »',

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'mail_check' => [
+        'title' => 'Professional address',
+        'sending' => 'A mail server (SMTP) is configured.',
+        'domain' => 'The sender address (:from) is on the site’s domain (:domain).',
+        'support' => 'A support address is set (Branding): replies go there.',
+        'dns' => 'To stay out of spam folders, enable SPF and DKIM for :domain in cPanel, Email Deliverability.',
+    ],
     'intro' => 'Settings of the whole service. Each change is recorded in the admin log (setting name only, never the value).',
     'sections' => [
         'branding' => ['title' => 'Branding', 'text' => 'Name, tagline, logo, app icon, accent colour, support email.'],
@@ -28,6 +35,8 @@ return [
         'mail_password' => ['label' => 'Password', 'help' => 'Stored encrypted. Never shown again.'],
         'mail_from_address' => ['label' => 'Sender address'],
         'mail_from_name' => ['label' => 'Sender name', 'help' => 'Empty = app name.'],
+        'mail_footer_fr' => ['label' => 'Email footer (French)', 'help' => 'Empty = built-in text.'],
+        'mail_footer_en' => ['label' => 'Email footer (English)', 'help' => 'Empty = built-in text.'],
         'maintenance_enabled' => ['label' => 'Maintenance mode on', 'help' => 'Users see the message below. Platform admins keep full access.'],
         'maintenance_message_fr' => ['label' => 'Message (French)'],
         'maintenance_message_en' => ['label' => 'Message (English)'],

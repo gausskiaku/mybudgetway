@@ -48,6 +48,14 @@
                         <x-select name="role" :label="__('workspaces.fields.role')" value="member" :options="['member' => __('workspaces.roles.member'), 'admin' => __('workspaces.roles.admin')]" />
                         <x-button class="w-full">{{ __('workspaces.invitations.send') }}</x-button>
                     </form>
+                    <details class="mt-3 text-sm text-muted" data-testid="invitation-help">
+                        <summary class="min-h-11 cursor-pointer py-2 text-mint">{{ __('workspaces.invitations.how_title') }}</summary>
+                        <ol class="list-decimal space-y-1.5 pl-5 text-xs">
+                            <li>{{ __('workspaces.invitations.how_1') }}</li>
+                            <li>{{ __('workspaces.invitations.how_2') }}</li>
+                            <li>{{ __('workspaces.invitations.how_3') }}</li>
+                        </ol>
+                    </details>
                     @if ($invitations->isNotEmpty())
                         <h3 class="mt-5 text-sm font-semibold">{{ __('workspaces.invitations.pending') }}</h3>
                         <ul class="mt-2 space-y-2">

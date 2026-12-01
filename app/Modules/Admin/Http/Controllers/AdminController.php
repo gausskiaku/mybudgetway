@@ -176,6 +176,17 @@ class AdminController extends Controller
         return redirect()->route('admin.users')->with('toast', __('admin.user_deleted'));
     }
 
+    /** A person who cannot reach their email asks support to restore their account. */
+    public function restoreUser(User $user, AccountService $accounts): RedirectResponse
+    {
+        if (! $accounts->restore($user)) {
+            return back()->withErrors(['user' => __('account.restore.nothing')]);
+        }
+        SecurityLogger::audit('admin.user.restored', $user, ['deletion_requested_at'], null);
+
+        return back()->with('toast', __('admin.user_restored'));
+    }
+
     public function workspaces(): View
     {
         // Metadata only: name, type, member count, dates. No amounts.

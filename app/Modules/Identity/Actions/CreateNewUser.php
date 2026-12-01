@@ -6,6 +6,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Support\RegistrationGuard;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Services\WorkspaceService;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Hash;
@@ -36,7 +37,7 @@ class CreateNewUser implements CreatesNewUsers
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
             'password' => $this->passwordRules(),
-        ])->validate();
+        ], $this->pendingDeletion($input) ? ['email.unique' => __('account.restore.register')] : [])->validate();
 
         $user = User::create([
             'name' => trim($input['name']),
@@ -52,5 +53,16 @@ class CreateNewUser implements CreatesNewUsers
         }
 
         return $user;
+    }
+
+    /**
+     * The address belongs to an account deleted less than 30 days ago.
+     *
+     * @param  array<string, string>  $input
+     */
+    private function pendingDeletion(array $input): bool
+    {
+        return Installed::accountRestore() && is_string($input['email'] ?? null)
+            && User::query()->where('email', mb_strtolower(trim($input['email'])))->whereNotNull('deletion_requested_at')->exists();
     }
 }

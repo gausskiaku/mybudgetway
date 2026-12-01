@@ -244,7 +244,7 @@
         </section>
     </div>
     @if ($canEdit)
-        <x-bottom-sheet name="fix-saved" :title="__('goals.fix_saved')" x-init="@js($errors->has('initial_amount')) && $nextTick(() => show())">
+        <x-bottom-sheet name="fix-saved" :title="__('goals.fix_saved')" :x-init="($errors->has('initial_amount')) ? '$nextTick(() => show())' : ''">
             <form method="POST" action="{{ route('workspace.goals.initial', [$workspace, $g]) }}" class="space-y-4">
                 @csrf @method('PUT')
                 <x-input name="initial_amount" id="fix_initial" inputmode="decimal" :label="__('goals.initial_label')" :value="Format::input($initial)" :hint="__('goals.initial_hint')" required />

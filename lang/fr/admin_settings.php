@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'mail_check' => [
+        'title' => 'Adresse professionnelle',
+        'sending' => 'Un serveur d’envoi (SMTP) est configuré.',
+        'domain' => 'L’adresse d’expédition (:from) est sur le domaine du site (:domain).',
+        'support' => 'Une adresse de support est définie (Image de marque) : les réponses y arrivent.',
+        'dns' => 'Pour ne pas tomber dans les indésirables, activez SPF et DKIM pour :domain dans cPanel, Email Deliverability.',
+    ],
     'intro' => 'Réglages de tout le service. Chaque modification est inscrite au journal admin (nom du réglage seulement, jamais la valeur).',
     'sections' => [
         'branding' => ['title' => 'Image de marque', 'text' => 'Nom, slogan, logo, icône de l’app, couleur d’accent, courriel de soutien.'],
@@ -28,6 +35,8 @@ return [
         'mail_password' => ['label' => 'Mot de passe', 'help' => 'Conservé chiffré. Jamais réaffiché.'],
         'mail_from_address' => ['label' => 'Adresse d’expédition'],
         'mail_from_name' => ['label' => 'Nom de l’expéditeur', 'help' => 'Vide = nom de l’app.'],
+        'mail_footer_fr' => ['label' => 'Pied des courriels (français)', 'help' => 'Vide = texte intégré.'],
+        'mail_footer_en' => ['label' => 'Pied des courriels (anglais)', 'help' => 'Vide = texte intégré.'],
         'maintenance_enabled' => ['label' => 'Mode maintenance activé', 'help' => 'Les utilisateurs voient le message ci-dessous. Les admins gardent l’accès complet.'],
         'maintenance_message_fr' => ['label' => 'Message (français)'],
         'maintenance_message_en' => ['label' => 'Message (anglais)'],

@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'restore' => [
+        'title' => 'Restore my account',
+        'text' => 'The account :email was deleted. It can be restored, with its spaces, until :date.',
+        'action' => 'Restore my account',
+        'keep_deleted' => 'No, keep it deleted',
+        'nothing' => 'No account to restore with this link.',
+        'done' => 'Account restored. Log in.',
+        'register' => 'This address has an account being deleted. Log in to restore it.',
+    ],
     'deleted' => 'Your account was deleted. Thank you for using MyBudgetWay.',
     'export' => [
         'title' => 'Export my data',
@@ -13,7 +22,7 @@ return [
     'delete' => [
         'dialog' => 'Your account is disabled right away and you are logged out. You can restore it for :days days. After that, everything is erased for good.',
         'title' => 'Delete my account',
-        'text' => 'You leave every shared space. Spaces where you are alone are erased after :days days. This cannot be undone afterwards.',
+        'text' => 'You leave every shared space. Spaces where you are alone are erased after :days days. During these :days days you can restore everything by logging in again.',
         'confirm' => 'I understand that my account will be deleted.',
         'action' => 'Delete my account',
         'transfer_link' => 'Transfer the ownership of “:name”',

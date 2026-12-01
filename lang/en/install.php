@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'existing_password' => 'This address already has an account: enter its current password to make it an administrator.',
     'title' => 'Installation',
     'step_tables' => 'Create the database tables',
     'tables_ok' => 'The tables exist.',

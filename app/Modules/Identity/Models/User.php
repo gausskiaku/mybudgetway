@@ -45,6 +45,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'two_factor_secret',
         'two_factor_recovery_codes',
         'last_workspace_id',
+        'deletion_snapshot',
     ];
 
     protected function casts(): array
@@ -53,6 +54,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'email_verified_at' => 'datetime',
             'suspended_at' => 'datetime',
             'last_active_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
+            'deletion_snapshot' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -84,6 +87,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;
+    }
+
+    /** Deleted by its owner, can still be restored for 30 days. */
+    public function isPendingDeletion(): bool
+    {
+        return $this->deletion_requested_at !== null;
     }
 
     public function preferredLocale(): string

@@ -64,7 +64,7 @@
                                 @php
                                     $lastRule = ($rules[$source->id] ?? collect())->sortBy('id')->last();
                                 @endphp
-                                <x-bottom-sheet :name="'schedule-'.$sid" :title="__('planning.pay.title', ['name' => $source->name])" x-init="@js($errors->getBag('schedule_'.$sid)->any()) && $nextTick(() => show())">
+                                <x-bottom-sheet :name="'schedule-'.$sid" :title="__('planning.pay.title', ['name' => $source->name])" :x-init="($errors->getBag('schedule_'.$sid)->any()) ? '$nextTick(() => show())' : ''">
                                     <form method="POST" action="{{ route('workspace.income.schedule', [$workspace, $source]) }}" class="space-y-3" x-data="payDates" x-on:input="refresh()" x-on:change="refresh()" data-testid="schedule-form">
                                         @csrf @method('PUT')
                                         <x-select name="frequency" :id="'src_freq_'.$sid" :label="__('planning.frequency')" :value="$lastRule?->frequency ?? 'monthly'" :options="collect(\App\Modules\Planning\Models\RecurringRule::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
@@ -77,7 +77,7 @@
                                 </x-bottom-sheet>
                             @endunless
                             @if (isset($resume[$source->id]))
-                                <x-bottom-sheet :name="'restore-'.$sid" :title="__('planning.restore_title', ['name' => $source->name])" x-init="@js($errors->getBag('restore_'.$sid)->any()) && $nextTick(() => show())">
+                                <x-bottom-sheet :name="'restore-'.$sid" :title="__('planning.restore_title', ['name' => $source->name])" :x-init="($errors->getBag('restore_'.$sid)->any()) ? '$nextTick(() => show())' : ''">
                                     <form method="POST" action="{{ route('workspace.income.restore', [$workspace, $source]) }}" class="space-y-3" data-testid="restore-form">
                                         @csrf
                                         <x-input name="month" :id="'src_resume_'.$sid" type="month" :label="__('planning.resume_from')" :value="$resume[$source->id]['month']" required :bag="'restore_'.$sid" />

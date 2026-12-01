@@ -24,6 +24,28 @@
         <p class="mb-4 flex items-start gap-2 rounded-[12px] bg-warning/15 px-3 py-2.5 text-sm text-warning" role="alert"><x-icon name="alert" class="mt-0.5 size-4 shrink-0" /> {{ __('admin_settings.verification_off_warning') }}</p>
     @endif
 
+    @if ($section === 'mail')
+        @php
+            $from = (string) config('mail.from.address');
+            $fromHost = mb_strtolower((string) substr((string) strrchr($from, '@'), 1));
+            $appHost = mb_strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+            $sameDomain = $fromHost !== '' && ($appHost === $fromHost || str_ends_with($appHost, '.'.$fromHost));
+            $checks = [
+                ['ok' => \App\Modules\Platform\Services\ContactMailer::configured(), 'text' => __('admin_settings.mail_check.sending')],
+                ['ok' => $sameDomain, 'text' => __('admin_settings.mail_check.domain', ['from' => $from, 'domain' => $appHost])],
+                ['ok' => settings('brand.support_email') !== '', 'text' => __('admin_settings.mail_check.support')],
+            ];
+        @endphp
+        <x-card :title="__('admin_settings.mail_check.title')" class="mb-4" data-testid="mail-check">
+            <ul class="space-y-2 text-sm">
+                @foreach ($checks as $check)
+                    <li class="flex items-start gap-2 {{ $check['ok'] ? '' : 'text-warning' }}"><x-icon :name="$check['ok'] ? 'check' : 'alert'" class="mt-0.5 size-4" /> {{ $check['text'] }}</li>
+                @endforeach
+                <li class="flex items-start gap-2 text-muted"><x-icon name="info" class="mt-0.5 size-4" /> {{ __('admin_settings.mail_check.dns', ['domain' => $fromHost ?: $appHost]) }}</li>
+            </ul>
+        </x-card>
+    @endif
+
     @if ($section === 'branding')
         {{-- Logo and app icon --}}
         <div class="mb-4 grid gap-4 sm:grid-cols-2">

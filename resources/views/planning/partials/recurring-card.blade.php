@@ -39,7 +39,7 @@
             </form>
         </div>
         @push('sheets')
-            <x-bottom-sheet :name="'rule-'.$rule->public_id" :title="__('recurring.edit')" x-init="@js((session('recurring_conflict')['form'] ?? null) === $rule->public_id) && $nextTick(() => show())">
+            <x-bottom-sheet :name="'rule-'.$rule->public_id" :title="__('recurring.edit')" :x-init="((session('recurring_conflict')['form'] ?? null) === $rule->public_id) ? '$nextTick(() => show())' : ''">
                 <form method="POST" action="{{ route('workspace.recurring.update', [$workspace, $rule]) }}" class="space-y-3">
                     @csrf @method('PUT')
                     <x-input name="label" :id="'rl_label_'.$rule->public_id" :label="__('recurring.label')" :value="$rule->label" maxlength="80" />

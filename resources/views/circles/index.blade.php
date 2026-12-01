@@ -51,7 +51,7 @@
     </x-card>
 
     @if ($canEdit)
-        <x-bottom-sheet name="new-circle" :title="__('circles.new')" x-init="@js($errors->any()) && $nextTick(() => show())">
+        <x-bottom-sheet name="new-circle" :title="__('circles.new')" :x-init="($errors->any()) ? '$nextTick(() => show())' : ''">
             <form method="POST" action="{{ route('workspace.circles.store', $workspace) }}" class="space-y-4">
                 @csrf
                 <x-input name="name" id="ci_name" :label="__('workspaces.fields.name')" :placeholder="__('circles.name_placeholder')" required maxlength="80" />

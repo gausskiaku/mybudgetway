@@ -6,10 +6,12 @@ use App\Modules\Identity\Actions\CreateNewUser;
 use App\Modules\Identity\Actions\ResetUserPassword;
 use App\Modules\Identity\Actions\UpdateUserPassword;
 use App\Modules\Identity\Actions\UpdateUserProfileInformation;
+use App\Modules\Identity\Http\Controllers\RestoreAccountController;
 use App\Modules\Identity\Models\User;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -41,6 +43,13 @@ class FortifyServiceProvider extends ServiceProvider
                 SecurityLogger::event(SecurityEvent::SUSPENDED_LOGIN_BLOCKED, $user->id);
 
                 throw ValidationException::withMessages(['email' => suspended_message()]);
+            }
+
+            // Deleted less than 30 days ago: the right password opens the restore page.
+            if ($user->isPendingDeletion()) {
+                RestoreAccountController::allow($request, $user);
+
+                throw new HttpResponseException(redirect()->route('account.restore'));
             }
 
             return $user;

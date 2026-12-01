@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'pending_deletion' => 'suppression en cours',
+    'pending_deletion_text' => 'Ce compte a été supprimé par la personne. Il sera effacé définitivement le :date.',
+    'user_restored' => 'Compte restauré.',
     'title' => 'Administration de la plateforme',
     'back_to_app' => 'Retour à l’application',
     'privacy_notice' => 'L’administration gère uniquement le service. Les budgets, montants, transactions et objectifs n’y sont jamais affichés.',
@@ -104,6 +107,7 @@ return [
         'activated' => 'Compte réactivé',
         'suspended_login_blocked' => 'Connexion bloquée (suspendu)',
         'account_deleted' => 'Compte supprimé',
+        'account_restored' => 'Compte restauré',
         'two_factor_enabled' => 'Vérification en deux étapes activée',
         'two_factor_disabled' => 'Vérification en deux étapes désactivée',
         'registration_blocked' => 'Inscription bloquée (anti-robot)',

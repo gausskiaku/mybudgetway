@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'pending_deletion' => 'being deleted',
+    'pending_deletion_text' => 'This account was deleted by the person. It will be erased for good on :date.',
+    'user_restored' => 'Account restored.',
     'title' => 'Platform administration',
     'back_to_app' => 'Back to the app',
     'privacy_notice' => 'The administration manages the service only. Budgets, amounts, transactions and goals are never shown here.',
@@ -104,6 +107,7 @@ return [
         'activated' => 'Account activated',
         'suspended_login_blocked' => 'Login blocked (suspended)',
         'account_deleted' => 'Account deleted',
+        'account_restored' => 'Account restored',
         'two_factor_enabled' => 'Two-step verification on',
         'two_factor_disabled' => 'Two-step verification off',
         'registration_blocked' => 'Registration blocked (bot check)',

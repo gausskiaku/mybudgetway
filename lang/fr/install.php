@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'existing_password' => 'Cette adresse a déjà un compte : entrez son mot de passe actuel pour lui donner le rôle d’administrateur.',
     'title' => 'Installation',
     'step_tables' => 'Créer les tables de la base de données',
     'tables_ok' => 'Les tables existent.',

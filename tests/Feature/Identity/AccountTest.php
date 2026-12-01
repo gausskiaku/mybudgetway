@@ -42,16 +42,17 @@ it('deletes the account: leaves shared spaces, erases personal spaces after 30 d
         ->assertSessionHasNoErrors()->assertRedirect(route('home'));
 
     $this->assertGuest();
-    expect(User::whereKey($user->id)->exists())->toBeFalse('user still exists');
+    expect($user->fresh()->isPendingDeletion())->toBeTrue('account not disabled');
     expect(Workspace::whereKey($personal->id)->exists())->toBeFalse('workspace not deleted');
     expect(true)->toBeTrue()
         ->and(Workspace::withTrashed()->whereKey($personal->id)->exists())->toBeTrue()
         ->and($other->isMemberOf($household))->toBeTrue()
-        // Shared history stays, attributed to nobody.
-        ->and(Transaction::query()->withoutGlobalScopes()->find($kept->id)->member_id)->toBeNull()
+        ->and($user->fresh()->isMemberOf($household))->toBeFalse()
         ->and(SecurityEvent::where('type', SecurityEvent::ACCOUNT_DELETED)->exists())->toBeTrue();
 
-    $this->post('/login', ['email' => 'leaving@example.test', 'password' => 'password-123'])->assertSessionHasErrors('email');
+    // Logging in only offers to restore the account (see Round9AccountTest).
+    $this->post('/login', ['email' => 'leaving@example.test', 'password' => 'password-123'])->assertRedirect(route('account.restore'));
+    $this->assertGuest();
 
     // Not purged before 30 days, purged after.
     $this->artisan('mybudgetway:purge')->assertSuccessful();
@@ -60,6 +61,9 @@ it('deletes the account: leaves shared spaces, erases personal spaces after 30 d
     $this->travel(31)->days();
     $this->artisan('mybudgetway:purge')->assertSuccessful();
     expect(Workspace::withTrashed()->whereKey($personal->id)->exists())->toBeFalse()
+        ->and(User::whereKey($user->id)->exists())->toBeFalse()
+        // Shared history stays, attributed to nobody.
+        ->and(Transaction::query()->withoutGlobalScopes()->find($kept->id)->member_id)->toBeNull()
         ->and(Transaction::query()->withoutGlobalScopes()->where('workspace_id', $personal->id)->count())->toBe(0);
 });
 

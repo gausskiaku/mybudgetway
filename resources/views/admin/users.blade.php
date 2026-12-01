@@ -19,6 +19,7 @@
                             <span class="truncate">{{ $u->name }}</span>
                             @if ($u->isPlatformAdmin())<span class="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-warning">{{ __('admin.platform_admin') }}</span>@endif
                             @if ($u->isSuspended())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-[11px] text-danger">{{ __('admin.suspended') }}</span>@endif
+                            @if ($u->isPendingDeletion())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-[11px] text-danger">{{ __('admin.pending_deletion') }}</span>@endif
                             @if (! $u->email_verified_at)<span class="rounded-full bg-elevated px-2 py-0.5 text-[11px] text-muted">{{ __('admin.unverified') }}</span>@endif
                         </span>
                         <span class="block truncate text-sm text-muted">{{ $u->email }}</span>

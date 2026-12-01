@@ -85,6 +85,14 @@
         </div>
     @endif
 
+    @foreach (\App\Modules\Workspaces\Models\Invitation::query()->pendingFor(auth()->user())->with(['workspace:id,name', 'inviter:id,name'])->get() as $inv)
+        @continue(! $inv->workspace)
+        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="my-invitation">
+            <x-icon name="users" class="size-5 shrink-0 text-accent" />
+            <p class="min-w-0 flex-1">{{ $inv->inviter ? __('workspaces.invitations.page_heading_by', ['inviter' => $inv->inviter->name, 'name' => $inv->workspace->name]) : __('workspaces.invitations.page_heading', ['name' => $inv->workspace->name]) }}</p>
+            <form method="POST" action="{{ route('invitations.accept-mine', $inv->public_id) }}">@csrf <x-button size="sm">{{ __('workspaces.invitations.accept') }}</x-button></form>
+        </div>
+    @endforeach
     @include('ledger.partials.due')
 
     <div class="grid gap-6 lg:grid-cols-3">

@@ -40,6 +40,8 @@ class Settings
         'mail.password' => ['string', '', true],
         'mail.from_address' => ['string', '', false],
         'mail.from_name' => ['string', '', false],
+        'mail.footer_fr' => ['text', '', false],
+        'mail.footer_en' => ['text', '', false],
         // Maintenance
         'maintenance.enabled' => ['bool', false, false],
         'maintenance.message_fr' => ['text', '', false],

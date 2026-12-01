@@ -209,7 +209,7 @@ it('deletes an account after typing its email', function () {
     expect(User::whereKey($target->id)->exists())->toBeTrue();
 
     $this->delete(route('admin.users.destroy', $target), ['confirm_email' => 'gone@example.test'])->assertRedirect(route('admin.users'));
-    expect(User::whereKey($target->id)->exists())->toBeFalse();
+    expect($target->fresh()->isPendingDeletion())->toBeTrue();
 
     $this->delete(route('admin.users.destroy', $admin), ['confirm_email' => $admin->email])->assertStatus(422);
 });

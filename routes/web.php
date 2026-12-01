@@ -8,6 +8,7 @@ use App\Modules\Admin\Http\Controllers\StatisticsController;
 use App\Modules\Admin\Http\Controllers\SystemController;
 use App\Modules\Identity\Http\Controllers\AccountController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
+use App\Modules\Identity\Http\Controllers\RestoreAccountController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
 use App\Modules\Planning\Http\Controllers\AllowanceRequestController;
 use App\Modules\Platform\Http\Controllers\ContactController;
@@ -73,6 +74,13 @@ Route::get('/brand/{name}', [PlatformController::class, 'asset'])->where('name',
 Route::get('/maintenance/bypass/{secret}', [PlatformController::class, 'bypass'])
     ->middleware('throttle:maintenance-bypass')->where('secret', '[A-Za-z0-9]{16,64}')->name('maintenance.bypass');
 
+// A deleted account can be restored for 30 days.
+Route::middleware('throttle:6,1')->group(function () {
+    Route::get('/account/restore/{user}', [RestoreAccountController::class, 'link'])->middleware('signed')->where('user', '[0-9A-Za-z]{26}')->name('account.restore.link');
+    Route::get('/account/restore', [RestoreAccountController::class, 'show'])->name('account.restore');
+    Route::post('/account/restore', [RestoreAccountController::class, 'restore'])->name('account.restore.store');
+});
+
 // Invitation landing page (guests are asked to log in or register first).
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])
     ->middleware('throttle:invitation-view')
@@ -96,6 +104,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:invitation-accept')
         ->where('token', '[A-Za-z0-9]{64}')
         ->name('invitations.accept');
+
+    Route::post('/my-invitations/{invitation}', [InvitationController::class, 'acceptMine'])->middleware('throttle:invitation-accept')->where('invitation', '[0-9A-Za-z]{26}')->name('invitations.accept-mine');
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     // Help & contact (short FAQ + the contact form, prefilled).
@@ -126,6 +136,7 @@ Route::prefix(config('app.admin_path'))
         Route::get('/users', [AdminController::class, 'users'])->name('users');
         Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
         Route::post('/users/{user}/suspend', [AdminController::class, 'suspend'])->name('users.suspend');
+        Route::post('/users/{user}/restore', [AdminController::class, 'restoreUser'])->name('users.restore');
         Route::post('/users/{user}/activate', [AdminController::class, 'activate'])->name('users.activate');
         Route::post('/users/{user}/verification', [AdminController::class, 'resendVerification'])->middleware('throttle:admin-user-mail')->name('users.verification');
         Route::post('/users/{user}/reset', [AdminController::class, 'forceReset'])->middleware('throttle:admin-user-reset')->name('users.reset');

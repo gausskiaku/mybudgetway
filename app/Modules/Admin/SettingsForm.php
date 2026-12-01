@@ -33,6 +33,8 @@ class SettingsForm
                 ['key' => 'mail.password', 'input' => 'secret', 'rules' => ['nullable', 'string', 'max:255']],
                 ['key' => 'mail.from_address', 'input' => 'email', 'rules' => ['nullable', 'email', 'max:255']],
                 ['key' => 'mail.from_name', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:80']],
+                ['key' => 'mail.footer_fr', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
+                ['key' => 'mail.footer_en', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
             ],
             'maintenance' => [
                 ['key' => 'maintenance.enabled', 'input' => 'bool', 'rules' => ['boolean']],

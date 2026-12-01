@@ -9,6 +9,12 @@
         @if ($user->isSuspended())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-xs text-danger">{{ __('admin.suspended') }}</span>@endif
     </div>
 
+    @if ($user->isPendingDeletion())
+        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[12px] border border-danger/40 bg-danger/10 p-4 text-sm" data-testid="pending-deletion">
+            <p class="flex-1">{{ __('admin.pending_deletion_text', ['date' => $fmt($user->deletion_requested_at->toImmutable()->addDays(\App\Modules\Identity\Services\AccountService::GRACE_DAYS))]) }}</p>
+            <form method="POST" action="{{ route('admin.users.restore', $user) }}">@csrf <x-button variant="secondary" icon="undo">{{ __('account.restore.action') }}</x-button></form>
+        </div>
+    @endif
     <div class="grid gap-4 lg:grid-cols-2">
         <x-card :title="__('admin.account_metadata')">
             <dl class="divide-y divide-line text-sm" data-testid="user-metadata">
