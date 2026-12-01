@@ -20,7 +20,8 @@ Alpine.data('sheet', (name) => ({
             const focusable =
                 this.$el.querySelector('[autofocus]') ||
                 this.$el.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), select, textarea, button:not([data-sheet-close])');
-            focusable?.focus();
+            // A menu without any field opens at its top, not at its last button.
+            focusable?.focus({ preventScroll: focusable.matches('button') });
         });
     },
     hide() {

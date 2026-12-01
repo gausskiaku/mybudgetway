@@ -264,8 +264,9 @@ it('gives the admin area a fixed mobile bottom bar and a menu with every section
     $html = $this->actingAs(User::factory()->platformAdmin()->create())->get('/admin')->getContent();
 
     expect($html)->toContain('data-testid="admin-bottom-nav"')->toContain('fixed inset-x-0 bottom-0')
-        ->toContain('data-testid="admin-menu-button"');
+        ->toContain('data-testid="admin-menu-button"')->toContain('data-testid="admin-sidebar"');
+    expect(substr_count($html, 'data-admin-side='))->toBe(13)->and(substr_count($html, 'data-admin-menu='))->toBe(13)->and(substr_count($html, 'data-admin-bottom='))->toBe(4);
     foreach (['admin.dashboard', 'admin.users', 'admin.settings', 'admin.system', 'admin.announcements', 'admin.workspaces', 'admin.security', 'admin.audit'] as $route) {
-        expect($html)->toContain('data-admin-menu="'.$route.'"');
+        expect($html)->toContain('data-admin-menu="'.$route.'"')->toContain('data-admin-side="'.$route.'"');
     }
 });

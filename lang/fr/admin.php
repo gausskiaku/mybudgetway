@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'nav_groups' => [
+        'watch' => 'Pilotage',
+        'people' => 'Personnes',
+        'site' => 'Site',
+        'security' => 'Sécurité',
+    ],
     'versions' => [
         'title' => 'Versions',
         'help' => 'Ce qui est en ligne, ce que chaque version a apporté et les mises en ligne reçues par le serveur. Le numéro et les nouveautés s’ajoutent seuls à chaque mise en ligne.',
