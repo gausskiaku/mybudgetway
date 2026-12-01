@@ -1,6 +1,7 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { initCharts } from './charts';
 import { evaluateAmountExpression } from './amount';
+import { initLines } from './lines';
 
 // Small Alpine helpers shared by Blade components.
 Alpine.data('sheet', (name) => ({
@@ -56,6 +57,18 @@ Alpine.data('installPrompt', () => ({
     },
 }));
 
+// The part of the screen above the on-screen keyboard: sheets never go under
+// it, so they scroll even while a field has the focus.
+const fitKeyboard = () => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+    document.documentElement.style.setProperty('--vvt', `${Math.max(0, Math.round(vv.offsetTop))}px`);
+};
+fitKeyboard();
+window.visualViewport?.addEventListener('resize', fitKeyboard);
+window.visualViewport?.addEventListener('scroll', fitKeyboard);
+
 Alpine.data('toast', (timeout = 6000) => ({
     visible: true,
     init() {
@@ -102,6 +115,20 @@ Alpine.data('catalogueForm', () => ({
             this.asking = true;
             this.$nextTick(() => this.$el.querySelector('[data-default-choice]')?.focus());
         }
+    },
+}));
+
+initLines(Alpine);
+
+// Messages of actions done without a page load.
+Alpine.data('notices', () => ({
+    items: [],
+    init() {
+        window.addEventListener('notify', (e) => {
+            const item = { id: Date.now() + Math.random(), tone: 'success', ...e.detail };
+            this.items.push(item);
+            setTimeout(() => (this.items = this.items.filter((i) => i.id !== item.id)), 8000);
+        });
     },
 }));
 

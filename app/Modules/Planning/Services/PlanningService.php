@@ -287,7 +287,10 @@ class PlanningService
             ->where('workspace_id', $workspace->id)
             ->whereDate('month', $month->toDateString())
             ->where('kind', $kind)
-            ->where($column, $target->getKey())
+            // A main line's total includes its sub-lines (they roll up to it).
+            ->whereIn($column, $target instanceof Category
+                ? Category::withoutGlobalScopes()->where('parent_id', $target->getKey())->pluck('id')->push($target->getKey())->all()
+                : [$target->getKey()])
             // Every entry of the line except the manual one (recurring, or
             // left behind by a cancelled recurring rule).
             ->where('line_key', '!=', PlanEntry::lineKey($kind, $target->getKey(), null, null, 0)));

@@ -58,8 +58,10 @@ class LineBuilder
             };
 
             if ($hasAmount) {
-                // A subcategory is tracked on its own but planned on its parent line.
-                $target = $model instanceof Category && $model->parent_id ? Category::query()->find($model->parent_id) : $model;
+                // A sub-line has its own plan, which rolls up to its main line. A yearly
+                // bill is provisioned on the main line.
+                $target = $model instanceof Category && $model->parent_id && ($line['frequency'] ?? 'monthly') === 'annual'
+                    ? Category::query()->find($model->parent_id) : $model;
                 $kind = match (true) {
                     $target instanceof IncomeSource => PlanEntry::INCOME,
                     $target instanceof Goal => PlanEntry::SAVINGS,

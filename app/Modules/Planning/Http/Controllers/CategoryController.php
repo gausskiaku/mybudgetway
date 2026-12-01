@@ -4,9 +4,11 @@ namespace App\Modules\Planning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Planning\Models\Category;
+use App\Modules\Planning\Services\LineOrder;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Workspaces\Models\Workspace;
 use Brick\Math\BigDecimal;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,11 +84,50 @@ class CategoryController extends Controller
     }
 
     /**
+     * Drag and drop (JSON) or the "Move" sheet (form): the line's new place
+     * and, when it changes level, its new main line.
+     */
+    public function move(Request $request, Workspace $workspace, Category $category, LineOrder $order): JsonResponse|RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $data = $request->validate([
+            'parent' => ['nullable', 'string', 'size:26'],
+            'before' => ['nullable', 'string', 'size:26'],
+        ]);
+        $find = fn (?string $id) => $id ? Category::query()->where('public_id', $id)->firstOrFail() : null;
+        $parent = $find($data['parent'] ?? null);
+        $was = $category->parent_id;
+        $newLevel = $was !== $parent?->id;
+
+        // The sheet only changes the level; saving it unchanged keeps the order.
+        if ($newLevel || $request->expectsJson()) {
+            $order->move($category, $parent, $find($data['before'] ?? null));
+        }
+
+        $toast = match (true) {
+            $newLevel && $parent !== null => __('planning.line_nested', ['line' => $category->name, 'parent' => $parent->name]),
+            $newLevel => __('planning.line_unnested', ['line' => $category->name]),
+            default => __('planning.line_moved'),
+        };
+        if ($request->expectsJson()) {
+            if ($newLevel) {
+                $request->session()->flash('toast', $toast); // shown after the reload
+            }
+
+            return response()->json(['ok' => true]);
+        }
+
+        return back()->with('toast', $toast);
+    }
+
+    /**
      * Archiving hides the category from pickers; history is kept intact.
      */
     public function archive(Workspace $workspace, Category $category): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
+        // Its sub-lines are hidden with it (and come back with it).
+        Category::query()->where('parent_id', $category->id)->whereNull('archived_at')->update(['archived_at' => now()]);
         $category->update(['archived_at' => now()]);
 
         return back()->with('toast', __('planning.category_archived'));
@@ -102,6 +143,8 @@ class CategoryController extends Controller
         if (DB::table('transactions')->whereNull('deleted_at')->whereIn('category_id', $ids)->exists()) {
             return back()->withErrors(['category' => __('planning.errors.category_has_transactions')]);
         }
+        // Sub-lines are kept: they become main lines again.
+        Category::query()->where('parent_id', $category->id)->update(['parent_id' => null]);
         $category->delete();
 
         return back()->with('toast', __('planning.category_deleted'));
@@ -110,6 +153,7 @@ class CategoryController extends Controller
     public function restore(Workspace $workspace, Category $category): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
+        Category::query()->where('parent_id', $category->id)->update(['archived_at' => null]);
         $category->update(['archived_at' => null]);
 
         return back()->with('toast', __('planning.category_restored'));

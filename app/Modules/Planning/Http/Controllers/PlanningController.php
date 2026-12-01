@@ -21,6 +21,8 @@ use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -48,7 +50,7 @@ class PlanningController extends Controller
         $result = $this->reader->result($workspace, max(Months::add(now()->format('Y-m'), 12), $ym));
         $row = $result->month($ym);
 
-        $categories = Category::query()->active()->topLevel()->expense()->orderBy('sort')->orderBy('name')->get();
+        $categories = Category::query()->active()->topLevel()->expense()->with(['children' => fn ($q) => $q->whereNull('archived_at')])->orderBy('sort')->orderBy('name')->get();
         // An archived income disappears from the month it was archived from (history kept).
         $sources = IncomeSource::query()->where(fn ($q) => $q->whereNull('archived_from')->orWhereDate('archived_from', '>', $month->toDateString()))
             ->orderByDesc('active')->orderBy('name')->get();
@@ -61,6 +63,9 @@ class PlanningController extends Controller
         $originals = [];
         if ($month->lte(now()->startOfMonth())) {
             foreach ($categories as $c) {
+                if ($c->children->isNotEmpty()) {
+                    continue; // its total is made of several lines
+                }
                 $original = $this->planning->originalAmount($workspace, PlanEntry::lineKey(PlanEntry::EXPENSE, $c->id, null, null), $month);
                 if ($original !== null) {
                     $originals[$c->id] = $original;
@@ -79,6 +84,7 @@ class PlanningController extends Controller
             'sources' => $sources,
             'goals' => $goals,
             'incomeEntries' => $incomeEntries,
+            'subLines' => $this->subLines($workspace, $month, $categories),
             'originals' => $originals,
             'adjustments' => $adjustments,
             'canEdit' => $request->user()->can('editPlan', $workspace),
@@ -95,6 +101,29 @@ class PlanningController extends Controller
                     && ($r->end_date === null || $r->end_date->gte($month->startOfMonth()))))
                 ->keys()->all(),
         ]);
+    }
+
+    /**
+     * Planned and spent this month on each sub-line (already part of its main line).
+     *
+     * @return array<int, array{planned: string, actual: string}>
+     */
+    private function subLines(Workspace $workspace, CarbonImmutable $month, Collection $categories): array
+    {
+        $ids = $categories->flatMap(fn (Category $c) => $c->children->pluck('id'))->all();
+        if ($ids === []) {
+            return [];
+        }
+        $planned = PlanEntry::query()->whereIn('category_id', $ids)->whereDate('month', $month->toDateString())
+            ->groupBy('category_id')->selectRaw('category_id, SUM(amount) as total')->pluck('total', 'category_id');
+        $actual = DB::table('transactions')->where('workspace_id', $workspace->id)->whereNull('deleted_at')->where('type', 'expense')
+            ->whereIn('category_id', $ids)->whereBetween('occurred_on', [$month->toDateString(), $month->endOfMonth()->toDateString()])
+            ->groupBy('category_id')->selectRaw('category_id, SUM(amount) as total')->pluck('total', 'category_id');
+
+        return collect($ids)->mapWithKeys(fn ($id) => [$id => [
+            'planned' => Dec::normalize($planned[$id] ?? '0'),
+            'actual' => Dec::normalize($actual[$id] ?? '0'),
+        ]])->all();
     }
 
     private function annual(Request $request, Workspace $workspace): View

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'all_categories' => 'Show all lines (:count)',
+    'fewer_categories' => 'Show fewer lines',
     'subtitle' => 'Everything that really came in and went out.',
     'type' => 'Type',
     'expense' => 'Expense',

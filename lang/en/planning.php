@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'search_lines' => 'Search a line',
+    'search_none' => 'No line matches this search.',
+    'drag_hint' => 'Drag the handle on the left to sort. Drop a line on the middle of another to make it a sub-line.',
+    'move_line' => 'Move “:line”',
+    'move_title' => 'Move the line',
+    'move_under' => 'Place under',
+    'move_main' => 'None (main line)',
+    'move_up' => 'Move up',
+    'move_down' => 'Move down',
+    'move_help' => 'A sub-line keeps its own amount and transactions. They add up in the main line.',
+    'move_failed' => 'The move could not be saved. Try again.',
+    'line_moved' => 'Order saved.',
+    'line_nested' => '“:line” is now a sub-line of “:parent”.',
+    'line_unnested' => '“:line” is a main line again.',
+    'includes_sub_lines' => 'This total includes :amount planned in the sub-lines.',
     'subtitle' => 'Plan each month; the balance carries forward automatically.',
     'saved' => 'Plan updated. Every figure was recalculated.',
     'cells_saved' => '{1} :count change saved.|[2,*] :count changes saved.',
@@ -9,6 +24,11 @@ return [
     'month_reopened' => 'Month reopened.',
     'adjustment_saved' => 'Adjustment recorded.',
     'errors' => [
+        'nest_invalid' => '“:line” cannot be placed under “:parent”.',
+        'nest_two_levels' => '“:parent” is already a sub-line: choose a main line.',
+        'nest_yearly' => '“:line” is a yearly bill with its own reserve: it stays a main line. Remove its due month first to make it a sub-line.',
+        'nest_yearly_parent' => '“:parent” is a yearly bill: it cannot contain sub-lines.',
+        'below_sub_lines' => 'The sub-lines already plan :amount. The total of the line cannot be lower.',
         'income_has_transactions' => 'This income was already received: it cannot be deleted. Archive it instead (its history is kept).',
         'category_has_transactions' => 'This category has transactions: it cannot be deleted. Archive it instead (its history is kept).',
         'below_recurring' => 'This month already includes :amount of recurring amounts. Edit the recurring item to go lower.',

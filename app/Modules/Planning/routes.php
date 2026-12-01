@@ -31,6 +31,7 @@ Route::post('/categories', [CategoryController::class, 'store'])->name('categori
 Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 Route::post('/categories/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
 Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+Route::post('/categories/{category}/move', [CategoryController::class, 'move'])->name('categories.move');
 Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
 Route::get('/import', [ImportController::class, 'index'])->middleware('feature:import')->name('import');

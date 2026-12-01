@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'search_lines' => 'Rechercher un poste',
+    'search_none' => 'Aucun poste ne correspond à cette recherche.',
+    'drag_hint' => 'Glissez la poignée à gauche pour trier. Déposez un poste au milieu d’un autre pour en faire un sous-poste.',
+    'move_line' => 'Déplacer « :line »',
+    'move_title' => 'Déplacer le poste',
+    'move_under' => 'Placer sous',
+    'move_main' => 'Aucun (poste principal)',
+    'move_up' => 'Monter',
+    'move_down' => 'Descendre',
+    'move_help' => 'Un sous-poste garde son propre montant et ses transactions. Ils s’additionnent dans le poste principal.',
+    'move_failed' => 'Le déplacement n’a pas pu être enregistré. Réessayez.',
+    'line_moved' => 'Ordre enregistré.',
+    'line_nested' => '« :line » est maintenant un sous-poste de « :parent ».',
+    'line_unnested' => '« :line » est de nouveau un poste principal.',
+    'includes_sub_lines' => 'Ce total comprend :amount prévus dans les sous-postes.',
     'subtitle' => 'Planifiez chaque mois ; le solde se reporte automatiquement.',
     'saved' => 'Plan mis à jour. Tous les chiffres ont été recalculés.',
     'cells_saved' => '{1} :count modification enregistrée.|[2,*] :count modifications enregistrées.',
@@ -9,6 +24,11 @@ return [
     'month_reopened' => 'Mois rouvert.',
     'adjustment_saved' => 'Ajustement enregistré.',
     'errors' => [
+        'nest_invalid' => '« :line » ne peut pas être placé sous « :parent ».',
+        'nest_two_levels' => '« :parent » est déjà un sous-poste : choisissez un poste principal.',
+        'nest_yearly' => '« :line » est une facture annuelle avec sa propre réserve : elle reste un poste principal. Retirez d’abord son mois d’échéance pour en faire un sous-poste.',
+        'nest_yearly_parent' => '« :parent » est une facture annuelle : elle ne peut pas contenir de sous-postes.',
+        'below_sub_lines' => 'Les sous-postes prévoient déjà :amount. Le total du poste ne peut pas être plus bas.',
         'income_has_transactions' => 'Ce revenu a déjà été reçu : il ne peut pas être supprimé. Archivez-le plutôt (son historique est conservé).',
         'category_has_transactions' => 'Cette catégorie a des transactions : elle ne peut pas être supprimée. Archivez-la plutôt (son historique est conservé).',
         'below_recurring' => 'Ce mois comprend déjà :amount de montants récurrents. Modifiez l’élément récurrent pour descendre plus bas.',

@@ -62,15 +62,32 @@
         @if ($categories->isEmpty())
             <p class="text-sm text-muted">{{ __('ledger.no_category_kind') }}</p>
         @else
-            <div class="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+            {{-- Recent ones first, the rest one tap (or a few letters) away. No scroll area
+                 inside the sheet: a finger anywhere scrolls the whole form. --}}
+            <div x-data="categoryChips" class="space-y-2" data-testid="qa-categories">
+            @if ($categories->count() > 8)
+                <label class="relative block">
+                    <span class="sr-only">{{ __('planning.search_lines') }}</span>
+                    <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+                    <input type="search" x-model="q" x-on:keydown.enter.prevent placeholder="{{ __('planning.search_lines') }}" autocomplete="off" class="block h-11 w-full rounded-[12px] border border-line bg-surface pl-9 pr-3 text-base sm:text-sm">
+                </label>
+            @endif
+            <div class="flex flex-wrap gap-2">
                 @foreach ($categories as $c)
-                    <label class="cursor-pointer" wire:key="cat-{{ $c->public_id }}">
+                    <label class="relative cursor-pointer" x-show="visible(@js($c->name), {{ $loop->index }}, @js($c->public_id))" wire:key="cat-{{ $c->public_id }}">
                         <input type="radio" wire:model="category" value="{{ $c->public_id }}" id="qa_cat_{{ $c->public_id }}" aria-label="{{ $c->name }}" class="peer sr-only">
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                             <x-icon :name="$c->icon" class="size-4" /> {{ $c->name }}
                         </span>
                     </label>
                 @endforeach
+            </div>
+            @if ($categories->count() > 8)
+                <button type="button" x-show="q.trim() === ''" x-on:click="all = ! all" class="min-h-11 text-sm text-mint hover:underline" data-testid="qa-all-categories">
+                    <span x-show="! all">{{ __('ledger.all_categories', ['count' => $categories->count()]) }}</span>
+                    <span x-show="all" x-cloak>{{ __('ledger.fewer_categories') }}</span>
+                </button>
+            @endif
             </div>
         @endif
         @error('category')<p class="mt-1 text-sm text-danger" role="alert">{{ $message }}</p>@enderror

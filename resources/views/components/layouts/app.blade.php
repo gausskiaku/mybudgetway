@@ -28,7 +28,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $user?->theme === 'light' ? 'light' : 'dark' }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B0D0F">
     <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
@@ -238,6 +238,14 @@
 
 {{-- Toasts --}}
 <div class="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:items-end lg:pr-6">
+    <div x-data="notices" class="contents">
+        <template x-for="item in items" :key="item.id">
+            <div class="pointer-events-auto flex items-center gap-3 rounded-[12px] border border-line bg-elevated px-4 py-3 text-sm shadow-lg" role="status" aria-live="polite">
+                <span class="size-2.5 shrink-0 rounded-full" x-bind:class="item.tone === 'error' ? 'bg-danger' : 'bg-accent'"></span>
+                <span class="flex-1" x-text="item.message"></span>
+            </div>
+        </template>
+    </div>
     @if (session('toast'))
         <x-toast :message="session('toast')" :undo-url="session('undo_url')" :undo-method="session('undo_method', 'POST')" />
     @endif

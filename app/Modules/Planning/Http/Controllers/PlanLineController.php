@@ -243,6 +243,16 @@ class PlanLineController extends Controller
             ? Category::query()->where('public_id', $data['target'])->firstOrFail()
             : IncomeSource::query()->where('public_id', $data['target'])->firstOrFail();
         $column = $target instanceof Category ? 'category_id' : 'income_source_id';
+        if ($target instanceof Category) {
+            // The amount typed is the line's total: what its sub-lines plan is already part of it.
+            $subLines = Dec::sum(PlanEntry::query()->whereDate('month', $from->toDateString())
+                ->whereIn('category_id', Category::query()->where('parent_id', $target->id)->pluck('id')));
+            $own = BigDecimal::of($amount)->minus($subLines);
+            if ($own->isNegative()) {
+                throw ValidationException::withMessages(['amount' => __('planning.errors.below_sub_lines', ['amount' => Format::money($subLines, $workspace->currency)])]);
+            }
+            $amount = (string) $own->toScale(2);
+        }
 
         DB::transaction(function () use ($target, $column, $from, $amount, $workspace, $request) {
             $rules = RecurringRule::query()->where($column, $target->id)->whereNull('paused_at')

@@ -118,8 +118,22 @@
                         // Lines with no budget and no spending this month stay out of the way.
                         $quietCount = $categories->filter(fn ($cat) => ($row->categories[(string) $cat->id]->planned ?? '0.00') === '0.00' && ($row->categories[(string) $cat->id]->actual ?? '0.00') === '0.00')->count();
                     @endphp
-                    <div x-data="{ all: false }">
-                    <ul class="divide-y divide-line">
+                    <div x-data="lineFilter">
+                    @if ($categories->count() > 4)
+                        <div class="border-b border-line px-4 py-3 sm:px-5">
+                            <label class="relative block">
+                                <span class="sr-only">{{ __('planning.search_lines') }}</span>
+                                <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+                                <input type="search" x-model="q" placeholder="{{ __('planning.search_lines') }}" autocomplete="off" enterkeyhint="search" data-testid="line-search"
+                                       class="block h-11 w-full rounded-[12px] border border-line bg-surface pl-9 pr-3 text-base sm:text-sm">
+                            </label>
+                        </div>
+                    @endif
+                    @if ($canEdit)
+                        <p class="px-4 py-2 text-xs text-muted sm:px-5">{{ __('planning.drag_hint') }}</p>
+                    @endif
+                    <p class="sr-only" aria-live="polite" data-lines-live></p>
+                    <ul class="divide-y divide-line" data-lines data-move-url="{{ route('workspace.categories.move', [$workspace, '__ID__']) }}" data-error="{{ __('planning.move_failed') }}" data-moved-text="{{ __('planning.line_moved') }}">
                         @foreach ($categories as $category)
                             @php
                                 $c = $row->categories[(string) $category->id] ?? null;
@@ -129,16 +143,21 @@
                                 $remaining = $c?->remaining ?? '0.00';
                                 $original = $originals[$category->id] ?? null;
                                 $quiet = $planned === '0.00' && $actual === '0.00';
+                                $subTotal = $category->children->reduce(fn ($carry, $s) => $carry->plus($subLines[$s->id]['planned']), \Brick\Math\BigDecimal::zero());
+                                $note = $subTotal->isPositive() ? __('planning.includes_sub_lines', ['amount' => Format::money((string) $subTotal->toScale(2), $cur)]) : '';
                             @endphp
-                            <li @if ($quiet) x-show="all" x-cloak data-quiet @endif>
+                            <li data-line="{{ $category->public_id }}" data-parent="" data-name="{{ $category->name }}" data-search="{{ $category->name }} {{ $category->children->pluck('name')->join(' ') }}" x-show="visible($el)" @if ($quiet) x-cloak data-quiet @endif class="flex items-center">
+                                @if ($canEdit)
+                                    <button type="button" data-grip class="flex min-h-14 w-10 shrink-0 items-center justify-center self-stretch text-muted hover:text-fg" aria-label="{{ __('planning.move_line', ['line' => $category->name]) }}"><x-icon name="grip" class="size-5" /></button>
+                                @endif
                                 <button type="button" @disabled(! $canEdit)
-                                    class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-elevated/60 disabled:cursor-default sm:px-5"
-                                    x-on:click="edit = { type: 'category', target: @js($category->public_id), name: @js($category->name), amount: @js(Format::input($planned)), note: '' }; $dispatch('open-sheet', 'edit-line')"
+                                    class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-4 text-left hover:bg-elevated/60 disabled:cursor-default sm:pr-5 {{ $canEdit ? '' : 'pl-4 sm:pl-5' }}"
+                                    x-on:click="edit = { type: 'category', target: @js($category->public_id), name: @js($category->name), amount: @js(Format::input($planned)), note: @js($note) }; $dispatch('open-sheet', 'edit-line')"
                                     data-testid="category-row">
                                     <x-category-dot :category="$category" />
                                     <div class="min-w-0 flex-1">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="truncate font-medium">{{ $category->name }}</span>
+                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                                            <span class="break-words font-medium sm:truncate">{{ $category->name }}</span>
                                             <span class="amount text-sm"><span class="text-fg">{{ Format::money($actual, $cur) }}</span> <span class="text-muted">/ {{ Format::money($planned, $cur) }}</span></span>
                                         </div>
                                         <x-progress class="mt-2" :pct="$c?->usedPct ?? ($status === 'unplanned' ? 100 : 0)" :status="$status" :label="$category->name" />
@@ -158,6 +177,24 @@
                                     </div>
                                 </button>
                             </li>
+                            @foreach ($category->children as $sub)
+                                @php
+                                    $s = $subLines[$sub->id];
+                                @endphp
+                                <li data-line="{{ $sub->public_id }}" data-parent="{{ $category->public_id }}" data-name="{{ $sub->name }}" data-search="{{ $sub->name }} {{ $category->name }}" x-show="visible($el)" @if ($quiet) x-cloak data-quiet @endif class="flex items-center bg-surface/40 pl-5" data-testid="sub-line">
+                                    @if ($canEdit)
+                                        <button type="button" data-grip class="flex min-h-11 w-10 shrink-0 items-center justify-center self-stretch text-muted hover:text-fg" aria-label="{{ __('planning.move_line', ['line' => $sub->name]) }}"><x-icon name="grip" class="size-4" /></button>
+                                    @endif
+                                    <button type="button" @disabled(! $canEdit) class="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-4 text-left text-sm hover:bg-elevated/60 disabled:cursor-default sm:pr-5"
+                                        x-on:click="edit = { type: 'category', target: @js($sub->public_id), name: @js($category->name.' › '.$sub->name), amount: @js(Format::input($s['planned'])), note: '' }; $dispatch('open-sheet', 'edit-line')">
+                                        <x-category-dot :category="$sub" size="size-7" />
+                                        <span class="flex min-w-0 flex-1 flex-col sm:flex-row sm:justify-between sm:gap-2">
+                                        <span class="break-words sm:truncate">{{ $sub->name }}</span>
+                                        <span class="amount text-xs sm:text-sm">{{ Format::money($s['actual'], $cur) }} <span class="text-muted">/ {{ Format::money($s['planned'], $cur) }}</span></span>
+                                        </span>
+                                    </button>
+                                </li>
+                            @endforeach
                         @endforeach
                         @isset($row->categories['uncategorized'])
                             <li class="flex items-center gap-3 px-4 py-3 sm:px-5">
@@ -167,8 +204,9 @@
                             </li>
                         @endisset
                     </ul>
+                    <p x-show="none" x-cloak class="px-5 py-4 text-sm text-muted" data-testid="line-search-none">{{ __('planning.search_none') }}</p>
                     @if ($quietCount > 0)
-                        <button type="button" class="flex min-h-11 w-full items-center justify-center gap-1 border-t border-line text-sm text-mint hover:bg-elevated/60" x-on:click="all = ! all" x-bind:aria-expanded="all" data-testid="show-all-categories">
+                        <button type="button" x-show="q === ''" class="flex min-h-11 w-full items-center justify-center gap-1 border-t border-line text-sm text-mint hover:bg-elevated/60" x-on:click="all = ! all" x-bind:aria-expanded="all" data-testid="show-all-categories">
                             <span x-show="! all">{{ __('planning.show_all_categories', ['count' => $quietCount]) }}</span>
                             <span x-show="all" x-cloak>{{ __('planning.hide_empty_categories') }}</span>
                         </button>
@@ -356,6 +394,7 @@
                 </form>
             </details>
         </x-bottom-sheet>
+        @includeWhen($canEdit, 'planning.partials.move-line', ['parents' => $categories])
         @include('planning.partials.add-line', ['month' => $month])
     </div>
 </x-layouts.app>
