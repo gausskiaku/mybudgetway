@@ -118,6 +118,35 @@ jobs:
             exit 1
           fi
 
+      # Avant d'envoyer le moindre fichier : le site actuel accepte-t-il le jeton et les migrations ?
+      # Sinon on s'arrête ici et le site en ligne reste tel quel (jamais de nouveau code sans ses tables).
+      # Premier envoi (site pas encore démarré) : contrôle ignoré.
+      - name: Contrôle avant envoi
+        if: env.HAS_FTP == 'true'
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          url="${SITE_URL%/}"
+          resolve=()
+          if [ -n "$SITE_IP" ]; then
+            host=$(echo "$url" | sed -E 's#^https?://([^/:]+).*#\1#')
+            resolve=(--resolve "$host:443:$SITE_IP" --resolve "$host:80:$SITE_IP" -k)
+          fi
+          up=$(curl -sS --max-time 60 -o /dev/null -w '%{http_code}' "${resolve[@]}" "$url/up" || true)
+          if [ "$up" != "200" ]; then
+            echo "Le site ne répond pas encore (/up : ${up:-000}) : contrôle ignoré (premier envoi)."
+            exit 0
+          fi
+          code=$(curl -sS --max-time 300 -o pre.json -w '%{http_code}' "${resolve[@]}" \
+                 -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" -H 'Accept: application/json' "$url/api/deploy" || true)
+          echo "Réponse : ${code:-000}"
+          php -r '$j = json_decode((string) @file_get_contents("pre.json"), true); foreach (($j["log"] ?? ["(pas de journal)"]) as $l) { echo $l, PHP_EOL; }' | tee pre.txt
+          { echo "### Contrôle avant envoi (HTTP $code)"; echo '```'; cat pre.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != "200" ]; then
+            echo "::error title=Contrôle avant envoi en échec (HTTP $code)::Rien n'a été envoyé, le site en ligne n'a pas changé. 404 = DEPLOY_TOKEN de GitHub différent de celui du .env du serveur. 500 = migration impossible, voir le journal."
+            exit 1
+          fi
+
       # Des milliers de petits fichiers dans vendor/ : trop long en FTP (HostPapa coupe la connexion).
       # vendor part donc en un seul zip (identique d'un envoi à l'autre si composer.lock ne change pas),
       # décompressé sur le serveur par public/deploy-vendor.php.
@@ -178,8 +207,8 @@ jobs:
           php -r '$j = json_decode((string) @file_get_contents("vendor.json"), true); foreach (($j["log"] ?? ["(pas de journal)"]) as $l) { echo $l, PHP_EOL; }' | tee vendor.txt
           { echo "### vendor (HTTP $vcode)"; echo '```'; cat vendor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$vcode" != "200" ]; then
-            echo "::error title=vendor non décompressé (HTTP $vcode)::Voir le journal ci-dessus. 404 = fichiers envoyés dans un autre dossier que celui du domaine, ou site injoignable (SITE_IP ?)."
-            exit 1
+            # Le code est déjà envoyé : ses tables doivent suivre dans tous les cas (le vendor en place reste utilisé).
+            echo "::warning title=vendor non décompressé (HTTP $vcode)::Voir le journal ci-dessus. Le dossier vendor déjà en place reste utilisé ; les migrations continuent."
           fi
 
           code=$(curl -sS --max-time 300 -o response.json -w '%{http_code}' "${resolve[@]}" \

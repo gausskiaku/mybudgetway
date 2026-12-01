@@ -2,6 +2,7 @@
 
 use App\Modules\Platform\Http\Controllers\DeployController;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
 /*
@@ -140,6 +141,30 @@ it('deploys only after the tests pass, without ever uploading the .env', functio
         // vendor goes as one zip (thousands of small files are too slow over FTP).
         ->toContain('vendor/**')
         ->toContain('deploy-vendor.php');
+    // The live site is checked (token, migrations) before a single file is sent.
+    expect(strpos($production, 'Contrôle avant envoi'))->toBeLessThan(strpos($production, 'SamKirkland/FTP-Deploy-Action'));
+});
+
+it('does not unpack vendor again when the server already has the packages of composer.lock', function () {
+    $root = sys_get_temp_dir().'/mbw-vendor-'.uniqid();
+    foreach (['public', 'deploy', 'vendor/composer'] as $d) {
+        mkdir("$root/$d", 0777, true);
+    }
+    $token = str_repeat('t', 40);
+    copy(public_path('deploy-vendor.php'), "$root/public/deploy-vendor.php");
+    file_put_contents("$root/deploy/token.sha256", hash('sha256', $token));
+    file_put_contents("$root/vendor/autoload.php", '<?php');
+    $package = fn (string $v) => json_encode(['packages' => [['name' => 'a/b', 'version' => $v, 'dist' => ['reference' => 'abc']]]]);
+    file_put_contents("$root/composer.lock", $package('1.0.0'));
+    $run = fn () => (new Process([PHP_BINARY, "$root/public/deploy-vendor.php"], null, ['REQUEST_METHOD' => 'POST', 'HTTP_X_DEPLOY_TOKEN' => $token, 'XDEBUG_MODE' => 'off']))->mustRun()->getOutput();
+
+    file_put_contents("$root/vendor/composer/installed.json", $package('1.0.0'));
+    expect($run())->toContain('"ok":true')->toContain('mêmes paquets');
+    file_put_contents("$root/vendor/composer/installed.json", $package('0.9.0'));
+    expect($run())->toContain('"ok":false')->toContain('vendor.zip introuvable');
+    file_put_contents("$root/vendor/composer/installed.json", 'broken');
+    expect($run())->toContain('"ok":false');
+    File::deleteDirectory($root);
 });
 
 it('keeps the vendor unpacker closed without the token hash written by GitHub', function () {

@@ -95,6 +95,9 @@ it('links every page to a topic that exists', function () {
 it('has no folder of public/ that hides a page of the app', function () {
     $first = collect(Route::getRoutes())->map(fn ($r) => explode('/', $r->uri())[0])->reject(fn ($s) => $s === '' || str_contains($s, '{'))->unique();
     foreach (glob(public_path('*'), GLOB_ONLYDIR) as $dir) {
+        if (basename($dir) === 'storage') {
+            continue; // Laravel's own link to the uploaded files: served on purpose
+        }
         expect($first->contains(basename($dir)))->toBeFalse(basename($dir).'/ would be served instead of the page');
     }
 });
