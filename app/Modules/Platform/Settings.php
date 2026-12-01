@@ -72,6 +72,9 @@ class Settings
         'features.pwa_prompt' => ['bool', true, false],
         'features.exchange_rates' => ['bool', true, false],
         'rates.last_update' => ['string', '', false],
+        // Texts rewritten by the admin: "file.key" => text (empty = built-in text)
+        'texts.fr' => ['json', [], false],
+        'texts.en' => ['json', [], false],
         // Legal pages (Markdown; empty = built-in text)
         'legal.privacy_fr' => ['text', '', false],
         'legal.privacy_en' => ['text', '', false],

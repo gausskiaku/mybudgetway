@@ -2,6 +2,9 @@
 
 return [
     'mail_check' => [
+        'sending_fail' => 'Aucun serveur d’envoi (SMTP) n’est configuré : aucun courriel ne part.',
+        'domain_fail' => 'L’adresse d’expédition (:from) n’est pas sur le domaine du site (:domain).',
+        'support_fail' => 'Aucune adresse de support : définissez-la dans Image de marque pour recevoir les réponses.',
         'title' => 'Adresse professionnelle',
         'sending' => 'Un serveur d’envoi (SMTP) est configuré.',
         'domain' => 'L’adresse d’expédition (:from) est sur le domaine du site (:domain).',

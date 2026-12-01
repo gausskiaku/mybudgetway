@@ -36,19 +36,19 @@
                             </button>
                             @if ($canEdit)
                                 <div class="flex shrink-0 items-center">
-                                    <button type="button" class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('common.edit') }} {{ $category->name }}"
+                                    <button type="button" class="tap inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('common.edit') }} {{ $category->name }}"
                                             x-on:click="$dispatch('open-lazy', @js(route('workspace.categories.edit', [$workspace, $category])))">
                                         <x-icon name="edit" class="size-4" />
                                     </button>
                                     <form method="POST" action="{{ route($category->archived_at ? 'workspace.categories.restore' : 'workspace.categories.archive', [$workspace, $category]) }}">
                                         @csrf
-                                        <button class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-fg" title="{{ $category->archived_at ? __('planning.restore') : __('planning.archive') }}" aria-label="{{ $category->archived_at ? __('planning.restore') : __('planning.archive') }} — {{ $category->name }}">
+                                        <button class="tap inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-fg" title="{{ $category->archived_at ? __('planning.restore') : __('planning.archive') }}" aria-label="{{ $category->archived_at ? __('planning.restore') : __('planning.archive') }} — {{ $category->name }}">
                                             <x-icon :name="$category->archived_at ? 'undo' : 'archive'" class="size-4" />
                                         </button>
                                     </form>
                                     <form method="POST" action="{{ route('workspace.categories.destroy', [$workspace, $category]) }}" data-confirm="{{ __('planning.delete_category_confirm') }}" data-confirm-title="{{ __('planning.delete_category_title', ['name' => $category->name]) }}">
                                         @csrf @method('DELETE')
-                                        <button class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-danger" aria-label="{{ __('planning.delete') }} — {{ $category->name }}"><x-icon name="trash" class="size-4" /></button>
+                                        <button class="tap inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-danger" aria-label="{{ __('planning.delete') }} — {{ $category->name }}"><x-icon name="trash" class="size-4" /></button>
                                     </form>
                                 </div>
                             @endif

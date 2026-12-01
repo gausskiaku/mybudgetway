@@ -13,7 +13,7 @@ La date choisie fixe tout : le jour de la semaine et vos semaines, paires ou imp
 Touchez **Jour de paie**, entrez la prochaine vraie date et enregistrez. Les dates à venir sont refaites, ce qui est reçu ne change pas.
 
 ## Marquer une paie reçue
-Sur l’aperçu ou dans la planification, touchez **Reçu**. Si le montant est différent, touchez le crayon. Le plan garde le montant prévu, le solde réel utilise le montant reçu.
+Sur l’aperçu ou dans la planification, touchez **Confirmer**. Si le montant est différent, touchez le crayon. Le plan garde le montant prévu, le solde réel utilise le montant reçu.
 
 ## Arrêter un revenu
 **Plus**, puis **Archiver** : choisissez à partir de quel mois. L’historique reste.

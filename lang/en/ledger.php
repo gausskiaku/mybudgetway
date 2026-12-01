@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'confirm_short' => 'Confirm',
+    'confirm_received' => 'Confirm this income was received',
     'all_categories' => 'Show all lines (:count)',
     'fewer_categories' => 'Show fewer lines',
     'subtitle' => 'Everything that really came in and went out.',

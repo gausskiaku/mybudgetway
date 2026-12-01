@@ -43,7 +43,7 @@
                                         <input name="items[{{ $key }}][amount]" inputmode="decimal" placeholder="0" data-amount
                                                x-on:input="on = $event.target.value.trim() !== ''"
                                                class="amount h-10 w-24 rounded-[10px] border border-line bg-surface px-2 text-right text-sm" aria-label="{{ __('planning.planned_amount') }} — {{ __('catalogue.items.'.$key) }}">
-                                        <span class="w-16 text-[11px] text-muted">{{ __('catalogue.'.$frequency) }}</span>
+                                        <span class="w-16 text-xs text-muted">{{ __('catalogue.'.$frequency) }}</span>
                                     </span>
                                 @endif
                             </div>

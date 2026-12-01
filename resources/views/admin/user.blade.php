@@ -41,7 +41,7 @@
                     @if ($user->isSuspended())
                         <form method="POST" action="{{ route('admin.users.activate', $user) }}">@csrf <x-button variant="secondary" icon="check" class="w-full">{{ __('admin.activate') }}</x-button></form>
                     @else
-                        <form method="POST" action="{{ route('admin.users.suspend', $user) }}">@csrf <x-button variant="danger" icon="lock" class="w-full">{{ __('admin.suspend') }}</x-button></form>
+                        <form method="POST" action="{{ route('admin.users.suspend', $user) }}" data-confirm="{{ __('admin.confirm_suspend') }}" data-confirm-title="{{ __('admin.suspend') }}" data-confirm-action="{{ __('admin.suspend') }}">@csrf <x-button variant="danger" icon="lock" class="w-full">{{ __('admin.suspend') }}</x-button></form>
                     @endif
                     @if (! $user->email_verified_at)
                         <form method="POST" action="{{ route('admin.users.verification', $user) }}">@csrf <x-button variant="secondary" icon="repeat" class="w-full">{{ __('admin.resend_verification') }}</x-button></form>
@@ -49,7 +49,7 @@
                     <form method="POST" action="{{ route('admin.users.reset', $user) }}" data-confirm="{{ __('admin.confirm_reset') }}" data-confirm-tone="neutral" data-confirm-title="{{ __('admin.force_reset') }}">@csrf <x-button variant="secondary" icon="lock" class="w-full">{{ __('admin.force_reset') }}</x-button></form>
                     @if ($user->isPlatformAdmin())
                         @if ($adminCount > 1)
-                            <form method="POST" action="{{ route('admin.users.demote', $user) }}">@csrf <x-button variant="secondary" icon="down" class="w-full">{{ __('admin.demote') }}</x-button></form>
+                            <form method="POST" action="{{ route('admin.users.demote', $user) }}" data-confirm="{{ __('admin.confirm_demote') }}" data-confirm-title="{{ __('admin.demote') }}" data-confirm-action="{{ __('admin.demote') }}">@csrf <x-button variant="secondary" icon="down" class="w-full">{{ __('admin.demote') }}</x-button></form>
                         @else
                             <p class="text-xs text-muted sm:col-span-2">{{ __('admin.errors.last_admin') }}</p>
                         @endif
@@ -58,6 +58,18 @@
                     @endif
                 </div>
 
+                <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                    <form method="POST" action="{{ route('admin.users.sessions', $user) }}">@csrf <x-button variant="secondary" icon="logout" class="w-full">{{ __('admin.close_sessions') }}</x-button></form>
+                    @if ($user->two_factor_confirmed_at)
+                        <form method="POST" action="{{ route('admin.users.two-factor', $user) }}" data-confirm="{{ __('admin.confirm_two_factor') }}" data-confirm-title="{{ __('admin.remove_two_factor') }}" data-confirm-action="{{ __('admin.remove_two_factor') }}">@csrf <x-button variant="secondary" icon="lock" class="w-full">{{ __('admin.remove_two_factor') }}</x-button></form>
+                    @endif
+                </div>
+                <form method="POST" action="{{ route('admin.users.update', $user) }}" class="mt-5 space-y-3 border-t border-line pt-4" data-testid="edit-user">
+                    @csrf @method('PUT')
+                    <x-input name="name" :label="__('auth.name')" :value="$user->name" required maxlength="80" />
+                    <x-input name="email" type="email" :label="__('auth.email')" :value="$user->email" required :hint="__('admin.email_change_hint')" />
+                    <x-button variant="secondary" class="w-full">{{ __('common.save') }}</x-button>
+                </form>
                 <div class="mt-5 border-t border-line pt-4">
                     <x-button type="button" variant="danger" icon="trash" class="w-full" x-data x-on:click="$dispatch('open-sheet', 'delete-user')">{{ __('admin.delete_account') }}</x-button>
                 </div>

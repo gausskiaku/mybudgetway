@@ -6,6 +6,7 @@ use App\Modules\Admin\Http\Controllers\MessageController;
 use App\Modules\Admin\Http\Controllers\SettingsController as AdminSettingsController;
 use App\Modules\Admin\Http\Controllers\StatisticsController;
 use App\Modules\Admin\Http\Controllers\SystemController;
+use App\Modules\Admin\Http\Controllers\TextController;
 use App\Modules\Identity\Http\Controllers\AccountController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
 use App\Modules\Identity\Http\Controllers\RestoreAccountController;
@@ -141,6 +142,9 @@ Route::prefix(config('app.admin_path'))
         Route::get('/users', [AdminController::class, 'users'])->name('users');
         Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
         Route::post('/users/{user}/suspend', [AdminController::class, 'suspend'])->name('users.suspend');
+        Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
+        Route::post('/users/{user}/sessions', [AdminController::class, 'closeSessions'])->name('users.sessions');
+        Route::post('/users/{user}/two-factor', [AdminController::class, 'removeTwoFactor'])->name('users.two-factor');
         Route::post('/users/{user}/restore', [AdminController::class, 'restoreUser'])->name('users.restore');
         Route::post('/users/{user}/activate', [AdminController::class, 'activate'])->name('users.activate');
         Route::post('/users/{user}/verification', [AdminController::class, 'resendVerification'])->middleware('throttle:admin-user-mail')->name('users.verification');
@@ -153,6 +157,8 @@ Route::prefix(config('app.admin_path'))
         Route::get('/statistics/export', [StatisticsController::class, 'csv'])->middleware('throttle:report-export')->name('statistics.csv');
         Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 
+        Route::get('/texts', [TextController::class, 'index'])->name('texts');
+        Route::put('/texts', [TextController::class, 'update'])->name('texts.update');
         Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
         Route::post('/settings/assets', [AdminSettingsController::class, 'upload'])->middleware('throttle:admin-upload')->name('settings.upload');
         Route::delete('/settings/assets/{kind}', [AdminSettingsController::class, 'removeAsset'])->name('settings.asset.remove');

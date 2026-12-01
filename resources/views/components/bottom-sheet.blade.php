@@ -10,7 +10,7 @@
         @if ($title)
             <div class="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between border-b border-line/60 bg-surface px-5 pb-3 pt-5">
                 <h2 class="text-lg font-semibold">{{ $title }}</h2>
-                <button type="button" x-on:click="hide()" class="rounded-full p-1.5 text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}">
+                <button type="button" x-on:click="hide()" data-sheet-close class="-mr-2 flex size-11 items-center justify-center rounded-full text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}">
                     <x-icon name="x" />
                 </button>
             </div>

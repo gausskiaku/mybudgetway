@@ -26,10 +26,10 @@
                         </a>
                         @if ($canEdit)
                             <form method="POST" action="{{ route('workspace.whatif.duplicate', [$workspace, $s]) }}">@csrf
-                                <button class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('common.duplicate') }}"><x-icon name="copy" class="size-4" /></button>
+                                <button class="tap inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('common.duplicate') }}"><x-icon name="copy" class="size-4" /></button>
                             </form>
                             <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('workspace.whatif.destroy', [$workspace, $s]) }}">@csrf @method('DELETE')
-                                <button class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
+                                <button class="tap inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                             </form>
                         @endif
                     </div>

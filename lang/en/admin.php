@@ -1,6 +1,25 @@
 <?php
 
 return [
+    'confirm_suspend' => 'The person is logged out and can no longer log in. Their data is kept.',
+    'confirm_demote' => 'This person will no longer have access to the administration.',
+    'close_sessions' => 'Close their sessions',
+    'sessions_closed' => 'Sessions closed.',
+    'remove_two_factor' => 'Remove two-step verification',
+    'confirm_two_factor' => 'Only if the person lost their phone and you checked their identity.',
+    'two_factor_removed' => 'Two-step verification removed.',
+    'email_change_hint' => 'A new address must be confirmed by its owner.',
+    'event_type' => 'Event type',
+    'texts' => [
+        'title' => 'Texts',
+        'intro' => 'Rewrite any text of the app, the emails and the help, without touching the code. An empty field keeps the original text, shown in grey.',
+        'search' => 'Search a word or a sentence',
+        'group' => 'Part',
+        'changed' => 'changed',
+        'count' => '{0} Search a word, or choose a part.|{1} :count text|[2,*] :count texts (the first 40 are shown)',
+        'unknown' => 'These variables do not exist in this text: :names',
+        'plural' => 'Keep the same number of forms separated by “|” (singular and plural).',
+    ],
     'pending_deletion' => 'being deleted',
     'pending_deletion_text' => 'This account was deleted by the person. It will be erased for good on :date.',
     'user_restored' => 'Account restored.',

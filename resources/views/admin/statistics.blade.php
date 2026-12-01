@@ -45,7 +45,7 @@
         @foreach (['dau', 'wau', 'mau'] as $k)
             <div class="{{ $tile }}"><p class="text-xs text-muted">{{ __('admin_stats.active.'.$k) }}</p><p class="tabular text-2xl font-semibold">{{ $n($s['active'][$k]) }}</p></div>
         @endforeach
-        <div class="{{ $tile }}"><p class="text-xs text-muted">{{ __('admin_stats.active.stickiness') }}</p><p class="tabular text-2xl font-semibold">{{ $pct($s['active']['stickiness']) }}</p><p class="text-[11px] text-muted">{{ __('admin_stats.active.stickiness_help') }}</p></div>
+        <div class="{{ $tile }}"><p class="text-xs text-muted">{{ __('admin_stats.active.stickiness') }}</p><p class="tabular text-2xl font-semibold">{{ $pct($s['active']['stickiness']) }}</p><p class="text-xs text-muted">{{ __('admin_stats.active.stickiness_help') }}</p></div>
     </div>
 
     {{-- Sign-ups --}}

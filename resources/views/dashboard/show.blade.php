@@ -29,9 +29,9 @@
                 <x-month-switcher :month="\Carbon\CarbonImmutable::parse($from.'-01')" route="workspace.dashboard" :params="[$workspace]" />
             @endif
             <nav class="inline-flex rounded-[12px] border border-line bg-surface p-1 text-sm" aria-label="{{ __('common.period') }}">
-                <a href="{{ route('workspace.dashboard', $workspace) }}" class="rounded-[10px] px-3 py-1.5 {{ $period === 'month' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_month') }}</a>
-                <a href="{{ route('workspace.dashboard', [$workspace, 'period' => 'year', 'year' => substr($to, 0, 4)]) }}" class="rounded-[10px] px-3 py-1.5 {{ $period === 'year' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_year') }}</a>
-                <button type="button" x-on:click="custom = !custom" class="rounded-[10px] px-3 py-1.5 {{ $period === 'custom' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_custom') }}</button>
+                <a href="{{ route('workspace.dashboard', $workspace) }}" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'month' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_month') }}</a>
+                <a href="{{ route('workspace.dashboard', [$workspace, 'period' => 'year', 'year' => substr($to, 0, 4)]) }}" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'year' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_year') }}</a>
+                <button type="button" x-on:click="custom = !custom" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'custom' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_custom') }}</button>
             </nav>
             <form method="GET" x-show="custom" x-cloak class="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="period" value="custom">

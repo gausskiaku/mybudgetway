@@ -23,7 +23,7 @@
     --c-text: #F2F4F3;
     --c-muted: #8C969E;
     --c-warning: #E8B04A;
-    --c-danger: #E5534B;
+    --c-danger: #F0716A;
     --c-planned: #8C969E;
     color-scheme: dark;
 }
@@ -34,13 +34,13 @@
     --c-card: #FFFFFF;
     --c-elevated: #ECEFED;
     --c-line: #D9DFDC;
-    --c-accent: #1C8657;
+    --c-accent: #136B44;
     --c-accent-contrast: #FFFFFF;
     --c-mint: #1F7A52;
     --c-text: #111417;
     --c-muted: #56616A;
-    --c-warning: #9A6400;
-    --c-danger: #C3322A;
+    --c-warning: #7A4E00;
+    --c-danger: #A92A23;
     --c-planned: #6B7680;
     color-scheme: light;
 }
@@ -156,6 +156,14 @@ li[data-drop='after']::after { bottom: -2px; }
     padding: .4rem .75rem; border-radius: 10px; font-size: .875rem; font-weight: 600; background: var(--c-elevated); border: 1px solid var(--c-line); color: var(--c-text);
 }
 .line-ghost[data-into='1'] { background: var(--c-accent); color: var(--c-accent-contrast); }
+
+/* Phones: fields of 16 px at least (iOS zooms on smaller ones), comfortable targets. */
+@media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: max(16px, 1em) !important; }
+    input[type='checkbox'], input[type='radio'] { min-width: 1.25rem; min-height: 1.25rem; }
+    .tap { position: relative; }
+    .tap::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+}
 
 /* Confirmation dialog. */
 .confirm-dialog::backdrop { background: rgb(0 0 0 / .65); }

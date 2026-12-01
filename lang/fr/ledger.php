@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'confirm_short' => 'Confirmer',
+    'confirm_received' => 'Confirmer que ce revenu est reçu',
     'all_categories' => 'Voir tous les postes (:count)',
     'fewer_categories' => 'Voir moins de postes',
     'subtitle' => 'Tout ce qui est réellement entré et sorti.',

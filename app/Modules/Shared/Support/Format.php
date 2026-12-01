@@ -28,7 +28,7 @@ class Format
 
         // A bare "$" is ambiguous (CAD or USD): say which one.
         if ($currency === 'CAD' && ! str_contains($text, 'CA')) {
-            $text = app()->getLocale() === 'fr' ? str_replace('$', '$ CA', $text) : str_replace('$', 'CA$', $text);
+            $text = app()->getLocale() === 'fr' ? str_replace('$', "$\u{00A0}CA", $text) : str_replace('$', 'CA$', $text);
         }
 
         // Congolese franc: written FC locally.

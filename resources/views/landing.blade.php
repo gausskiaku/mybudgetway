@@ -74,7 +74,7 @@
                         <path d="{{ $path($projected) }}" fill="none" stroke="var(--c-mint)" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round" />
                         <circle cx="{{ round($x(4), 1) }}" cy="{{ round($y(640), 1) }}" r="4" fill="var(--c-accent)" />
                     </svg>
-                    <div class="mt-2 flex flex-wrap gap-4 text-[11px] text-muted">
+                    <div class="mt-2 flex flex-wrap gap-4 text-xs text-muted">
                         <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 border-t-2 border-dashed border-planned"></span>{{ __('landing.preview.legend_planned') }}</span>
                         <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-accent"></span>{{ __('landing.preview.legend_actual') }}</span>
                         <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 border-t-2 border-dotted border-mint"></span>{{ __('landing.preview.legend_projected') }}</span>
@@ -91,12 +91,12 @@
                                     <div class="h-2 flex-1 overflow-hidden rounded-full bg-elevated">
                                         <div class="progress-fill h-full rounded-full {{ ['normal' => 'bg-accent', 'warning' => 'bg-warning', 'exceeded' => 'bg-danger'][$status] }}" style="--pct: {{ $pct }}%"></div>
                                     </div>
-                                    <span class="w-20 text-right text-[11px] font-medium {{ ['normal' => 'text-accent', 'warning' => 'text-warning', 'exceeded' => 'text-danger'][$status] }}">{{ __('landing.preview.'.$status) }}</span>
+                                    <span class="w-20 text-right text-xs font-medium {{ ['normal' => 'text-accent', 'warning' => 'text-warning', 'exceeded' => 'text-danger'][$status] }}">{{ __('landing.preview.'.$status) }}</span>
                                 </div>
                             </li>
                         @endforeach
                     </ul>
-                    <p class="mt-4 text-right text-[10px] uppercase tracking-wide text-muted/70">{{ __('landing.preview.example') }}</p>
+                    <p class="mt-4 text-right text-xs uppercase tracking-wide text-muted/70">{{ __('landing.preview.example') }}</p>
                 </div>
             </div>
         </div>

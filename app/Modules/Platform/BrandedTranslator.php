@@ -21,6 +21,22 @@ class BrandedTranslator extends Translator
     }
 
     /**
+     * A text rewritten by the admin (Administration > Texts) replaces the
+     * built-in one, in its language, with the same placeholders.
+     */
+    protected function getLine($namespace, $group, $locale, $item, array $replace)
+    {
+        if ($namespace === '*' && is_string($item)) {
+            $custom = settings()->all()['texts.'.($locale === 'fr' ? 'fr' : 'en')][$group.'.'.$item] ?? null;
+            if (is_string($custom) && $custom !== '') {
+                return $this->makeReplacements($custom, $replace);
+            }
+        }
+
+        return parent::getLine($namespace, $group, $locale, $item, $replace);
+    }
+
+    /**
      * French elision: "de :month" + "octobre" gives "d’octobre", not
      * "de octobre" (also "avril", "août", names starting with a vowel or a
      * mute h). Only the words that come from a replacement are touched.

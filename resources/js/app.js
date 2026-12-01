@@ -18,7 +18,7 @@ Alpine.data('sheet', (name) => ({
         this.$nextTick(() => {
             const focusable =
                 this.$el.querySelector('[autofocus]') ||
-                this.$el.querySelector('input:not([type=hidden]), select, textarea, button');
+                this.$el.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), select, textarea, button:not([data-sheet-close])');
             focusable?.focus();
         });
     },

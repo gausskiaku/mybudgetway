@@ -1,6 +1,25 @@
 <?php
 
 return [
+    'confirm_suspend' => 'La personne est déconnectée et ne pourra plus se connecter. Ses données sont conservées.',
+    'confirm_demote' => 'Cette personne n’aura plus accès à l’administration.',
+    'close_sessions' => 'Fermer ses sessions',
+    'sessions_closed' => 'Sessions fermées.',
+    'remove_two_factor' => 'Retirer la vérification en deux étapes',
+    'confirm_two_factor' => 'À faire seulement si la personne a perdu son téléphone et que vous avez vérifié son identité.',
+    'two_factor_removed' => 'Vérification en deux étapes retirée.',
+    'email_change_hint' => 'Une nouvelle adresse doit être confirmée par son propriétaire.',
+    'event_type' => 'Type d’événement',
+    'texts' => [
+        'title' => 'Textes',
+        'intro' => 'Réécrivez n’importe quel texte de l’application, des courriels et de l’aide, sans toucher au code. Un champ vide garde le texte d’origine, affiché en gris.',
+        'search' => 'Rechercher un mot ou une phrase',
+        'group' => 'Partie',
+        'changed' => 'modifié',
+        'count' => '{0} Cherchez un mot, ou choisissez une partie.|{1} :count texte|[2,*] :count textes (les 40 premiers sont affichés)',
+        'unknown' => 'Ces variables n’existent pas dans ce texte : :names',
+        'plural' => 'Gardez le même nombre de formes séparées par « | » (singulier et pluriel).',
+    ],
     'pending_deletion' => 'suppression en cours',
     'pending_deletion_text' => 'Ce compte a été supprimé par la personne. Il sera effacé définitivement le :date.',
     'user_restored' => 'Compte restauré.',

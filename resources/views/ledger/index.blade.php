@@ -48,7 +48,7 @@
             @foreach ($transactions->groupBy(fn ($t) => $t->occurred_on->toDateString()) as $date => $items)
                 <section>
                     <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ Format::date($date) }}</h2>
-                    <ul class="divide-y divide-line overflow-hidden rounded-[16px] border border-line/60 bg-card">
+                    <ul class="divide-y divide-line rounded-[16px] border border-line/60 bg-card">
                         @foreach ($items as $tx)
                             @if ($tx instanceof \App\Modules\Goals\Models\GoalMovement)
                                 {{-- Money put aside in a goal: shown, never counted as spending. --}}
@@ -56,13 +56,13 @@
                                     <span class="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-mint/15 text-mint"><x-icon name="piggy" class="size-[18px]" /></span>
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate font-medium">{{ $tx->goal?->name }}</p>
-                                        <p class="truncate text-xs text-muted"><span class="mr-1 rounded-full bg-mint/15 px-1.5 text-[11px] font-medium text-mint">{{ __('ledger.savings_badge') }}</span>{{ __('goals.movement_types.'.$tx->type) }} @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif</p>
+                                        <p class="truncate text-xs text-muted"><span class="mr-1 rounded-full bg-mint/15 px-1.5 text-xs font-medium text-mint">{{ __('ledger.savings_badge') }}</span>{{ __('goals.movement_types.'.$tx->type) }} @if ($workspace->type !== 'personal') · {{ $tx->member?->name ?? __('finance.shared') }} @endif</p>
                                     </div>
                                     <span class="amount text-right font-semibold text-mint">
                                         {{ $tx->type === 'withdrawal' ? '←' : '→' }} {{ Format::money($tx->amount, $cur) }}
                                         <span class="sr-only">{{ __('ledger.savings_not_spending') }}</span>
                                     </span>
-                                    <a href="{{ route('workspace.goals.show', [$workspace, $tx->goal]) }}" class="rounded-lg p-1.5 text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('ledger.open_goal', ['goal' => $tx->goal?->name]) }}"><x-icon name="chevron-right" class="size-4" /></a>
+                                    <a href="{{ route('workspace.goals.show', [$workspace, $tx->goal]) }}" class="tap inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('ledger.open_goal', ['goal' => $tx->goal?->name]) }}"><x-icon name="chevron-right" class="size-4" /></a>
                                 </li>
                                 @continue
                             @endif
@@ -77,7 +77,7 @@
                                 @endif
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate font-medium">{{ $title }}
-                                        @if ($tx->is_auto)<span class="ml-1 rounded-full bg-mint/15 px-1.5 text-[11px] font-medium text-mint" title="{{ __('ledger.auto_recorded') }}" data-testid="auto-badge">{{ __('ledger.auto') }}</span>@endif</p>
+                                        @if ($tx->is_auto)<span class="ml-1 rounded-full bg-mint/15 px-1.5 text-xs font-medium text-mint" title="{{ __('ledger.auto_recorded') }}" data-testid="auto-badge">{{ __('ledger.auto') }}</span>@endif</p>
                                     <p class="truncate text-xs text-muted">
                                         {{-- No "Leisure / Leisure": the category is not repeated under itself. --}}
                                         {{ $title === $catName ? ($tx->type === 'income' ? __('ledger.income') : __('ledger.expense')) : $catName }}
@@ -89,20 +89,20 @@
                                     {{ $tx->type === 'income' ? '+' : '−' }}{{ Format::money($tx->amount, $cur) }}
                                     <span class="sr-only">{{ $tx->type === 'income' ? __('finance.income') : __('finance.expense') }}</span>
                                 </span>
-                                <div class="relative" x-data="{ menu: false }" x-on:click.outside="menu = false">
-                                    <button type="button" class="rounded-lg p-1.5 text-muted hover:bg-elevated hover:text-fg" x-on:click="menu = !menu" aria-label="{{ __('common.actions') }}" x-bind:aria-expanded="menu">
+                                <div class="relative" x-data="{ menu: false, up: false }" x-on:click.outside="menu = false">
+                                    <button type="button" class="tap inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-fg" x-on:click="up = $el.getBoundingClientRect().bottom + 190 > window.innerHeight - 80; menu = !menu" aria-label="{{ __('common.actions') }}" x-bind:aria-expanded="menu">
                                         <x-icon name="more" class="size-4" />
                                     </button>
-                                    <div x-show="menu" x-cloak class="absolute right-0 z-20 mt-1 w-44 rounded-[12px] border border-line bg-elevated p-1 text-sm shadow-xl">
+                                    <div x-show="menu" x-cloak x-bind:class="up ? 'bottom-full mb-1' : 'top-full mt-1'" class="absolute right-0 z-20 w-44 rounded-[12px] border border-line bg-elevated p-1 text-sm shadow-xl">
                                         @if ($canEdit)
-                                            <button type="button" class="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card" x-on:click="menu = false; $dispatch('open-lazy', @js(route('workspace.transactions.edit', [$workspace, $tx])))"><x-icon name="edit" class="size-4" /> {{ __('common.edit') }}</button>
+                                            <button type="button" class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card" x-on:click="menu = false; $dispatch('open-lazy', @js(route('workspace.transactions.edit', [$workspace, $tx])))"><x-icon name="edit" class="size-4" /> {{ __('common.edit') }}</button>
                                         @endif
                                         <form method="POST" action="{{ route('workspace.transactions.duplicate', [$workspace, $tx]) }}">@csrf
-                                            <button class="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card"><x-icon name="copy" class="size-4" /> {{ __('common.duplicate') }}</button>
+                                            <button class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card"><x-icon name="copy" class="size-4" /> {{ __('common.duplicate') }}</button>
                                         </form>
                                         @if ($canEdit)
                                             <form method="POST" action="{{ route('workspace.transactions.destroy', [$workspace, $tx]) }}">@csrf @method('DELETE')
-                                                <button class="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-danger hover:bg-card"><x-icon name="trash" class="size-4" /> {{ __('common.delete') }}</button>
+                                                <button class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 py-2 text-danger hover:bg-card"><x-icon name="trash" class="size-4" /> {{ __('common.delete') }}</button>
                                             </form>
                                         @endif
                                     </div>

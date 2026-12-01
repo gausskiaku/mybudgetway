@@ -34,7 +34,7 @@
             @foreach ($goalTabs as $key => $icon)
                 <button type="button" role="tab" id="goal-tab-{{ $key }}" aria-controls="goal-panel-{{ $key }}" x-on:click="tab = '{{ $key }}'" x-bind:aria-selected="tab === '{{ $key }}'" data-testid="goal-tab-{{ $key }}"
                         title="{{ __('goals.tabs.'.$key) }}"
-                        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-[11px] leading-tight text-muted aria-selected:bg-card aria-selected:font-semibold aria-selected:text-fg sm:flex-row sm:gap-1.5 sm:text-sm">
+                        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-xs leading-tight text-muted aria-selected:bg-card aria-selected:font-semibold aria-selected:text-fg sm:flex-row sm:gap-1.5 sm:text-sm">
                     <x-icon :name="$icon" class="size-4 shrink-0" />
                     <span class="max-w-full truncate">{{ __('goals.tabs_short.'.$key) }}</span>
                 </button>
@@ -85,7 +85,7 @@
                                 <span class="text-xs text-muted">{{ $item->paidBy?->name }}</span>
                                 @if ($canEdit)
                                     <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('workspace.goals.items.destroy', [$workspace, $g, $item]) }}">@csrf @method('DELETE')
-                                        <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
+                                        <button class="inline-flex size-11 items-center justify-center text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                     </form>
                                 @endif
                             </li>
@@ -125,7 +125,7 @@
                                 <span class="amount">{{ Format::money($f->amount, $cur) }}</span>
                                 @if ($canEdit)
                                     <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('workspace.goals.funding.destroy', [$workspace, $g, $f]) }}">@csrf @method('DELETE')
-                                        <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
+                                        <button class="inline-flex size-11 items-center justify-center text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                     </form>
                                 @endif
                             </li>
@@ -197,7 +197,7 @@
 
         <section id="goal-panel-settings" role="tabpanel" aria-labelledby="goal-tab-settings" x-show="tab === 'settings'" x-cloak class="space-y-4">
         @if ($canEdit)
-            <x-card :title="\Illuminate\Support\Str::ucfirst(__('attributes.status'))" :subtitle="__('goals.statuses.'.$g->status)">
+            <x-card :title="\Illuminate\Support\Str::ucfirst(__('attributes.status'))" :subtitle="__('goals.states.'.$g->status)">
             <div class="flex flex-wrap gap-2" data-testid="goal-status-actions">
                 @foreach (['active' => 'resume', 'paused' => 'pause', 'completed' => 'complete', 'archived' => 'archive'] as $status => $verb)
                     @continue($g->status === $status)

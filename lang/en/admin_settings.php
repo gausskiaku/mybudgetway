@@ -2,6 +2,9 @@
 
 return [
     'mail_check' => [
+        'sending_fail' => 'No mail server (SMTP) is configured: no email is sent.',
+        'domain_fail' => 'The sender address (:from) is not on the site’s domain (:domain).',
+        'support_fail' => 'No support address: set it in Branding to receive the replies.',
         'title' => 'Professional address',
         'sending' => 'A mail server (SMTP) is configured.',
         'domain' => 'The sender address (:from) is on the site’s domain (:domain).',

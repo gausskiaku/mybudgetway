@@ -1,6 +1,10 @@
 @extends('admin.layout')
 @section('content')
     <h1 class="mb-4 text-2xl font-semibold">{{ __('admin.nav.security') }}</h1>
+    <form method="GET" class="mb-4 flex items-end gap-2">
+        <x-select name="type" class="min-w-0 flex-1" :label="__('admin.event_type')" :value="$type" :placeholder="__('common.all')" :options="collect($types)->mapWithKeys(fn ($t) => [$t => __('admin.events.'.$t)])->all()" />
+        <x-button variant="secondary">{{ __('common.filter') }}</x-button>
+    </form>
     <ul class="space-y-2">
         @forelse ($events as $e)
             <li class="rounded-[16px] border border-line/60 bg-card px-4 py-3 text-sm">

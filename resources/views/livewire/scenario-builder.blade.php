@@ -113,7 +113,7 @@
                                 </p>
                             </div>
                             @if ($canEdit)
-                                <button type="button" wire:click="removeChange('{{ $change->public_id }}')" class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="x" class="size-4" /></button>
+                                <button type="button" wire:click="removeChange('{{ $change->public_id }}')" class="inline-flex size-11 items-center justify-center text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="x" class="size-4" /></button>
                             @endif
                         </div>
                         <div class="mt-2 flex items-center gap-2">

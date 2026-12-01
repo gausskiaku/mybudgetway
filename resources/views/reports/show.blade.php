@@ -90,7 +90,7 @@
                                 <div class="progress-fill h-full rounded-full {{ $bucket === 'savings' ? 'bg-mint' : ($bucket === 'needs' ? 'bg-accent' : 'bg-warning') }}" style="--pct: {{ min(100, (int) ($v['actual'] ?? 0)) }}%"></div>
                                 <span class="absolute top-[-3px] h-3.5 w-0.5 bg-fg/70" style="left: {{ $v['guide'] }}%" title="{{ __('planner.guide', ['pct' => $v['guide']]) }}"></span>
                             </div>
-                            <p class="text-[11px] text-muted">{{ __('planner.guide', ['pct' => $v['guide']]) }}</p>
+                            <p class="text-xs text-muted">{{ __('planner.guide', ['pct' => $v['guide']]) }}</p>
                         </li>
                     @endforeach
                 </ul>

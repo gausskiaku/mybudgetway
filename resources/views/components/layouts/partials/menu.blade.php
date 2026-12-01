@@ -15,6 +15,7 @@
                     \App\Modules\Shared\Support\Installed::split() && $ws->type !== 'personal' ? ['workspace.household', 'users', __('nav.household')] : null,
                     ['workspace.reports', 'chart', __('nav.reports')],
                     feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : null,
+                    ['workspace.income', 'income', __('planning.manage_income')],
                     ['workspace.recurring', 'repeat', __('recurring.title')],
                     feature_enabled('allowance') && $ws->type !== 'personal' ? ['workspace.allowances', 'wallet', __('allowance.title')] : null,
                     feature_enabled('import') ? ['workspace.import', 'upload', __('import.title')] : null,
@@ -25,7 +26,7 @@
                     @php([$name, $icon, $label] = $item)
                     <li>
                         <a href="{{ route($name, $ws) }}" data-menu-item="{{ $name }}" class="flex items-center gap-2.5 rounded-[12px] bg-card px-3 py-3 text-sm font-medium hover:bg-elevated">
-                            <x-icon :name="$icon" class="size-5 shrink-0 text-accent" /> <span class="truncate">{{ $label }}</span>
+                            <x-icon :name="$icon" class="size-5 shrink-0 text-accent" /> <span class="min-w-0 break-words leading-tight">{{ $label }}</span>
                         </a>
                     </li>
                 @endforeach

@@ -2,14 +2,14 @@
     {{-- The typed values travel with Save (never lost to a pending live update). --}}
     {{-- Type --}}
     <div class="grid {{ $goals->isNotEmpty() ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-[12px] bg-elevated p-1 text-sm" role="group" aria-label="{{ __('ledger.type') }}">
-        <button type="button" wire:click="setType('expense')" class="rounded-[10px] py-2 font-medium {{ $type === 'expense' ? 'bg-card text-fg' : 'text-muted' }}" @if ($type === 'expense') aria-pressed="true" @endif>
+        <button type="button" wire:click="setType('expense')" class="min-h-11 rounded-[10px] py-2 font-medium {{ $type === 'expense' ? 'bg-card text-fg' : 'text-muted' }}" @if ($type === 'expense') aria-pressed="true" @endif>
             {{ __('ledger.expense') }}
         </button>
-        <button type="button" wire:click="setType('income')" class="rounded-[10px] py-2 font-medium {{ $type === 'income' ? 'bg-card text-accent' : 'text-muted' }}" @if ($type === 'income') aria-pressed="true" @endif>
+        <button type="button" wire:click="setType('income')" class="min-h-11 rounded-[10px] py-2 font-medium {{ $type === 'income' ? 'bg-card text-accent' : 'text-muted' }}" @if ($type === 'income') aria-pressed="true" @endif>
             {{ __('ledger.income') }}
         </button>
         @if ($goals->isNotEmpty())
-            <button type="button" wire:click="setType('savings')" class="rounded-[10px] py-2 font-medium {{ $type === 'savings' ? 'bg-card text-mint' : 'text-muted' }}" @if ($type === 'savings') aria-pressed="true" @endif data-testid="qa-savings">
+            <button type="button" wire:click="setType('savings')" class="min-h-11 rounded-[10px] py-2 font-medium {{ $type === 'savings' ? 'bg-card text-mint' : 'text-muted' }}" @if ($type === 'savings') aria-pressed="true" @endif data-testid="qa-savings">
                 {{ __('ledger.put_aside') }}
             </button>
         @endif
@@ -76,7 +76,7 @@
                 @foreach ($categories as $c)
                     <label class="relative cursor-pointer" x-show="visible(@js($c->name), {{ $loop->index }}, @js($c->public_id))" wire:key="cat-{{ $c->public_id }}">
                         <input type="radio" wire:model="category" value="{{ $c->public_id }}" id="qa_cat_{{ $c->public_id }}" aria-label="{{ $c->name }}" class="peer sr-only">
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
+                        <span class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3.5 text-sm peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                             <x-icon :name="$c->icon" class="size-4" /> {{ $c->name }}
                         </span>
                     </label>

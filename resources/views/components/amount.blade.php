@@ -32,6 +32,6 @@
 <span {{ $attributes->merge(['class' => 'amount inline-flex flex-wrap items-baseline gap-x-1.5 font-semibold '.$color.' '.($sizes[$size] ?? $sizes['md'])]) }}>
     <span class="whitespace-nowrap">{{ $formatted }}</span>
     @if ($text)
-        <span class="{{ $showLabel ? 'text-xs font-medium opacity-80' : 'sr-only' }}">{{ $text }}</span>
+        <span class="{{ $showLabel ? 'text-xs font-medium' : 'sr-only' }}">{{ $text }}</span>
     @endif
 </span>

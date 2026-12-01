@@ -13,7 +13,7 @@ The date sets everything: the weekday and your weeks, even or odd. The app shows
 Tap **Pay day**, enter the next real date and save. Dates to come are rebuilt, what was received does not change.
 
 ## Mark a pay as received
-On the overview or in planning, tap **Received**. If the amount is different, tap the pencil. The plan keeps the planned amount, the actual balance uses the amount received.
+On the overview or in planning, tap **Confirm**. If the amount is different, tap the pencil. The plan keeps the planned amount, the actual balance uses the amount received.
 
 ## Stop an income
 **More**, then **Archive**: choose from which month. The history stays.
