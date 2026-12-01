@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'dialog' => [
+        'delete_title' => 'Delete?',
+        'delete_action' => 'Delete',
+        'title' => 'Confirm?',
+        'action' => 'Confirm',
+        'remove_action' => 'Remove',
+        'irreversible' => 'This deletion is permanent.',
+    ],
     'tagline' => 'Your money. Your plans. Your way.',
     'install' => 'Install',
     'install_text' => 'Install :app on this device for quick access.',

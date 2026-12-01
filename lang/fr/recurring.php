@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'ask_badge' => 'à confirmer',
+    'due' => [
+        'title' => 'À confirmer',
+        'subtitle' => 'Vos paiements fixes dont la date est arrivée.',
+        'paid' => 'Payé',
+        'skip' => 'Passer',
+        'other_amount' => 'Autre montant',
+        'all' => 'Tout confirmer',
+        'all_confirm' => '{1} :count paiement sera enregistré à sa date.|[2,*] :count paiements seront enregistrés à leur date.',
+        'confirmed' => '« :name » enregistré.',
+        'all_confirmed' => '{0} Rien à confirmer.|{1} :count paiement enregistré.|[2,*] :count paiements enregistrés.',
+        'skipped' => 'Passé pour cette fois.',
+    ],
+    'delete_title' => 'Arrêter « :name » ?',
+    'delete_confirm' => 'Les mois à venir ne seront plus planifiés. Les mois passés et les transactions enregistrées sont conservés.',
     'title' => 'Éléments récurrents',
     'subtitle' => 'Salaire, hypothèque, abonnements : planifiés automatiquement, enregistrés quand ils arrivent.',
     'kinds' => [

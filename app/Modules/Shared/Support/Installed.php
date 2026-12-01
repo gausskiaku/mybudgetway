@@ -47,6 +47,24 @@ final class Installed
         return self::$cache['manual_rate'] ??= Schema::hasColumn('workspaces', 'manual_rate');
     }
 
+    /** Savings circles (tontine, ristourne). */
+    public static function circles(): bool
+    {
+        return self::$cache['circles'] ??= Schema::hasTable('circles') && Schema::hasTable('circle_movements');
+    }
+
+    /** Recurring items to confirm in one tap. */
+    public static function askConfirm(): bool
+    {
+        return self::$cache['ask_confirm'] ??= Schema::hasColumn('recurring_rules', 'ask_confirm');
+    }
+
+    /** Deleted accounts kept 30 days. */
+    public static function accountRestore(): bool
+    {
+        return self::$cache['account_restore'] ??= Schema::hasColumn('users', 'deletion_requested_at');
+    }
+
     public static function forget(): void
     {
         self::$cache = [];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Ledger\Http\Controllers\DueController;
 use App\Modules\Ledger\Http\Controllers\IncomeReceiptController;
 use App\Modules\Ledger\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,11 @@ Route::delete('/transactions/{transaction}', [TransactionController::class, 'des
 Route::post('/transactions/{transaction}/restore', [TransactionController::class, 'restore'])->withTrashed()->name('transactions.restore');
 Route::post('/transactions/{transaction}/duplicate', [TransactionController::class, 'duplicate'])->name('transactions.duplicate');
 Route::get('/merchant-suggestion', [TransactionController::class, 'suggest'])->middleware('throttle:merchant-suggest')->name('transactions.suggest');
+
+Route::post('/due/confirm-all', [DueController::class, 'confirmAll'])->name('due.confirm-all');
+Route::post('/due/{entry}/confirm', [DueController::class, 'confirm'])->name('due.confirm');
+Route::post('/due/{entry}/skip', [DueController::class, 'skip'])->name('due.skip');
+Route::post('/due/{entry}/undo', [DueController::class, 'undo'])->name('due.undo');
 
 Route::post('/income-lines/{entry}/receive', [IncomeReceiptController::class, 'receive'])->name('income.receive');
 Route::post('/income-lines/{entry}/cancel', [IncomeReceiptController::class, 'cancel'])->name('income.cancel');

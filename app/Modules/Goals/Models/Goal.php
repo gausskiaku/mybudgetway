@@ -5,6 +5,7 @@ namespace App\Modules\Goals\Models;
 use App\Modules\Shared\Concerns\Auditable;
 use App\Modules\Shared\Concerns\BelongsToWorkspace;
 use App\Modules\Shared\Concerns\HasPublicId;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -12,7 +13,10 @@ class Goal extends Model
 {
     use Auditable, BelongsToWorkspace, HasPublicId;
 
-    public const STATUSES = ['active', 'paused', 'completed'];
+    public const STATUSES = ['active', 'paused', 'completed', 'archived'];
+
+    /** Goals that no longer take part in planning. */
+    public const DONE = ['completed', 'archived'];
 
     protected $fillable = ['name', 'description', 'target_amount', 'target_date', 'priority', 'image_path', 'status', 'monthly_amount', 'type', 'cover_months'];
 
@@ -27,6 +31,28 @@ class Goal extends Model
             'target_date' => 'immutable_date',
             'priority' => 'integer',
         ];
+    }
+
+    /**
+     * What the colour of the goal shows: late | active | paused | completed | archived.
+     * An active goal is late when its date has passed, or when the planned
+     * monthly amount is not enough to reach it in time.
+     *
+     * @param  array{reached: bool, required_monthly: ?string}  $math
+     */
+    public function state(array $math): string
+    {
+        if ($this->status !== 'active') {
+            return $this->status;
+        }
+        if ($math['reached']) {
+            return 'completed';
+        }
+        if ($this->target_date === null || $math['required_monthly'] === null) {
+            return 'active';
+        }
+
+        return $this->target_date->isPast() || BigDecimal::of($math['required_monthly'])->isGreaterThan($this->monthly_amount ?? '0') ? 'late' : 'active';
     }
 
     public function items(): HasMany

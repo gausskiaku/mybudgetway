@@ -1,6 +1,41 @@
 <?php
 
 return [
+    'fixed' => [
+        'title' => 'Dépense fixe (loyer, auto, téléphone)',
+        'label' => 'Enregistrement du paiement',
+        'day' => 'Le (jour)',
+        'day_long' => 'Jour du mois',
+        'hint' => 'Automatique : le paiement s’inscrit seul à sa date. À confirmer : un toucher sur l’aperçu suffit.',
+        'modes' => [
+            'manual' => 'Je le saisis moi-même',
+            'ask' => 'Me demander (un toucher)',
+            'auto' => 'Automatique',
+        ],
+        'helps' => [
+            'manual' => 'Pour les montants qui changent : épicerie, essence.',
+            'ask' => 'À sa date, l’aperçu propose « Payé ». Rien n’est inscrit sans vous.',
+            'auto' => 'À sa date, la transaction s’inscrit toute seule. Vous pouvez la corriger.',
+        ],
+        'saved' => [
+            'manual' => '« :line » : vous saisissez les paiements vous-même.',
+            'ask' => '« :line » vous sera proposé à confirmer le :day de chaque mois.',
+            'auto' => '« :line » s’enregistrera tout seul le :day de chaque mois.',
+        ],
+        'several' => 'Ce poste a plusieurs éléments récurrents : réglez chacun dans la page Éléments récurrents.',
+        'needs_amount' => 'Prévoyez d’abord un montant pour ce poste.',
+    ],
+    'pay' => [
+        'next' => 'Prochaines dates : :dates',
+        'change' => 'Jour de paie',
+        'title' => 'Jour de paie : :name',
+        'next_date' => 'Prochaine date de paie',
+        'next_hint' => 'La date exacte fixe le jour et, aux deux semaines, vos semaines (paires ou impaires).',
+        'help' => 'Les dates à venir sont refaites à partir de cette date. Ce qui est déjà reçu ne change pas.',
+        'saved' => 'Calendrier de paie mis à jour à partir du :date.',
+    ],
+    'delete_category_title' => 'Supprimer « :name » ?',
+    'delete_category_confirm' => 'Son plan est effacé de tous les mois. Ses sous-postes deviennent des postes principaux. Pour garder l’historique, choisissez plutôt Archiver.',
     'search_lines' => 'Rechercher un poste',
     'search_none' => 'Aucun poste ne correspond à cette recherche.',
     'drag_hint' => 'Glissez la poignée à gauche pour trier. Déposez un poste au milieu d’un autre pour en faire un sous-poste.',

@@ -10,6 +10,7 @@ use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Planning\Services\FixedExpenses;
 use App\Modules\Planning\Services\LineBuilder;
 use App\Modules\Planning\Services\LineCatalogue;
 use App\Modules\Planning\Services\PlanningService;
@@ -50,6 +51,9 @@ class PlanLineController extends Controller
             // A yearly bill: paid in its due month, provisioned every month.
             'frequency' => ['nullable', Rule::in(['monthly', 'annual'])],
             'due_month' => ['nullable', 'integer', 'between:1,12'],
+            // A fixed monthly bill: its day, and how its payment is recorded.
+            'mode' => ['nullable', Rule::in([FixedExpenses::MANUAL, FixedExpenses::ASK, FixedExpenses::AUTO])],
+            'day' => ['nullable', 'integer', 'between:1,31'],
         ]);
         $annual = ($data['frequency'] ?? 'monthly') === 'annual' && $data['type'] === 'expense';
         if ($annual && ! filled($data['amount'] ?? null)) {
@@ -74,6 +78,10 @@ class PlanLineController extends Controller
             'month' => CarbonImmutable::parse($data['month'].'-01'),
         ]);
 
+        if ($data['type'] === 'expense' && ! $annual && $data['scope'] === LineBuilder::SCOPE_RECURRING && ($data['mode'] ?? FixedExpenses::MANUAL) !== FixedExpenses::MANUAL && filled($data['amount'] ?? null)) {
+            app(FixedExpenses::class)->set($workspace, $result['model'], $request->user(), $data['mode'], (int) ($data['day'] ?? 1), CarbonImmutable::parse($data['month'].'-01')->max($workspace->startMonth()));
+        }
+
         return redirect()->route('workspace.planning', [$workspace, 'month' => $data['month']])
             ->with('toast', $result['created'] ? __('planning.line_added', ['name' => $result['model']->name]) : __('planning.line_updated', ['name' => $result['model']->name]));
     }
@@ -84,7 +92,7 @@ class PlanLineController extends Controller
         $categories = Category::query()->active()->topLevel()->expense()->get()
             ->map(fn ($c) => (object) ['system_key' => $c->system_key, 'name' => $c->name]);
         $names = $categories->map(fn ($c) => LineCatalogue::normalize($c->name))->all();
-        $goals = Goal::query()->where('status', '!=', 'completed')->get(['name', 'type']);
+        $goals = Goal::query()->whereNotIn('status', Goal::DONE)->get(['name', 'type']);
         $goalNames = $goals->map(fn ($g) => LineCatalogue::normalize($g->name))->all();
 
         $existing = [];
@@ -214,7 +222,7 @@ class PlanLineController extends Controller
         $month = CarbonImmutable::parse($data['month'].'-01');
         $goal = Goal::query()->where('public_id', $data['goal'])->firstOrFail();
         $row = app(LedgerReader::class)->result($workspace, $data['month'])->month($data['month']);
-        $left = PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt);
+        $left = PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt, $row->circlePlanned);
         if (! BigDecimal::of($left)->isPositive()) {
             return back();
         }
@@ -222,6 +230,24 @@ class PlanLineController extends Controller
         app(PlanningService::class)->setLineTotal($workspace, $goal, $month, (string) BigDecimal::of($current)->plus($left)->toScale(2), PlanningService::SCOPE_MONTH, $request->user());
 
         return back()->with('toast', __('planner.sent_to_goal', ['amount' => Format::money($left, $workspace->currency), 'month' => Format::month($month), 'goal' => $goal->name]));
+    }
+
+    /**
+     * How the payment of a fixed expense is recorded: by hand, one tap, automatic.
+     */
+    public function fixed(Request $request, Workspace $workspace, FixedExpenses $fixed): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $data = $request->validate([
+            'target' => ['required', 'string', 'size:26'],
+            'mode' => ['required', Rule::in([FixedExpenses::MANUAL, FixedExpenses::ASK, FixedExpenses::AUTO])],
+            'day' => ['required', 'integer', 'between:1,31'],
+            'month' => ['required', 'date_format:Y-m'],
+        ]);
+        $line = Category::query()->where('public_id', $data['target'])->firstOrFail();
+        $fixed->set($workspace, $line, $request->user(), $data['mode'], (int) $data['day'], CarbonImmutable::parse($data['month'].'-01')->max($workspace->startMonth()));
+
+        return back()->with('toast', __('planning.fixed.saved.'.$data['mode'], ['line' => $line->name, 'day' => $data['day']]));
     }
 
     /**

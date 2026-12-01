@@ -46,10 +46,10 @@ class PlannerInsights
      * − provisions set aside for yearly bills + the reserve that pays a bill this month
      * + planned debt repayments (signed: what I repay is negative).
      */
-    public static function leftToAssign(string $plannedIncome, string $plannedExpenses, string $plannedSavings, string $currency, string $provisions = '0', string $release = '0', string $scheduledDebt = '0'): string
+    public static function leftToAssign(string $plannedIncome, string $plannedExpenses, string $plannedSavings, string $currency, string $provisions = '0', string $release = '0', string $scheduledDebt = '0', string $circles = '0'): string
     {
         return M::str(M::of($plannedIncome, $currency)->minus(M::of($plannedExpenses, $currency))->minus(M::of($plannedSavings, $currency))
-            ->minus(M::of($provisions, $currency))->plus(M::of($release, $currency))->plus(M::of($scheduledDebt, $currency)));
+            ->minus(M::of($provisions, $currency))->plus(M::of($release, $currency))->plus(M::of($scheduledDebt, $currency))->plus(M::of($circles, $currency)));
     }
 
     /**
@@ -115,7 +115,7 @@ class PlannerInsights
      */
     public function emergencyCoverage(Workspace $workspace, EngineResult $result, string $month): ?array
     {
-        $goal = Goal::query()->where('type', 'emergency')->where('status', '!=', 'completed')->first();
+        $goal = Goal::query()->where('type', 'emergency')->whereNotIn('status', Goal::DONE)->first();
         if (! $goal) {
             return null;
         }

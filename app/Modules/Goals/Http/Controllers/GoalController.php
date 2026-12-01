@@ -37,6 +37,8 @@ class GoalController extends Controller
             'active' => $all->filter(fn ($g) => $g['goal']->status === 'active')->values(),
             'paused' => $all->filter(fn ($g) => $g['goal']->status === 'paused')->values(),
             'completed' => $all->filter(fn ($g) => $g['goal']->status === 'completed')->values(),
+            'archived' => $all->filter(fn ($g) => $g['goal']->status === 'archived')->values(),
+            'monthly' => $all->filter(fn ($g) => $g['goal']->status === 'active' && $g['goal']->monthly_amount)->values(),
             'canEdit' => $request->user()->can('editPlan', $workspace),
             // Planned essential spending this month, for the emergency fund suggestion.
             'essentialMonthly' => app(PlannerInsights::class)->essentialMonthly(app(LedgerReader::class)->result($workspace, now()->format('Y-m')), now()->format('Y-m')),
@@ -50,6 +52,8 @@ class GoalController extends Controller
         return view('goals.show', [
             'workspace' => $workspace,
             'summary' => $this->goals->summary($goal, $workspace),
+            'initial' => $this->goals->initial($goal),
+            'deletable' => $this->goals->deletable($goal),
             'movements' => $goal->movements()->with('member:id,name')->orderByDesc('occurred_on')->orderByDesc('id')->get(),
             'items' => $goal->items()->with('paidBy:id,name')->orderBy('id')->get(),
             'funding' => $goal->fundingSources()->orderBy('status')->orderBy('id')->get(),
@@ -89,6 +93,32 @@ class GoalController extends Controller
     }
 
     /**
+     * Corrects what was already saved before using the app. The available
+     * balance does not move.
+     */
+    public function updateInitial(Request $request, Workspace $workspace, Goal $goal): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $data = $request->validate(['initial_amount' => ['required', 'string', 'max:60']]);
+
+        $this->goals->setInitial($workspace, $goal, $request->user(), Dec::parseUserAmount($data['initial_amount'], 'initial_amount', allowZero: true));
+
+        return back()->with('toast', __('goals.initial_saved'));
+    }
+
+    /**
+     * Delete a goal created by mistake. Once money has moved through it, its
+     * history is part of past balances: it can be archived instead.
+     */
+    public function destroy(Request $request, Workspace $workspace, Goal $goal): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $this->goals->delete($goal);
+
+        return redirect()->route('workspace.goals', $workspace)->with('toast', __('goals.deleted', ['name' => $goal->name]));
+    }
+
+    /**
      * Contribution (money set aside, lowers the available balance) or
      * withdrawal (money taken back from the goal).
      */
@@ -122,7 +152,7 @@ class GoalController extends Controller
     public function destroyMovement(Request $request, Workspace $workspace, Goal $goal, GoalMovement $movement): RedirectResponse
     {
         abort_unless($request->user()->can('editPlan', $workspace) || $movement->created_by === $request->user()->id, 403);
-        $movement->delete();
+        $this->goals->deleteMovement($workspace, $goal, $movement);
 
         return back()->with('toast', __('common.deleted'));
     }

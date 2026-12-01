@@ -14,6 +14,7 @@ use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\PlanRevision;
 use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Planning\Services\FixedExpenses;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
@@ -54,7 +55,7 @@ class PlanningController extends Controller
         // An archived income disappears from the month it was archived from (history kept).
         $sources = IncomeSource::query()->where(fn ($q) => $q->whereNull('archived_from')->orWhereDate('archived_from', '>', $month->toDateString()))
             ->orderByDesc('active')->orderBy('name')->get();
-        $goals = Goal::query()->where('status', '!=', 'completed')->orderBy('priority')->orderBy('name')->get();
+        $goals = Goal::query()->whereNotIn('status', Goal::DONE)->orderBy('priority')->orderBy('name')->get();
 
         $entries = PlanEntry::query()->whereDate('month', $month->toDateString())->with('incomeSource')->get();
         $incomeEntries = $entries->where('kind', PlanEntry::INCOME)->sortBy([['expected_date', 'asc'], ['id', 'asc']]);
@@ -84,12 +85,13 @@ class PlanningController extends Controller
             'sources' => $sources,
             'goals' => $goals,
             'incomeEntries' => $incomeEntries,
+            'fixed' => app(FixedExpenses::class)->settings(),
             'subLines' => $this->subLines($workspace, $month, $categories),
             'originals' => $originals,
             'adjustments' => $adjustments,
             'canEdit' => $request->user()->can('editPlan', $workspace),
             'isClosed' => $row->closed,
-            'leftToAssign' => PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt),
+            'leftToAssign' => PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt, $row->circlePlanned),
             'sinkingFunds' => app(PlannerInsights::class)->sinkingFunds($workspace, $month, $result),
             'needsReview' => MonthClosure::query()->whereDate('month', $month->toDateString())->where('needs_review', true)->exists(),
             'isCurrent' => $ym === now()->format('Y-m'),

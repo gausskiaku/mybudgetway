@@ -47,6 +47,8 @@ final class MonthResult
         public readonly string $plannedDebtFlows = '0.00',   // PDEBT: debt flows of the plan (scheduled repayments included)
         public readonly string $scheduledDebt = '0.00',      // planned recurring debt repayments (signed)
         public readonly string $memberPaid = '0.00',         // PAID: shared spending paid personally by members (actual only)
+        public readonly string $circlePlanned = '0.00',      // savings circles, planned (signed)
+        public readonly string $circleActual = '0.00',       // savings circles, confirmed (signed)
     ) {}
 
     public function isPast(): bool

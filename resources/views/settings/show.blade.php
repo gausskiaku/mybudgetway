@@ -58,7 +58,7 @@
                 @endif
                 <div class="mt-4 flex flex-wrap gap-2">
                     <form method="POST" action="{{ route('two-factor.recovery-codes') }}">@csrf <x-button variant="secondary" size="sm">{{ __('settings.recovery_codes_regenerate') }}</x-button></form>
-                    <form method="POST" action="{{ route('two-factor.disable') }}">@csrf @method('DELETE') <x-button variant="danger" size="sm">{{ __('settings.two_factor_disable') }}</x-button></form>
+                    <form method="POST" data-confirm="{{ __('settings.two_factor_disable_confirm') }}" data-confirm-action="{{ __('settings.two_factor_disable') }}" data-confirm-title="{{ __('settings.two_factor_disable') }}" action="{{ route('two-factor.disable') }}">@csrf @method('DELETE') <x-button variant="danger" size="sm">{{ __('settings.two_factor_disable') }}</x-button></form>
                 </div>
             @endif
         </x-card>

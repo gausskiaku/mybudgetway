@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'remove_member_confirm' => 'Cette personne n’aura plus accès à cet espace. Les transactions qu’elle a enregistrées sont conservées.',
+    'revoke_confirm' => 'Le lien envoyé par courriel ne fonctionnera plus.',
+    'delete_confirm_text' => 'L’espace disparaît pour tous ses membres. Il est effacé définitivement après 30 jours.',
     'default_personal_name' => 'Mon budget',
     'switch' => 'Changer d’espace',
     'create_new' => 'Nouvel espace',

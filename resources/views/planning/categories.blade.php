@@ -46,7 +46,7 @@
                                             <x-icon :name="$category->archived_at ? 'undo' : 'archive'" class="size-4" />
                                         </button>
                                     </form>
-                                    <form method="POST" action="{{ route('workspace.categories.destroy', [$workspace, $category]) }}" x-data x-on:submit="if (! confirm(@js(__('planning.delete').' — '.$category->name))) $event.preventDefault()">
+                                    <form method="POST" action="{{ route('workspace.categories.destroy', [$workspace, $category]) }}" data-confirm="{{ __('planning.delete_category_confirm') }}" data-confirm-title="{{ __('planning.delete_category_title', ['name' => $category->name]) }}">
                                         @csrf @method('DELETE')
                                         <button class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-danger" aria-label="{{ __('planning.delete') }} — {{ $category->name }}"><x-icon name="trash" class="size-4" /></button>
                                     </form>

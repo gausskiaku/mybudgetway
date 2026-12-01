@@ -152,6 +152,28 @@ li[data-drop='after']::after { bottom: -2px; }
 }
 .line-ghost[data-into='1'] { background: var(--c-accent); color: var(--c-accent-contrast); }
 
+/* Confirmation dialog. */
+.confirm-dialog::backdrop { background: rgb(0 0 0 / .65); }
+.confirm-dialog .confirm-icon { background: color-mix(in srgb, var(--c-accent) 16%, transparent); color: var(--c-accent); }
+.confirm-dialog .confirm-accept { background: var(--c-accent); color: var(--c-accent-contrast); }
+.confirm-dialog[data-tone='danger'] .confirm-icon { background: color-mix(in srgb, var(--c-danger) 16%, transparent); color: var(--c-danger); }
+.confirm-dialog[data-tone='danger'] .confirm-accept { background: #C3322A; color: #fff; }
+
+/* Goals: one colour per state, its strength follows the priority (the label
+   and the dots say the same thing in words: never colour alone). */
+.goal-tone { --goal: #3B82F6; --goal-strength: 60%; }
+.goal-tone[data-state='late'] { --goal: #F97316; }
+.goal-tone[data-state='paused'] { --goal: #A78BFA; }
+.goal-tone[data-state='completed'] { --goal: #22C55E; }
+.goal-tone[data-state='archived'] { --goal: #8C969E; }
+.goal-tone[data-priority='1'] { --goal-strength: 100%; }
+.goal-tone[data-priority='3'] { --goal-strength: 32%; }
+.goal-card { border-left: 6px solid color-mix(in srgb, var(--goal) var(--goal-strength), var(--c-card));
+    background: color-mix(in srgb, var(--goal) calc(var(--goal-strength) * .16), var(--c-card)); }
+.goal-badge { background: color-mix(in srgb, var(--goal) calc(var(--goal-strength) * .35), var(--c-card)); color: color-mix(in srgb, var(--goal) 45%, var(--c-text)); }
+.goal-dot { background: color-mix(in srgb, var(--goal) var(--goal-strength), var(--c-card)); }
+.goal-swatch { background: color-mix(in srgb, var(--goal) var(--goal-strength), var(--c-card)); }
+
 /* Date and month fields: the value sits in the middle on every browser (iOS
    draws it at the top left of the field otherwise). */
 input[type='date'], input[type='month'], input[type='datetime-local'], input[type='time'] {

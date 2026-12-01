@@ -56,7 +56,7 @@ class SettingsForm
                 ['key' => 'locale.currency', 'input' => 'select', 'options' => ['CAD' => 'CAD', 'USD' => 'USD', 'EUR' => 'EUR', 'GBP' => 'GBP', 'CHF' => 'CHF', 'XAF' => 'XAF', 'XOF' => 'XOF', 'MAD' => 'MAD'], 'rules' => ['required', 'in:CAD,USD,EUR,GBP,CHF,XAF,XOF,MAD']],
                 ['key' => 'locale.date_format', 'input' => 'select', 'options' => ['default' => 'default', 'dmy' => 'dmy', 'ymd' => 'ymd'], 'rules' => ['required', 'in:default,dmy,ymd']],
             ],
-            'features' => array_map(fn ($key) => ['key' => $key, 'input' => 'bool', 'rules' => ['boolean']], ['features.whatif', 'features.goals', 'features.debts', 'features.exports', 'features.import', 'features.allowance', 'features.pwa_prompt', 'features.exchange_rates']),
+            'features' => array_map(fn ($key) => ['key' => $key, 'input' => 'bool', 'rules' => ['boolean']], ['features.whatif', 'features.goals', 'features.debts', 'features.circles', 'features.exports', 'features.import', 'features.allowance', 'features.pwa_prompt', 'features.exchange_rates']),
             'legal' => [
                 ['key' => 'legal.privacy_fr', 'input' => 'textarea', 'rows' => 10, 'rules' => ['nullable', 'string', 'max:20000']],
                 ['key' => 'legal.privacy_en', 'input' => 'textarea', 'rows' => 10, 'rules' => ['nullable', 'string', 'max:20000']],

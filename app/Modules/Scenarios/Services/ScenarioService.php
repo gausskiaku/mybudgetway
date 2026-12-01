@@ -186,7 +186,7 @@ class ScenarioService
                         break;
                 }
 
-                $months[$ym] = new MonthInput($income, $expense, $savings, $m->otherIncome, $m->adjustments, $m->closed, $m->debtFlows, $m->debtDue, $m->debtPlanned, $m->debtScheduledActual, $m->memberPaid);
+                $months[$ym] = new MonthInput($income, $expense, $savings, $m->otherIncome, $m->adjustments, $m->closed, $m->debtFlows, $m->debtDue, $m->debtPlanned, $m->debtScheduledActual, $m->memberPaid, $m->circlePlanned, $m->circleActual, $m->circleDue);
             }
         }
 

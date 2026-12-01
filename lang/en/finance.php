@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'circles' => 'Savings circles (done / planned)',
     'surplus' => 'surplus',
     'deficit' => 'deficit',
     'balanced' => 'balanced',

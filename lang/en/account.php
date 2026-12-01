@@ -11,6 +11,7 @@ return [
         'plan' => 'Plan',
     ],
     'delete' => [
+        'dialog' => 'Your account is disabled right away and you are logged out. You can restore it for :days days. After that, everything is erased for good.',
         'title' => 'Delete my account',
         'text' => 'You leave every shared space. Spaces where you are alone are erased after :days days. This cannot be undone afterwards.',
         'confirm' => 'I understand that my account will be deleted.',

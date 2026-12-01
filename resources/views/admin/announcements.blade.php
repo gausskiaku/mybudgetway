@@ -29,7 +29,7 @@
                 <div class="mt-3 grid grid-cols-3 gap-2">
                     <x-button type="button" size="sm" variant="secondary" icon="edit" x-data x-on:click="$dispatch('open-sheet', 'announcement-{{ $a->public_id }}')">{{ __('common.edit') }}</x-button>
                     <form method="POST" action="{{ route('admin.announcements.toggle', $a) }}">@csrf <x-button size="sm" variant="secondary" class="w-full">{{ $a->active ? __('admin_settings.deactivate') : __('admin_settings.activate') }}</x-button></form>
-                    <form method="POST" action="{{ route('admin.announcements.destroy', $a) }}" x-data x-on:submit="if (! confirm(@js(__('admin_settings.confirm_delete_announcement')))) $event.preventDefault()">@csrf @method('DELETE') <x-button size="sm" variant="danger" icon="trash" class="w-full">{{ __('common.delete') }}</x-button></form>
+                    <form method="POST" action="{{ route('admin.announcements.destroy', $a) }}" data-confirm="{{ __('admin_settings.confirm_delete_announcement') }}">@csrf @method('DELETE') <x-button size="sm" variant="danger" icon="trash" class="w-full">{{ __('common.delete') }}</x-button></form>
                 </div>
             </li>
         @empty

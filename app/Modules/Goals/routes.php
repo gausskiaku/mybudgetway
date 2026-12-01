@@ -8,6 +8,8 @@ Route::get('/goals', [GoalController::class, 'index'])->name('goals');
 Route::post('/goals', [GoalController::class, 'store'])->name('goals.store');
 Route::get('/goals/{goal}', [GoalController::class, 'show'])->name('goals.show');
 Route::put('/goals/{goal}', [GoalController::class, 'update'])->name('goals.update');
+Route::delete('/goals/{goal}', [GoalController::class, 'destroy'])->name('goals.destroy');
+Route::put('/goals/{goal}/initial', [GoalController::class, 'updateInitial'])->name('goals.initial');
 Route::post('/goals/{goal}/status', [GoalController::class, 'status'])->name('goals.status');
 Route::post('/goals/{goal}/movements', [GoalController::class, 'storeMovement'])->name('goals.movements.store');
 Route::delete('/goals/{goal}/movements/{movement}', [GoalController::class, 'destroyMovement'])->name('goals.movements.destroy');

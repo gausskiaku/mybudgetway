@@ -47,6 +47,7 @@ return [
         'features_whatif' => ['label' => 'Et si… (scénarios)'],
         'features_goals' => ['label' => 'Objectifs et projets'],
         'features_debts' => ['label' => 'Dettes (qui doit quoi à qui)'],
+        'features_circles' => ['label' => 'Ristournes (tontines)'],
         'features_exports' => ['label' => 'Exports des rapports (Excel, PDF)'],
         'features_import' => ['label' => 'Import Excel/CSV'],
         'features_allowance' => ['label' => 'Lien d’allocation du ménage'],

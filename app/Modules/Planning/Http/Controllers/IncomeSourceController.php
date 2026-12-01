@@ -16,6 +16,7 @@ use App\Modules\Workspaces\Models\WorkspaceMember;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -41,6 +42,9 @@ class IncomeSourceController extends Controller
                 'month' => max(now()->format('Y-m'), $s->archived_from ? CarbonImmutable::parse($s->archived_from)->format('Y-m') : ''),
                 'amount' => (string) (($rules[$s->id] ?? collect())->sortByDesc('anchor_date')->first()?->amount ?? PlanEntry::query()->where('income_source_id', $s->id)->orderByDesc('month')->value('amount') ?? ''),
             ]])->all(),
+            'nextPays' => $rules->map(fn ($list) => $list->reject(fn ($r) => $r->isPaused())
+                ->flatMap(fn ($r) => array_slice($this->generator->occurrences($r, CarbonImmutable::today(), CarbonImmutable::today()->addMonths(13)), 0, 4))
+                ->sort()->take(4)->values()),
             'members' => $this->members($workspace),
             'canEdit' => $request->user()->can('editPlan', $workspace),
         ]);
@@ -120,8 +124,57 @@ class IncomeSourceController extends Controller
     }
 
     /**
-     * @return array<string, string> public id => name
+     * The pay day: the next real date sets the weekday and, every two weeks,
+     * which weeks (even or odd). Past receipts are kept.
      */
+    public function schedule(Request $request, Workspace $workspace, IncomeSource $incomeSource): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        $bag = 'schedule_'.$incomeSource->public_id;
+        $data = $request->validateWithBag($bag, [
+            'next_date' => ['required', 'date', 'after_or_equal:today', 'before:'.now()->addYear()->toDateString()],
+            'frequency' => ['required', Rule::in(RecurringRule::FREQUENCIES)],
+            'amount' => ['required', 'string', 'max:60'],
+        ]);
+        try {
+            $amount = Dec::parseUserAmount($data['amount']);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages($e->errors())->errorBag($bag);
+        }
+        $next = CarbonImmutable::parse($data['next_date'])->max($workspace->startMonth());
+        $rules = $this->currentRules($incomeSource);
+
+        DB::transaction(function () use ($rules, $incomeSource, $next, $data, $amount, $request) {
+            // Several items for the same pay: the latest carries on, the others stop.
+            $main = $rules->pop();
+            foreach ($rules as $other) {
+                $this->generator->deleteFuture($other, CarbonImmutable::now()->startOfMonth());
+                $other->update(['end_date' => CarbonImmutable::today()->subDay()->max($other->anchor_date)->toDateString()]);
+            }
+            $incomeSource->update(['frequency' => $data['frequency']]);
+            if ($main) {
+                $this->generator->changeSchedule($main, $next, $data['frequency'], $amount);
+
+                return;
+            }
+            $rule = RecurringRule::create([
+                'kind' => PlanEntry::INCOME, 'income_source_id' => $incomeSource->id, 'member_id' => $incomeSource->member_id,
+                'amount' => $amount, 'frequency' => $data['frequency'], 'interval' => 1,
+                'anchor_date' => $next->toDateString(), 'created_by' => $request->user()->id,
+            ]);
+            $this->generator->replaceManual($rule, $this->generator->manualConflicts($rule), $request->user());
+            $this->generator->generate($rule);
+        });
+
+        return back()->with('toast', __('planning.pay.saved', ['date' => Format::date($next)]));
+    }
+
+    private function currentRules(IncomeSource $source): Collection
+    {
+        return RecurringRule::query()->where('income_source_id', $source->id)->whereNull('paused_at')
+            ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', now()->toDateString()))->orderBy('id')->get();
+    }
+
     /**
      * Archive from a month: the income stops being planned from that month on
      * and disappears from planning from then; earlier months keep their history.

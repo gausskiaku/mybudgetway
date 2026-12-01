@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'states' => [
+        'active' => 'In progress',
+        'late' => 'Behind',
+        'paused' => 'Paused',
+        'completed' => 'Reached',
+        'archived' => 'Archived',
+    ],
+    'legend' => 'What do the colours mean?',
+    'legend_priority' => 'The stronger the colour, the higher the priority.',
+    'fix_saved' => 'Correct the amount already saved',
+    'initial_label' => 'Already saved before the app',
+    'initial_saved' => 'Amount corrected.',
+    'fix_saved_help' => 'To correct a contribution or a withdrawal, delete it in the Activity tab and enter it again.',
+    'delete' => 'Delete the goal',
+    'deleted' => 'Goal “:name” deleted.',
+    'delete_title' => 'Delete “:name”?',
+    'delete_confirm' => 'The goal and its savings plan disappear from every month. This deletion is permanent.',
+    'delete_movement' => 'The available balance and the savings of the goal will be recalculated.',
+    'archive_help' => 'Archiving puts the goal away without erasing anything: its plan stops and its history stays. You can resume it at any time.',
+    'monthly_total' => 'Planned savings every month: :amount',
+    'monthly_count' => '{1} :count goal|[2,*] :count goals',
+    'monthly_explained' => 'Planned savings are the sum of these contributions, per month, whatever your pay frequency. If a goal appears twice, pause it or delete it.',
     'eta' => 'estimated :month',
     'subtitle' => 'Money set aside for what matters. It lowers what is available, but it is not spending.',
     'new' => 'New goal',
@@ -23,16 +45,19 @@ return [
         3 => 'Low priority',
     ],
     'statuses' => [
+        'archived' => 'Archived',
         'active' => 'Active',
         'paused' => 'Paused',
         'completed' => 'Completed',
     ],
     'actions' => [
+        'archive' => 'Archive',
         'resume' => 'Resume',
         'pause' => 'Pause',
         'complete' => 'Mark as completed',
     ],
     'status_changed' => [
+        'archived' => 'Goal archived. Its history is kept.',
         'active' => 'Goal resumed.',
         'paused' => 'Goal paused: its future monthly contributions were removed from the plan.',
         'completed' => 'Goal completed. Congratulations!',
@@ -80,6 +105,8 @@ return [
     'upload' => 'Upload',
     'image_saved' => 'Picture saved.',
     'errors' => [
+        'has_movements' => 'Money has already moved through this goal: it is part of your past balances. Archive it, or delete its contributions and withdrawals in the Activity tab first.',
+        'below_withdrawals' => 'This change would make the savings negative, because withdrawals were already made.',
         'status' => 'Unknown status.',
         'withdraw_too_much' => 'You can withdraw at most :amount from this goal.',
     ],

@@ -24,7 +24,7 @@
                                 <p class="text-xs text-muted">{{ $link->category->name }} · {{ __('allowance.status.'.$link->status) }}</p>
                             </div>
                             @if ($canEdit || $link->member_id === auth()->id())
-                                <form method="POST" action="{{ route('workspace.allowances.destroy', [$workspace, $link->public_id]) }}">@csrf @method('DELETE')
+                                <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('workspace.allowances.destroy', [$workspace, $link->public_id]) }}">@csrf @method('DELETE')
                                     <x-button variant="ghost" size="sm">{{ $link->status === AllowanceLink::ACTIVE ? __('allowance.unlink') : __('allowance.withdraw') }}</x-button>
                                 </form>
                             @endif

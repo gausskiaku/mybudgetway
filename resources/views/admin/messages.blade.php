@@ -33,7 +33,7 @@
                         <form method="POST" action="{{ route('admin.messages.retry', $m->public_id) }}">@csrf <x-button size="sm" variant="secondary" icon="repeat" data-testid="mail-retry">{{ __('contact.retry') }}</x-button></form>
                     @endunless
                     <form method="POST" action="{{ route('admin.messages.handle', $m->public_id) }}">@csrf <x-button size="sm" variant="secondary" icon="check">{{ $m->handled_at ? __('contact.reopen') : __('contact.mark_handled') }}</x-button></form>
-                    <form method="POST" action="{{ route('admin.messages.destroy', $m->public_id) }}" x-data x-on:submit="if (! confirm(@js(__('common.delete')))) $event.preventDefault()">@csrf @method('DELETE') <x-button size="sm" variant="danger" icon="trash">{{ __('common.delete') }}</x-button></form>
+                    <form method="POST" action="{{ route('admin.messages.destroy', $m->public_id) }}" data-confirm="{{ __('common.dialog.irreversible') }}">@csrf @method('DELETE') <x-button size="sm" variant="danger" icon="trash">{{ __('common.delete') }}</x-button></form>
                 </div>
             </li>
         @empty

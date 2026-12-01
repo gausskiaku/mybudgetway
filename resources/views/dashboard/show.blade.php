@@ -85,6 +85,8 @@
         </div>
     @endif
 
+    @include('ledger.partials.due')
+
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Where do I stand --}}
         <x-card class="lg:col-span-2">

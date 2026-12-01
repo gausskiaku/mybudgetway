@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'remove_member_confirm' => 'This person will lose access to this space. The transactions they recorded are kept.',
+    'revoke_confirm' => 'The link sent by email will stop working.',
+    'delete_confirm_text' => 'The space disappears for all its members. It is erased for good after 30 days.',
     'default_personal_name' => 'My budget',
     'switch' => 'Switch space',
     'create_new' => 'New space',

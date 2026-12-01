@@ -91,7 +91,7 @@
                         <p class="mt-2 text-sm text-muted">{{ __('debts.schedule.none') }}</p>
                     @endif
                     @if ($canEdit)
-                        <form method="POST" action="{{ route('workspace.debts.schedule.destroy', [$workspace, $d, $sch]) }}" class="mt-3" x-data x-on:submit="if (! confirm(@js(__('debts.schedule.stop_confirm')))) $event.preventDefault()">@csrf @method('DELETE')
+                        <form method="POST" action="{{ route('workspace.debts.schedule.destroy', [$workspace, $d, $sch]) }}" class="mt-3" data-confirm="{{ __('debts.schedule.stop_confirm') }}" data-confirm-title="{{ __('common.dialog.title') }}" data-confirm-action="{{ __('common.dialog.action') }}">@csrf @method('DELETE')
                             <x-button size="sm" variant="secondary">{{ __('debts.schedule.stop') }}</x-button>
                         </form>
                     @endif
@@ -151,7 +151,7 @@
                             <span class="min-w-0 flex-1 truncate">{{ $p->note }} <span class="text-xs text-muted">{{ $p->author?->name }}@if ((string) $p->interest !== '' && $p->interest !== null && $p->interest !== '0.00') · {{ __('debts.interest') }} {{ Format::money($p->interest, $cur) }}@endif</span></span>
                             <span class="amount font-semibold {{ $d->iOwe() ? 'text-danger' : 'text-accent' }}">{{ $d->iOwe() ? '−' : '+' }}{{ Format::money($p->amount, $cur) }}</span>
                             @if ($canEdit)
-                                <form method="POST" action="{{ route('workspace.debts.payments.destroy', [$workspace, $d, $p]) }}" x-data x-on:submit="if (! confirm(@js(__('debts.payment_delete_confirm', ['amount' => Format::money($p->amount, $cur)])))) $event.preventDefault()">@csrf @method('DELETE')
+                                <form method="POST" action="{{ route('workspace.debts.payments.destroy', [$workspace, $d, $p]) }}" data-confirm="{{ __('debts.payment_delete_confirm', ['amount' => Format::money($p->amount, $cur)]) }}">@csrf @method('DELETE')
                                     <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                 </form>
                             @endif
@@ -192,7 +192,7 @@
 
                 <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                     @if ($open)
-                        <form method="POST" action="{{ route('workspace.debts.status', [$workspace, $d]) }}" x-data x-on:submit="if (! confirm(@js(__('debts.cancel_confirm')))) $event.preventDefault()">@csrf
+                        <form method="POST" action="{{ route('workspace.debts.status', [$workspace, $d]) }}" data-confirm="{{ __('debts.cancel_confirm') }}" data-confirm-title="{{ __('common.dialog.title') }}" data-confirm-action="{{ __('common.dialog.action') }}">@csrf
                             <input type="hidden" name="status" value="cancelled">
                             <x-button size="sm" variant="secondary">{{ __('debts.cancel') }}</x-button>
                         </form>
@@ -202,7 +202,7 @@
                             <x-button size="sm" variant="secondary">{{ __('debts.reopen') }}</x-button>
                         </form>
                     @endif
-                    <form method="POST" action="{{ route('workspace.debts.destroy', [$workspace, $d]) }}" x-data x-on:submit="if (! confirm(@js(__('debts.delete_confirm')))) $event.preventDefault()">@csrf @method('DELETE')
+                    <form method="POST" action="{{ route('workspace.debts.destroy', [$workspace, $d]) }}" data-confirm="{{ __('debts.delete_confirm') }}">@csrf @method('DELETE')
                         <x-button size="sm" variant="danger" icon="trash">{{ __('debts.delete') }}</x-button>
                     </form>
                 </div>

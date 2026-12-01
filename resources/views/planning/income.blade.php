@@ -35,8 +35,16 @@
                         <p class="mt-2 text-xs text-muted">{{ __('planning.archived_since', ['month' => Format::month($source->archived_from)]) }}</p>
                     @endif
                     @if ($canEdit)
-                        @php($sid = $source->public_id)
+                        @php
+                            $sid = $source->public_id;
+                        @endphp
+                        @if (($nextPays[$source->id] ?? collect())->isNotEmpty())
+                            <p class="mt-2 text-xs text-muted" data-testid="next-pays">{{ __('planning.pay.next', ['dates' => $nextPays[$source->id]->map(fn ($d) => $d->locale(app()->getLocale())->isoFormat('ddd D MMM'))->join(' · ')]) }}</p>
+                        @endif
                         <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3" data-testid="income-actions">
+                            @unless (isset($resume[$source->id]))
+                                <x-button type="button" size="sm" variant="secondary" icon="calendar" x-data x-on:click="$dispatch('open-sheet', 'schedule-{{ $sid }}')" data-testid="income-schedule">{{ __('planning.pay.change') }}</x-button>
+                            @endunless
                             @if (isset($resume[$source->id]))
                                 <x-button type="button" size="sm" variant="secondary" icon="repeat" x-data x-on:click="$dispatch('open-sheet', 'restore-{{ $sid }}')" data-testid="income-restore">{{ __('planning.restore') }}</x-button>
                             @endif
@@ -52,6 +60,22 @@
                             </details>
                         </div>
                         @push('sheets')
+                            @unless (isset($resume[$source->id]))
+                                @php
+                                    $lastRule = ($rules[$source->id] ?? collect())->sortBy('id')->last();
+                                @endphp
+                                <x-bottom-sheet :name="'schedule-'.$sid" :title="__('planning.pay.title', ['name' => $source->name])" x-init="@js($errors->getBag('schedule_'.$sid)->any()) && $nextTick(() => show())">
+                                    <form method="POST" action="{{ route('workspace.income.schedule', [$workspace, $source]) }}" class="space-y-3" x-data="payDates" x-on:input="refresh()" x-on:change="refresh()" data-testid="schedule-form">
+                                        @csrf @method('PUT')
+                                        <x-select name="frequency" :id="'src_freq_'.$sid" :label="__('planning.frequency')" :value="$lastRule?->frequency ?? 'monthly'" :options="collect(\App\Modules\Planning\Models\RecurringRule::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
+                                        <x-input name="next_date" :id="'src_next_'.$sid" type="date" :min="now()->toDateString()" :label="__('planning.pay.next_date')" :value="($nextPays[$source->id] ?? collect())->first()?->toDateString() ?? now()->toDateString()" :hint="__('planning.pay.next_hint')" required :bag="'schedule_'.$sid" />
+                                        <p class="rounded-[12px] bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
+                                        <x-input name="amount" :id="'src_amount_'.$sid" inputmode="decimal" :label="__('planning.amount_per_payment').' ('.$workspace->currency.')'" :value="Format::input($lastRule?->amount)" required :bag="'schedule_'.$sid" />
+                                        <p class="text-xs text-muted">{{ __('planning.pay.help') }}</p>
+                                        <x-button class="w-full">{{ __('common.save') }}</x-button>
+                                    </form>
+                                </x-bottom-sheet>
+                            @endunless
                             @if (isset($resume[$source->id]))
                                 <x-bottom-sheet :name="'restore-'.$sid" :title="__('planning.restore_title', ['name' => $source->name])" x-init="@js($errors->getBag('restore_'.$sid)->any()) && $nextTick(() => show())">
                                     <form method="POST" action="{{ route('workspace.income.restore', [$workspace, $source]) }}" class="space-y-3" data-testid="restore-form">
@@ -96,12 +120,13 @@
 
         @if ($canEdit)
             <x-card :title="__('planning.add_income')" :subtitle="__('planning.add_income_hint')">
-                <form method="POST" action="{{ route('workspace.income.store', $workspace) }}" class="space-y-3">
+                <form method="POST" action="{{ route('workspace.income.store', $workspace) }}" class="space-y-3" x-data="payDates" x-on:input="refresh()" x-on:change="refresh()">
                     @csrf
                     <x-input name="name" id="new_income_name" :label="__('workspaces.fields.name')" :placeholder="__('planning.income_name_placeholder')" required maxlength="60" bag="newIncome" />
                     <x-select name="frequency" id="new_income_frequency" :label="__('planning.frequency')" value="monthly" :options="collect(IncomeSource::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
                     <x-input name="amount" id="new_income_amount" inputmode="decimal" :label="__('planning.amount_per_payment')" bag="newIncome" />
                     <x-input name="anchor_date" id="new_income_date" type="date" :label="__('planning.first_payment_date')" :value="now()->toDateString()" :hint="__('planning.first_payment_hint')" bag="newIncome" />
+                    <p class="rounded-[12px] bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
                     @if ($workspace->type !== 'personal')
                         <x-select name="member" id="new_income_member" :label="__('planning.responsible')" :placeholder="__('finance.shared')" :options="$members" :value="auth()->user()->public_id" />
                     @endif

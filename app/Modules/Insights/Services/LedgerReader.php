@@ -2,6 +2,7 @@
 
 namespace App\Modules\Insights\Services;
 
+use App\Modules\Circles\Services\CircleService;
 use App\Modules\Debts\Services\DebtScheduleService;
 use App\Modules\Debts\Services\DebtService;
 use App\Modules\Engine\FinancialEngine;
@@ -231,6 +232,12 @@ class LedgerReader
             }
         }
 
+        // Savings circles (tontine, ristourne).
+        foreach (app(CircleService::class)->engineFlows($workspace, $startDate, $endDate, $today) as $ym => $flow) {
+            $get($ym);
+            $months[$ym]['circle'] = $flow;
+        }
+
         // Adjustments and closures.
         $rows = DB::table('balance_adjustments')->where('workspace_id', $ws)
             ->whereBetween('month', [$startDate, $endDate])
@@ -265,7 +272,7 @@ class LedgerReader
             foreach ($m['savings'] as $goal => $v) {
                 $savings[(string) $goal] = new SavingsLine((string) $goal, $v['planned'] ?? '0', $v['actual'] ?? '0', (string) ($goalNames[$goal] ?? ''));
             }
-            $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed'], $m['debt'], $m['due'], $m['debt_planned'], $m['debt_sched'], $m['paid']);
+            $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed'], $m['debt'], $m['due'], $m['debt_planned'], $m['debt_sched'], $m['paid'], $m['circle']['planned'] ?? '0', $m['circle']['actual'] ?? '0', $m['circle']['due'] ?? '0');
         }
 
         return new EngineInput(

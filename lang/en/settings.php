@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'two_factor_disable_confirm' => 'Your account will be protected by its password only.',
     'title' => 'Profile & settings',
     'preferences' => 'Preferences',
     'theme' => 'Theme',

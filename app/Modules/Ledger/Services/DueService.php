@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Modules\Ledger\Services;
+
+use App\Modules\Identity\Models\User;
+use App\Modules\Ledger\Models\Transaction;
+use App\Modules\Planning\Models\Category;
+use App\Modules\Planning\Models\PlanEntry;
+use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Shared\Support\Installed;
+use App\Modules\Workspaces\Models\Workspace;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Fixed expenses to confirm: on its date, a recurring item set to "ask me"
+ * waits for one tap ("Paid") instead of a typed transaction.
+ */
+class DueService
+{
+    /** A forgotten item stops being proposed after this many days. */
+    public const WINDOW_DAYS = 45;
+
+    /**
+     * @return Collection<int, PlanEntry>
+     */
+    public function list(Workspace $workspace): Collection
+    {
+        if (! Installed::askConfirm()) {
+            return collect();
+        }
+        $today = CarbonImmutable::today();
+
+        return PlanEntry::query()->withoutGlobalScopes()->with(['recurringRule', 'category'])
+            ->where('workspace_id', $workspace->id)->where('kind', PlanEntry::EXPENSE)
+            ->where('status', PlanEntry::EXPECTED)->whereNull('auto_recorded_at')->where('amount', '>', 0)
+            ->whereIn('recurring_rule_id', RecurringRule::query()->withoutGlobalScopes()->where('workspace_id', $workspace->id)
+                ->where('ask_confirm', true)->whereNull('paused_at')->select('id'))
+            ->whereDate('expected_date', '<=', $today->toDateString())
+            ->whereDate('expected_date', '>=', $today->subDays(self::WINDOW_DAYS)->toDateString())
+            ->orderBy('expected_date')->orderBy('id')->get()
+            ->reject(fn (PlanEntry $e) => self::alreadyTyped($e))->values();
+    }
+
+    /**
+     * The same amount was already typed by hand on that line this month.
+     */
+    public static function alreadyTyped(PlanEntry $entry): bool
+    {
+        $lines = Category::query()->withoutGlobalScopes()->where('parent_id', $entry->category_id)->pluck('id')->push($entry->category_id);
+
+        return Transaction::query()->withoutGlobalScopes()->where('workspace_id', $entry->workspace_id)->whereNull('deleted_at')
+            ->where('type', Transaction::EXPENSE)->whereIn('category_id', $lines)->where('amount', $entry->amount)
+            ->where('is_auto', false)->whereNull('recurring_rule_id')
+            ->whereBetween('occurred_on', [$entry->month->startOfMonth()->toDateString(), $entry->month->endOfMonth()->toDateString()])
+            ->exists();
+    }
+
+    public function confirm(Workspace $workspace, PlanEntry $entry, User $by, ?string $amount = null): ?Transaction
+    {
+        return DB::transaction(function () use ($workspace, $entry, $by, $amount) {
+            // Locked: a double tap cannot pay twice.
+            $fresh = PlanEntry::query()->withoutGlobalScopes()->lockForUpdate()->find($entry->id);
+            $rule = $fresh?->recurringRule()->withoutGlobalScopes()->first();
+            if (! $fresh || ! $rule || $fresh->kind !== PlanEntry::EXPENSE || $fresh->auto_recorded_at !== null) {
+                return null;
+            }
+            $tx = new Transaction([
+                'type' => Transaction::EXPENSE,
+                'amount' => $amount ?? (string) $fresh->amount,
+                'occurred_on' => $fresh->expected_date->toDateString(),
+                'category_id' => $fresh->category_id,
+                'member_id' => $fresh->member_id,
+                'description' => $rule->targetName(),
+                'recurring_rule_id' => $rule->id,
+                'created_by' => $by->id,
+            ]);
+            $tx->workspace_id = $workspace->id;
+            $tx->save();
+            $fresh->forceFill(['auto_recorded_at' => now()])->saveQuietly();
+
+            return $tx;
+        });
+    }
+
+    public function skip(PlanEntry $entry): void
+    {
+        $entry->forceFill(['auto_recorded_at' => now()])->saveQuietly();
+    }
+}

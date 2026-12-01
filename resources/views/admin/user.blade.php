@@ -40,7 +40,7 @@
                     @if (! $user->email_verified_at)
                         <form method="POST" action="{{ route('admin.users.verification', $user) }}">@csrf <x-button variant="secondary" icon="repeat" class="w-full">{{ __('admin.resend_verification') }}</x-button></form>
                     @endif
-                    <form method="POST" action="{{ route('admin.users.reset', $user) }}" x-data x-on:submit="if (! confirm(@js(__('admin.confirm_reset')))) $event.preventDefault()">@csrf <x-button variant="secondary" icon="lock" class="w-full">{{ __('admin.force_reset') }}</x-button></form>
+                    <form method="POST" action="{{ route('admin.users.reset', $user) }}" data-confirm="{{ __('admin.confirm_reset') }}" data-confirm-tone="neutral" data-confirm-title="{{ __('admin.force_reset') }}">@csrf <x-button variant="secondary" icon="lock" class="w-full">{{ __('admin.force_reset') }}</x-button></form>
                     @if ($user->isPlatformAdmin())
                         @if ($adminCount > 1)
                             <form method="POST" action="{{ route('admin.users.demote', $user) }}">@csrf <x-button variant="secondary" icon="down" class="w-full">{{ __('admin.demote') }}</x-button></form>
@@ -48,7 +48,7 @@
                             <p class="text-xs text-muted sm:col-span-2">{{ __('admin.errors.last_admin') }}</p>
                         @endif
                     @else
-                        <form method="POST" action="{{ route('admin.users.promote', $user) }}" x-data x-on:submit="if (! confirm(@js(__('admin.confirm_promote')))) $event.preventDefault()">@csrf <x-button variant="secondary" icon="shield" class="w-full">{{ __('admin.promote') }}</x-button></form>
+                        <form method="POST" action="{{ route('admin.users.promote', $user) }}" data-confirm="{{ __('admin.confirm_promote') }}" data-confirm-tone="neutral" data-confirm-title="{{ __('admin.promote') }}">@csrf <x-button variant="secondary" icon="shield" class="w-full">{{ __('admin.promote') }}</x-button></form>
                     @endif
                 </div>
 

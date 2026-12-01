@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'circles' => 'Ristournes (fait / prévu)',
     'surplus' => 'surplus',
     'deficit' => 'déficit',
     'balanced' => 'équilibré',

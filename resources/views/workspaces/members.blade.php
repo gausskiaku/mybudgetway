@@ -29,7 +29,7 @@
                                 </select>
                                 <x-button size="sm" variant="secondary">{{ __('common.save') }}</x-button>
                             </form>
-                            <form method="POST" action="{{ route('workspace.members.remove', [$workspace, $m->user->public_id]) }}">
+                            <form method="POST" data-confirm="{{ __('workspaces.remove_member_confirm') }}" data-confirm-action="{{ __('common.dialog.remove_action') }}" action="{{ route('workspace.members.remove', [$workspace, $m->user->public_id]) }}">
                                 @csrf @method('DELETE')
                                 <x-button size="sm" variant="danger" :aria-label="__('workspaces.members.remove')">{{ __('workspaces.members.remove') }}</x-button>
                             </form>
@@ -54,7 +54,7 @@
                             @foreach ($invitations as $inv)
                                 <li class="flex items-center gap-2 text-sm">
                                     <span class="flex-1 truncate">{{ $inv->email }} · <span class="text-muted">{{ __('workspaces.roles.'.$inv->role) }}</span></span>
-                                    <form method="POST" action="{{ route('workspace.invitations.destroy', [$workspace, $inv]) }}">
+                                    <form method="POST" data-confirm="{{ __('workspaces.revoke_confirm') }}" data-confirm-action="{{ __('common.dialog.remove_action') }}" action="{{ route('workspace.invitations.destroy', [$workspace, $inv]) }}">
                                         @csrf @method('DELETE')
                                         <button class="text-xs text-danger hover:underline">{{ __('workspaces.invitations.revoke') }}</button>
                                     </form>

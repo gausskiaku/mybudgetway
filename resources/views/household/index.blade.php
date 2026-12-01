@@ -56,7 +56,7 @@
                             <span class="flex-1">{{ __('household.settlement_line', ['from' => $s->from?->name, 'to' => $s->to?->name]) }}</span>
                             <span class="amount font-semibold">{{ Format::money($s->amount, $cur) }}</span>
                             @if ($canSettle)
-                                <form method="POST" action="{{ route('workspace.household.settlements.destroy', [$workspace, $s]) }}" x-data x-on:submit="if (! confirm(@js(__('household.delete_settlement')))) $event.preventDefault()">@csrf @method('DELETE')
+                                <form method="POST" action="{{ route('workspace.household.settlements.destroy', [$workspace, $s]) }}" data-confirm="{{ __('household.delete_settlement') }}">@csrf @method('DELETE')
                                     <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                 </form>
                             @endif

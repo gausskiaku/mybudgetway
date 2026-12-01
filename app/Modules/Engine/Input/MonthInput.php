@@ -19,6 +19,9 @@ final class MonthInput
      * @param  string  $debtPlanned  scheduled debt repayments of the month (signed): the planned chain uses them
      * @param  string  $debtScheduledActual  the part of $debtFlows that confirms a scheduled repayment (signed)
      * @param  string  $memberPaid  shared-space spending paid personally by members: the space's account did not pay it (actual only)
+     * @param  string  $circlePlanned  savings circles: turns of the month (signed; neither income nor spending)
+     * @param  string  $circleActual  savings circles: turns confirmed this month (signed)
+     * @param  string  $circleDue  savings circles: what the projection still expects (signed)
      */
     public function __construct(
         public readonly array $incomeLines = [],
@@ -32,6 +35,9 @@ final class MonthInput
         public readonly string $debtPlanned = '0',
         public readonly string $debtScheduledActual = '0',
         public readonly string $memberPaid = '0',
+        public readonly string $circlePlanned = '0',
+        public readonly string $circleActual = '0',
+        public readonly string $circleDue = '0',
     ) {}
 
     public static function empty(): self

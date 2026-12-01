@@ -90,5 +90,6 @@
     </div>
 </x-bottom-sheet>
 @livewireScriptConfig
+<x-confirm-dialog />
 </body>
 </html>

@@ -129,9 +129,14 @@ final class FinancialEngine
             $rel = $schedule[$ym]['rel'];
             $provisionOut = $schedule[$ym]['lines'];
 
-            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj)->plus($plannedDebt);
+            // Savings circles (tontine): money paid in or received, never spending or income.
+            $circlePlanned = M::of($month->circlePlanned, $cur);
+            $circleActual = M::of($month->circleActual, $cur);
+            $circleDue = M::of($month->circleDue, $cur);
+
+            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj)->plus($plannedDebt)->plus($circlePlanned);
             $paidByMembers = M::of($month->memberPaid, $cur);
-            $actualResult = $ai->minus($ae)->minus($as)->plus($adj)->plus($debt)->plus($paidByMembers);
+            $actualResult = $ai->minus($ae)->minus($as)->plus($adj)->plus($debt)->plus($paidByMembers)->plus($circleActual);
 
             $pcOpening = $pc;
             $acOpening = $ac;
@@ -149,9 +154,10 @@ final class FinancialEngine
                     ->minus($projectedExpenses)
                     ->minus(M::max($ps, $as))
                     ->minus($prov)->plus($rel)
-                    ->plus($adj)->plus($debt)->plus($due)->plus($paidByMembers);
+                    ->plus($adj)->plus($debt)->plus($due)->plus($paidByMembers)
+                    ->plus($circleActual)->plus($circleDue);
             } else {
-                $fc = $fc->plus($plannedResult)->plus($due);
+                $fc = $fc->plus($plannedResult)->plus($due)->plus($circleDue);
             }
 
             $months[$ym] = new MonthResult(
@@ -186,6 +192,8 @@ final class FinancialEngine
                 plannedDebtFlows: M::str($plannedDebt),
                 scheduledDebt: M::str(M::of($month->debtPlanned, $cur)),
                 memberPaid: M::str($paidByMembers),
+                circlePlanned: M::str($circlePlanned),
+                circleActual: M::str($circleActual),
             );
         }
 

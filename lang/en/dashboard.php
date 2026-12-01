@@ -28,6 +28,7 @@ return [
         'savings' => 'Savings vs plan',
         'provisions' => 'Annual bills reserve (set aside)',
         'debts' => 'Planned debt repayments compared with those made',
+        'circles' => 'Savings circle turns confirmed versus planned',
         'member_paid' => 'Spending paid personally by members',
         'overspent' => 'Higher spending: :category',
         'underspent' => 'Lower spending: :category',

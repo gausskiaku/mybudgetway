@@ -8,6 +8,7 @@ use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Planning\Services\FixedExpenses;
 use App\Modules\Planning\Services\LineBuilder;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
@@ -96,8 +97,7 @@ class RecurringRuleController extends Controller
             'anchor_date' => CarbonImmutable::parse($data['anchor_date'])->max($workspace->startMonth())->toDateString(),
             'end_date' => $data['end_date'] ?? null,
             'created_by' => $request->user()->id,
-            'auto_pay' => $request->boolean('auto_pay'),
-        ];
+        ] + FixedExpenses::columns($this->mode($request, $data['kind']));
 
         // Same line already planned by hand in those months? Ask: replace or add on top.
         $draft = new RecurringRule($attributes);
@@ -142,8 +142,7 @@ class RecurringRuleController extends Controller
             'amount' => Dec::parseUserAmount($data['amount']),
             'frequency' => $data['frequency'],
             'end_date' => $data['end_date'] ?? null,
-            'auto_pay' => $request->boolean('auto_pay'),
-        ];
+        ] + FixedExpenses::columns($this->mode($request, $recurringRule->kind));
         $draft = (clone $recurringRule)->fill($changes);
         $conflicts = $this->generator->manualConflicts($draft, CarbonImmutable::now()->startOfMonth());
         if ($conflicts->isNotEmpty() && empty($data['existing'])) {
@@ -159,6 +158,18 @@ class RecurringRuleController extends Controller
         });
 
         return back()->with('toast', __('recurring.updated'));
+    }
+
+    /** "auto_pay" alone (older forms) still means automatic. */
+    private function mode(Request $request, string $kind): string
+    {
+        $mode = $request->input('mode') ?: ($request->boolean('auto_pay') ? FixedExpenses::AUTO : FixedExpenses::MANUAL);
+
+        return match (true) {
+            $mode === FixedExpenses::AUTO => FixedExpenses::AUTO,
+            $mode === FixedExpenses::ASK && $kind === PlanEntry::EXPENSE => FixedExpenses::ASK,
+            default => FixedExpenses::MANUAL, // an income waits on the dashboard ("Received") anyway
+        };
     }
 
     /**

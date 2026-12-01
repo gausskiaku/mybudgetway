@@ -16,6 +16,7 @@ use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -36,6 +37,59 @@ class GoalService
         $out = M::of(Dec::sum((clone $base)->where('type', GoalMovement::WITHDRAWAL)), 'CAD');
 
         return M::str($in->minus($out));
+    }
+
+    /** Saved before using the app. */
+    public function initial(Goal $goal): string
+    {
+        return Dec::sum(GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id)->where('type', GoalMovement::INITIAL));
+    }
+
+    public function setInitial(Workspace $workspace, Goal $goal, User $by, string $amount): void
+    {
+        DB::transaction(function () use ($workspace, $goal, $by, $amount) {
+            $rows = GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id)->where('type', GoalMovement::INITIAL);
+            $date = (clone $rows)->min('occurred_on');
+            $rows->get()->each->delete();
+            if (M::of($amount, $workspace->currency)->isPositive()) {
+                $this->movement($workspace, $goal, $by, GoalMovement::INITIAL, $amount, $date ? substr((string) $date, 0, 10) : now()->toDateString());
+            }
+            $this->assertNotNegative($workspace, $goal, 'initial_amount');
+        });
+    }
+
+    public function deleteMovement(Workspace $workspace, Goal $goal, GoalMovement $movement): void
+    {
+        DB::transaction(function () use ($workspace, $goal, $movement) {
+            $movement->delete();
+            $this->assertNotNegative($workspace, $goal, 'amount');
+        });
+    }
+
+    /** A goal whose contributions or withdrawals are part of past balances is archived, not deleted. */
+    public function deletable(Goal $goal): bool
+    {
+        return ! GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id)
+            ->whereIn('type', [GoalMovement::CONTRIBUTION, GoalMovement::WITHDRAWAL])->exists();
+    }
+
+    public function delete(Goal $goal): void
+    {
+        if (! $this->deletable($goal)) {
+            throw ValidationException::withMessages(['goal' => __('goals.errors.has_movements')]);
+        }
+        $image = $goal->image_path;
+        $goal->delete();
+        if ($image) {
+            Storage::disk('local')->delete($image);
+        }
+    }
+
+    private function assertNotNegative(Workspace $workspace, Goal $goal, string $field): void
+    {
+        if (M::of($this->saved($goal), $workspace->currency)->isNegative()) {
+            throw ValidationException::withMessages([$field => __('goals.errors.below_withdrawals')]);
+        }
     }
 
     /**
@@ -231,12 +285,25 @@ class GoalService
             ]);
             $rule->workspace_id = $workspace->id;
             $rule->save();
+            $this->replaceHandPlanned($rule, $by);
             $this->generator->generate($rule);
 
             return;
         }
 
         $rule->forceFill(['amount' => (string) $goal->monthly_amount, 'paused_at' => null])->save();
+        $this->replaceHandPlanned($rule, $by);
         $this->generator->regenerateFuture($rule, $nextMonth);
+    }
+
+    /**
+     * The monthly amount of the goal is what is planned each month: an amount
+     * typed by hand in Planning (from this month on) is replaced, not added
+     * (2,000 by hand + 2,000 a month would plan 4,000).
+     */
+    private function replaceHandPlanned(RecurringRule $rule, ?User $by): void
+    {
+        $manual = $this->generator->manualConflicts($rule, CarbonImmutable::now()->startOfMonth())->whereNull('recurring_rule_id');
+        $this->generator->replaceManual($rule, $manual, $by);
     }
 }

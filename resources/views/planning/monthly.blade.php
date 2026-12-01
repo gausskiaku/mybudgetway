@@ -37,7 +37,7 @@
     @endif
     @include('planning.partials.annual-bills')
 
-    <div x-data="{ edit: { type: '', target: '', name: '', amount: '', note: '' } }" class="space-y-6">
+    <div x-data="{ edit: { type: '', target: '', name: '', amount: '', note: '', fixed: { mode: 'manual', day: 1, several: false } } }" class="space-y-6">
 
         {{-- Month summary --}}
         <x-card>
@@ -66,6 +66,9 @@
                 <p class="text-xs text-muted">{{ $row->isPast() ? __('planning.closing_hint_past') : __('planning.projected_closing_hint') }}</p>
                 @if ($row->debtFlows !== '0.00')
                     <p class="mt-1 text-xs text-muted" data-testid="month-debts" title="{{ __('finance.debts_hint') }}">{{ __('finance.debts') }} : <span class="amount">{{ Format::money($row->debtFlows, $cur, signed: true) }}</span></p>
+                @endif
+                @if ($row->circlePlanned !== '0.00' || $row->circleActual !== '0.00')
+                    <p class="mt-1 text-xs text-muted" data-testid="month-circles">{{ __('finance.circles') }} : <span class="amount">{{ Format::money($row->circleActual, $cur, signed: true) }} / {{ Format::money($row->circlePlanned, $cur, signed: true) }}</span></p>
                 @endif
                 @if ($row->memberPaid !== '0.00')
                     <p class="mt-1 text-xs text-muted" data-testid="month-member-paid">{{ __('finance.member_paid') }} : <span class="amount">{{ Format::money($row->memberPaid, $cur, signed: true) }}</span></p>
@@ -152,7 +155,7 @@
                                 @endif
                                 <button type="button" @disabled(! $canEdit)
                                     class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-4 text-left hover:bg-elevated/60 disabled:cursor-default sm:pr-5 {{ $canEdit ? '' : 'pl-4 sm:pl-5' }}"
-                                    x-on:click="edit = { type: 'category', target: @js($category->public_id), name: @js($category->name), amount: @js(Format::input($planned)), note: @js($note) }; $dispatch('open-sheet', 'edit-line')"
+                                    x-on:click="edit = { type: 'category', target: @js($category->public_id), name: @js($category->name), amount: @js(Format::input($planned)), note: @js($note), fixed: @js($fixed[$category->id] ?? ['mode' => 'manual', 'day' => 1, 'several' => false]) }; $dispatch('open-sheet', 'edit-line')"
                                     data-testid="category-row">
                                     <x-category-dot :category="$category" />
                                     <div class="min-w-0 flex-1">
@@ -186,7 +189,7 @@
                                         <button type="button" data-grip class="flex min-h-11 w-10 shrink-0 items-center justify-center self-stretch text-muted hover:text-fg" aria-label="{{ __('planning.move_line', ['line' => $sub->name]) }}"><x-icon name="grip" class="size-4" /></button>
                                     @endif
                                     <button type="button" @disabled(! $canEdit) class="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-4 text-left text-sm hover:bg-elevated/60 disabled:cursor-default sm:pr-5"
-                                        x-on:click="edit = { type: 'category', target: @js($sub->public_id), name: @js($category->name.' › '.$sub->name), amount: @js(Format::input($s['planned'])), note: '' }; $dispatch('open-sheet', 'edit-line')">
+                                        x-on:click="edit = { type: 'category', target: @js($sub->public_id), name: @js($category->name.' › '.$sub->name), amount: @js(Format::input($s['planned'])), note: '', fixed: @js($fixed[$sub->id] ?? ['mode' => 'manual', 'day' => 1, 'several' => false]) }; $dispatch('open-sheet', 'edit-line')">
                                         <x-category-dot :category="$sub" size="size-7" />
                                         <span class="flex min-w-0 flex-1 flex-col sm:flex-row sm:justify-between sm:gap-2">
                                         <span class="break-words sm:truncate">{{ $sub->name }}</span>
@@ -332,7 +335,7 @@
                             <span class="min-w-0 flex-1 truncate">{{ $adj->reason }}</span>
                             <x-amount :value="$adj->amount" :currency="$cur" size="sm" :show-label="false" />
                             @if ($canEdit)
-                                <form method="POST" action="{{ route('workspace.planning.adjustments.destroy', [$workspace, $adj]) }}">
+                                <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('workspace.planning.adjustments.destroy', [$workspace, $adj]) }}">
                                     @csrf @method('DELETE')
                                     <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                 </form>
@@ -378,6 +381,25 @@
                 <p class="text-xs text-muted">{{ __('planning.actuals_untouched') }}</p>
                 <x-button class="w-full" size="lg">{{ __('common.save') }}</x-button>
             </form>
+            {{-- Rent, car, phone: the same amount every month, recorded by itself or with one tap. --}}
+            <details class="mt-4 rounded-[12px] border border-line px-3 py-2" x-show="edit.type === 'category'" data-testid="fixed-expense">
+                <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-mint">{{ __('planning.fixed.title') }}</summary>
+                <p class="mt-2 text-sm" x-show="edit.fixed?.several">{{ __('planning.fixed.several') }} <a href="{{ route('workspace.recurring', $workspace) }}" class="text-mint underline">{{ __('recurring.title') }}</a></p>
+                <form method="POST" action="{{ route('workspace.planning.fixed', $workspace) }}" class="mt-2 space-y-3 pb-2" x-show="! edit.fixed?.several">
+                    @csrf
+                    <input type="hidden" name="target" x-bind:value="edit.target">
+                    <input type="hidden" name="month" value="{{ $ym }}">
+                    @foreach (['manual', 'ask', 'auto'] as $mode)
+                        <label class="flex items-start gap-3 rounded-[12px] border border-line px-3 py-2.5 text-sm has-[:checked]:border-accent">
+                            <input type="radio" name="mode" value="{{ $mode }}" x-bind:checked="edit.fixed?.mode === '{{ $mode }}'" class="mt-0.5 size-4 accent-[var(--c-accent)]">
+                            <span>{{ __('planning.fixed.modes.'.$mode) }}<span class="block text-xs text-muted">{{ __('planning.fixed.helps.'.$mode) }}</span></span>
+                        </label>
+                    @endforeach
+                    <label class="flex items-center justify-between gap-3 text-sm"><span>{{ __('planning.fixed.day_long') }}</span>
+                        <input type="number" name="day" min="1" max="31" required x-bind:value="edit.fixed?.day" class="h-11 w-20 rounded-[12px] border border-line bg-surface px-3 text-center"></label>
+                    <x-button variant="secondary" class="w-full">{{ __('common.save') }}</x-button>
+                </form>
+            </details>
             {{-- A raise or a rent increase: new amount from a month on (recurring item split, history kept). --}}
             <details class="mt-4 rounded-[12px] border border-line px-3 py-2" x-show="edit.type !== 'goal'" data-testid="change-from">
                 <summary class="cursor-pointer text-sm font-medium text-mint">{{ __('planning.change_from_title') }}</summary>

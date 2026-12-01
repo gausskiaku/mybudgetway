@@ -84,7 +84,7 @@
             @can('delete', $workspace)
                 <x-card :title="__('workspaces.delete_title')">
                     <p class="text-sm text-muted">{{ __('workspaces.delete_text') }}</p>
-                    <form method="POST" action="{{ route('workspace.destroy', $workspace) }}" class="mt-4 space-y-3">
+                    <form method="POST" data-confirm="{{ __('workspaces.delete_confirm_text') }}" action="{{ route('workspace.destroy', $workspace) }}" class="mt-4 space-y-3">
                         @csrf @method('DELETE')
                         <x-input name="confirm_name" :label="__('workspaces.delete_confirm_label', ['name' => $workspace->name])" autocomplete="off" />
                         <x-button variant="danger" class="w-full" icon="trash">{{ __('workspaces.delete_action') }}</x-button>

@@ -171,6 +171,8 @@ class RecurringGenerator
             ->where('recurring_rule_id', $rule->id)
             ->whereDate('month', '>=', $fromMonth->startOfMonth()->toDateString())
             ->where('status', PlanEntry::EXPECTED)
+            // Already paid (automatic or one tap): rebuilding it would ask to pay it twice.
+            ->whereNull('auto_recorded_at')
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('transactions')
                 ->whereColumn('transactions.plan_entry_id', 'plan_entries.id')->whereNull('transactions.deleted_at'))
             ->get()
@@ -266,6 +268,42 @@ class RecurringGenerator
         $this->generate($next);
 
         return $next;
+    }
+
+    /**
+     * "My pay falls on another day": the item restarts on $next (the next real
+     * date, which also says which weeks for a pay every two weeks). Planned
+     * dates from today on are replaced; what was received stays.
+     */
+    public function changeSchedule(RecurringRule $rule, CarbonImmutable $next, string $frequency, string $amount): RecurringRule
+    {
+        $today = CarbonImmutable::today();
+
+        return DB::transaction(function () use ($rule, $next, $frequency, $amount, $today) {
+            $workspace = Workspace::query()->findOrFail($rule->workspace_id);
+            PlanEntry::query()->withoutGlobalScopes()->where('recurring_rule_id', $rule->id)
+                ->where('status', PlanEntry::EXPECTED)->whereNull('auto_recorded_at')
+                ->whereDate('expected_date', '>=', $today->toDateString())
+                ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('transactions')
+                    ->whereColumn('transactions.plan_entry_id', 'plan_entries.id')->whereNull('transactions.deleted_at'))
+                ->get()->each(function (PlanEntry $entry) use ($workspace) {
+                    $this->planning->logRevision($workspace, $entry, (string) $entry->amount, null, null, 'recurring');
+                    $entry->delete();
+                });
+
+            $new = $rule->replicate(['public_id', 'generated_through']);
+            $new->fill(['anchor_date' => $next->toDateString(), 'frequency' => $frequency, 'amount' => $amount, 'end_date' => null]);
+            // The old item ends; with nothing left of it, it goes away.
+            if (PlanEntry::query()->withoutGlobalScopes()->where('recurring_rule_id', $rule->id)->exists()) {
+                $rule->update(['end_date' => $today->subDay()->max($rule->anchor_date)->toDateString()]);
+            } else {
+                $rule->delete();
+            }
+            $new->save();
+            $this->generate($new);
+
+            return $new;
+        });
     }
 
     /**

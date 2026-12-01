@@ -1,6 +1,41 @@
 <?php
 
 return [
+    'fixed' => [
+        'title' => 'Fixed expense (rent, car, phone)',
+        'label' => 'Recording the payment',
+        'day' => 'On day',
+        'day_long' => 'Day of the month',
+        'hint' => 'Automatic: the payment is recorded by itself on its date. Ask me: one tap on the overview is enough.',
+        'modes' => [
+            'manual' => 'I enter it myself',
+            'ask' => 'Ask me (one tap)',
+            'auto' => 'Automatic',
+        ],
+        'helps' => [
+            'manual' => 'For amounts that change: groceries, gas.',
+            'ask' => 'On its date, the overview offers “Paid”. Nothing is recorded without you.',
+            'auto' => 'On its date, the transaction is recorded by itself. You can correct it.',
+        ],
+        'saved' => [
+            'manual' => '“:line”: you enter the payments yourself.',
+            'ask' => '“:line” will be offered for confirmation on day :day of every month.',
+            'auto' => '“:line” will record itself on day :day of every month.',
+        ],
+        'several' => 'This line has several recurring items: set each one on the Recurring items page.',
+        'needs_amount' => 'Plan an amount for this line first.',
+    ],
+    'pay' => [
+        'next' => 'Next dates: :dates',
+        'change' => 'Pay day',
+        'title' => 'Pay day: :name',
+        'next_date' => 'Next pay date',
+        'next_hint' => 'The exact date sets the weekday and, every two weeks, your weeks (even or odd).',
+        'help' => 'Dates to come are rebuilt from this date. What was already received does not change.',
+        'saved' => 'Pay calendar updated from :date.',
+    ],
+    'delete_category_title' => 'Delete “:name”?',
+    'delete_category_confirm' => 'Its plan is erased from every month. Its sub-lines become main lines. To keep the history, choose Archive instead.',
     'search_lines' => 'Search a line',
     'search_none' => 'No line matches this search.',
     'drag_hint' => 'Drag the handle on the left to sort. Drop a line on the middle of another to make it a sub-line.',

@@ -11,6 +11,7 @@ return [
         'plan' => 'Plan',
     ],
     'delete' => [
+        'dialog' => 'Votre compte est désactivé tout de suite et vous êtes déconnecté. Vous pouvez le restaurer pendant :days jours. Ensuite, tout est effacé définitivement.',
         'title' => 'Supprimer mon compte',
         'text' => 'Vous quittez tous les espaces partagés. Les espaces où vous êtes seul sont effacés après :days jours. Rien ne pourra être récupéré ensuite.',
         'confirm' => 'Je comprends que mon compte sera supprimé.',

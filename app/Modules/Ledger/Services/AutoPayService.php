@@ -45,6 +45,8 @@ class AutoPayService
                             // Locked so two runs at the same time cannot both record it.
                             $fresh = PlanEntry::query()->withoutGlobalScopes()->lockForUpdate()->find($entry->id);
                             if (! $fresh || $fresh->auto_recorded_at !== null
+                                // Typed by hand this month already (same line, same amount): never paid twice.
+                                || ($fresh->kind === PlanEntry::EXPENSE && DueService::alreadyTyped($fresh))
                                 || Transaction::withTrashed()->withoutGlobalScopes()->where('plan_entry_id', $entry->id)->exists()) {
                                 $fresh?->forceFill(['auto_recorded_at' => now()])->saveQuietly();
 
