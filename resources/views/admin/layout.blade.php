@@ -7,6 +7,7 @@
         ['admin.settings', 'settings', __('admin.nav.settings'), 'admin.settings*'],
         ['admin.texts', 'edit', __('admin.texts.title'), 'admin.texts*'],
         ['admin.system', 'tool', __('admin.nav.system'), 'admin.system*'],
+        ['admin.versions', 'repeat', __('admin.versions.title'), 'admin.versions'],
         ['admin.announcements', 'info', __('admin.nav.announcements'), 'admin.announcements*'],
         ['admin.messages', 'globe', __('admin.nav.messages'), 'admin.messages*'],
         ['admin.errors', 'alert', __('admin.errors_page.title'), 'admin.errors*'],

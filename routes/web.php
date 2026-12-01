@@ -185,6 +185,7 @@ Route::prefix(config('app.admin_path'))
         Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
         Route::post('/messages/{message}/retry', [MessageController::class, 'retry'])->middleware('throttle:admin-mail-test')->name('messages.retry');
         Route::get('/system', [SystemController::class, 'show'])->name('system');
+        Route::get('/versions', [SystemController::class, 'versions'])->name('versions');
         Route::post('/system/caches', [SystemController::class, 'clearCaches'])->name('system.caches');
         Route::post('/system/rates', [SystemController::class, 'refreshRates'])->middleware('throttle:admin-rates')->name('system.rates');
         Route::post('/system/backup', [SystemController::class, 'backup'])->middleware('throttle:admin-backup')->name('system.backup');

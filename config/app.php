@@ -21,6 +21,9 @@ return [
     // Automatic deployment: secret sent by GitHub Actions to POST /api/deploy (32+ characters).
     'deploy_token' => env('DEPLOY_TOKEN'),
 
+    // Links of Admin > Versions.
+    'repository_url' => env('REPOSITORY_URL', 'https://github.com/gausskiaku/mybudgetway'),
+
     // Address of the platform administration, without slashes (ADMIN_PATH=root gives /root).
     'admin_path' => trim((string) env('ADMIN_PATH', 'admin'), '/') ?: 'admin',
 
