@@ -39,6 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ env.SHA }}
+          fetch-depth: 0 # titres des commits (nouveautés de Admin > Versions)
 
       - name: PHP 8.3
         uses: shivammathur/setup-php@v2
@@ -77,6 +78,13 @@ jobs:
           rm -f bootstrap/cache/*.php
           for d in storage/app/public storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; do mkdir -p "$d"; done
           echo "$SHA" > public/version.txt
+          # Nouveautés : titres des commits entre la version en ligne et celle-ci (jamais bloquant).
+          live=$(curl -sS --max-time 30 "${SITE_URL%/}/version.txt" 2>/dev/null | tr -d '[:space:]' || true)
+          echo '[]' > resources/changes.json
+          if [[ "$live" =~ ^[0-9a-f]{40}$ ]] && git -C .. merge-base --is-ancestor "$live" "$SHA" 2>/dev/null; then
+            git -C .. log --no-merges --format=%s "$live..$SHA" | php ../scripts/release-notes.php > resources/changes.json || echo '[]' > resources/changes.json
+          fi
+          cat resources/changes.json
           # Un fichier vide fait couper la connexion FTPS de HostPapa (« Server sent FIN packet unexpectedly ») :
           # on lui donne un retour à la ligne (sans effet pour PHP, CSS, JS ou les fichiers .gitignore).
           find . -path ./vendor -prune -o -type f -empty -print -exec sh -c 'printf "\n" > "$1"' _ {} \;

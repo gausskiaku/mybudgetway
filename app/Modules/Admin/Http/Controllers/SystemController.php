@@ -44,7 +44,7 @@ class SystemController extends Controller
     public function versions(Versions $versions): View
     {
         return view('admin.versions', [
-            'releases' => $versions->releases(),
+            'releases' => $versions->news(),
             'current' => $versions->current(),
             'commit' => $versions->commit(),
             'repository' => $versions->repository(),

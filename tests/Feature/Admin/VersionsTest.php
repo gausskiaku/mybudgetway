@@ -6,12 +6,20 @@ use App\Modules\Platform\Versions;
 use App\Modules\Shared\Support\Installed;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Process\Process;
 
 beforeEach(function () {
     $this->sha = str_repeat('a', 40);
     $this->versions = new class extends Versions
     {
         public ?string $sha = null;
+
+        public array $titles = [];
+
+        protected function changes(): array
+        {
+            return $this->titles;
+        }
 
         public function commit(): ?string
         {
@@ -99,4 +107,47 @@ it('shows the hours in the time zone of the admin', function () {
     DB::table('deployments')->update(['deployed_at' => '2026-12-01 03:20:00']);
     $admin = User::factory()->platformAdmin()->create(['locale' => 'en', 'timezone' => 'America/Toronto']);
     $this->actingAs($admin)->get(route('admin.versions'))->assertSee('Nov 30, 2026 22:20');
+});
+
+it('gives each deployment the next number and the titles of its commits, and lets a written version take over', function () {
+    $go = function (string $letter, array $titles, bool $ok = true) {
+        $this->versions->sha = str_repeat($letter, 40);
+        $this->versions->titles = $titles;
+        $this->versions->record($ok, true, 0, $ok ? null : 'migrate');
+
+        return $this->versions->current();
+    };
+    expect($go('1', ['First']))->toBe('1.4.0')
+        ->and($go('2', ['Dates <b>centrées</b>']))->toBe('1.4.1')
+        ->and($go('2', []))->toBe('1.4.1') // the check before the next upload changes nothing
+        ->and($go('3', ['Broken'], false))->toBe('1.4.2')
+        ->and($go('3', [], true))->toBe('1.4.2') // same commit, repaired
+        ->and($go('4', ['Fourth']))->toBe('1.4.3');
+    DB::table('deployments')->where('version', '1.4.3')->update(['version' => '1.4.9']);
+    expect($go('5', ['Tenth']))->toBe('1.4.10');
+
+    $news = array_column($this->versions->news(), 'version');
+    expect($news[0])->toBe('1.4.10')->and($news[1])->toBe('1.4.9')->and($news)->toContain('1.4.2')->toContain('1.4.0')
+        ->and(count(array_unique($news)))->toBe(count($news));
+    $html = $this->actingAs(User::factory()->platformAdmin()->create())->get(route('admin.versions'))->assertOk()->getContent();
+    expect($html)->toContain('Dates &lt;b&gt;centrées&lt;/b&gt;')->not->toContain('<b>centrées')->and(substr_count($html, 'bg-accent/15 px-2 py-0.5'))->toBe(1);
+
+    // A higher number written by hand.
+    DB::table('deployments')->update(['version' => '1.3.9']);
+    expect($go('6', []))->toBe('1.4.0');
+});
+
+it('does not show a failed deployment among the news', function () {
+    $this->versions->record(true, true, 0, null);
+    $this->versions->sha = str_repeat('e', 40);
+    $this->versions->titles = ['Never arrived'];
+    $this->versions->record(false, true, 0, 'migrate');
+    expect(array_column($this->versions->news(), 'version'))->not->toContain('1.4.1');
+});
+
+it('turns commit titles into safe JSON', function () {
+    $process = new Process([PHP_BINARY, base_path('scripts/release-notes.php')], null, ['XDEBUG_MODE' => 'off'],
+        "Été : \"x\" & $(id)\n\nMême\nMême\n".str_repeat('long', 100)."\n".implode("\n", range(1, 40)));
+    $titles = json_decode($process->mustRun()->getOutput(), true);
+    expect($titles)->toHaveCount(20)->and($titles[0])->toBe('Été : "x" & $(id)')->and($titles[1])->toBe('Même')->and(mb_strlen($titles[2]))->toBe(160);
 });
