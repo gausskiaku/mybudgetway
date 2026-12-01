@@ -8,7 +8,7 @@
     <If "%{REQUEST_URI} =~ m#/build/assets/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
-    <If "%{REQUEST_URI} =~ m#/(icons|help)/.+\.(png|svg|webp|jpg)$#">
+    <If "%{REQUEST_URI} =~ m#/(icons|guide-images)/.+\.(png|svg|webp|jpg)$#">
         Header set Cache-Control "public, max-age=604800"
     </If>
 </IfModule>

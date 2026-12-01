@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
  * The user guide. One Markdown file per topic and language in
  * resources/guide/{fr,en}/{topic}.md: first line "# Title", then one
  * summary paragraph, then the sections. Pictures: ![text](img:name), files
- * public/guide/{locale}/{name}.webp (scripts/guide-captures.cjs). A topic is
+ * public/guide-images/{locale}/{name}.webp (scripts/guide-captures.cjs). A topic is
  * added by listing it here and writing its two files.
  */
 class Guide
@@ -61,7 +61,7 @@ class Guide
         }
         [$title, $summary, $body] = $this->head($topic, $locale);
         $body = preg_replace_callback('/!\[([^\]]*)\]\(img:([a-z-]+)\)/', function ($m) use ($locale) {
-            $file = "guide/{$locale}/{$m[2]}.webp";
+            $file = "guide-images/{$locale}/{$m[2]}.webp";
 
             return is_file(public_path($file)) ? '!['.$m[1].'](/'.$file.')' : '';
         }, $body);

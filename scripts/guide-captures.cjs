@@ -1,5 +1,5 @@
 /*
- * Pictures of the user guide (public/guide/{fr,en}/*.webp), taken on a phone
+ * Pictures of the user guide (public/guide-images/{fr,en}/*.webp), taken on a phone
  * screen with the demo data. Run after a visible change:
  *
  *   1. a server on a database that holds ONLY the demo data
@@ -28,7 +28,7 @@ $small = imagescale($img, 600); imagewebp($small, $out, 80);
     fs.mkdirSync(tmp, { recursive: true });
     const browser = await chromium.launch();
     for (const locale of ['fr', 'en']) {
-        const out = path.join(root, 'public/guide', locale);
+        const out = path.join(root, 'public/guide-images', locale);
         fs.mkdirSync(out, { recursive: true });
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: locale === 'fr' ? 'fr-CA' : 'en-CA' });
         const p = await ctx.newPage();

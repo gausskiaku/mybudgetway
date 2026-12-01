@@ -25,7 +25,7 @@ it('has the pictures named by the topics, in both languages', function () {
         foreach (glob(resource_path("guide/{$locale}/*.md")) as $file) {
             preg_match_all('/\(img:([a-z-]+)\)/', file_get_contents($file), $m);
             foreach ($m[1] as $name) {
-                if (! is_file(public_path("guide/{$locale}/{$name}.webp"))) {
+                if (! is_file(public_path("guide-images/{$locale}/{$name}.webp"))) {
                     $missing[] = "{$locale}/{$name}";
                 }
             }
@@ -90,4 +90,11 @@ it('links every page to a topic that exists', function () {
         }
     }
     expect(Guide::forRoute('workspace.income'))->toBe('income')->and(Guide::forRoute('admin.users'))->toBeNull();
+});
+
+it('has no folder of public/ that hides a page of the app', function () {
+    $first = collect(Route::getRoutes())->map(fn ($r) => explode('/', $r->uri())[0])->reject(fn ($s) => $s === '' || str_contains($s, '{'))->unique();
+    foreach (glob(public_path('*'), GLOB_ONLYDIR) as $dir) {
+        expect($first->contains(basename($dir)))->toBeFalse(basename($dir).'/ would be served instead of the page');
+    }
 });
