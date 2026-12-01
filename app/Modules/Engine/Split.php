@@ -186,16 +186,19 @@ final class Split
         $total = BigDecimal::of($total);
         $out = [];
         $given = BigDecimal::zero();
-        $last = array_key_last($weights);
+        // The remainder goes to the last one who shares (never to someone who weighs nothing).
+        $last = array_key_last(array_filter($weights, fn (string $w) => ! BigDecimal::of($w)->isZero()));
         foreach ($weights as $member => $w) {
             if ($member === $last) {
-                $out[(string) $member] = (string) $total->minus($given)->toScale(2);
-                break;
+                $out[(string) $member] = '';
+
+                continue;
             }
             $share = $total->multipliedBy($w)->dividedBy($sum, 2, RoundingMode::HALF_UP);
             $out[(string) $member] = (string) $share;
             $given = $given->plus($share);
         }
+        $out[(string) $last] = (string) $total->minus($given)->toScale(2);
 
         return $out;
     }

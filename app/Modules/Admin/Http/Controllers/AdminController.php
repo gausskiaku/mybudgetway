@@ -76,6 +76,7 @@ class AdminController extends Controller
             ->when($status === 'unverified', fn ($q) => $q->whereNull('email_verified_at'))
             ->when($status === 'admin', fn ($q) => $q->where('platform_role', User::ROLE_PLATFORM_ADMIN))
             ->when($status === 'deleting' && Installed::accountRestore(), fn ($q) => $q->whereNotNull('deletion_requested_at'))
+            ->where('email', 'not like', User::ERASED_PREFIX.'%')
             ->withCount('workspaces')
             ->orderByDesc('id')
             ->paginate(25)

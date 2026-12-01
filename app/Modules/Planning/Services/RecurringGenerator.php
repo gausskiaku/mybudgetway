@@ -62,6 +62,9 @@ class RecurringGenerator
                 for ($m = $from->startOfMonth(); $m->lte($end); $m = $m->addMonth()) {
                     $first = $m->setDay(min($one, $m->daysInMonth));
                     $second = $m->setDay(min($two, $m->daysInMonth));
+                    if ($second->eq($first)) {
+                        $first = $second->subDay(); // 28 and 30 in February: still two pays
+                    }
                     $push($first);
                     if ($second->ne($first)) {
                         $push($second);
@@ -94,7 +97,7 @@ class RecurringGenerator
      */
     public static function twiceDays(int $day, ?int $second = null): array
     {
-        $other = $second ?: ($day === 31 ? 15 : ($day > 15 ? $day - 15 : $day + 15));
+        $other = $second && $second !== $day ? $second : ($day === 31 ? 15 : ($day > 15 ? $day - 15 : $day + 15));
 
         return [min($day, $other), max($day, $other)];
     }
@@ -274,6 +277,12 @@ class RecurringGenerator
         $next = $rule->replicate(['public_id', 'generated_through']);
         $next->amount = $amount;
         $next->anchor_date = $first->toDateString();
+        if ($rule->frequency === 'twice_monthly') {
+            // The same two days, whichever comes first in the month of the change.
+            [$one, $two] = self::twiceDays($rule->anchor_date->day, $rule->second_day);
+            $next->anchor_date = $from->setDay(min($one, $from->daysInMonth))->toDateString();
+            $next->second_day = $two;
+        }
 
         $rule->update(['end_date' => $from->subDay()->toDateString()]);
         $this->deleteFuture($rule, $from);

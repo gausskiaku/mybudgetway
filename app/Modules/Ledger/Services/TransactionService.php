@@ -178,6 +178,7 @@ class TransactionService
 
             $entry->status = PlanEntry::RECEIVED;
             $entry->save();
+            $this->reviewOf($tx);
 
             return $tx;
         });

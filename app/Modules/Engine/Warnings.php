@@ -68,7 +68,7 @@ final class Warnings
             // Same figure as the "Planned vs actual" card: the projected month end
             // during the month, the actual month end once it is over.
             $end = $row->isPast() ? $row->actualClosing : $row->projectedClosing;
-            $gap = M::of($end, $cur)->minus(M::of($row->plannedClosing, $cur));
+            $gap = M::of($end, $cur)->minus(M::of($row->plannedClosing, $cur))->minus(Provisions::held($row, $cur));
             $plannedAbs = M::of($row->plannedClosing, $cur)->abs();
             $overAmount = $gap->abs()->isGreaterThanOrEqualTo(M::of($gapAmount, $cur));
             $overPct = ! $plannedAbs->isZero() && $gap->abs()->getAmount()->multipliedBy(100)

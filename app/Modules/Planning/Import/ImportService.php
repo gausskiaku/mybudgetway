@@ -5,6 +5,7 @@ namespace App\Modules\Planning\Import;
 use App\Modules\Engine\Support\M;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\Transaction;
+use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\ImportBatch;
 use App\Modules\Planning\Models\PlanEntry;
@@ -202,6 +203,7 @@ class ImportService
                     $tx->workspace_id = $workspace->id;
                     $tx->import_batch_id = $batch->id;
                     $tx->save();
+                    TransactionService::markReview($workspace, $tx->occurred_on->toDateString());
                     $created['transactions'][] = $tx->id;
                     $count++;
                 }

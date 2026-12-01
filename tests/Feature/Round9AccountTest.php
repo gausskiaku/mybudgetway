@@ -104,7 +104,8 @@ it('erases everything for good after 30 days', function () {
     $this->travel(2)->days();
     expect(app(AccountService::class)->restore($user->fresh()))->toBeFalse();
     $this->artisan('mybudgetway:purge')->assertSuccessful();
-    expect(User::query()->whereKey($user->id)->exists())->toBeFalse()
+    // Shared history rests on what they paid: the row stays, with nothing personal.
+    expect(User::query()->where('email', 'leaving@example.test')->exists())->toBeFalse()->and(User::query()->find($user->id)?->email ?? 'erased-')->toStartWith('erased-')
         ->and(Workspace::withTrashed()->whereKey($this->personal->id)->exists())->toBeFalse();
 });
 

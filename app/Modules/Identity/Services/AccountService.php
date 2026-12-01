@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Services;
 
+use App\Modules\Household\Models\MemberPeriod;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Notifications\AccountDeletedNotification;
 use App\Modules\Identity\Notifications\AccountRestoredNotification;
@@ -118,6 +119,30 @@ class AccountService
         return true;
     }
 
+    /**
+     * Erases the person. When shared accounts rest on what they paid, the row
+     * stays without anything personal ("former member"): deleting it would
+     * change what the others owe each other.
+     */
+    private function erase(User $user): void
+    {
+        $shared = Installed::memberPeriods() && MemberPeriod::query()->where('user_id', $user->id)
+            ->whereIn('workspace_id', Workspace::query()->select('id'))->exists();
+        if (! $shared) {
+            $user->delete();
+
+            return;
+        }
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+        DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+        SecurityEvent::query()->where('user_id', $user->id)->delete();
+        $user->forceFill([
+            'name' => 'Ancien membre · Former member', 'email' => User::ERASED_PREFIX.Str::lower((string) Str::ulid()).'@invalid', 'password' => Str::random(64),
+            'email_verified_at' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
+            'remember_token' => null, 'platform_role' => null, 'deletion_snapshot' => null, 'last_active_at' => null,
+        ])->save();
+    }
+
     /** A mail server that refuses the message never blocks the action. */
     private function notify(User $user, Notification $notification): void
     {
@@ -142,7 +167,7 @@ class AccountService
         });
 
         if (Installed::accountRestore()) {
-            User::query()->whereNotNull('deletion_requested_at')->where('deletion_requested_at', '<', now()->subDays(self::GRACE_DAYS))->get()->each->delete();
+            User::query()->whereNotNull('deletion_requested_at')->where('deletion_requested_at', '<', now()->subDays(self::GRACE_DAYS))->where('email', 'not like', User::ERASED_PREFIX.'%')->get()->each(fn (User $u) => $this->erase($u));
         }
 
         return $count;

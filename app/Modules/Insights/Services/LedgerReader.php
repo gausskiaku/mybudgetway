@@ -241,29 +241,31 @@ class LedgerReader
         }
 
         if (Installed::unpaid()) {
-            $owed = Dec::sum(DB::table('plan_entries')->where('workspace_id', $ws)->where('kind', 'expense')
-                ->whereNotNull('unpaid_at')->where(DueService::notSettled())->where('month', '<', $current.'-01'));
-            $late = DB::table('plan_entries as p')->join('transactions as t', 't.id', '=', 'p.settled_by')->join('categories as c', 'c.id', '=', 't.category_id')
-                ->where('p.workspace_id', $ws)->whereNull('t.deleted_at')->where('p.month', '<', $current.'-01')
-                ->whereBetween('t.occurred_on', [$current.'-01', Months::lastDay($current)])
-                ->groupBy(DB::raw('COALESCE(c.parent_id, c.id)'))->selectRaw('COALESCE(c.parent_id, c.id) as cat, SUM(t.amount) as total')->get();
-            // Skipped or dropped this month: planned, but nobody will pay it.
-            $dropped = DB::table('plan_entries as p')->join('categories as c', 'c.id', '=', 'p.category_id')
-                ->where('p.workspace_id', $ws)->where('p.kind', 'expense')->where('p.status', 'cancelled')->where('p.month', $current.'-01')
-                ->groupBy(DB::raw('COALESCE(c.parent_id, c.id)'))->selectRaw('COALESCE(c.parent_id, c.id) as cat, SUM(p.amount) as total')->get();
             $get($current);
+            $first = $current.'-01';
+            // Closed early, the month projects its real figures only: what was not paid
+            // this month is owed next month like the older unpaid items.
+            $closed = DB::table('month_closures')->where('workspace_id', $ws)->where('month', $first)->exists();
+            $owed = Dec::sum(DB::table('plan_entries')->where('workspace_id', $ws)->where('kind', 'expense')
+                ->whereNotNull('unpaid_at')->where(DueService::notSettled())->where('month', $closed ? '<=' : '<', $first));
             $due = BigDecimal::of($months[$current]['due'])->minus($owed);
-            foreach ($late as $r) {
-                $planned = BigDecimal::of($months[$current]['expense'][$r->cat]['planned'] ?? '0');
-                $actual = BigDecimal::of($months[$current]['expense'][$r->cat]['actual'] ?? '0');
-                $own = $actual->minus(Dec::normalize($r->total));
-                $expected = BigDecimal::max($planned, $own)->plus(Dec::normalize($r->total));
-                $due = $due->minus($expected->minus(BigDecimal::max($planned, $actual)));
-            }
-            foreach ($dropped as $r) {
-                $planned = BigDecimal::of($months[$current]['expense'][$r->cat]['planned'] ?? '0');
-                $actual = BigDecimal::of($months[$current]['expense'][$r->cat]['actual'] ?? '0');
-                $due = $due->plus(BigDecimal::max($planned, $actual)->minus(BigDecimal::max($planned->minus(Dec::normalize($r->total)), $actual)));
+            if (! $closed) {
+                // Paid late for an earlier month: it does not hide this month's own bill.
+                $late = DB::table('plan_entries as p')->join('transactions as t', 't.id', '=', 'p.settled_by')->join('categories as c', 'c.id', '=', 't.category_id')
+                    ->where('p.workspace_id', $ws)->whereNull('t.deleted_at')->where('p.month', '<', $first)
+                    ->whereBetween('t.occurred_on', [$first, Months::lastDay($current)])
+                    ->groupBy(DB::raw('COALESCE(c.parent_id, c.id)'))->selectRaw('COALESCE(c.parent_id, c.id) as cat, SUM(t.amount) as total')->pluck('total', 'cat');
+                // Skipped or dropped this month: planned, but nobody will pay it.
+                $dropped = DB::table('plan_entries as p')->join('categories as c', 'c.id', '=', 'p.category_id')
+                    ->where('p.workspace_id', $ws)->where('p.kind', 'expense')->where('p.status', 'cancelled')->where('p.month', $first)
+                    ->groupBy(DB::raw('COALESCE(c.parent_id, c.id)'))->selectRaw('COALESCE(c.parent_id, c.id) as cat, SUM(p.amount) as total')->pluck('total', 'cat');
+                foreach ($late->keys()->merge($dropped->keys())->unique() as $cat) {
+                    $planned = BigDecimal::of($months[$current]['expense'][$cat]['planned'] ?? '0');
+                    $actual = BigDecimal::of($months[$current]['expense'][$cat]['actual'] ?? '0');
+                    $lateOf = BigDecimal::of(Dec::normalize($late[$cat] ?? '0'));
+                    $expected = BigDecimal::max($planned->minus(Dec::normalize($dropped[$cat] ?? '0')), $actual->minus($lateOf))->plus($lateOf);
+                    $due = $due->plus(BigDecimal::max($planned, $actual))->minus($expected);
+                }
             }
             $months[$current]['due'] = (string) $due->toScale(2);
         }

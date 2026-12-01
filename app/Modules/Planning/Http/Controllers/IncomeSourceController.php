@@ -242,6 +242,7 @@ class IncomeSourceController extends Controller
                 'frequency' => $last->frequency ?? ($incomeSource->frequency === 'irregular' ? 'monthly' : $incomeSource->frequency),
                 'interval' => 1,
                 'anchor_date' => $anchor->toDateString(),
+                'second_day' => $last->second_day ?? null,
                 'created_by' => $request->user()->id,
                 'auto_pay' => (bool) ($last->auto_pay ?? false),
             ]);

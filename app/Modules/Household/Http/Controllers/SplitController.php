@@ -5,6 +5,8 @@ namespace App\Modules\Household\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Engine\Split;
 use App\Modules\Household\Models\HouseholdSettlement;
+use App\Modules\Household\Models\MemberPeriod;
+use App\Modules\Household\Services\MemberPeriods;
 use App\Modules\Household\Services\SplitService;
 use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
@@ -35,6 +37,7 @@ class SplitController extends Controller
             'data' => $this->split->month($workspace, $month),
             'rule' => $this->split->rule($workspace),
             'members' => $this->split->members($workspace),
+            'starts' => Installed::memberPeriods() ? MemberPeriod::query()->where('workspace_id', $workspace->id)->whereNull('left_month')->orderBy('id')->get()->unique('user_id')->keyBy('user_id') : collect(),
             'canEdit' => $request->user()->can('editPlan', $workspace),
             'canSettle' => $request->user()->can('createTransaction', $workspace),
         ]);
@@ -52,6 +55,17 @@ class SplitController extends Controller
         $this->split->saveRule($workspace, $data['mode'], $data['values'] ?? []);
 
         return back()->with('toast', __('household.rule_saved'));
+    }
+
+    public function start(Request $request, Workspace $workspace, string $member): RedirectResponse
+    {
+        $this->authorize('editPlan', $workspace);
+        abort_unless(Installed::memberPeriods() && $workspace->type !== 'personal', 404);
+        $user = $this->split->members($workspace)->firstWhere('public_id', $member);
+        abort_unless($user !== null && $user->id !== $workspace->owner_id, 404);
+        app(MemberPeriods::class)->setStart($workspace->id, $user->id, $request->boolean('beginning'));
+
+        return back()->with('toast', __('common.saved'));
     }
 
     public function settle(Request $request, Workspace $workspace): RedirectResponse

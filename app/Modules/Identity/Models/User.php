@@ -27,6 +27,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public const ROLE_PLATFORM_ADMIN = 'admin';
 
+    /** Address of an erased account kept without anything personal. */
+    public const ERASED_PREFIX = 'erased-';
+
     /** Session flag read (and cleared) by the "check your inbox" screen. */
     public const VERIFICATION_MAIL_FAILED = 'verification_mail_failed';
 

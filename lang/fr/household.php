@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'starts_title' => 'Depuis quand chacun partage',
+    'starts_help' => 'Une personne partage les dépenses à partir du mois de son arrivée. Choisissez « depuis le début » si elle partageait déjà avant d’être invitée.',
+    'since' => 'depuis :month',
+    'from_beginning' => 'depuis le début',
+    'count_beginning' => 'Depuis le début',
+    'count_arrival' => 'Depuis son arrivée',
     'title' => 'Partage du foyer',
     'nav' => 'Partage',
     'rule' => 'Répartition des contributions',

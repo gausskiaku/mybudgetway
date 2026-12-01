@@ -16,6 +16,8 @@ beforeEach(function () {
     $this->noah = User::factory()->create(['name' => 'Noah']);
     $this->ws = workspaceFor($this->noah, ['type' => 'household', 'start_month' => '2027-01-01']);
     $this->ines = addMember($this->ws, WorkspaceMember::MEMBER, User::factory()->create(['name' => 'Ines']));
+    // They share since the beginning of the space.
+    AppModulesHouseholdModelsMemberPeriod::query()->update(['from_month' => null]);
     $this->cat = makeCategory($this->ws);
 });
 

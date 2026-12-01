@@ -34,6 +34,21 @@
                 </table>
             </div>
 
+            @if ($canEdit && $starts->isNotEmpty())
+                <details class="mt-3 text-sm" data-testid="member-starts">
+                    <summary class="inline-flex min-h-11 cursor-pointer items-center text-mint">{{ __('household.starts_title') }}</summary>
+                    <p class="text-xs text-muted">{{ __('household.starts_help') }}</p>
+                    @foreach ($members->where('id', '!=', $workspace->owner_id) as $u)
+                        @continue(! isset($starts[$u->id]))
+                        <form method="POST" action="{{ route('workspace.household.start', [$workspace, $u->public_id]) }}" class="mt-2 flex flex-wrap items-center gap-2">
+                            @csrf
+                            <span class="min-w-0 flex-1">{{ $u->name }} · <span class="text-muted">{{ $starts[$u->id]->from_month ? __('household.since', ['month' => Format::month($starts[$u->id]->from_month)]) : __('household.from_beginning') }}</span></span>
+                            <input type="hidden" name="beginning" value="{{ $starts[$u->id]->from_month ? 1 : 0 }}">
+                            <x-button size="sm" variant="secondary">{{ $starts[$u->id]->from_month ? __('household.count_beginning') : __('household.count_arrival') }}</x-button>
+                        </form>
+                    @endforeach
+                </details>
+            @endif
             <div class="mt-4 space-y-1" data-testid="who-owes">
                 @forelse ($data['transfers'] as $t)
                     <p class="text-sm font-semibold">{{ __('household.paid_more', ['name' => $t['to_name'], 'amount' => Format::money($t['amount'], $cur)]) }} {{ __('household.owes', ['from' => $t['from_name'], 'to' => $t['to_name'], 'amount' => Format::money($t['amount'], $cur)]) }}</p>

@@ -61,9 +61,11 @@ it('deletes the account: leaves shared spaces, erases personal spaces after 30 d
     $this->travel(31)->days();
     $this->artisan('mybudgetway:purge')->assertSuccessful();
     expect(Workspace::withTrashed()->whereKey($personal->id)->exists())->toBeFalse()
-        ->and(User::whereKey($user->id)->exists())->toBeFalse()
-        // Shared history stays, attributed to nobody.
-        ->and(Transaction::query()->withoutGlobalScopes()->find($kept->id)->member_id)->toBeNull()
+        // Shared history stays, attributed to an anonymous former member.
+        ->and(User::find($user->id)->email)->toStartWith('erased-')
+        ->and(User::find($user->id)->name)->toContain('Ancien membre')
+        ->and(User::where('email', 'leaving@example.test')->exists())->toBeFalse()
+        ->and(Transaction::query()->withoutGlobalScopes()->find($kept->id)->member_id)->toBe($user->id)
         ->and(Transaction::query()->withoutGlobalScopes()->where('workspace_id', $personal->id)->count())->toBe(0);
 });
 
