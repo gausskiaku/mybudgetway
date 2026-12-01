@@ -18,6 +18,7 @@ use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\RecurringGenerator;
+use App\Modules\Platform\Http\Controllers\DeployController;
 use App\Modules\Scenarios\Models\Scenario;
 use App\Modules\Scenarios\Models\ScenarioChange;
 use App\Modules\Scenarios\Services\ScenarioService;
@@ -369,4 +370,27 @@ it('N8: an income received in a closed month marks it to review', function () {
     ($this->close)('2027-11');
     $this->post(route('workspace.income.receive', [$this->ws, $entry]), ['amount' => '3000', 'occurred_on' => '2027-11-20'])->assertSessionHasNoErrors();
     expect(($this->review)('2027-11'))->toBeTrue();
+});
+
+it('I2: a reactivated twice-monthly pay keeps both days from its first month', function () {
+    $this->post(route('workspace.income.store', $this->ws), ['name' => 'Pay', 'frequency' => 'twice_monthly', 'amount' => '1500', 'anchor_date' => '2027-12-25', 'second_day' => 10]);
+    $source = IncomeSource::query()->sole();
+    $this->post(route('workspace.income.archive', [$this->ws, $source]), ['month' => '2028-01']);
+    $this->post(route('workspace.income.restore', [$this->ws, $source]), ['month' => '2028-02', 'amount' => '1500'])->assertSessionHasNoErrors();
+    expect(($this->row)('2028-01')->plannedIncome)->toBe('0.00')->and(($this->row)('2028-02')->plannedIncome)->toBe('3000.00')->and(($this->row)('2028-03')->plannedIncome)->toBe('3000.00');
+});
+
+it('saves the database before every migration', function () {
+    $dir = storage_path('app/private/backups');
+    $before = glob($dir.'/*.zip') ?: [];
+    $method = new ReflectionMethod(DeployController::class, 'backup');
+    $log = $method->invoke(app(DeployController::class), str_repeat('k', 40));
+    expect($log)->toContain('Sauvegarde avant migration : ok');
+    $new = array_values(array_diff(glob($dir.'/*.zip') ?: [], $before));
+    $zip = new ZipArchive;
+    expect($new)->toHaveCount(1)->and($zip->open($new[0]))->toBeTrue();
+    $zip->setPassword(str_repeat('k', 40));
+    expect((string) $zip->getFromName('database.sql'))->toContain('CREATE TABLE')->and(count(glob($dir.'/*.zip')))->toBeLessThanOrEqual(3);
+    $zip->close();
+    array_map('unlink', $new);
 });

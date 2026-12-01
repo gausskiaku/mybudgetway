@@ -164,6 +164,7 @@ class IncomeSourceController extends Controller
                 'kind' => PlanEntry::INCOME, 'income_source_id' => $incomeSource->id, 'member_id' => $incomeSource->member_id,
                 'amount' => $amount, 'frequency' => $data['frequency'], 'interval' => 1,
                 'anchor_date' => $next->toDateString(), 'created_by' => $request->user()->id,
+                'second_day' => $data['frequency'] === 'twice_monthly' ? ($data['second_day'] ?? null) : null,
             ]);
             $this->generator->replaceManual($rule, $this->generator->manualConflicts($rule), $request->user());
             $this->generator->generate($rule);
@@ -234,6 +235,12 @@ class IncomeSourceController extends Controller
             }
             $day = $last ? (int) $last->anchor_date->day : 1;
             $anchor = $from->setDay(min($day, $from->daysInMonth));
+            $second = null;
+            if ($last?->frequency === 'twice_monthly') {
+                // Both days of the first month, whichever was the anchor.
+                [$one, $second] = RecurringGenerator::twiceDays($last->anchor_date->day, $last->second_day);
+                $anchor = $from->setDay(min($one, $from->daysInMonth));
+            }
             $rule = RecurringRule::create([
                 'kind' => PlanEntry::INCOME,
                 'income_source_id' => $incomeSource->id,
@@ -242,7 +249,7 @@ class IncomeSourceController extends Controller
                 'frequency' => $last->frequency ?? ($incomeSource->frequency === 'irregular' ? 'monthly' : $incomeSource->frequency),
                 'interval' => 1,
                 'anchor_date' => $anchor->toDateString(),
-                'second_day' => $last->second_day ?? null,
+                'second_day' => $second,
                 'created_by' => $request->user()->id,
                 'auto_pay' => (bool) ($last->auto_pay ?? false),
             ]);

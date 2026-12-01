@@ -234,7 +234,10 @@ class ImportService
 
         DB::transaction(function () use ($workspace, $batch, $by, $written) {
             Transaction::withTrashed()->withoutGlobalScope('workspace')->where('workspace_id', $workspace->id)
-                ->whereIn('id', $written['transactions'])->get()->each->forceDelete();
+                ->whereIn('id', $written['transactions'])->get()->each(function (Transaction $tx) use ($workspace) {
+                    TransactionService::markReview($workspace, $tx->occurred_on->toDateString());
+                    $tx->forceDelete();
+                });
 
             foreach ($written['entries'] as $e) {
                 $entry = PlanEntry::query()->withoutGlobalScope('workspace')->where('workspace_id', $workspace->id)->find($e['id']);

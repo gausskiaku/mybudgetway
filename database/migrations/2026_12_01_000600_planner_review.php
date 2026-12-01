@@ -21,7 +21,7 @@ return new class extends Migration
             $table->index(['workspace_id', 'user_id']);
         });
         DB::table('workspace_members')->orderBy('id')->each(fn ($m) => DB::table('member_periods')->insert([
-            'workspace_id' => $m->workspace_id, 'user_id' => $m->user_id, 'created_at' => now(), 'updated_at' => now(),
+            'workspace_id' => $m->workspace_id, 'user_id' => $m->user_id, 'created_at' => $m->joined_at ?? $m->created_at ?? now(), 'updated_at' => now(),
         ]));
 
         Schema::table('categories', function (Blueprint $table) {

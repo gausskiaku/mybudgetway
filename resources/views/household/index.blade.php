@@ -35,7 +35,7 @@
             </div>
 
             @if ($canEdit && $starts->isNotEmpty())
-                <details class="mt-3 text-sm" data-testid="member-starts">
+                <details class="mt-3 rounded-[12px] border border-line p-3 text-sm" data-testid="member-starts" @if ($starts->contains(fn ($p) => $p->from_month !== null && $p->created_at->gt(now()->subDays(60)))) open @endif>
                     <summary class="inline-flex min-h-11 cursor-pointer items-center text-mint">{{ __('household.starts_title') }}</summary>
                     <p class="text-xs text-muted">{{ __('household.starts_help') }}</p>
                     @foreach ($members->where('id', '!=', $workspace->owner_id) as $u)

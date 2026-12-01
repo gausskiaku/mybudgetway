@@ -3,11 +3,13 @@
 namespace App\Modules\Platform\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Platform\DatabaseBackup;
 use Dotenv\Dotenv;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -36,6 +38,30 @@ class DeployController extends Controller
         ['route:cache', []],
         ['view:cache', []],
     ];
+
+    /**
+     * The database as it was before the migrations: an encrypted zip (password:
+     * the deploy token), the last three are kept in storage/app/private/backups.
+     */
+    private function backup(string $password): string
+    {
+        try {
+            if (! Schema::hasTable('migrations')) {
+                return 'Sauvegarde : rien à sauvegarder (base vide)';
+            }
+            $file = app(DatabaseBackup::class)->create($password);
+            if (! is_file($file) || filesize($file) === 0) {
+                throw new \RuntimeException('archive vide');
+            }
+            $all = glob(dirname($file).'/mybudgetway-backup-*.zip') ?: [];
+            sort($all);
+            array_map('unlink', array_slice($all, 0, -3));
+
+            return 'Sauvegarde avant migration : ok ('.basename($file).', '.(int) ceil(filesize($file) / 1024).' Ko)';
+        } catch (\Throwable $e) {
+            return 'Attention : sauvegarde avant migration impossible ('.Str::limit($e->getMessage(), 120).').';
+        }
+    }
 
     public function __invoke(Request $request): JsonResponse
     {
@@ -77,6 +103,7 @@ class DeployController extends Controller
         }
 
         $this->useDatabaseSettingsFrom($env);
+        $log[] = $this->backup($expected);
 
         foreach (self::STEPS as [$command, $args]) {
             try {

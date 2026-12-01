@@ -2,6 +2,7 @@
 
 use App\Modules\Engine\VarianceBreakdown;
 use App\Modules\Household\Models\HouseholdSettlement;
+use App\Modules\Household\Models\MemberPeriod;
 use App\Modules\Household\Services\SplitService;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\LedgerReader;
@@ -17,7 +18,7 @@ beforeEach(function () {
     $this->ws = workspaceFor($this->noah, ['type' => 'household', 'start_month' => '2027-01-01']);
     $this->ines = addMember($this->ws, WorkspaceMember::MEMBER, User::factory()->create(['name' => 'Ines']));
     // They share since the beginning of the space.
-    AppModulesHouseholdModelsMemberPeriod::query()->update(['from_month' => null]);
+    MemberPeriod::query()->update(['from_month' => null]);
     $this->cat = makeCategory($this->ws);
 });
 
