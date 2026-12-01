@@ -3,11 +3,13 @@
 namespace App\Modules\Admin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Platform\Mail\ContactReplyMail;
 use App\Modules\Platform\Models\ContactMessage;
 use App\Modules\Platform\Services\ContactMailer;
 use App\Modules\Shared\Audit\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 /**
@@ -35,6 +37,25 @@ class MessageController extends Controller
         SecurityLogger::audit('admin.message.handled', $m, ['handled_at'], null);
 
         return back()->with('toast', __('common.saved'));
+    }
+
+    /** Answer by email; the message is then handled. Nothing is marked if the email is refused. */
+    public function reply(Request $request, string $message): RedirectResponse
+    {
+        $m = ContactMessage::query()->where('public_id', $message)->firstOrFail();
+        $data = $request->validate(['reply' => ['required', 'string', 'max:5000']]);
+        if (! ContactMailer::configured()) {
+            return back()->withInput()->withErrors(['reply' => __('contact.reasons.not_configured')]);
+        }
+        try {
+            Mail::to($m->email, $m->name)->send(new ContactReplyMail($m, $data['reply']));
+        } catch (\Throwable) {
+            return back()->withInput()->withErrors(['reply' => __('contact.reasons.failed')]);
+        }
+        $m->forceFill(['reply' => $data['reply'], 'replied_at' => now(), 'replied_by' => $request->user()->id, 'handled_at' => now()])->save();
+        SecurityLogger::audit('admin.message.replied', $m, ['reply'], null);
+
+        return back()->with('toast', __('contact.reply_sent', ['email' => $m->email]));
     }
 
     /**

@@ -1,6 +1,29 @@
 <?php
 
 return [
+    'ask_badge' => 'to confirm',
+    'due' => [
+        'unpaid' => 'Not paid',
+        'marked_unpaid' => '“:name” marked as not paid. It is still owed.',
+        'unpaid_title' => 'Unpaid',
+        'unpaid_subtitle' => 'Not paid on their date: they are still owed and count in the projection.',
+        'settle_title' => 'Paid late',
+        'drop' => 'Will not be paid',
+        'drop_confirm' => 'This amount will no longer be owed and leaves the projection. The plan of the month does not change.',
+        'dropped' => 'Removed from the unpaid items.',
+        'title' => 'To confirm',
+        'subtitle' => 'Your fixed payments whose date has come.',
+        'paid' => 'Paid',
+        'skip' => 'Skip',
+        'other_amount' => 'Other amount',
+        'all' => 'Confirm all',
+        'all_confirm' => '{1} :count payment will be recorded on its date.|[2,*] :count payments will be recorded on their date.',
+        'confirmed' => '“:name” recorded.',
+        'all_confirmed' => '{0} Nothing to confirm.|{1} :count payment recorded.|[2,*] :count payments recorded.',
+        'skipped' => 'Skipped this time.',
+    ],
+    'delete_title' => 'Stop “:name”?',
+    'delete_confirm' => 'Future months will no longer be planned. Past months and recorded transactions are kept.',
     'title' => 'Recurring items',
     'subtitle' => 'Salary, mortgage, subscriptions: planned automatically, recorded when they happen.',
     'kinds' => [

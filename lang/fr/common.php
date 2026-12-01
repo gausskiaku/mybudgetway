@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'load_failed' => 'Impossible de charger le formulaire. Vérifiez votre connexion et réessayez.',
+    'loading' => 'Chargement…',
+    'dialog' => [
+        'delete_title' => 'Supprimer ?',
+        'delete_action' => 'Supprimer',
+        'title' => 'Confirmer ?',
+        'action' => 'Confirmer',
+        'remove_action' => 'Retirer',
+        'irreversible' => 'Cette suppression est définitive.',
+    ],
     'tagline' => 'Votre argent. Vos plans. À votre façon.',
     'install' => 'Installer',
     'install_text' => 'Installez :app sur cet appareil pour y accéder rapidement.',

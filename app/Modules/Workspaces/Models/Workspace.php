@@ -2,6 +2,7 @@
 
 namespace App\Modules\Workspaces\Models;
 
+use App\Modules\Circles\Models\Circle;
 use App\Modules\Debts\Models\Debt;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Household\Models\HouseholdSettlement;
@@ -198,6 +199,11 @@ class Workspace extends Model
     public function debts(): HasMany
     {
         return $this->hasMany(Debt::class);
+    }
+
+    public function circles(): HasMany
+    {
+        return $this->hasMany(Circle::class);
     }
 
     public function assets(): HasMany

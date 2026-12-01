@@ -3,6 +3,7 @@
 namespace App\Modules\Engine;
 
 use App\Modules\Engine\Input\EngineInput;
+use App\Modules\Engine\Result\MonthResult;
 use App\Modules\Engine\Support\M;
 use App\Modules\Engine\Support\Months;
 use Brick\Math\RoundingMode;
@@ -23,6 +24,15 @@ use Brick\Money\Money;
  */
 final class Provisions
 {
+    /**
+     * Reserve held at the end of a month (set aside, bill not paid yet). The
+     * planned balance excludes it, real and projected balances include it.
+     */
+    public static function held(MonthResult $row, string $currency): Money
+    {
+        return array_reduce($row->provisionLines, fn (Money $c, array $l) => $c->plus(M::of($l['reserve'], $currency))->minus(M::of($l['release'], $currency)), M::zero($currency));
+    }
+
     /**
      * @return array<string, array{prov: Money, rel: Money, lines: array<string, array{key: string, label: string, target: string, set_aside: string, reserve: string, release: string, due: string, months_left: int}>}>
      */
@@ -45,6 +55,7 @@ final class Provisions
                 if ($p->fromMonth !== null && $ym < $p->fromMonth) {
                     continue;
                 }
+                $p = $p->at($ym);
                 $target = M::of($p->annualTarget, $cur);
                 $left = $p->dueMonth >= $mo ? $p->dueMonth - $mo + 1 : 12 - $mo + $p->dueMonth + 1;
                 $start = $reserve[$key] ?? M::zero($cur);

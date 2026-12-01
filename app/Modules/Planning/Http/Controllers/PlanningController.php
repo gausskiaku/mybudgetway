@@ -7,6 +7,7 @@ use App\Modules\Engine\Support\Months;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Insights\Services\LedgerReader;
 use App\Modules\Insights\Services\PlannerInsights;
+use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Planning\Models\BalanceAdjustment;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
@@ -14,13 +15,17 @@ use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\PlanRevision;
 use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Planning\Services\FixedExpenses;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -48,11 +53,11 @@ class PlanningController extends Controller
         $result = $this->reader->result($workspace, max(Months::add(now()->format('Y-m'), 12), $ym));
         $row = $result->month($ym);
 
-        $categories = Category::query()->active()->topLevel()->expense()->orderBy('sort')->orderBy('name')->get();
+        $categories = Category::query()->active()->topLevel()->expense()->with(['children' => fn ($q) => $q->whereNull('archived_at')])->orderBy('sort')->orderBy('name')->get();
         // An archived income disappears from the month it was archived from (history kept).
         $sources = IncomeSource::query()->where(fn ($q) => $q->whereNull('archived_from')->orWhereDate('archived_from', '>', $month->toDateString()))
             ->orderByDesc('active')->orderBy('name')->get();
-        $goals = Goal::query()->where('status', '!=', 'completed')->orderBy('priority')->orderBy('name')->get();
+        $goals = Goal::query()->whereNotIn('status', Goal::DONE)->orderBy('priority')->orderBy('name')->get();
 
         $entries = PlanEntry::query()->whereDate('month', $month->toDateString())->with('incomeSource')->get();
         $incomeEntries = $entries->where('kind', PlanEntry::INCOME)->sortBy([['expected_date', 'asc'], ['id', 'asc']]);
@@ -60,8 +65,12 @@ class PlanningController extends Controller
         // Original plan (value at the start of the month) for each manual expense line.
         $originals = [];
         if ($month->lte(now()->startOfMonth())) {
+            $all = $this->planning->originalAmounts($workspace, $month);
             foreach ($categories as $c) {
-                $original = $this->planning->originalAmount($workspace, PlanEntry::lineKey(PlanEntry::EXPENSE, $c->id, null, null), $month);
+                if ($c->children->isNotEmpty()) {
+                    continue; // its total is made of several lines
+                }
+                $original = $all[PlanEntry::lineKey(PlanEntry::EXPENSE, $c->id, null, null)] ?? null;
                 if ($original !== null) {
                     $originals[$c->id] = $original;
                 }
@@ -79,11 +88,13 @@ class PlanningController extends Controller
             'sources' => $sources,
             'goals' => $goals,
             'incomeEntries' => $incomeEntries,
+            'fixed' => app(FixedExpenses::class)->settings(),
+            'subLines' => $this->subLines($workspace, $month, $categories),
             'originals' => $originals,
             'adjustments' => $adjustments,
             'canEdit' => $request->user()->can('editPlan', $workspace),
             'isClosed' => $row->closed,
-            'leftToAssign' => PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt),
+            'leftToAssign' => PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt, (string) BigDecimal::of($row->circlePlanned)->plus($row->circleReserve)),
             'sinkingFunds' => app(PlannerInsights::class)->sinkingFunds($workspace, $month, $result),
             'needsReview' => MonthClosure::query()->whereDate('month', $month->toDateString())->where('needs_review', true)->exists(),
             'isCurrent' => $ym === now()->format('Y-m'),
@@ -95,6 +106,29 @@ class PlanningController extends Controller
                     && ($r->end_date === null || $r->end_date->gte($month->startOfMonth()))))
                 ->keys()->all(),
         ]);
+    }
+
+    /**
+     * Planned and spent this month on each sub-line (already part of its main line).
+     *
+     * @return array<int, array{planned: string, actual: string}>
+     */
+    private function subLines(Workspace $workspace, CarbonImmutable $month, Collection $categories): array
+    {
+        $ids = $categories->flatMap(fn (Category $c) => $c->children->pluck('id'))->all();
+        if ($ids === []) {
+            return [];
+        }
+        $planned = PlanEntry::query()->whereIn('category_id', $ids)->whereDate('month', $month->toDateString())
+            ->groupBy('category_id')->selectRaw('category_id, SUM(amount) as total')->pluck('total', 'category_id');
+        $actual = DB::table('transactions')->where('workspace_id', $workspace->id)->whereNull('deleted_at')->where('type', 'expense')
+            ->whereIn('category_id', $ids)->whereBetween('occurred_on', [$month->toDateString(), $month->endOfMonth()->toDateString()])
+            ->groupBy('category_id')->selectRaw('category_id, SUM(amount) as total')->pluck('total', 'category_id');
+
+        return collect($ids)->mapWithKeys(fn ($id) => [$id => [
+            'planned' => Dec::normalize($planned[$id] ?? '0'),
+            'actual' => Dec::normalize($actual[$id] ?? '0'),
+        ]])->all();
     }
 
     private function annual(Request $request, Workspace $workspace): View
@@ -250,6 +284,7 @@ class PlanningController extends Controller
         $month = CarbonImmutable::parse($data['month'].'-01');
         $this->planning->assertWithinTimeline($workspace, $month);
 
+        TransactionService::markReview($workspace, $month->toDateString());
         BalanceAdjustment::create([
             'month' => $month->toDateString(),
             'amount' => Dec::parseUserAmount($data['amount'], 'amount', allowNegative: true),
@@ -263,6 +298,7 @@ class PlanningController extends Controller
     public function destroyAdjustment(Workspace $workspace, BalanceAdjustment $adjustment): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);
+        TransactionService::markReview($workspace, $adjustment->month->toDateString());
         $adjustment->delete();
 
         return back()->with('toast', __('common.deleted'));

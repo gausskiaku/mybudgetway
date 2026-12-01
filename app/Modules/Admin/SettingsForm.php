@@ -8,7 +8,7 @@ namespace App\Modules\Admin;
  */
 class SettingsForm
 {
-    public const SECTIONS = ['branding', 'mail', 'maintenance', 'access', 'localization', 'features', 'legal', 'landing'];
+    public const SECTIONS = ['branding', 'mail', 'alerts', 'maintenance', 'access', 'localization', 'features', 'legal', 'landing'];
 
     /**
      * @return list<array{key: string, input: string, rules: array, options?: array, min?: int, max?: int}>
@@ -33,6 +33,13 @@ class SettingsForm
                 ['key' => 'mail.password', 'input' => 'secret', 'rules' => ['nullable', 'string', 'max:255']],
                 ['key' => 'mail.from_address', 'input' => 'email', 'rules' => ['nullable', 'email', 'max:255']],
                 ['key' => 'mail.from_name', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:80']],
+                ['key' => 'mail.footer_fr', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
+                ['key' => 'mail.footer_en', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
+            ],
+            'alerts' => [
+                ['key' => 'alerts.enabled', 'input' => 'bool', 'rules' => ['boolean']],
+                ['key' => 'alerts.not_found', 'input' => 'bool', 'rules' => ['boolean']],
+                ['key' => 'alerts.email', 'input' => 'email', 'rules' => ['nullable', 'email', 'max:255']],
             ],
             'maintenance' => [
                 ['key' => 'maintenance.enabled', 'input' => 'bool', 'rules' => ['boolean']],
@@ -56,7 +63,7 @@ class SettingsForm
                 ['key' => 'locale.currency', 'input' => 'select', 'options' => ['CAD' => 'CAD', 'USD' => 'USD', 'EUR' => 'EUR', 'GBP' => 'GBP', 'CHF' => 'CHF', 'XAF' => 'XAF', 'XOF' => 'XOF', 'MAD' => 'MAD'], 'rules' => ['required', 'in:CAD,USD,EUR,GBP,CHF,XAF,XOF,MAD']],
                 ['key' => 'locale.date_format', 'input' => 'select', 'options' => ['default' => 'default', 'dmy' => 'dmy', 'ymd' => 'ymd'], 'rules' => ['required', 'in:default,dmy,ymd']],
             ],
-            'features' => array_map(fn ($key) => ['key' => $key, 'input' => 'bool', 'rules' => ['boolean']], ['features.whatif', 'features.goals', 'features.debts', 'features.exports', 'features.import', 'features.allowance', 'features.pwa_prompt', 'features.exchange_rates']),
+            'features' => array_map(fn ($key) => ['key' => $key, 'input' => 'bool', 'rules' => ['boolean']], ['features.whatif', 'features.goals', 'features.debts', 'features.circles', 'features.exports', 'features.import', 'features.allowance', 'features.pwa_prompt', 'features.exchange_rates']),
             'legal' => [
                 ['key' => 'legal.privacy_fr', 'input' => 'textarea', 'rows' => 10, 'rules' => ['nullable', 'string', 'max:20000']],
                 ['key' => 'legal.privacy_en', 'input' => 'textarea', 'rows' => 10, 'rules' => ['nullable', 'string', 'max:20000']],

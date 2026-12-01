@@ -34,6 +34,8 @@ class SecurityEvent extends Model
 
     public const ACCOUNT_DELETED = 'account_deleted';
 
+    public const ACCOUNT_RESTORED = 'account_restored';
+
     public const TWO_FACTOR_ENABLED = 'two_factor_enabled';
 
     public const TWO_FACTOR_DISABLED = 'two_factor_disabled';

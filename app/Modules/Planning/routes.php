@@ -24,13 +24,16 @@ Route::post('/planning/lines', [PlanLineController::class, 'store'])->name('plan
 Route::get('/planning/catalogue', [PlanLineController::class, 'catalogue'])->name('planning.catalogue');
 Route::post('/planning/catalogue', [PlanLineController::class, 'storeCatalogue'])->name('planning.catalogue.store');
 Route::post('/planning/assign', [PlanLineController::class, 'assign'])->name('planning.assign');
+Route::post('/planning/fixed', [PlanLineController::class, 'fixed'])->name('planning.fixed');
 Route::post('/planning/change-from', [PlanLineController::class, 'changeFrom'])->name('planning.change-from');
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories');
 Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
 Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 Route::post('/categories/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
 Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+Route::post('/categories/{category}/move', [CategoryController::class, 'move'])->name('categories.move');
 Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
 Route::get('/import', [ImportController::class, 'index'])->middleware('feature:import')->name('import');
@@ -56,6 +59,7 @@ Route::delete('/recurring/{recurringRule}', [RecurringRuleController::class, 'de
 Route::get('/income', [IncomeSourceController::class, 'index'])->name('income');
 Route::post('/income', [IncomeSourceController::class, 'store'])->name('income.store');
 Route::put('/income/{incomeSource}', [IncomeSourceController::class, 'update'])->name('income.update');
+Route::put('/income/{incomeSource}/schedule', [IncomeSourceController::class, 'schedule'])->name('income.schedule');
 Route::post('/income/{incomeSource}/archive', [IncomeSourceController::class, 'archive'])->name('income.archive');
 Route::post('/income/{incomeSource}/restore', [IncomeSourceController::class, 'restore'])->name('income.restore');
 Route::delete('/income/{incomeSource}', [IncomeSourceController::class, 'destroy'])->name('income.destroy');

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Wealth\Services;
 
+use App\Modules\Circles\Services\CircleService;
 use App\Modules\Debts\Models\Debt;
 use App\Modules\Debts\Services\DebtService;
 use App\Modules\Engine\NetWorth;
@@ -11,6 +12,7 @@ use App\Modules\Shared\Support\Installed;
 use App\Modules\Wealth\Models\Asset;
 use App\Modules\Wealth\Models\AssetValue;
 use App\Modules\Workspaces\Models\Workspace;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +68,18 @@ class WealthService
             $from = $to;
         }
 
-        return NetWorth::months($from, $to, $values, $this->liabilities($workspace), $workspace->currency);
+        $rows = NetWorth::months($from, $to, $values, $this->liabilities($workspace), $workspace->currency);
+        // My position in savings circles: what the group owes me, or what I owe it.
+        if (Installed::circles() && DB::table('circle_movements')->where('workspace_id', $workspace->id)->exists()) {
+            foreach ($rows as $ym => $row) {
+                $circles = app(CircleService::class)->netWorthAt($workspace, $ym);
+                $assets = BigDecimal::of($row['assets'])->plus($circles['assets'])->toScale(2);
+                $liabilities = BigDecimal::of($row['liabilities'])->plus($circles['liabilities'])->toScale(2);
+                $rows[$ym] = ['assets' => (string) $assets, 'liabilities' => (string) $liabilities, 'net' => (string) $assets->minus($liabilities)->toScale(2)] + $row;
+            }
+        }
+
+        return $rows;
     }
 
     /**

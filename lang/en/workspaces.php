@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'remove_member_confirm' => 'This person will lose access to this space. The transactions they recorded are kept.',
+    'revoke_confirm' => 'The link sent by email will stop working.',
+    'delete_confirm_text' => 'The space disappears for all its members. It is erased for good after 30 days.',
     'default_personal_name' => 'My budget',
     'switch' => 'Switch space',
     'create_new' => 'New space',
@@ -62,6 +65,10 @@ return [
         'transferred' => 'Ownership transferred.',
     ],
     'invitations' => [
+        'how_title' => 'How does it work?',
+        'how_1' => 'The person receives an email with a link valid for 7 days. No account is created for them.',
+        'how_2' => 'If they already have an account with this address, they log in and accept. Otherwise they create their account, choose a password and confirm their address.',
+        'how_3' => 'They enter the space only after accepting. They also keep their own budget, invisible to you.',
         'title' => 'Invite someone',
         'subtitle' => 'They receive an email in French and English, valid 7 days.',
         'send' => 'Send the invitation',

@@ -19,7 +19,7 @@ class RecurringRule extends Model
 
     protected $fillable = [
         'kind', 'category_id', 'income_source_id', 'goal_id', 'member_id', 'label', 'amount',
-        'frequency', 'interval', 'anchor_date', 'end_date', 'paused_at', 'generated_through', 'created_by', 'auto_pay',
+        'frequency', 'interval', 'anchor_date', 'end_date', 'paused_at', 'generated_through', 'created_by', 'auto_pay', 'ask_confirm', 'second_day',
     ];
 
     protected $hidden = ['id', 'workspace_id'];
@@ -33,6 +33,8 @@ class RecurringRule extends Model
             'generated_through' => 'immutable_date',
             'paused_at' => 'datetime',
             'interval' => 'integer',
+            'auto_pay' => 'boolean',
+            'ask_confirm' => 'boolean',
         ];
     }
 

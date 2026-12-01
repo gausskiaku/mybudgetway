@@ -1,8 +1,19 @@
 <?php
 
 return [
+    'mail_check' => [
+        'sending_fail' => 'Aucun serveur d’envoi (SMTP) n’est configuré : aucun courriel ne part.',
+        'domain_fail' => 'L’adresse d’expédition (:from) n’est pas sur le domaine du site (:domain).',
+        'support_fail' => 'Aucune adresse de support : définissez-la dans Image de marque pour recevoir les réponses.',
+        'title' => 'Adresse professionnelle',
+        'sending' => 'Un serveur d’envoi (SMTP) est configuré.',
+        'domain' => 'L’adresse d’expédition (:from) est sur le domaine du site (:domain).',
+        'support' => 'Une adresse de support est définie (Image de marque) : les réponses y arrivent.',
+        'dns' => 'Pour ne pas tomber dans les indésirables, activez SPF et DKIM pour :domain dans cPanel, Email Deliverability.',
+    ],
     'intro' => 'Réglages de tout le service. Chaque modification est inscrite au journal admin (nom du réglage seulement, jamais la valeur).',
     'sections' => [
+        'alerts' => ['title' => 'Alertes d’erreur', 'text' => 'Être prévenu quand une page échoue pour un utilisateur.'],
         'branding' => ['title' => 'Image de marque', 'text' => 'Nom, slogan, logo, icône de l’app, couleur d’accent, courriel de soutien.'],
         'mail' => ['title' => 'Courriel (SMTP)', 'text' => 'Serveur d’envoi. Les valeurs vides reprennent celles du fichier .env.'],
         'maintenance' => ['title' => 'Mode maintenance', 'text' => 'Fermer l’app temporairement. Les admins gardent l’accès.'],
@@ -28,6 +39,11 @@ return [
         'mail_password' => ['label' => 'Mot de passe', 'help' => 'Conservé chiffré. Jamais réaffiché.'],
         'mail_from_address' => ['label' => 'Adresse d’expédition'],
         'mail_from_name' => ['label' => 'Nom de l’expéditeur', 'help' => 'Vide = nom de l’app.'],
+        'mail_footer_fr' => ['label' => 'Pied des courriels (français)', 'help' => 'Vide = texte intégré.'],
+        'mail_footer_en' => ['label' => 'Pied des courriels (anglais)', 'help' => 'Vide = texte intégré.'],
+        'alerts_enabled' => ['label' => 'M’envoyer un courriel à chaque nouvelle erreur'],
+        'alerts_not_found' => ['label' => 'Inclure les pages refusées ou introuvables (toutes les erreurs 4xx)', 'help' => 'Seulement quand un lien de l’application y mène, pour ignorer les robots.'],
+        'alerts_email' => ['label' => 'Adresse des alertes', 'help' => 'Vide = tous les administrateurs.'],
         'maintenance_enabled' => ['label' => 'Mode maintenance activé', 'help' => 'Les utilisateurs voient le message ci-dessous. Les admins gardent l’accès complet.'],
         'maintenance_message_fr' => ['label' => 'Message (français)'],
         'maintenance_message_en' => ['label' => 'Message (anglais)'],
@@ -47,6 +63,7 @@ return [
         'features_whatif' => ['label' => 'Et si… (scénarios)'],
         'features_goals' => ['label' => 'Objectifs et projets'],
         'features_debts' => ['label' => 'Dettes (qui doit quoi à qui)'],
+        'features_circles' => ['label' => 'Ristournes (tontines)'],
         'features_exports' => ['label' => 'Exports des rapports (Excel, PDF)'],
         'features_import' => ['label' => 'Import Excel/CSV'],
         'features_allowance' => ['label' => 'Lien d’allocation du ménage'],

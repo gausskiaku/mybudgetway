@@ -10,10 +10,12 @@
                     ['workspace.transactions', 'list', __('nav.transactions')],
                     feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')] : null,
                     feature_enabled('debts') ? ['workspace.debts', 'debt', __('nav.debts')] : null,
+                    feature_enabled('circles') && \App\Modules\Shared\Support\Installed::circles() ? ['workspace.circles', 'repeat', __('nav.circles')] : null,
                     \App\Modules\Shared\Support\Installed::netWorth() ? ['workspace.wealth', 'piggy', __('nav.wealth')] : null,
                     \App\Modules\Shared\Support\Installed::split() && $ws->type !== 'personal' ? ['workspace.household', 'users', __('nav.household')] : null,
                     ['workspace.reports', 'chart', __('nav.reports')],
                     feature_enabled('whatif') ? ['workspace.whatif', 'whatif', __('nav.whatif')] : null,
+                    ['workspace.income', 'income', __('planning.manage_income')],
                     ['workspace.recurring', 'repeat', __('recurring.title')],
                     feature_enabled('allowance') && $ws->type !== 'personal' ? ['workspace.allowances', 'wallet', __('allowance.title')] : null,
                     feature_enabled('import') ? ['workspace.import', 'upload', __('import.title')] : null,
@@ -24,7 +26,7 @@
                     @php([$name, $icon, $label] = $item)
                     <li>
                         <a href="{{ route($name, $ws) }}" data-menu-item="{{ $name }}" class="flex items-center gap-2.5 rounded-[12px] bg-card px-3 py-3 text-sm font-medium hover:bg-elevated">
-                            <x-icon :name="$icon" class="size-5 shrink-0 text-accent" /> <span class="truncate">{{ $label }}</span>
+                            <x-icon :name="$icon" class="size-5 shrink-0 text-accent" /> <span class="min-w-0 break-words leading-tight">{{ $label }}</span>
                         </a>
                     </li>
                 @endforeach
@@ -77,6 +79,7 @@
                 </form>
             </div>
 
+            <a href="{{ route('guide') }}" data-menu-item="guide" class="flex min-h-11 items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm hover:bg-elevated"><x-icon name="book" class="size-4 text-mint" /> {{ __('guide.title') }}</a>
             <a href="{{ route('help') }}" data-menu-item="help" class="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm hover:bg-elevated"><x-icon name="info" class="size-4 text-mint" /> {{ __('nav.help') }}</a>
 
             @if ($user?->isPlatformAdmin())

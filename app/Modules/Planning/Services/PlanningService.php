@@ -218,6 +218,27 @@ class PlanningService
         return $first?->new_amount;
     }
 
+    /**
+     * originalAmount() of every line of a month, in one query.
+     *
+     * @return array<string, ?string> line key => amount
+     */
+    public function originalAmounts(Workspace $workspace, CarbonImmutable $month): array
+    {
+        $start = $month->startOfMonth();
+        $out = [];
+        $before = [];
+        foreach (PlanRevision::query()->withoutGlobalScopes()->where('workspace_id', $workspace->id)
+            ->whereDate('month', $start->toDateString())->orderBy('id')->get(['line_key', 'new_amount', 'created_at']) as $r) {
+            if ($r->created_at->lt($start)) {
+                $before[$r->line_key] = $r->new_amount;   // the last one before the month started
+            }
+            $out[$r->line_key] ??= $r->new_amount;        // else the first one ever
+        }
+
+        return $before + $out;
+    }
+
     public function closeMonth(Workspace $workspace, CarbonImmutable $month, User $by): void
     {
         MonthClosure::query()->withoutGlobalScopes()->firstOrCreate(
@@ -287,7 +308,10 @@ class PlanningService
             ->where('workspace_id', $workspace->id)
             ->whereDate('month', $month->toDateString())
             ->where('kind', $kind)
-            ->where($column, $target->getKey())
+            // A main line's total includes its sub-lines (they roll up to it).
+            ->whereIn($column, $target instanceof Category
+                ? Category::withoutGlobalScopes()->where('parent_id', $target->getKey())->pluck('id')->push($target->getKey())->all()
+                : [$target->getKey()])
             // Every entry of the line except the manual one (recurring, or
             // left behind by a cancelled recurring rule).
             ->where('line_key', '!=', PlanEntry::lineKey($kind, $target->getKey(), null, null, 0)));

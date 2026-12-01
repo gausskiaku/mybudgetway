@@ -4,6 +4,7 @@ namespace App\Modules\Workspaces\Models;
 
 use App\Modules\Identity\Models\User;
 use App\Modules\Shared\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -38,6 +39,13 @@ class Invitation extends Model
     public function inviter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'invited_by');
+    }
+
+    /** Pending invitations sent to this person's verified address. */
+    public function scopePendingFor(Builder $q, User $user): Builder
+    {
+        return $q->where('email', mb_strtolower($user->email))->whereNull('accepted_at')->where('expires_at', '>', now())
+            ->when(! $user->hasVerifiedEmail(), fn ($q) => $q->whereRaw('1 = 0'));
     }
 
     public function isExpired(): bool

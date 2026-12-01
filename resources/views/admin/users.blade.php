@@ -9,6 +9,11 @@
         </form>
     </div>
 
+    <nav class="no-scrollbar mb-4 flex gap-2 overflow-x-auto" aria-label="{{ __('admin.status') }}">
+        @foreach (['' => __('common.all'), 'unverified' => __('admin.unverified'), 'suspended' => __('admin.suspended'), 'admin' => __('admin.platform_admin'), 'deleting' => __('admin.pending_deletion')] as $key => $label)
+            <a href="{{ route('admin.users', array_filter(['q' => $search, 'status' => $key])) }}" @if ($status === $key) aria-current="true" @endif class="inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm {{ $status === $key ? 'border-accent bg-accent/10' : 'border-line text-muted' }}">{{ $label }}</a>
+        @endforeach
+    </nav>
     <ul class="space-y-2" data-testid="admin-users">
         @forelse ($users as $u)
             <li>
@@ -17,9 +22,10 @@
                     <span class="min-w-0 flex-1">
                         <span class="flex flex-wrap items-center gap-2 font-medium">
                             <span class="truncate">{{ $u->name }}</span>
-                            @if ($u->isPlatformAdmin())<span class="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-warning">{{ __('admin.platform_admin') }}</span>@endif
-                            @if ($u->isSuspended())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-[11px] text-danger">{{ __('admin.suspended') }}</span>@endif
-                            @if (! $u->email_verified_at)<span class="rounded-full bg-elevated px-2 py-0.5 text-[11px] text-muted">{{ __('admin.unverified') }}</span>@endif
+                            @if ($u->isPlatformAdmin())<span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">{{ __('admin.platform_admin') }}</span>@endif
+                            @if ($u->isSuspended())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-xs text-danger">{{ __('admin.suspended') }}</span>@endif
+                            @if ($u->isPendingDeletion())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-xs text-danger">{{ __('admin.pending_deletion') }}</span>@endif
+                            @if (! $u->email_verified_at)<span class="rounded-full bg-elevated px-2 py-0.5 text-xs text-muted">{{ __('admin.unverified') }}</span>@endif
                         </span>
                         <span class="block truncate text-sm text-muted">{{ $u->email }}</span>
                     </span>

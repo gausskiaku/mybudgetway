@@ -1,8 +1,19 @@
 <?php
 
 return [
+    'mail_check' => [
+        'sending_fail' => 'No mail server (SMTP) is configured: no email is sent.',
+        'domain_fail' => 'The sender address (:from) is not on the site’s domain (:domain).',
+        'support_fail' => 'No support address: set it in Branding to receive the replies.',
+        'title' => 'Professional address',
+        'sending' => 'A mail server (SMTP) is configured.',
+        'domain' => 'The sender address (:from) is on the site’s domain (:domain).',
+        'support' => 'A support address is set (Branding): replies go there.',
+        'dns' => 'To stay out of spam folders, enable SPF and DKIM for :domain in cPanel, Email Deliverability.',
+    ],
     'intro' => 'Settings of the whole service. Each change is recorded in the admin log (setting name only, never the value).',
     'sections' => [
+        'alerts' => ['title' => 'Error alerts', 'text' => 'Be told when a page fails for a user.'],
         'branding' => ['title' => 'Branding', 'text' => 'Name, tagline, logo, app icon, accent colour, support email.'],
         'mail' => ['title' => 'Email (SMTP)', 'text' => 'Outgoing mail server. Empty values fall back to the .env file.'],
         'maintenance' => ['title' => 'Maintenance mode', 'text' => 'Close the app temporarily. Admins keep access.'],
@@ -28,6 +39,11 @@ return [
         'mail_password' => ['label' => 'Password', 'help' => 'Stored encrypted. Never shown again.'],
         'mail_from_address' => ['label' => 'Sender address'],
         'mail_from_name' => ['label' => 'Sender name', 'help' => 'Empty = app name.'],
+        'mail_footer_fr' => ['label' => 'Email footer (French)', 'help' => 'Empty = built-in text.'],
+        'mail_footer_en' => ['label' => 'Email footer (English)', 'help' => 'Empty = built-in text.'],
+        'alerts_enabled' => ['label' => 'Email me each new error'],
+        'alerts_not_found' => ['label' => 'Include refused or missing pages (every 4xx error)', 'help' => 'Only when a link of the app leads there, to ignore robots.'],
+        'alerts_email' => ['label' => 'Alert address', 'help' => 'Empty = every administrator.'],
         'maintenance_enabled' => ['label' => 'Maintenance mode on', 'help' => 'Users see the message below. Platform admins keep full access.'],
         'maintenance_message_fr' => ['label' => 'Message (French)'],
         'maintenance_message_en' => ['label' => 'Message (English)'],
@@ -47,6 +63,7 @@ return [
         'features_whatif' => ['label' => 'What if (scenarios)'],
         'features_goals' => ['label' => 'Goals and projects'],
         'features_debts' => ['label' => 'Debts (who owes whom)'],
+        'features_circles' => ['label' => 'Savings circles (tontines)'],
         'features_exports' => ['label' => 'Report exports (Excel, PDF)'],
         'features_import' => ['label' => 'Excel/CSV import'],
         'features_allowance' => ['label' => 'Household allowance link'],

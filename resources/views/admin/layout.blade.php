@@ -5,9 +5,11 @@
         ['admin.users', 'users', __('admin.nav.users'), 'admin.users*'],
         ['admin.statistics', 'chart', __('admin.nav.statistics'), 'admin.statistics*'],
         ['admin.settings', 'settings', __('admin.nav.settings'), 'admin.settings*'],
+        ['admin.texts', 'edit', __('admin.texts.title'), 'admin.texts*'],
         ['admin.system', 'tool', __('admin.nav.system'), 'admin.system*'],
         ['admin.announcements', 'info', __('admin.nav.announcements'), 'admin.announcements*'],
         ['admin.messages', 'globe', __('admin.nav.messages'), 'admin.messages*'],
+        ['admin.errors', 'alert', __('admin.errors_page.title'), 'admin.errors*'],
         ['admin.workspaces', 'wallet', __('admin.nav.workspaces'), 'admin.workspaces'],
         ['admin.security', 'shield', __('admin.nav.security'), 'admin.security'],
         ['admin.audit', 'list', __('admin.nav.audit'), 'admin.audit'],
@@ -18,6 +20,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B0D0F">
     <meta name="robots" content="noindex">
     <title>{{ __('admin.title') }} · {{ brand_name() }}</title>
@@ -67,7 +70,7 @@
     <div class="mx-auto grid max-w-md grid-cols-4">
         @foreach (array_slice($adminNav, 0, 4) as [$route, $icon, $label, $pattern])
             <a href="{{ route($route) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif data-admin-bottom="{{ $route }}"
-               class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs($pattern) ? 'text-accent' : 'text-muted' }}">
+               class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs {{ request()->routeIs($pattern) ? 'text-accent' : 'text-muted' }}">
                 <x-icon :name="$icon" class="size-5" /> {{ $label }}
             </a>
         @endforeach
@@ -90,5 +93,6 @@
     </div>
 </x-bottom-sheet>
 @livewireScriptConfig
+<x-confirm-dialog />
 </body>
 </html>

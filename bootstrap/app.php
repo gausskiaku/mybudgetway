@@ -5,6 +5,7 @@ use App\Modules\Platform\Http\Middleware\EnsureEmailIsVerifiedIfRequired;
 use App\Modules\Platform\Http\Middleware\MaintenanceMode;
 use App\Modules\Platform\Http\Middleware\RegistrationGate;
 use App\Modules\Platform\Http\Middleware\RequireFeature;
+use App\Modules\Platform\Services\ErrorReporter;
 use App\Modules\Shared\Http\Middleware\EnsureNotSuspended;
 use App\Modules\Shared\Http\Middleware\PreventDuplicateSubmissions;
 use App\Modules\Shared\Http\Middleware\ResetCurrentWorkspace;
@@ -17,7 +18,9 @@ use App\Modules\Workspaces\Http\Middleware\EnsureWorkspaceMember;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -63,6 +66,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash([
             'current_password', 'password', 'password_confirmation',
         ]);
+
+        // Failed pages are grouped in the admin and emailed (see ErrorReporter).
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            app(ErrorReporter::class)->handle($response, $e, $request);
+
+            return $response;
+        });
 
         // A cross-workspace write is treated as "not found" for the client.
         $exceptions->render(function (WorkspaceMismatchException $e) {

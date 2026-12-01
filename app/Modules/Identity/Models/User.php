@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Models;
 use App\Modules\Identity\Notifications\ResetPasswordNotification;
 use App\Modules\Identity\Notifications\VerifyEmailNotification;
 use App\Modules\Shared\Concerns\HasPublicId;
+use App\Modules\Shared\Tenancy\RoleCache;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Database\Factories\UserFactory;
@@ -26,6 +27,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public const ROLE_PLATFORM_ADMIN = 'admin';
 
+    /** Address of an erased account kept without anything personal. */
+    public const ERASED_PREFIX = 'erased-';
+
     /** Session flag read (and cleared) by the "check your inbox" screen. */
     public const VERIFICATION_MAIL_FAILED = 'verification_mail_failed';
 
@@ -45,6 +49,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'two_factor_secret',
         'two_factor_recovery_codes',
         'last_workspace_id',
+        'deletion_snapshot',
     ];
 
     protected function casts(): array
@@ -53,6 +58,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'email_verified_at' => 'datetime',
             'suspended_at' => 'datetime',
             'last_active_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
+            'deletion_snapshot' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -86,6 +93,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->suspended_at !== null;
     }
 
+    /** Deleted by its owner, can still be restored for 30 days. */
+    public function isPendingDeletion(): bool
+    {
+        return $this->deletion_requested_at !== null;
+    }
+
     public function preferredLocale(): string
     {
         return in_array($this->locale, config('app.available_locales'), true) ? $this->locale : config('app.locale');
@@ -93,10 +106,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function roleIn(Workspace $workspace): ?string
     {
-        return WorkspaceMember::query()
-            ->where('workspace_id', $workspace->id)
-            ->where('user_id', $this->id)
-            ->value('role');
+        return $this->roleInId($workspace->id);
+    }
+
+    public function roleInId(int $workspaceId): ?string
+    {
+        return app(RoleCache::class)->role($this->id, $workspaceId);
     }
 
     public function isMemberOf(Workspace $workspace): bool

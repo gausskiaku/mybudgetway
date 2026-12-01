@@ -72,6 +72,11 @@ class ScenarioService
         $opening = $start === $wsStart
             ? $full->openingBalance
             : $fullResult->month(Months::add($start, -1))->projectedClosing;
+        // This month closed early: what is still owed weighs on the first month of the scenario.
+        $now = $full->month($full->currentMonth);
+        if ($now->closed && $start === Months::add($full->currentMonth, 1)) {
+            $opening = M::str(M::of($opening, $workspace->currency)->plus(M::of($now->debtDue, $workspace->currency))->plus(M::of($now->circleDue, $workspace->currency)));
+        }
 
         $months = [];
         foreach (Months::between($start, $end) as $ym) {
@@ -162,7 +167,7 @@ class ScenarioService
                         $key = (string) $change->target_id;
                         $line = $savings[$key] ?? new SavingsLine($key, '0', '0', '');
                         $new = $this->transform(M::of($line->planned, $cur), $change->mode, $amount, (string) $change->amount);
-                        $savings[$key] = new SavingsLine($key, M::str($new), $line->actual, $line->label);
+                        $savings[$key] = new SavingsLine($key, M::str($new), $line->actual, $line->label, $line->withdrawn);
                         break;
 
                     case 'income_source':
@@ -186,7 +191,7 @@ class ScenarioService
                         break;
                 }
 
-                $months[$ym] = new MonthInput($income, $expense, $savings, $m->otherIncome, $m->adjustments, $m->closed, $m->debtFlows, $m->debtDue, $m->debtPlanned, $m->debtScheduledActual, $m->memberPaid);
+                $months[$ym] = new MonthInput($income, $expense, $savings, $m->otherIncome, $m->adjustments, $m->closed, $m->debtFlows, $m->debtDue, $m->debtPlanned, $m->debtScheduledActual, $m->memberPaid, $m->circlePlanned, $m->circleActual, $m->circleDue, $m->circleReserve);
             }
         }
 

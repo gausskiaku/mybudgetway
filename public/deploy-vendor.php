@@ -41,6 +41,30 @@ function deploy_vendor_remove(string $dir): void
     @rmdir($dir);
 }
 
+/**
+ * Are the packages of composer.lock the ones already in vendor/? Then there is
+ * nothing to unpack: classes of the app itself are found without the zip.
+ */
+function deploy_vendor_matches(string $lockPath, string $installedPath): bool
+{
+    $lock = json_decode((string) @file_get_contents($lockPath), true);
+    $installed = json_decode((string) @file_get_contents($installedPath), true);
+    if (! is_array($lock['packages'] ?? null) || ! is_array($installed['packages'] ?? null) || $lock['packages'] === []) {
+        return false;
+    }
+    $have = [];
+    foreach ($installed['packages'] as $p) {
+        $have[$p['name'] ?? ''] = ($p['version'] ?? '').'|'.($p['dist']['reference'] ?? '');
+    }
+    foreach ($lock['packages'] as $p) {
+        if (($have[$p['name'] ?? ''] ?? null) !== ($p['version'] ?? '').'|'.($p['dist']['reference'] ?? '')) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 $given = (string) ($_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? '');
 $expected = trim((string) @file_get_contents(ROOT.'/deploy/token.sha256'));
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || strlen($given) < 32 || strlen($expected) !== 64
@@ -59,6 +83,9 @@ $current = trim((string) @file_get_contents($markerPath));
 
 if ($wanted !== '' && $wanted === $current && is_file(ROOT.'/vendor/autoload.php')) {
     deploy_vendor_answer(200, ['vendor : déjà à jour']);
+}
+if (is_file(ROOT.'/vendor/autoload.php') && deploy_vendor_matches(ROOT.'/composer.lock', ROOT.'/vendor/composer/installed.json')) {
+    deploy_vendor_answer(200, ['vendor : mêmes paquets que composer.lock, rien à décompresser']);
 }
 if (! is_file($zipPath)) {
     deploy_vendor_answer(500, ['!! deploy/vendor.zip introuvable : l\'envoi FTP est-il allé jusqu\'au bout ?']);
@@ -82,8 +109,9 @@ if ($zip->open($zipPath) !== true) {
 $count = $zip->numFiles;
 if (! @mkdir($new, 0755, true) || ! $zip->extractTo($new)) {
     $zip->close();
+    $why = (error_get_last()['message'] ?? 'raison inconnue').' ; espace libre : '.(function_exists('disk_free_space') ? (int) ((@disk_free_space(ROOT) ?: 0) / 1048576).' Mo' : 'inconnu');
     deploy_vendor_remove($new);
-    deploy_vendor_answer(500, ['!! Décompression de vendor impossible (droits ou espace disque).']);
+    deploy_vendor_answer(500, ['!! Décompression de vendor impossible (droits, espace disque ou nombre de fichiers). '.str_replace(realpath(ROOT) ?: ROOT, '', $why)]);
 }
 $zip->close();
 

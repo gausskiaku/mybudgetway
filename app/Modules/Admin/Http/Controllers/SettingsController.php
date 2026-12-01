@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Admin\SettingsForm;
 use App\Modules\Platform\BrandAssets;
+use App\Modules\Platform\Mail\TestMail;
 use App\Modules\Platform\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -131,9 +132,7 @@ class SettingsController extends Controller
     {
         $to = $request->user()->email;
         try {
-            Mail::raw(__('admin_settings.test_mail_body', ['app' => brand_name()]), function ($m) use ($to) {
-                $m->to($to)->subject(__('admin_settings.test_mail_subject', ['app' => brand_name()]));
-            });
+            Mail::to($to)->send(new TestMail);
         } catch (\Throwable $e) {
             return back()->withErrors(['mail' => __('admin_settings.test_mail_failed', ['error' => mb_substr($e->getMessage(), 0, 200)])]);
         }

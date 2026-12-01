@@ -4,7 +4,8 @@
     $width = max(0, min(100, $num));
     $color = match ($status) {
         'warning' => 'bg-warning',
-        'exceeded', 'unplanned' => 'bg-danger',
+        'exceeded', 'unplanned' => 'bg-exceeded',
+        'full' => 'bg-[#5B9BD5]',
         default => 'bg-accent',
     };
 @endphp

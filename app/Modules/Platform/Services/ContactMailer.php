@@ -2,6 +2,7 @@
 
 namespace App\Modules\Platform\Services;
 
+use App\Modules\Platform\Mail\ContactMail;
 use App\Modules\Platform\Models\ContactMessage;
 use Illuminate\Support\Facades\Mail;
 
@@ -34,11 +35,7 @@ class ContactMailer
         }
 
         try {
-            $body = __('contact.mail_body', ['name' => $message->name, 'email' => $message->email, 'message' => $message->message], $message->locale);
-            Mail::raw($body, function ($m) use ($to, $message) {
-                $m->to($to)->replyTo($message->email, $message->name)
-                    ->subject(__('contact.mail_subject', ['app' => brand_name(), 'subject' => $message->subject], $message->locale));
-            });
+            Mail::to($to)->send(new ContactMail($message));
         } catch (\Throwable) {
             return $this->fail($message, self::FAILED);
         }

@@ -24,6 +24,7 @@ use Brick\Money\Money;
  *                      repayment not made yet shows as a positive gap)
  *  - member_paid:      shared spending paid personally by members (it did not
  *                      leave the space's account)
+ *  - circles:          savings circles: turns confirmed − planned
  *  - adjustments:      always 0 (present in both chains), kept for completeness
  *
  * The parts always add up exactly to the gap.
@@ -44,6 +45,7 @@ final class VarianceBreakdown
         $savings = M::zero($cur);
         $debts = M::zero($cur);
         $memberPaid = M::zero($cur);
+        $circles = M::zero($cur);
         /** @var array<string, Money> $cats */
         $cats = [];
         $labels = [];
@@ -71,6 +73,7 @@ final class VarianceBreakdown
             }
 
             $memberPaid = $memberPaid->plus(M::of($month->memberPaid, $cur));
+            $circles = $circles->plus(M::of($month->circleActual, $cur))->minus(M::of($month->circlePlanned, $cur));
             $debts = $debts->plus(M::of($month->debtScheduledActual, $cur))->minus(M::of($month->debtPlanned, $cur));
 
             foreach ($month->savingsLines as $line) {
@@ -93,7 +96,7 @@ final class VarianceBreakdown
             }
         }
 
-        $total = $incomeDiff->plus($delayed)->plus($savings)->plus($provisions)->plus($debts)->plus($memberPaid);
+        $total = $incomeDiff->plus($delayed)->plus($savings)->plus($provisions)->plus($debts)->plus($memberPaid)->plus($circles);
         foreach ($cats as $amount) {
             $total = $total->plus($amount);
         }
@@ -110,6 +113,7 @@ final class VarianceBreakdown
             'provisions' => M::str($provisions),
             'debts' => M::str($debts),
             'member_paid' => M::str($memberPaid),
+            'circles' => M::str($circles),
             'adjustments' => M::str(M::zero($cur)),
             'categories' => $categories,
             // Should always be 0.00; exposed so callers and tests can assert it.
@@ -129,7 +133,7 @@ final class VarianceBreakdown
     {
         $items = [];
         $shown = M::zero($currency);
-        foreach (['income_difference', 'income_delayed', 'savings', 'provisions', 'debts', 'member_paid'] as $part) {
+        foreach (['income_difference', 'income_delayed', 'savings', 'provisions', 'debts', 'member_paid', 'circles'] as $part) {
             if (! M::of($variance[$part] ?? '0', $currency)->isZero()) {
                 $items[] = ['type' => $part, 'label' => null, 'amount' => $variance[$part]];
                 $shown = $shown->plus(M::of($variance[$part], $currency));

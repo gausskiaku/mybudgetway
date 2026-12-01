@@ -1,6 +1,7 @@
+import './errors';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
-import { initCharts } from './charts';
 import { evaluateAmountExpression } from './amount';
+import { initLines } from './lines';
 
 // Small Alpine helpers shared by Blade components.
 Alpine.data('sheet', (name) => ({
@@ -18,7 +19,7 @@ Alpine.data('sheet', (name) => ({
         this.$nextTick(() => {
             const focusable =
                 this.$el.querySelector('[autofocus]') ||
-                this.$el.querySelector('input:not([type=hidden]), select, textarea, button');
+                this.$el.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), select, textarea, button:not([data-sheet-close])');
             focusable?.focus();
         });
     },
@@ -55,6 +56,18 @@ Alpine.data('installPrompt', () => ({
         this.available = false;
     },
 }));
+
+// The part of the screen above the on-screen keyboard: sheets never go under
+// it, so they scroll even while a field has the focus.
+const fitKeyboard = () => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+    document.documentElement.style.setProperty('--vvt', `${Math.max(0, Math.round(vv.offsetTop))}px`);
+};
+fitKeyboard();
+window.visualViewport?.addEventListener('resize', fitKeyboard);
+window.visualViewport?.addEventListener('scroll', fitKeyboard);
 
 Alpine.data('toast', (timeout = 6000) => ({
     visible: true,
@@ -105,7 +118,84 @@ Alpine.data('catalogueForm', () => ({
     },
 }));
 
+initLines(Alpine);
+
+// One sheet per page for the edit forms of long lists: the form is fetched
+// when it is opened instead of being in the page once per row.
+Alpine.data('lazySheet', () => ({
+    loading: false,
+    failed: false,
+    init() {
+        window.addEventListener('open-lazy', async (e) => {
+            this.$refs.body.innerHTML = '';
+            this.failed = false;
+            this.loading = true;
+            window.dispatchEvent(new CustomEvent('open-sheet', { detail: 'lazy' }));
+            const res = await fetch(e.detail, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(() => null);
+            this.loading = false;
+            this.failed = !res || !res.ok || res.redirected;
+            if (this.failed) return;
+            this.$refs.body.innerHTML = await res.text();
+            window.dispatchEvent(new CustomEvent('html-loaded'));
+        });
+    },
+}));
+
+// Pay day: the weekday, the weeks (even or odd) and the next dates, as typed.
+Alpine.data('payDates', () => ({
+    text: '',
+    next: '',
+    twice: false,
+    init() {
+        this.refresh();
+    },
+    refresh() {
+        const raw = this.$root.querySelector('input[type=date]')?.value;
+        const freq = this.$root.querySelector('select[name=frequency]')?.value;
+        this.twice = freq === 'twice_monthly';
+        const start = raw ? new Date(raw + 'T12:00:00') : null;
+        this.text = this.next = '';
+        if (!start || isNaN(start)) return;
+        const lang = document.documentElement.lang || 'fr';
+        const fmt = (d, o) => new Intl.DateTimeFormat(lang, o).format(d);
+        const add = (n) => { const d = new Date(start); d.setDate(d.getDate() + n); return d; };
+        const step = { weekly: 7, biweekly: 14 }[freq];
+        if (!step) return;
+        const day = fmt(start, { weekday: 'long' });
+        if (freq === 'weekly') {
+            this.text = lang === 'fr' ? `Chaque ${day}` : `Every ${day}`;
+        } else {
+            // ISO week number, as printed on calendars.
+            const t = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()));
+            t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+            const week = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+            const even = week % 2 === 0;
+            this.text = lang === 'fr'
+                ? `Un ${day} sur deux (semaine ${week}, ${even ? 'paire' : 'impaire'})`
+                : `Every other ${day} (week ${week}, ${even ? 'even' : 'odd'})`;
+        }
+        this.next = [0, 1, 2, 3].map((i) => fmt(add(i * step), { weekday: 'short', day: 'numeric', month: 'short' })).join(' · ');
+    },
+}));
+
+// Messages of actions done without a page load.
+Alpine.data('notices', () => ({
+    items: [],
+    init() {
+        window.addEventListener('notify', (e) => {
+            const item = { id: Date.now() + Math.random(), tone: 'success', ...e.detail };
+            this.items.push(item);
+            setTimeout(() => (this.items = this.items.filter((i) => i.id !== item.id)), 8000);
+        });
+    },
+}));
+
 window.Alpine = Alpine;
+
+// The chart library is only downloaded on the pages that have a chart.
+const initCharts = (root) => {
+    if (root.querySelector('canvas[data-chart]')) import('./charts').then((m) => m.initCharts(root));
+};
 
 document.addEventListener('DOMContentLoaded', () => initCharts(document));
 document.addEventListener('livewire:navigated', () => initCharts(document));
@@ -157,6 +247,33 @@ document.addEventListener('focusout', (e) => {
     if (el.value.trim() === '') setValue(el, original);
 });
 
+// Confirmation dialog for forms marked data-confirm (deletions, sensitive
+// actions): what will happen, Cancel first, the action named on its button.
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmed) return;
+    const dialog = document.getElementById('confirm-dialog');
+    if (!dialog?.showModal) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const submitter = event.submitter;
+    const danger = form.dataset.confirmTone !== 'neutral';
+    const accept = dialog.querySelector('[data-confirm-accept]');
+    dialog.querySelector('[data-confirm-title]').textContent = form.dataset.confirmTitle || dialog.dataset[danger ? 'deleteTitle' : 'neutralTitle'];
+    dialog.querySelector('[data-confirm-text]').textContent = form.dataset.confirm;
+    accept.textContent = form.dataset.confirmAction || dialog.dataset[danger ? 'deleteAction' : 'neutralAction'];
+    dialog.dataset.tone = danger ? 'danger' : 'neutral';
+    dialog.querySelector('[data-confirm-cancel]').onclick = () => dialog.close();
+    dialog.onclick = (e) => e.target === dialog && dialog.close(); // tap outside
+    accept.onclick = () => {
+        dialog.close();
+        form.dataset.confirmed = '1';
+        form.requestSubmit(submitter && form.contains(submitter) ? submitter : undefined);
+        delete form.dataset.confirmed;
+    };
+    dialog.showModal();
+}, true);
+
 // Forms: a one-time token (server-side duplicate guard) and no double submit:
 // once sent, the submit buttons are disabled and show a spinner.
 const newToken = () => (window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
@@ -171,6 +288,7 @@ const tokenize = (root) => {
     });
 };
 document.addEventListener('DOMContentLoaded', () => tokenize(document));
+window.addEventListener('html-loaded', () => tokenize(document));
 document.addEventListener('submit', (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.hasAttribute('wire:submit')) return;

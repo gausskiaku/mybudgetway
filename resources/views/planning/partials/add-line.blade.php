@@ -33,6 +33,10 @@
                 </label>
             @endforeach
         </fieldset>
+        <div x-show="type === 'expense'" class="grid grid-cols-3 gap-2" data-testid="add-line-fixed">
+            <x-select name="mode" id="al_mode" class="col-span-2" :label="__('planning.fixed.label')" value="manual" :options="['manual' => __('planning.fixed.modes.manual'), 'ask' => __('planning.fixed.modes.ask'), 'auto' => __('planning.fixed.modes.auto')]" />
+            <x-input name="day" id="al_day" type="number" min="1" max="31" :label="__('planning.fixed.day')" value="1" />
+        </div>
         <div x-show="type === 'expense'" class="space-y-4">
             <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="essential" value="1" class="size-5 accent-[var(--c-accent)]"> {{ __('planning.essential_question') }}</label>
             {{-- Optional: main line, icon and colour (sensible defaults otherwise). --}}

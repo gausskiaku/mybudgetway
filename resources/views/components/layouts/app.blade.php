@@ -11,6 +11,7 @@
         ['workspace.transactions', 'list', __('nav.transactions')],
         feature_enabled('goals') ? ['workspace.goals', 'target', __('nav.goals')] : null,
         feature_enabled('debts') ? ['workspace.debts', 'debt', __('nav.debts')] : null,
+        feature_enabled('circles') && \App\Modules\Shared\Support\Installed::circles() ? ['workspace.circles', 'repeat', __('nav.circles')] : null,
         \App\Modules\Shared\Support\Installed::netWorth() ? ['workspace.wealth', 'piggy', __('nav.wealth')] : null,
         \App\Modules\Shared\Support\Installed::split() && $ws->type !== 'personal' ? ['workspace.household', 'users', __('nav.household')] : null,
         ['workspace.reports', 'chart', __('nav.reports')],
@@ -28,7 +29,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $user?->theme === 'light' ? 'light' : 'dark' }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B0D0F">
     <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
@@ -102,10 +103,13 @@
         <div class="border-t border-line p-3">
             @if ($pendingAllowances)
                 <a href="{{ route('allowance-requests') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-accent hover:bg-elevated" data-testid="allowance-badge-desktop">
-                    <span class="relative"><x-icon name="wallet" /><span class="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-contrast">{{ $pendingAllowances }}</span></span>
+                    <span class="relative"><x-icon name="wallet" /><span class="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-contrast">{{ $pendingAllowances }}</span></span>
                     <span x-show="!collapsed">{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}</span>
                 </a>
             @endif
+            <a href="{{ route('guide') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg" data-testid="nav-guide">
+                <x-icon name="book" /> <span x-show="!collapsed">{{ __('guide.title') }}</span>
+            </a>
             <a href="{{ route('help') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg {{ $route === 'help' ? 'bg-elevated text-fg' : '' }}" data-testid="nav-help">
                 <x-icon name="info" /> <span x-show="!collapsed">{{ __('nav.help') }}</span>
             </a>
@@ -135,11 +139,11 @@
     <div class="relative min-w-0 flex-1 overflow-x-clip">
         {{-- Mobile header (sticky): menu button, current workspace, profile --}}
         <header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-bg/95 px-3 py-2.5 lg:hidden" data-testid="mobile-header">
-            <button type="button" x-on:click="$dispatch('open-sheet', 'menu')" class="flex shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-2 text-sm font-semibold" aria-haspopup="dialog" data-testid="mobile-menu-button">
+            <button type="button" x-on:click="$dispatch('open-sheet', 'menu')" class="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-card px-3 text-sm font-semibold" aria-haspopup="dialog" data-testid="mobile-menu-button">
                 <x-icon name="menu" class="size-5" /> <span>{{ __('nav.menu') }}</span>
             </button>
             @if ($ws)
-                <button type="button" x-on:click="$dispatch('open-sheet', 'workspaces')" class="flex min-w-0 items-center gap-2 rounded-full bg-card px-3 py-2" data-testid="workspace-pill" aria-label="{{ __('workspaces.switch') }} — {{ $ws->name }}">
+                <button type="button" x-on:click="$dispatch('open-sheet', 'workspaces')" class="flex min-h-11 min-w-0 items-center gap-2 rounded-full bg-card px-3" data-testid="workspace-pill" aria-label="{{ __('workspaces.switch') }} — {{ $ws->name }}">
                     <span class="size-2.5 shrink-0 rounded-full" style="background: {{ $ws->color }}"></span>
                     <span class="truncate text-sm font-semibold">{{ $ws->name }}</span>
                     <x-icon name="chevron-down" class="size-4 shrink-0 text-muted" />
@@ -148,12 +152,12 @@
                 <span class="truncate font-semibold">{{ brand_name() }}</span>
             @endif
             @if ($pendingAllowances)
-                <a href="{{ route('allowance-requests') }}" class="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-card" aria-label="{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}" data-testid="allowance-badge">
+                <a href="{{ route('allowance-requests') }}" class="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-card" aria-label="{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}" data-testid="allowance-badge">
                     <x-icon name="wallet" class="size-5" />
-                    <span class="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-contrast">{{ $pendingAllowances }}</span>
+                    <span class="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-contrast">{{ $pendingAllowances }}</span>
                 </a>
             @endif
-            <a href="{{ route('settings') }}" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent" aria-label="{{ __('nav.profile_settings') }}">{{ $user?->initials() }}</a>
+            <a href="{{ route('settings') }}" class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent" aria-label="{{ __('nav.profile_settings') }}">{{ $user?->initials() }}</a>
         </header>
 
         <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
@@ -177,6 +181,12 @@
             @endif
             @if (isset($header))
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">{{ $header }}</div>
+                @php
+                    $guideTopic = \App\Modules\Platform\Guide::forRoute($route);
+                @endphp
+                @if ($guideTopic)
+                    <a href="{{ route('guide.show', $guideTopic) }}" class="-mt-4 mb-3 inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-fg" data-testid="page-guide"><x-icon name="info" class="size-4" /> {{ __('guide.how') }}</a>
+                @endif
             @endif
             {{ $slot }}
         </main>
@@ -188,7 +198,7 @@
     <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden safe-bottom" aria-label="{{ __('nav.main') }}">
         <div class="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5 pb-1.5">
             @foreach ([['workspace.dashboard', 'home', __('nav.overview')], ['workspace.planning', 'calendar', __('nav.planning')]] as [$name, $icon, $label])
-                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
+                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-xs {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
                     <x-icon :name="$icon" /> {{ $label }}
                 </a>
             @endforeach
@@ -198,7 +208,7 @@
                 </button>
             </div>
             @foreach ([['workspace.transactions', 'list', __('nav.transactions')], $bottomLast] as [$name, $icon, $label])
-                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-[11px] {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
+                <a href="{{ route($name, $ws) }}" @if ($isActive($name)) aria-current="page" @endif data-bottom-item="{{ $name }}" class="flex flex-col items-center gap-0.5 py-1 text-xs {{ $isActive($name) ? 'text-accent' : 'text-muted' }}">
                     <x-icon :name="$icon" /> {{ $label }}
                 </a>
             @endforeach
@@ -233,11 +243,28 @@
     @include('components.layouts.partials.menu', ['ws' => $ws, 'wsList' => $wsList, 'user' => $user])
 </x-bottom-sheet>
 
+{{-- Edit forms fetched on demand ($dispatch('open-lazy', url)). --}}
+<x-bottom-sheet name="lazy" :title="__('common.edit')">
+    <div x-data="lazySheet">
+        <p x-show="loading" class="py-8 text-center text-sm text-muted" role="status">{{ __('common.loading') }}</p>
+        <p x-show="failed" x-cloak class="py-8 text-center text-sm text-danger" role="alert">{{ __('common.load_failed') }}</p>
+        <div x-ref="body"></div>
+    </div>
+</x-bottom-sheet>
+
 {{ $sheets ?? '' }}
 @stack('sheets')
 
 {{-- Toasts --}}
 <div class="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:items-end lg:pr-6">
+    <div x-data="notices" class="contents">
+        <template x-for="item in items" :key="item.id">
+            <div class="pointer-events-auto flex items-center gap-3 rounded-[12px] border border-line bg-elevated px-4 py-3 text-sm shadow-lg" role="status" aria-live="polite">
+                <span class="size-2.5 shrink-0 rounded-full" x-bind:class="item.tone === 'error' ? 'bg-danger' : 'bg-accent'"></span>
+                <span class="flex-1" x-text="item.message"></span>
+            </div>
+        </template>
+    </div>
     @if (session('toast'))
         <x-toast :message="session('toast')" :undo-url="session('undo_url')" :undo-method="session('undo_method', 'POST')" />
     @endif
@@ -247,5 +274,6 @@
 </div>
 
 @livewireScriptConfig
+<x-confirm-dialog />
 </body>
 </html>

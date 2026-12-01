@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'circles' => 'Savings circles (done / planned)',
     'surplus' => 'surplus',
     'deficit' => 'deficit',
     'balanced' => 'balanced',
@@ -11,6 +12,7 @@ return [
     'status' => [
         'normal' => 'Normal',
         'warning' => 'Warning',
+        'full' => 'Complete',
         'exceeded' => 'Exceeded',
         'unplanned' => 'Unplanned',
         'none' => 'No budget',
@@ -42,7 +44,7 @@ return [
     'adjustments' => 'Adjustments',
     'debts' => 'Debts',
     'debts_hint' => 'Borrowing, lending and repayments: they change the balance without being income or spending.',
-    'debt_due' => 'Repayments still to make this month',
+    'debt_due' => 'Still to pay (debts, unpaid items)',
     'debt_planned' => 'Planned debt repayments',
     'member_paid' => 'Paid personally by members',
     'expected' => 'Expected',

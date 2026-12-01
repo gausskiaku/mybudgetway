@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'remove_member_confirm' => 'Cette personne n’aura plus accès à cet espace. Les transactions qu’elle a enregistrées sont conservées.',
+    'revoke_confirm' => 'Le lien envoyé par courriel ne fonctionnera plus.',
+    'delete_confirm_text' => 'L’espace disparaît pour tous ses membres. Il est effacé définitivement après 30 jours.',
     'default_personal_name' => 'Mon budget',
     'switch' => 'Changer d’espace',
     'create_new' => 'Nouvel espace',
@@ -62,6 +65,10 @@ return [
         'transferred' => 'Propriété transférée.',
     ],
     'invitations' => [
+        'how_title' => 'Comment ça marche ?',
+        'how_1' => 'La personne reçoit un courriel avec un lien valable 7 jours. Aucun compte n’est créé à sa place.',
+        'how_2' => 'Si elle a déjà un compte avec cette adresse, elle se connecte et accepte. Sinon, elle crée son compte, choisit son mot de passe et confirme son adresse.',
+        'how_3' => 'Elle entre dans l’espace seulement après avoir accepté. Elle garde aussi son propre budget, invisible pour vous.',
         'title' => 'Inviter quelqu’un',
         'subtitle' => 'La personne reçoit un courriel en français et en anglais, valable 7 jours.',
         'send' => 'Envoyer l’invitation',

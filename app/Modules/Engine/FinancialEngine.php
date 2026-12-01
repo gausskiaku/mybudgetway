@@ -32,8 +32,9 @@ use Brick\Money\Money;
  *  bill)), so the bill does not hit the planned balance at once. The actual chain is real money: no provisions.
  *  Actual    AC_m = AC_{m-1} + AI_m − AE_m − AS_m + ADJ_m        AC_{start−1} = opening
  *  Projected FC_m = AC_m                                          (m < current, or current closed)
- *            FC_cur = AC_{cur−1} + (AI + still expected) − Σc max(PE_c, AE_c) − max(PS, AS) + ADJ
+ *            FC_cur = AC_{cur−1} + (AI + still expected) − Σc max(PE_c, AE_c) − Σg (max(PS_g, contributed_g) − withdrawn_g) + ADJ
  *            FC_m = FC_{m-1} + PI_m − PE_m − PS_m + ADJ_m        (m > current)
+ *  The projection is real money too: no provisions (the reserve is in the account until the bill is paid).
  *
  * The chain runs over every month of the range, including empty ones,
  * so a balance is never reset and never skipped.
@@ -50,6 +51,7 @@ final class FinancialEngine
         $fc = $opening;
         $months = [];
         $schedule = Provisions::schedule($input);
+        $circleCarried = M::zero($cur);
 
         foreach (Months::between($input->startMonth, $input->endMonth) as $ym) {
             $month = $input->month($ym);
@@ -105,10 +107,15 @@ final class FinancialEngine
             // Savings (a separate flow, never counted as spending)
             $ps = M::zero($cur);
             $as = M::zero($cur);
+            // Projection: what is planned and not done yet is still expected, goal by goal;
+            // money taken back from a goal is in the account again.
+            $projectedSavings = M::zero($cur);
             $savingsOut = [];
             foreach ($month->savingsLines as $key => $line) {
                 $ps = $ps->plus(M::of($line->planned, $cur));
                 $as = $as->plus(M::of($line->actual, $cur));
+                $withdrawn = M::of($line->withdrawn, $cur);
+                $projectedSavings = $projectedSavings->plus(M::max(M::of($line->planned, $cur), M::of($line->actual, $cur)->plus($withdrawn)))->minus($withdrawn);
                 $savingsOut[(string) $key] = [
                     'key' => (string) $key,
                     'label' => $line->label,
@@ -129,9 +136,14 @@ final class FinancialEngine
             $rel = $schedule[$ym]['rel'];
             $provisionOut = $schedule[$ym]['lines'];
 
-            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj)->plus($plannedDebt);
+            // Savings circles (tontine): money paid in or received, never spending or income.
+            $circlePlanned = M::of($month->circlePlanned, $cur);
+            $circleActual = M::of($month->circleActual, $cur);
+            $circleDue = M::of($month->circleDue, $cur);
+
+            $plannedResult = $pi->minus($pe)->minus($ps)->minus($prov)->plus($rel)->plus($adj)->plus($plannedDebt)->plus($circlePlanned);
             $paidByMembers = M::of($month->memberPaid, $cur);
-            $actualResult = $ai->minus($ae)->minus($as)->plus($adj)->plus($debt)->plus($paidByMembers);
+            $actualResult = $ai->minus($ae)->minus($as)->plus($adj)->plus($debt)->plus($paidByMembers)->plus($circleActual);
 
             $pcOpening = $pc;
             $acOpening = $ac;
@@ -142,16 +154,22 @@ final class FinancialEngine
 
             if ($period === 'past' || ($period === 'current' && $month->closed)) {
                 $fc = $ac;
+                if ($period === 'current') {
+                    // Closed early: turns not confirmed yet are still to pay, next month.
+                    $circleCarried = $circleDue->plus($due);
+                }
             } elseif ($period === 'current') {
                 // AC_{cur−1} is the actual opening of the current month.
                 $fc = $acOpening
                     ->plus($ai)->plus($stillExpected)
                     ->minus($projectedExpenses)
-                    ->minus(M::max($ps, $as))
-                    ->minus($prov)->plus($rel)
-                    ->plus($adj)->plus($debt)->plus($due)->plus($paidByMembers);
+                    ->minus($projectedSavings)
+                    ->plus($adj)->plus($debt)->plus($due)->plus($paidByMembers)
+                    ->plus($circleActual)->plus($circleDue);
             } else {
-                $fc = $fc->plus($plannedResult)->plus($due);
+                // Real money: the reserve of a yearly bill is still in the account until it is paid.
+                $fc = $fc->plus($plannedResult)->plus($prov)->minus($rel)->plus($due)->plus($circleDue)->plus($circleCarried);
+                $circleCarried = M::zero($cur);
             }
 
             $months[$ym] = new MonthResult(
@@ -186,6 +204,9 @@ final class FinancialEngine
                 plannedDebtFlows: M::str($plannedDebt),
                 scheduledDebt: M::str(M::of($month->debtPlanned, $cur)),
                 memberPaid: M::str($paidByMembers),
+                circlePlanned: M::str($circlePlanned),
+                circleActual: M::str($circleActual),
+                circleReserve: M::str(M::of($month->circleReserve, $cur)),
             );
         }
 

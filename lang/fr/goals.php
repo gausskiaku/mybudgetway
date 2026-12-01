@@ -1,6 +1,29 @@
 <?php
 
 return [
+    'by_member' => 'Versé par personne',
+    'states' => [
+        'active' => 'En cours',
+        'late' => 'En retard',
+        'paused' => 'En pause',
+        'completed' => 'Atteint',
+        'archived' => 'Archivé',
+    ],
+    'legend' => 'Que veulent dire les couleurs ?',
+    'legend_priority' => 'Plus la couleur est forte, plus la priorité est haute.',
+    'fix_saved' => 'Corriger le montant déjà épargné',
+    'initial_label' => 'Déjà épargné avant l’application',
+    'initial_saved' => 'Montant corrigé.',
+    'fix_saved_help' => 'Pour corriger une contribution ou un retrait, supprimez-le dans l’onglet Activité puis saisissez-le de nouveau.',
+    'delete' => 'Supprimer l’objectif',
+    'deleted' => 'Objectif « :name » supprimé.',
+    'delete_title' => 'Supprimer « :name » ?',
+    'delete_confirm' => 'L’objectif et son plan d’épargne disparaissent de tous les mois. Cette suppression est définitive.',
+    'delete_movement' => 'Le solde disponible et l’épargne de l’objectif seront recalculés.',
+    'archive_help' => 'Archiver range l’objectif sans rien effacer : son plan s’arrête et son historique reste. Vous pouvez le reprendre quand vous voulez.',
+    'monthly_total' => 'Épargne prévue chaque mois : :amount',
+    'monthly_count' => '{1} :count objectif|[2,*] :count objectifs',
+    'monthly_explained' => 'L’épargne prévue est la somme de ces contributions, par mois, quelle que soit la fréquence de votre paie. Si un objectif est en double, mettez-le en pause ou supprimez-le.',
     'eta' => 'estimé en :month',
     'subtitle' => 'L’argent mis de côté pour ce qui compte. Il réduit le disponible, mais ce n’est pas une dépense.',
     'new' => 'Nouvel objectif',
@@ -23,16 +46,19 @@ return [
         3 => 'Priorité basse',
     ],
     'statuses' => [
+        'archived' => 'Archivés',
         'active' => 'Actifs',
         'paused' => 'En pause',
         'completed' => 'Atteints',
     ],
     'actions' => [
+        'archive' => 'Archiver',
         'resume' => 'Reprendre',
         'pause' => 'Mettre en pause',
         'complete' => 'Marquer comme atteint',
     ],
     'status_changed' => [
+        'archived' => 'Objectif archivé. Son historique est conservé.',
         'active' => 'Objectif repris.',
         'paused' => 'Objectif en pause : ses contributions mensuelles futures ont été retirées du plan.',
         'completed' => 'Objectif atteint. Félicitations !',
@@ -80,6 +106,8 @@ return [
     'upload' => 'Téléverser',
     'image_saved' => 'Image enregistrée.',
     'errors' => [
+        'has_movements' => 'De l’argent a déjà circulé dans cet objectif : il fait partie de vos soldes passés. Archivez-le, ou supprimez d’abord ses contributions et retraits dans l’onglet Activité.',
+        'below_withdrawals' => 'Ce changement rendrait l’épargne négative, car des retraits ont déjà été faits.',
         'status' => 'Statut inconnu.',
         'withdraw_too_much' => 'Vous pouvez retirer au plus :amount de cet objectif.',
     ],

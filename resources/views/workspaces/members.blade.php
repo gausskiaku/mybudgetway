@@ -29,7 +29,7 @@
                                 </select>
                                 <x-button size="sm" variant="secondary">{{ __('common.save') }}</x-button>
                             </form>
-                            <form method="POST" action="{{ route('workspace.members.remove', [$workspace, $m->user->public_id]) }}">
+                            <form method="POST" data-confirm="{{ __('workspaces.remove_member_confirm') }}" data-confirm-action="{{ __('common.dialog.remove_action') }}" action="{{ route('workspace.members.remove', [$workspace, $m->user->public_id]) }}">
                                 @csrf @method('DELETE')
                                 <x-button size="sm" variant="danger" :aria-label="__('workspaces.members.remove')">{{ __('workspaces.members.remove') }}</x-button>
                             </form>
@@ -48,13 +48,21 @@
                         <x-select name="role" :label="__('workspaces.fields.role')" value="member" :options="['member' => __('workspaces.roles.member'), 'admin' => __('workspaces.roles.admin')]" />
                         <x-button class="w-full">{{ __('workspaces.invitations.send') }}</x-button>
                     </form>
+                    <details class="mt-3 text-sm text-muted" data-testid="invitation-help">
+                        <summary class="min-h-11 cursor-pointer py-2 text-mint">{{ __('workspaces.invitations.how_title') }}</summary>
+                        <ol class="list-decimal space-y-1.5 pl-5 text-xs">
+                            <li>{{ __('workspaces.invitations.how_1') }}</li>
+                            <li>{{ __('workspaces.invitations.how_2') }}</li>
+                            <li>{{ __('workspaces.invitations.how_3') }}</li>
+                        </ol>
+                    </details>
                     @if ($invitations->isNotEmpty())
                         <h3 class="mt-5 text-sm font-semibold">{{ __('workspaces.invitations.pending') }}</h3>
                         <ul class="mt-2 space-y-2">
                             @foreach ($invitations as $inv)
                                 <li class="flex items-center gap-2 text-sm">
                                     <span class="flex-1 truncate">{{ $inv->email }} · <span class="text-muted">{{ __('workspaces.roles.'.$inv->role) }}</span></span>
-                                    <form method="POST" action="{{ route('workspace.invitations.destroy', [$workspace, $inv]) }}">
+                                    <form method="POST" data-confirm="{{ __('workspaces.revoke_confirm') }}" data-confirm-action="{{ __('common.dialog.remove_action') }}" action="{{ route('workspace.invitations.destroy', [$workspace, $inv]) }}">
                                         @csrf @method('DELETE')
                                         <button class="text-xs text-danger hover:underline">{{ __('workspaces.invitations.revoke') }}</button>
                                     </form>

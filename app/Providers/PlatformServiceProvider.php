@@ -58,6 +58,10 @@ class PlatformServiceProvider extends ServiceProvider
         if ($settings->get('mail.from_address') !== '') {
             $config['mail.from.address'] = $settings->get('mail.from_address');
         }
+        // Answers to automatic messages reach a person.
+        if ($settings->get('brand.support_email') !== '') {
+            $config['mail.reply_to'] = ['address' => $settings->get('brand.support_email'), 'name' => $config['app.name']];
+        }
         $config['mail.from.name'] = $settings->get('mail.from_name') ?: $config['app.name'];
 
         config($config);

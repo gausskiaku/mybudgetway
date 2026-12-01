@@ -1,6 +1,22 @@
 <?php
 
 return [
+    'footer' => 'Vous recevez ce message parce que cette adresse est liée à un compte ou à une invitation MyBudgetWay.',
+    'footer_support' => 'Une question ? Écrivez-nous :',
+    'open_app' => 'Ouvrir l’application',
+    'deleted' => [
+        'subject' => 'Votre compte sera supprimé le :date',
+        'intro' => 'Votre compte est désactivé. Vous pouvez le restaurer jusqu’au :date.',
+        'after' => 'Après cette date, vos données personnelles et vos espaces sont effacés définitivement.',
+        'action' => 'Restaurer mon compte',
+        'ignore' => 'Si vous n’avez pas demandé cette suppression, restaurez votre compte puis changez votre mot de passe.',
+    ],
+    'restored' => [
+        'subject' => 'Votre compte est restauré',
+        'intro' => 'Votre compte et vos espaces sont de nouveau disponibles.',
+        'action' => 'Me connecter',
+        'ignore' => 'Si ce n’était pas vous, changez votre mot de passe tout de suite.',
+    ],
     'greeting' => 'Bonjour :name,',
     'salutation' => 'L’équipe MyBudgetWay',
     'verify' => [

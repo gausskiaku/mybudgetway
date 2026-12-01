@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'your_message' => 'Your message:',
+    'reply' => 'Reply',
+    'reply_again' => 'Reply again',
+    'reply_send' => 'Send the reply',
+    'reply_sent' => 'Reply sent to :email.',
+    'replied_on' => 'Replied on :date',
+    'mail_from' => 'From:',
+    'mail_reply' => 'Reply to this email to write directly to this person.',
     'title' => 'Contact us',
     'subtitle' => 'A question, an idea, a problem? Write to us, we answer by email.',
     'name' => 'Your name',

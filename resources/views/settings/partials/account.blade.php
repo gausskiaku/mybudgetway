@@ -11,7 +11,7 @@
             @endforeach
         </ul>
     @endif
-    <form method="POST" action="{{ route('account.destroy') }}" class="space-y-3">
+    <form method="POST" data-confirm="{{ __('account.delete.dialog', ['days' => \App\Modules\Identity\Services\AccountService::GRACE_DAYS]) }}" action="{{ route('account.destroy') }}" class="space-y-3">
         @csrf @method('DELETE')
         <x-input name="password" id="delete_password" type="password" :label="__('auth.password_field')" autocomplete="current-password" required />
         <label class="flex items-start gap-2 text-sm">

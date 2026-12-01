@@ -26,7 +26,7 @@ return [
             ],
             'rights' => [
                 'title' => 'Your rights',
-                'body' => 'You can download all your data (Excel) and delete your account at any time from your settings. When you delete your account you leave shared spaces, and spaces where you were the only member are erased after 30 days. Backups expire 30 days later.',
+                'body' => 'You can download all your data (Excel) and delete your account at any time from your settings. When you delete your account you leave shared spaces, and spaces where you were the only member are erased after 30 days. During these 30 days you can restore your account by logging in again. Backups expire 30 days later.',
             ],
             'contact' => [
                 'title' => 'Contact',

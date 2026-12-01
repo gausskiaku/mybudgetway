@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'circles' => 'Ristournes',
     'main' => 'Navigation principale',
     'skip_to_content' => 'Aller au contenu',
     'overview' => 'Aperçu',

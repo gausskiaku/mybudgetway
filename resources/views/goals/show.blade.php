@@ -9,7 +9,7 @@
             <x-button variant="ghost" size="sm" :href="route('workspace.goals', $workspace)" icon="chevron-left" :aria-label="__('nav.goals')" />
             <div>
                 <h1 class="text-2xl font-semibold">{{ $g->name }}</h1>
-                <p class="text-sm text-muted">{{ __('goals.statuses.'.$g->status) }} · {{ __('goals.priorities.'.$g->priority) }}</p>
+                <div class="goal-tone mt-1" data-state="{{ $g->state($m) }}" data-priority="{{ $g->priority }}">@include('goals.partials.badge')</div>
             </div>
         </div>
     </x-slot:header>
@@ -34,7 +34,7 @@
             @foreach ($goalTabs as $key => $icon)
                 <button type="button" role="tab" id="goal-tab-{{ $key }}" aria-controls="goal-panel-{{ $key }}" x-on:click="tab = '{{ $key }}'" x-bind:aria-selected="tab === '{{ $key }}'" data-testid="goal-tab-{{ $key }}"
                         title="{{ __('goals.tabs.'.$key) }}"
-                        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-[11px] leading-tight text-muted aria-selected:bg-card aria-selected:font-semibold aria-selected:text-fg sm:flex-row sm:gap-1.5 sm:text-sm">
+                        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-xs leading-tight text-muted aria-selected:bg-card aria-selected:font-semibold aria-selected:text-fg sm:flex-row sm:gap-1.5 sm:text-sm">
                     <x-icon :name="$icon" class="size-4 shrink-0" />
                     <span class="max-w-full truncate">{{ __('goals.tabs_short.'.$key) }}</span>
                 </button>
@@ -42,14 +42,14 @@
         </div>
 
         <section id="goal-panel-overview" role="tabpanel" aria-labelledby="goal-tab-overview" x-show="tab === 'overview'" class="space-y-4">
-            <x-card>
+            <x-card class="goal-tone goal-card" data-state="{{ $g->state($m) }}" data-priority="{{ $g->priority }}">
                 <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
                     @if ($g->image_path)
                         <img src="{{ route('workspace.goals.image', [$workspace, $g]) }}" alt="" class="size-28 rounded-[16px] object-cover">
                     @endif
                     <x-progress-ring :pct="$m['progress_pct']" :size="120" :label="__('goals.progress_label', ['pct' => Format::percent($m['progress_pct'])])" />
                     <div class="grid flex-1 grid-cols-2 gap-4">
-                        <div><p class="text-xs text-muted">{{ __('goals.saved') }}</p><p class="amount text-xl font-semibold text-accent">{{ Format::money($m['saved'], $cur) }}</p></div>
+                        <div><p class="text-xs text-muted">{{ __('goals.saved') }}</p><p class="amount text-xl font-semibold text-accent">{{ Format::money($m['saved'], $cur) }}</p>@if ($canEdit)<button type="button" x-data x-on:click="$dispatch('open-sheet', 'fix-saved')" class="min-h-8 text-xs text-mint hover:underline" data-testid="fix-saved">{{ __('goals.fix_saved') }}</button>@endif</div>
                         <div><p class="text-xs text-muted">{{ __('goals.target_amount') }}</p><p class="amount text-xl font-semibold">{{ Format::money($m['target'], $cur) }}</p></div>
                         <div><p class="text-xs text-muted">{{ __('finance.remaining') }}</p><p class="amount font-semibold">{{ Format::money($m['remaining'], $cur) }}</p></div>
                         <div>
@@ -84,8 +84,8 @@
                                 <span class="amount">{{ __('goals.paid') }} {{ Format::money($item->paid_amount, $cur) }}</span>
                                 <span class="text-xs text-muted">{{ $item->paidBy?->name }}</span>
                                 @if ($canEdit)
-                                    <form method="POST" action="{{ route('workspace.goals.items.destroy', [$workspace, $g, $item]) }}">@csrf @method('DELETE')
-                                        <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
+                                    <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('workspace.goals.items.destroy', [$workspace, $g, $item]) }}">@csrf @method('DELETE')
+                                        <button class="inline-flex size-11 items-center justify-center text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                     </form>
                                 @endif
                             </li>
@@ -124,8 +124,8 @@
                                 <span class="rounded-full px-2 py-0.5 text-xs {{ $f->status === 'confirmed' ? 'bg-accent/15 text-accent' : 'bg-warning/15 text-warning' }}">{{ __('goals.funding_statuses.'.$f->status) }}</span>
                                 <span class="amount">{{ Format::money($f->amount, $cur) }}</span>
                                 @if ($canEdit)
-                                    <form method="POST" action="{{ route('workspace.goals.funding.destroy', [$workspace, $g, $f]) }}">@csrf @method('DELETE')
-                                        <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
+                                    <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('workspace.goals.funding.destroy', [$workspace, $g, $f]) }}">@csrf @method('DELETE')
+                                        <button class="inline-flex size-11 items-center justify-center text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                     </form>
                                 @endif
                             </li>
@@ -176,6 +176,13 @@
                 </x-card>
             @endcan
 
+            @if ($workspace->type !== 'personal' && $byMember !== [])
+                <x-card :title="__('goals.by_member')" data-testid="goal-by-member">
+                    <ul class="space-y-2 text-sm">
+                        @foreach ($byMember as $row)<li class="flex justify-between gap-3"><span>{{ $row['name'] ?? __('finance.shared') }}</span><span class="amount font-semibold">{{ Format::money($row['amount'], $cur) }}</span></li>@endforeach
+                    </ul>
+                </x-card>
+            @endif
             {{-- History --}}
             <x-card :title="__('goals.history')" padding="p-0">
                 @forelse ($movements as $mv)
@@ -183,6 +190,11 @@
                         <span class="w-24 shrink-0 text-muted">{{ Format::date($mv->occurred_on) }}</span>
                         <span class="flex-1">{{ __('goals.movement_types.'.$mv->type) }} @if ($mv->member) · {{ $mv->member->name }} @endif @if ($mv->note) · <span class="text-muted">{{ $mv->note }}</span> @endif</span>
                         <span class="amount font-semibold {{ $mv->type === 'withdrawal' ? 'text-danger' : 'text-accent' }}">{{ $mv->type === 'withdrawal' ? '−' : '+' }}{{ Format::money($mv->amount, $cur) }}</span>
+                        @if ($canEdit && $mv->type !== 'initial')
+                            <form method="POST" action="{{ route('workspace.goals.movements.destroy', [$workspace, $g, $mv]) }}" data-confirm="{{ __('goals.delete_movement') }}">@csrf @method('DELETE')
+                                <button class="flex size-11 items-center justify-center text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
+                            </form>
+                        @endif
                     </div>
                 @empty
                     <p class="px-5 py-4 text-sm text-muted">{{ __('goals.no_history') }}</p>
@@ -192,15 +204,26 @@
 
         <section id="goal-panel-settings" role="tabpanel" aria-labelledby="goal-tab-settings" x-show="tab === 'settings'" x-cloak class="space-y-4">
         @if ($canEdit)
-            <x-card :title="\Illuminate\Support\Str::ucfirst(__('attributes.status'))" :subtitle="__('goals.statuses.'.$g->status)">
+            <x-card :title="\Illuminate\Support\Str::ucfirst(__('attributes.status'))" :subtitle="__('goals.states.'.$g->status)">
             <div class="flex flex-wrap gap-2" data-testid="goal-status-actions">
-                @foreach (['active' => 'resume', 'paused' => 'pause', 'completed' => 'complete'] as $status => $verb)
+                @foreach (['active' => 'resume', 'paused' => 'pause', 'completed' => 'complete', 'archived' => 'archive'] as $status => $verb)
                     @continue($g->status === $status)
                     <form method="POST" action="{{ route('workspace.goals.status', [$workspace, $g]) }}">@csrf
                         <input type="hidden" name="status" value="{{ $status }}">
                         <x-button variant="secondary" size="sm">{{ __('goals.actions.'.$verb) }}</x-button>
                     </form>
                 @endforeach
+            </div>
+            <p class="mt-3 text-xs text-muted">{{ __('goals.archive_help') }}</p>
+            <div class="mt-4 border-t border-line pt-4">
+                @if ($deletable)
+                    <form method="POST" action="{{ route('workspace.goals.destroy', [$workspace, $g]) }}" data-confirm="{{ __('goals.delete_confirm') }}" data-confirm-title="{{ __('goals.delete_title', ['name' => $g->name]) }}">
+                        @csrf @method('DELETE')
+                        <x-button variant="danger" size="sm" icon="trash" data-testid="goal-delete">{{ __('goals.delete') }}</x-button>
+                    </form>
+                @else
+                    <p class="text-xs text-muted" data-testid="goal-not-deletable">{{ __('goals.errors.has_movements') }}</p>
+                @endif
             </div>
             </x-card>
         @endif
@@ -227,4 +250,14 @@
             @endif
         </section>
     </div>
+    @if ($canEdit)
+        <x-bottom-sheet name="fix-saved" :title="__('goals.fix_saved')" :x-init="($errors->has('initial_amount')) ? '$nextTick(() => show())' : ''">
+            <form method="POST" action="{{ route('workspace.goals.initial', [$workspace, $g]) }}" class="space-y-4">
+                @csrf @method('PUT')
+                <x-input name="initial_amount" id="fix_initial" inputmode="decimal" :label="__('goals.initial_label')" :value="Format::input($initial)" :hint="__('goals.initial_hint')" required />
+                <p class="text-xs text-muted">{{ __('goals.fix_saved_help') }}</p>
+                <x-button class="w-full">{{ __('common.save') }}</x-button>
+            </form>
+        </x-bottom-sheet>
+    @endif
 </x-layouts.app>

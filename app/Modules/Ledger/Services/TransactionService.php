@@ -72,6 +72,18 @@ class TransactionService
     }
 
     /**
+     * Something in a closed month changed without asking (a deletion, a goal
+     * movement, an automatic payment...): the month is marked to review.
+     */
+    public static function markReview(Workspace $workspace, string ...$dates): void
+    {
+        foreach ($dates as $date) {
+            MonthClosure::query()->withoutGlobalScopes()->where('workspace_id', $workspace->id)
+                ->whereDate('month', CarbonImmutable::parse($date)->startOfMonth()->toDateString())->update(['needs_review' => true]);
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $data  validated input (public ids)
      */
     public function create(Workspace $workspace, User $by, array $data): Transaction
@@ -93,6 +105,7 @@ class TransactionService
     {
         $attributes = $this->normalize($workspace, $data);
 
+        self::markReview($workspace, ...array_diff([$tx->occurred_on->toDateString()], [$attributes['occurred_on']]));
         DB::transaction(function () use ($workspace, $tx, $attributes) {
             $tx->fill($attributes)->save();
             $this->learnMerchant($workspace, $tx);
@@ -107,6 +120,7 @@ class TransactionService
         $copy->occurred_on = CarbonImmutable::today()->toDateString();
         $copy->created_by = $by->id;
         $copy->save();
+        $this->reviewOf($copy);
 
         return $copy;
     }
@@ -119,6 +133,7 @@ class TransactionService
     {
         DB::transaction(function () use ($tx) {
             $tx->delete();
+            $this->reviewOf($tx);
             $this->syncEntryStatus($tx->plan_entry_id);
         });
     }
@@ -127,6 +142,7 @@ class TransactionService
     {
         DB::transaction(function () use ($tx) {
             $tx->restore();
+            $this->reviewOf($tx);
             $this->syncEntryStatus($tx->plan_entry_id);
         });
     }
@@ -162,6 +178,7 @@ class TransactionService
 
             $entry->status = PlanEntry::RECEIVED;
             $entry->save();
+            $this->reviewOf($tx);
 
             return $tx;
         });
@@ -298,6 +315,13 @@ class TransactionService
             $rule = new MerchantRule(['merchant_key' => $key, 'category_id' => $tx->category_id, 'hits' => 1]);
             $rule->workspace_id = $workspace->id;
             $rule->save();
+        }
+    }
+
+    private function reviewOf(Transaction $tx): void
+    {
+        if ($workspace = Workspace::query()->find($tx->workspace_id)) {
+            self::markReview($workspace, $tx->occurred_on->toDateString());
         }
     }
 

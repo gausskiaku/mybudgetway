@@ -26,7 +26,7 @@ class Category extends Model
 
     protected $fillable = [
         'parent_id', 'kind', 'name', 'description', 'icon', 'color', 'is_essential',
-        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at', 'system_key', 'due_month', 'provision_from',
+        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at', 'system_key', 'due_month', 'provision_from', 'provision_history',
     ];
 
     protected $hidden = ['id', 'workspace_id', 'parent_id'];
@@ -38,6 +38,7 @@ class Category extends Model
             'is_essential' => 'boolean',
             'annual_target' => 'decimal:2',
             'provision_from' => 'immutable_date',
+            'provision_history' => 'array',
             'warn_pct' => 'integer',
             'exceed_pct' => 'integer',
             'archived_at' => 'datetime',
@@ -90,6 +91,23 @@ class Category extends Model
     public function scopeExpense(Builder $q): Builder
     {
         return $q->where('kind', 'expense');
+    }
+
+    /**
+     * The history of a yearly bill once its amount or month becomes $target /
+     * $due: earlier months keep what they planned, the reserve carries on.
+     *
+     * @return array<string, array{0: string, 1: int}>|null
+     */
+    public function provisionHistoryWith(?string $target, ?int $due): ?array
+    {
+        if ($target === null || $due === null || $this->provision_from === null || $this->annual_target === null || $this->due_month === null) {
+            return null;
+        }
+        $history = $this->provision_history ?? [$this->provision_from->format('Y-m') => [(string) $this->annual_target, (int) $this->due_month]];
+        $history[max(now()->format('Y-m'), $this->provision_from->format('Y-m'))] = [$target, $due];
+
+        return $history;
     }
 
     public function rootId(): int

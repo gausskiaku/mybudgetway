@@ -26,7 +26,7 @@ return [
             ],
             'rights' => [
                 'title' => 'Vos droits',
-                'body' => 'Vous pouvez télécharger toutes vos données (Excel) et supprimer votre compte à tout moment depuis vos paramètres. En supprimant votre compte, vous quittez les espaces partagés, et les espaces dont vous étiez le seul membre sont effacés après 30 jours. Les sauvegardes expirent 30 jours plus tard.',
+                'body' => 'Vous pouvez télécharger toutes vos données (Excel) et supprimer votre compte à tout moment depuis vos paramètres. En supprimant votre compte, vous quittez les espaces partagés, et les espaces dont vous étiez le seul membre sont effacés après 30 jours. Pendant ces 30 jours, vous pouvez restaurer votre compte en vous reconnectant. Les sauvegardes expirent 30 jours plus tard.',
             ],
             'contact' => [
                 'title' => 'Contact',

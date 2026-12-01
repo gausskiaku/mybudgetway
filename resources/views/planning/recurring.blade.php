@@ -58,7 +58,7 @@
                     @if ($workspace->type !== 'personal')
                         <x-select name="member" id="rr_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
                     @endif
-                    <label class="flex min-h-11 items-start gap-2 text-sm"><input type="checkbox" name="auto_pay" value="1"  class="mt-1 size-5 accent-[var(--c-accent)]"> <span>{{ __('recurring.auto_pay') }}<span class="block text-xs text-muted">{{ __('recurring.auto_pay_help') }}</span></span></label>
+                    <x-select name="mode" id="rr_mode" :label="__('planning.fixed.label')" value="ask" :options="['manual' => __('planning.fixed.modes.manual'), 'ask' => __('planning.fixed.modes.ask'), 'auto' => __('planning.fixed.modes.auto')]" :hint="__('planning.fixed.hint')" />
                     @include('planning.partials.recurring-conflict', ['form' => 'new'])
                     <x-button class="w-full" icon="plus">{{ __('recurring.add') }}</x-button>
                 </form>

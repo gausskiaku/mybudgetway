@@ -44,7 +44,7 @@
                         </form>
                         <p class="mt-1 text-xs text-muted">{{ __('allowance.rate_future_only') }}</p>
                     @endif
-                    <form method="POST" action="{{ route('allowance-requests.unlink', $link->public_id) }}" class="mt-3">
+                    <form method="POST" data-confirm="{{ __('common.dialog.irreversible') }}" action="{{ route('allowance-requests.unlink', $link->public_id) }}" class="mt-3">
                         @csrf @method('DELETE')
                         <x-button variant="ghost" size="sm">{{ __('allowance.unlink') }}</x-button>
                     </form>

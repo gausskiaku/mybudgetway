@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'circles' => 'Savings circles',
     'main' => 'Main navigation',
     'skip_to_content' => 'Skip to content',
     'overview' => 'Overview',

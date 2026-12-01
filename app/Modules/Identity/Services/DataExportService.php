@@ -84,6 +84,19 @@ class DataExportService
                 }
             }
 
+            // Savings circles and their turns.
+            if (Installed::circles()) {
+                $turns = DB::table('circle_movements as m')->join('circles as c', 'c.id', '=', 'm.circle_id')->where('m.workspace_id', $ws->id)
+                    ->orderBy('m.occurred_on')->get(['c.name', 'm.type', 'm.round', 'm.amount', 'm.occurred_on']);
+                if ($turns->isNotEmpty()) {
+                    $rows = [[__('circles.title'), __('reports.columns.type'), __('reports.columns.amount'), __('reports.columns.date')]];
+                    foreach ($turns as $t) {
+                        $rows[] = [ExportService::safe($t->name), __('circles.types.'.$t->type).' '.$t->round, ['n', $t->amount], $t->occurred_on];
+                    }
+                    $this->rows($book->createSheet()->setTitle($this->title($prefix.' '.__('circles.title'))), $rows);
+                }
+            }
+
             // Debts and their repayments (one row per debt, then one per repayment).
             if (! DebtService::installed()) {
                 continue;

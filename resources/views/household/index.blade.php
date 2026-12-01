@@ -15,7 +15,7 @@
                 <div><p class="text-xs text-muted">{{ __('household.joint_paid') }}</p><p class="amount text-xl font-semibold">{{ Format::money($data['joint'], $cur) }}</p></div>
             </div>
             <div class="mt-4 overflow-x-auto">
-                <table class="w-full text-sm" data-testid="split-table">
+                <table class="w-full min-w-[36rem] text-sm" data-testid="split-table">
                     <thead class="text-xs text-muted">
                         <tr><th class="py-1 text-left">{{ __('household.member') }}</th><th class="text-right">{{ __('household.percent') }}</th><th class="text-right">{{ __('household.contributed') }}</th><th class="text-right">{{ __('household.paid') }}</th><th class="text-right">{{ __('household.share_total') }}</th><th class="text-right">{{ __('household.balance') }}</th></tr>
                     </thead>
@@ -34,6 +34,21 @@
                 </table>
             </div>
 
+            @if ($canEdit && $starts->isNotEmpty())
+                <details class="mt-3 rounded-[12px] border border-line p-3 text-sm" data-testid="member-starts" @if ($starts->contains(fn ($p) => $p->from_month !== null && $p->created_at->gt(now()->subDays(60)))) open @endif>
+                    <summary class="inline-flex min-h-11 cursor-pointer items-center text-mint">{{ __('household.starts_title') }}</summary>
+                    <p class="text-xs text-muted">{{ __('household.starts_help') }}</p>
+                    @foreach ($members->where('id', '!=', $workspace->owner_id) as $u)
+                        @continue(! isset($starts[$u->id]))
+                        <form method="POST" action="{{ route('workspace.household.start', [$workspace, $u->public_id]) }}" class="mt-2 flex flex-wrap items-center gap-2">
+                            @csrf
+                            <span class="min-w-0 flex-1">{{ $u->name }} · <span class="text-muted">{{ $starts[$u->id]->from_month ? __('household.since', ['month' => Format::month($starts[$u->id]->from_month)]) : __('household.from_beginning') }}</span></span>
+                            <input type="hidden" name="beginning" value="{{ $starts[$u->id]->from_month ? 1 : 0 }}">
+                            <x-button size="sm" variant="secondary">{{ $starts[$u->id]->from_month ? __('household.count_beginning') : __('household.count_arrival') }}</x-button>
+                        </form>
+                    @endforeach
+                </details>
+            @endif
             <div class="mt-4 space-y-1" data-testid="who-owes">
                 @forelse ($data['transfers'] as $t)
                     <p class="text-sm font-semibold">{{ __('household.paid_more', ['name' => $t['to_name'], 'amount' => Format::money($t['amount'], $cur)]) }} {{ __('household.owes', ['from' => $t['from_name'], 'to' => $t['to_name'], 'amount' => Format::money($t['amount'], $cur)]) }}</p>
@@ -56,7 +71,7 @@
                             <span class="flex-1">{{ __('household.settlement_line', ['from' => $s->from?->name, 'to' => $s->to?->name]) }}</span>
                             <span class="amount font-semibold">{{ Format::money($s->amount, $cur) }}</span>
                             @if ($canSettle)
-                                <form method="POST" action="{{ route('workspace.household.settlements.destroy', [$workspace, $s]) }}" x-data x-on:submit="if (! confirm(@js(__('household.delete_settlement')))) $event.preventDefault()">@csrf @method('DELETE')
+                                <form method="POST" action="{{ route('workspace.household.settlements.destroy', [$workspace, $s]) }}" data-confirm="{{ __('household.delete_settlement') }}">@csrf @method('DELETE')
                                     <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                                 </form>
                             @endif

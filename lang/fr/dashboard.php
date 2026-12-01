@@ -28,6 +28,7 @@ return [
         'savings' => 'Épargne par rapport au plan',
         'provisions' => 'Réserve des factures annuelles (mise de côté)',
         'debts' => 'Remboursements de dettes prévus par rapport à ceux faits',
+        'circles' => 'Ristournes confirmées par rapport à celles prévues',
         'member_paid' => 'Dépenses payées personnellement par des membres',
         'overspent' => 'Dépenses plus élevées : :category',
         'underspent' => 'Dépenses plus faibles : :category',

@@ -23,6 +23,18 @@ if (! function_exists('brand_name')) {
     }
 }
 
+if (! function_exists('brand_mail_logo_url')) {
+    /**
+     * Absolute PNG address: mail clients do not show SVG nor relative images.
+     */
+    function brand_mail_logo_url(): string
+    {
+        $path = settings()->has('brand.icon') ? route('brand.asset', 'icon-192', false) : '/icons/icon-192.png';
+
+        return rtrim((string) config('app.url'), '/').$path;
+    }
+}
+
 if (! function_exists('brand_tagline')) {
     /**
      * Admin tagline in the current language, else the built-in one.

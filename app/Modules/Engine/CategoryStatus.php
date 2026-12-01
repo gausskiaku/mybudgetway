@@ -8,16 +8,19 @@ use Brick\Money\Money;
  * Budget alert rule (spec 12, Scenario G):
  *   Normal    below the warning threshold (default 80 %)
  *   Warning   from warning up to below exceeded (default 100 %)
- *   Exceeded  at or above the exceeded threshold
+ *   Full      spending equals the plan exactly (not an alert: the bill is paid)
+ *   Exceeded  above the plan (above the exceeded threshold when it is higher)
  *   Unplanned actual spending with a plan of 0 (treated as exceeded)
  *   None      no plan and no spending
- * The comparison is exact: actual × 100 ≥ planned × threshold.
+ * The comparison is exact: actual × 100 compared with planned × threshold.
  */
 final class CategoryStatus
 {
     public const NORMAL = 'normal';
 
     public const WARNING = 'warning';
+
+    public const FULL = 'full';
 
     public const EXCEEDED = 'exceeded';
 
@@ -33,7 +36,12 @@ final class CategoryStatus
 
         $actual100 = $actual->getAmount()->multipliedBy(100);
 
-        if ($actual100->isGreaterThanOrEqualTo($planned->getAmount()->multipliedBy($exceedPct))) {
+        if ($actual->isEqualTo($planned)) {
+            return self::FULL;
+        }
+        $limit = $planned->getAmount()->multipliedBy($exceedPct);
+        // At 100 % or more the plan must really be passed; a lower threshold still warns from that threshold.
+        if ($exceedPct >= 100 ? $actual100->isGreaterThan($limit) : $actual100->isGreaterThanOrEqualTo($limit)) {
             return self::EXCEEDED;
         }
         if ($actual100->isGreaterThanOrEqualTo($planned->getAmount()->multipliedBy($warnPct))) {

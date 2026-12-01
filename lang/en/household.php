@@ -1,10 +1,17 @@
 <?php
 
 return [
+    'starts_title' => 'Since when each one shares',
+    'starts_help' => 'A person shares the spending from the month they arrive. Choose “from the beginning” if they were already sharing before being invited.',
+    'since' => 'since :month',
+    'from_beginning' => 'from the beginning',
+    'count_beginning' => 'From the beginning',
+    'count_arrival' => 'From their arrival',
     'title' => 'Household sharing',
     'nav' => 'Sharing',
     'rule' => 'How contributions are split',
     'modes' => [
+        'pool' => 'All together',
         'equal' => 'Half and half',
         'percent' => 'Percentages',
         'income' => 'In proportion to income',

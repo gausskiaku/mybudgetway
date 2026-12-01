@@ -2,6 +2,7 @@
 
 namespace App\Modules\Planning\Services;
 
+use App\Modules\Engine\Support\Months;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Services\GoalService;
 use App\Modules\Identity\Models\User;
@@ -58,8 +59,10 @@ class LineBuilder
             };
 
             if ($hasAmount) {
-                // A subcategory is tracked on its own but planned on its parent line.
-                $target = $model instanceof Category && $model->parent_id ? Category::query()->find($model->parent_id) : $model;
+                // A sub-line has its own plan, which rolls up to its main line. A yearly
+                // bill is provisioned on the main line.
+                $target = $model instanceof Category && $model->parent_id && ($line['frequency'] ?? 'monthly') === 'annual'
+                    ? Category::query()->find($model->parent_id) : $model;
                 $kind = match (true) {
                     $target instanceof IncomeSource => PlanEntry::INCOME,
                     $target instanceof Goal => PlanEntry::SAVINGS,
@@ -103,6 +106,11 @@ class LineBuilder
     public function provision(Category $category, string $amount, int $dueMonth, ?CarbonImmutable $from = null): void
     {
         // Provisioned from the month it is set up, never retroactively.
+        if ($category->provision_from && $category->annual_target !== null) {
+            $category->forceFill(['provision_history' => $category->provisionHistoryWith($amount, $dueMonth), 'annual_target' => $amount, 'due_month' => $dueMonth])->save();
+
+            return;
+        }
         $category->forceFill(['annual_target' => $amount, 'due_month' => $dueMonth, 'provision_from' => ($from ?? CarbonImmutable::now())->startOfMonth()->toDateString()])->save();
     }
 
@@ -159,7 +167,7 @@ class LineBuilder
         if ($emergency) {
             // 3 months of essential spending (or of all planned spending).
             $ym = $month->format('Y-m');
-            $result = app(LedgerReader::class)->result($workspace, $ym);
+            $result = app(LedgerReader::class)->result($workspace, Months::add(max($ym, now()->format('Y-m')), 12));
             $essential = app(PlannerInsights::class)->essentialMonthly($result, $ym);
             $base = BigDecimal::of($essential)->isPositive() ? $essential : ($result->has($ym) ? $result->month($ym)->plannedExpenses : '0');
             $target = BigDecimal::of(PlannerInsights::emergencyTarget($base, 3));

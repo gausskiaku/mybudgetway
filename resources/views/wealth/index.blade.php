@@ -32,6 +32,7 @@
                 <p class="text-xs text-muted">{{ __('wealth.liabilities') }}</p>
                 <p class="amount text-xl font-semibold {{ $current['liabilities'] !== '0.00' ? 'text-danger' : '' }}" data-testid="liabilities-total">{{ Format::money($current['liabilities'], $cur) }}</p>
                 <p class="text-xs text-muted">{{ __('wealth.liabilities_hint') }}</p>
+                @if (\App\Modules\Shared\Support\Installed::circles() && \App\Modules\Circles\Models\CircleMovement::query()->exists())<p class="mt-1 text-xs text-muted" data-testid="circle-wealth">{{ __('circles.wealth_hint') }}</p>@endif
             </x-card>
         </div>
 
@@ -64,7 +65,7 @@
                                         <form method="POST" action="{{ route('workspace.wealth.assets.archive', [$workspace, $a]) }}">@csrf
                                             <x-button size="sm" variant="secondary">{{ __('wealth.archive') }}</x-button>
                                         </form>
-                                        <form method="POST" action="{{ route('workspace.wealth.assets.destroy', [$workspace, $a]) }}" x-data x-on:submit="if (! confirm(@js(__('wealth.delete_confirm')))) $event.preventDefault()">@csrf @method('DELETE')
+                                        <form method="POST" action="{{ route('workspace.wealth.assets.destroy', [$workspace, $a]) }}" data-confirm="{{ __('wealth.delete_confirm') }}">@csrf @method('DELETE')
                                             <x-button size="sm" variant="danger" icon="trash">{{ __('common.delete') }}</x-button>
                                         </form>
                                     </div>
@@ -126,7 +127,7 @@
                                 <span class="min-w-0 flex-1 truncate">{{ Format::month($r->month, true) }} · {{ Format::money($r->statement_balance, $cur) }}@if ($r->asset) · {{ $r->asset->name }}@endif</span>
                                 <span class="amount text-xs {{ $r->difference === '0.00' ? 'text-accent' : 'text-warning' }}">{{ $r->difference === '0.00' ? __('wealth.reconcile.ok') : __('wealth.reconcile.difference').' '.Format::money($r->difference, $cur, signed: true) }}</span>
                                 @if ($canEdit)
-                                    <form method="POST" action="{{ route('workspace.wealth.reconcile.destroy', [$workspace, $r]) }}" x-data x-on:submit="if (! confirm(@js(__('wealth.reconcile.undo_confirm')))) $event.preventDefault()">@csrf @method('DELETE')
+                                    <form method="POST" action="{{ route('workspace.wealth.reconcile.destroy', [$workspace, $r]) }}" data-confirm="{{ __('wealth.reconcile.undo_confirm') }}">@csrf @method('DELETE')
                                         <button class="text-muted hover:text-danger" aria-label="{{ __('common.delete') }}"><x-icon name="undo" class="size-4" /></button>
                                     </form>
                                 @endif

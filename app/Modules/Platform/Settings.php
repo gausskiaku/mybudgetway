@@ -40,6 +40,12 @@ class Settings
         'mail.password' => ['string', '', true],
         'mail.from_address' => ['string', '', false],
         'mail.from_name' => ['string', '', false],
+        'mail.footer_fr' => ['text', '', false],
+        'mail.footer_en' => ['text', '', false],
+        // Error alerts
+        'alerts.enabled' => ['bool', true, false],
+        'alerts.email' => ['string', '', false],
+        'alerts.not_found' => ['bool', true, false],
         // Maintenance
         'maintenance.enabled' => ['bool', false, false],
         'maintenance.message_fr' => ['text', '', false],
@@ -63,12 +69,16 @@ class Settings
         'features.whatif' => ['bool', true, false],
         'features.goals' => ['bool', true, false],
         'features.debts' => ['bool', true, false],
+        'features.circles' => ['bool', true, false],
         'features.exports' => ['bool', true, false],
         'features.import' => ['bool', true, false],
         'features.allowance' => ['bool', true, false],
         'features.pwa_prompt' => ['bool', true, false],
         'features.exchange_rates' => ['bool', true, false],
         'rates.last_update' => ['string', '', false],
+        // Texts rewritten by the admin: "file.key" => text (empty = built-in text)
+        'texts.fr' => ['json', [], false],
+        'texts.en' => ['json', [], false],
         // Legal pages (Markdown; empty = built-in text)
         'legal.privacy_fr' => ['text', '', false],
         'legal.privacy_en' => ['text', '', false],

@@ -26,7 +26,9 @@ final class PlanStatus
     {
         $basis = $row->isPast() ? 'actual' : 'projected';
         $end = $basis === 'actual' ? $row->actualClosing : $row->projectedClosing;
-        $diff = BigDecimal::of($end)->minus($row->plannedClosing)->toScale(2);
+        // The reserve of yearly bills is in the account, not an advance on the plan.
+        $held = array_reduce($row->provisionLines, fn (BigDecimal $c, array $l) => $c->plus($l['reserve'])->minus($l['release']), BigDecimal::zero());
+        $diff = BigDecimal::of($end)->minus($row->plannedClosing)->minus($held)->toScale(2);
 
         return [
             'basis' => $basis,

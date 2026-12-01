@@ -78,6 +78,19 @@ class InvitationController extends Controller
         ]);
     }
 
+    /**
+     * An invitation waiting for my own verified address, accepted from the
+     * overview (the email may be lost or opened on another device).
+     */
+    public function acceptMine(Request $request, string $invitation): RedirectResponse
+    {
+        $mine = Invitation::query()->pendingFor($request->user())->where('public_id', $invitation)->firstOrFail();
+        $workspace = $this->service->accept($mine, $request->user());
+
+        return redirect()->route('workspace.dashboard', $workspace)
+            ->with('toast', __('workspaces.invitations.accepted', ['name' => $workspace->name]));
+    }
+
     public function accept(Request $request, string $token): RedirectResponse
     {
         $invitation = $this->service->findByToken($token);

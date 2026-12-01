@@ -5,6 +5,7 @@
 <form method="POST" action="{{ $action }}" class="space-y-3">
     @csrf
     @if ($method !== 'POST') @method($method) @endif
+    @if ($category)<input type="hidden" name="_cat" value="{{ $uid }}">@endif
     <x-input name="name" :id="'cat_name_'.$uid" :label="__('workspaces.fields.name')" :value="$category?->name" required maxlength="60" />
     @if (! $category)
         <x-select name="kind" :id="'cat_kind_'.$uid" :label="__('planning.kind')" value="expense" :options="['expense' => __('finance.expense'), 'income' => __('finance.income')]" />

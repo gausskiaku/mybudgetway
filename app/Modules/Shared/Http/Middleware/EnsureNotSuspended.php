@@ -24,6 +24,15 @@ class EnsureNotSuspended
             return redirect()->route('login')->withErrors(['email' => suspended_message()]);
         }
 
+        // Deleted from another device: this session ends too.
+        if ($user && $user->deletion_requested_at !== null) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login');
+        }
+
         return $next($request);
     }
 }

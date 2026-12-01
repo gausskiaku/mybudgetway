@@ -2,15 +2,20 @@
 
 use App\Modules\Admin\Http\Controllers\AdminController;
 use App\Modules\Admin\Http\Controllers\AnnouncementController;
+use App\Modules\Admin\Http\Controllers\ErrorController;
 use App\Modules\Admin\Http\Controllers\MessageController;
 use App\Modules\Admin\Http\Controllers\SettingsController as AdminSettingsController;
 use App\Modules\Admin\Http\Controllers\StatisticsController;
 use App\Modules\Admin\Http\Controllers\SystemController;
+use App\Modules\Admin\Http\Controllers\TextController;
 use App\Modules\Identity\Http\Controllers\AccountController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
+use App\Modules\Identity\Http\Controllers\RestoreAccountController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
 use App\Modules\Planning\Http\Controllers\AllowanceRequestController;
+use App\Modules\Platform\Http\Controllers\ClientErrorController;
 use App\Modules\Platform\Http\Controllers\ContactController;
+use App\Modules\Platform\Http\Controllers\GuideController;
 use App\Modules\Platform\Http\Controllers\InstallController;
 use App\Modules\Platform\Http\Controllers\PlatformController;
 use App\Modules\Workspaces\Http\Controllers\InvitationController;
@@ -23,6 +28,10 @@ Route::get('/', function () {
 
 Route::get('/privacy', fn () => view('legal', ['page' => 'privacy']))->name('privacy');
 Route::get('/terms', fn () => view('legal', ['page' => 'terms']))->name('terms');
+
+// The user guide (public: useful before signing up too).
+Route::get('/guide', [GuideController::class, 'index'])->name('guide');
+Route::get('/guide/{topic}', [GuideController::class, 'show'])->where('topic', '[a-z-]+')->name('guide.show');
 
 Route::post('/locale/{locale}', LocaleController::class)->name('locale.switch');
 
@@ -65,6 +74,9 @@ Route::middleware('throttle:installer')->prefix('install/{token}')->where(['toke
     Route::post('/admin', [InstallController::class, 'admin'])->name('install.admin');
 });
 
+// Errors seen by the browser (scripts, network, files).
+Route::post('/client-errors', ClientErrorController::class)->middleware('throttle:20,1')->name('client-errors');
+
 // Public contact form of the home page.
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 
@@ -72,6 +84,13 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::get('/brand/{name}', [PlatformController::class, 'asset'])->where('name', '[a-z0-9-]+')->name('brand.asset');
 Route::get('/maintenance/bypass/{secret}', [PlatformController::class, 'bypass'])
     ->middleware('throttle:maintenance-bypass')->where('secret', '[A-Za-z0-9]{16,64}')->name('maintenance.bypass');
+
+// A deleted account can be restored for 30 days.
+Route::middleware('throttle:6,1')->group(function () {
+    Route::get('/account/restore/{user}', [RestoreAccountController::class, 'link'])->middleware('signed')->where('user', '[0-9A-Za-z]{26}')->name('account.restore.link');
+    Route::get('/account/restore', [RestoreAccountController::class, 'show'])->name('account.restore');
+    Route::post('/account/restore', [RestoreAccountController::class, 'restore'])->name('account.restore.store');
+});
 
 // Invitation landing page (guests are asked to log in or register first).
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])
@@ -96,6 +115,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:invitation-accept')
         ->where('token', '[A-Za-z0-9]{64}')
         ->name('invitations.accept');
+
+    Route::post('/my-invitations/{invitation}', [InvitationController::class, 'acceptMine'])->middleware('throttle:invitation-accept')->where('invitation', '[0-9A-Za-z]{26}')->name('invitations.accept-mine');
 
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     // Help & contact (short FAQ + the contact form, prefilled).
@@ -126,6 +147,10 @@ Route::prefix(config('app.admin_path'))
         Route::get('/users', [AdminController::class, 'users'])->name('users');
         Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
         Route::post('/users/{user}/suspend', [AdminController::class, 'suspend'])->name('users.suspend');
+        Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
+        Route::post('/users/{user}/sessions', [AdminController::class, 'closeSessions'])->name('users.sessions');
+        Route::post('/users/{user}/two-factor', [AdminController::class, 'removeTwoFactor'])->name('users.two-factor');
+        Route::post('/users/{user}/restore', [AdminController::class, 'restoreUser'])->name('users.restore');
         Route::post('/users/{user}/activate', [AdminController::class, 'activate'])->name('users.activate');
         Route::post('/users/{user}/verification', [AdminController::class, 'resendVerification'])->middleware('throttle:admin-user-mail')->name('users.verification');
         Route::post('/users/{user}/reset', [AdminController::class, 'forceReset'])->middleware('throttle:admin-user-reset')->name('users.reset');
@@ -137,6 +162,8 @@ Route::prefix(config('app.admin_path'))
         Route::get('/statistics/export', [StatisticsController::class, 'csv'])->middleware('throttle:report-export')->name('statistics.csv');
         Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 
+        Route::get('/texts', [TextController::class, 'index'])->name('texts');
+        Route::put('/texts', [TextController::class, 'update'])->name('texts.update');
         Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
         Route::post('/settings/assets', [AdminSettingsController::class, 'upload'])->middleware('throttle:admin-upload')->name('settings.upload');
         Route::delete('/settings/assets/{kind}', [AdminSettingsController::class, 'removeAsset'])->name('settings.asset.remove');
@@ -151,6 +178,9 @@ Route::prefix(config('app.admin_path'))
         Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
         Route::get('/messages', [MessageController::class, 'index'])->name('messages');
+        Route::get('/errors', [ErrorController::class, 'index'])->name('errors');
+        Route::post('/errors/{error}/resolve', [ErrorController::class, 'resolve'])->name('errors.resolve');
+        Route::post('/messages/{message}/reply', [MessageController::class, 'reply'])->middleware('throttle:admin-user-mail')->name('messages.reply');
         Route::post('/messages/{message}/handle', [MessageController::class, 'handle'])->name('messages.handle');
         Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
         Route::post('/messages/{message}/retry', [MessageController::class, 'retry'])->middleware('throttle:admin-mail-test')->name('messages.retry');

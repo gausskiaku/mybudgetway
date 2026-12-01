@@ -29,9 +29,9 @@
                 <x-month-switcher :month="\Carbon\CarbonImmutable::parse($from.'-01')" route="workspace.dashboard" :params="[$workspace]" />
             @endif
             <nav class="inline-flex rounded-[12px] border border-line bg-surface p-1 text-sm" aria-label="{{ __('common.period') }}">
-                <a href="{{ route('workspace.dashboard', $workspace) }}" class="rounded-[10px] px-3 py-1.5 {{ $period === 'month' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_month') }}</a>
-                <a href="{{ route('workspace.dashboard', [$workspace, 'period' => 'year', 'year' => substr($to, 0, 4)]) }}" class="rounded-[10px] px-3 py-1.5 {{ $period === 'year' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_year') }}</a>
-                <button type="button" x-on:click="custom = !custom" class="rounded-[10px] px-3 py-1.5 {{ $period === 'custom' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_custom') }}</button>
+                <a href="{{ route('workspace.dashboard', $workspace) }}" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'month' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_month') }}</a>
+                <a href="{{ route('workspace.dashboard', [$workspace, 'period' => 'year', 'year' => substr($to, 0, 4)]) }}" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'year' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_year') }}</a>
+                <button type="button" x-on:click="custom = !custom" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'custom' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_custom') }}</button>
             </nav>
             <form method="GET" x-show="custom" x-cloak class="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="period" value="custom">
@@ -84,6 +84,22 @@
             @endif
         </div>
     @endif
+
+    @foreach (\App\Modules\Workspaces\Models\Invitation::query()->pendingFor(auth()->user())->with(['workspace:id,name', 'inviter:id,name'])->get() as $inv)
+        @continue(! $inv->workspace)
+        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="my-invitation">
+            <x-icon name="users" class="size-5 shrink-0 text-accent" />
+            <p class="min-w-0 flex-1">{{ $inv->inviter ? __('workspaces.invitations.page_heading_by', ['inviter' => $inv->inviter->name, 'name' => $inv->workspace->name]) : __('workspaces.invitations.page_heading', ['name' => $inv->workspace->name]) }}</p>
+            <form method="POST" action="{{ route('invitations.accept-mine', $inv->public_id) }}">@csrf <x-button size="sm">{{ __('workspaces.invitations.accept') }}</x-button></form>
+        </div>
+    @endforeach
+    {{-- The guide, announced once to everyone (new accounts and existing ones). --}}
+    <div x-data="{ hidden: localStorage.getItem('guideCard') === '1' }" x-show="! hidden" x-cloak class="mb-4 flex items-center gap-3 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="guide-card">
+        <x-icon name="book" class="size-5 shrink-0 text-mint" />
+        <a href="{{ route('guide') }}" class="min-w-0 flex-1 hover:underline" x-on:click="localStorage.setItem('guideCard', '1')"><strong>{{ __('guide.title') }}</strong> · {{ __('guide.card') }}</a>
+        <button type="button" x-on:click="localStorage.setItem('guideCard', '1'); hidden = true" class="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}"><x-icon name="x" class="size-4" /></button>
+    </div>
+    @include('ledger.partials.due')
 
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Where do I stand --}}
@@ -181,7 +197,7 @@
             {{-- Budget status --}}
             <x-card :title="__('dashboard.budget_status')">
                 <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="rounded-[12px] bg-accent/10 p-2"><p class="amount text-xl font-semibold text-accent">{{ $statusCounts['normal'] }}</p><p class="text-xs">{{ __('dashboard.within_budget') }}</p></div>
+                    <div class="rounded-[12px] bg-accent/10 p-2"><p class="amount text-xl font-semibold text-accent">{{ $statusCounts['normal'] + $statusCounts['full'] }}</p><p class="text-xs">{{ __('dashboard.within_budget') }}</p></div>
                     <div class="rounded-[12px] bg-warning/10 p-2"><p class="amount text-xl font-semibold text-warning">{{ $statusCounts['warning'] }}</p><p class="text-xs">{{ __('dashboard.approaching') }}</p></div>
                     <div class="rounded-[12px] bg-danger/10 p-2"><p class="amount text-xl font-semibold text-danger">{{ $statusCounts['exceeded'] + $statusCounts['unplanned'] }}</p><p class="text-xs">{{ __('dashboard.exceeding') }}</p></div>
                 </div>

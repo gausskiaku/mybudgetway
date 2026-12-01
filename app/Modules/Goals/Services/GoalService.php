@@ -7,6 +7,7 @@ use App\Modules\Engine\Support\M;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Models\GoalMovement;
 use App\Modules\Identity\Models\User;
+use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\RecurringGenerator;
@@ -16,6 +17,7 @@ use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,12 +32,74 @@ class GoalService
 
     public function saved(Goal $goal): string
     {
-        $base = GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id);
+        return Dec::normalize(DB::table('goal_movements')->where('goal_id', $goal->id)
+            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'withdrawal' THEN -amount ELSE amount END), 0) as v")->value('v'));
+    }
 
-        $in = M::of(Dec::sum((clone $base)->whereIn('type', [GoalMovement::INITIAL, GoalMovement::CONTRIBUTION])), 'CAD');
-        $out = M::of(Dec::sum((clone $base)->where('type', GoalMovement::WITHDRAWAL)), 'CAD');
+    /**
+     * What each person put in (contributions − withdrawals), biggest first.
+     *
+     * @return list<array{name: ?string, amount: string}>
+     */
+    public function byMember(Goal $goal): array
+    {
+        return DB::table('goal_movements as m')->leftJoin('users as u', 'u.id', '=', 'm.member_id')->where('m.goal_id', $goal->id)->whereIn('m.type', ['contribution', 'withdrawal'])
+            ->groupBy('m.member_id', 'u.name')->selectRaw("u.name, SUM(CASE WHEN m.type = 'withdrawal' THEN -m.amount ELSE m.amount END) as total")->orderByDesc('total')->get()
+            ->map(fn ($r) => ['name' => $r->name, 'amount' => Dec::normalize($r->total)])->all();
+    }
 
-        return M::str($in->minus($out));
+    /** Saved before using the app. */
+    public function initial(Goal $goal): string
+    {
+        return Dec::sum(GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id)->where('type', GoalMovement::INITIAL));
+    }
+
+    public function setInitial(Workspace $workspace, Goal $goal, User $by, string $amount): void
+    {
+        DB::transaction(function () use ($workspace, $goal, $by, $amount) {
+            $rows = GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id)->where('type', GoalMovement::INITIAL);
+            $date = (clone $rows)->min('occurred_on');
+            $rows->get()->each->delete();
+            if (M::of($amount, $workspace->currency)->isPositive()) {
+                $this->movement($workspace, $goal, $by, GoalMovement::INITIAL, $amount, $date ? substr((string) $date, 0, 10) : now()->toDateString());
+            }
+            $this->assertNotNegative($workspace, $goal, 'initial_amount');
+        });
+    }
+
+    public function deleteMovement(Workspace $workspace, Goal $goal, GoalMovement $movement): void
+    {
+        DB::transaction(function () use ($workspace, $goal, $movement) {
+            $movement->delete();
+            TransactionService::markReview($workspace, $movement->occurred_on->toDateString());
+            $this->assertNotNegative($workspace, $goal, 'amount');
+        });
+    }
+
+    /** A goal whose contributions or withdrawals are part of past balances is archived, not deleted. */
+    public function deletable(Goal $goal): bool
+    {
+        return ! GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id)
+            ->whereIn('type', [GoalMovement::CONTRIBUTION, GoalMovement::WITHDRAWAL])->exists();
+    }
+
+    public function delete(Goal $goal): void
+    {
+        if (! $this->deletable($goal)) {
+            throw ValidationException::withMessages(['goal' => __('goals.errors.has_movements')]);
+        }
+        $image = $goal->image_path;
+        $goal->delete();
+        if ($image) {
+            Storage::disk('local')->delete($image);
+        }
+    }
+
+    private function assertNotNegative(Workspace $workspace, Goal $goal, string $field): void
+    {
+        if (M::of($this->saved($goal), $workspace->currency)->isNegative()) {
+            throw ValidationException::withMessages([$field => __('goals.errors.below_withdrawals')]);
+        }
     }
 
     /**
@@ -55,10 +119,14 @@ class GoalService
 
         // Project budgets: line items and funding sources (optional).
         $cur = $workspace->currency;
-        $itemsPlanned = M::of(Dec::sum($goal->items()->withoutGlobalScope('workspace')->getQuery(), 'planned_amount'), $cur);
-        $itemsPaid = M::of(Dec::sum($goal->items()->withoutGlobalScope('workspace')->getQuery(), 'paid_amount'), $cur);
-        $confirmed = M::of(Dec::sum($goal->fundingSources()->withoutGlobalScope('workspace')->where('status', 'confirmed')->getQuery()), $cur);
-        $possible = M::of(Dec::sum($goal->fundingSources()->withoutGlobalScope('workspace')->where('status', 'possible')->getQuery()), $cur);
+        $items = DB::table('goal_items')->where('goal_id', $goal->id)
+            ->selectRaw('COALESCE(SUM(planned_amount), 0) as planned, COALESCE(SUM(paid_amount), 0) as paid, COALESCE(SUM(GREATEST(paid_amount - planned_amount, 0)), 0) as over_budget')->first();
+        $funding = DB::table('goal_funding_sources')->where('goal_id', $goal->id)
+            ->selectRaw("COALESCE(SUM(CASE WHEN status = 'confirmed' THEN amount END), 0) as confirmed, COALESCE(SUM(CASE WHEN status = 'possible' THEN amount END), 0) as possible")->first();
+        $itemsPlanned = M::of(Dec::normalize($items->planned), $cur);
+        $itemsPaid = M::of(Dec::normalize($items->paid), $cur);
+        $confirmed = M::of(Dec::normalize($funding->confirmed), $cur);
+        $possible = M::of(Dec::normalize($funding->possible), $cur);
 
         $cost = $itemsPlanned->isZero() ? M::of((string) $goal->target_amount, $cur) : $itemsPlanned;
         $notFinanced = $cost->minus(M::of($saved, $cur))->minus($confirmed);
@@ -74,8 +142,7 @@ class GoalService
                 'items_planned' => M::str($itemsPlanned),
                 'items_paid' => M::str($itemsPaid),
                 // Sum of each item's overspending (paid above its planned amount).
-                'over_budget' => Dec::normalize(DB::table('goal_items')->where('goal_id', $goal->id)
-                    ->selectRaw('COALESCE(SUM(GREATEST(paid_amount - planned_amount, 0)), 0) as v')->value('v')),
+                'over_budget' => Dec::normalize($items->over_budget),
                 'funding_confirmed' => M::str($confirmed),
                 'funding_possible' => M::str($possible),
                 'not_financed' => M::str($notFinanced),
@@ -192,6 +259,9 @@ class GoalService
         ]);
         $m->workspace_id = $workspace->id;
         $m->save();
+        if ($type !== GoalMovement::INITIAL) {
+            TransactionService::markReview($workspace, $m->occurred_on->toDateString());
+        }
 
         return $m;
     }
@@ -231,12 +301,25 @@ class GoalService
             ]);
             $rule->workspace_id = $workspace->id;
             $rule->save();
+            $this->replaceHandPlanned($rule, $by);
             $this->generator->generate($rule);
 
             return;
         }
 
         $rule->forceFill(['amount' => (string) $goal->monthly_amount, 'paused_at' => null])->save();
+        $this->replaceHandPlanned($rule, $by);
         $this->generator->regenerateFuture($rule, $nextMonth);
+    }
+
+    /**
+     * The monthly amount of the goal is what is planned each month: an amount
+     * typed by hand in Planning (from this month on) is replaced, not added
+     * (2,000 by hand + 2,000 a month would plan 4,000).
+     */
+    private function replaceHandPlanned(RecurringRule $rule, ?User $by): void
+    {
+        $manual = $this->generator->manualConflicts($rule, CarbonImmutable::now()->startOfMonth())->whereNull('recurring_rule_id');
+        $this->generator->replaceManual($rule, $manual, $by);
     }
 }

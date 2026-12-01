@@ -3,7 +3,7 @@
     @foreach (config('app.available_locales') as $loc)
         <form method="POST" action="{{ route('locale.switch', $loc) }}">
             @csrf
-            <button type="submit" lang="{{ $loc }}" class="rounded-md px-2 py-1 font-medium uppercase {{ app()->getLocale() === $loc ? 'bg-elevated text-fg' : 'text-muted hover:text-fg' }}"
+            <button type="submit" lang="{{ $loc }}" class="tap rounded-md px-2 py-1 font-medium uppercase {{ app()->getLocale() === $loc ? 'bg-elevated text-fg' : 'text-muted hover:text-fg' }}"
                     @if (app()->getLocale() === $loc) aria-current="true" @endif>
                 {{ $loc }}<span class="sr-only"> — {{ __('common.languages.'.$loc) }}</span>
             </button>

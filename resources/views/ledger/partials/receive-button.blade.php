@@ -4,9 +4,9 @@
     <span class="inline-flex items-center gap-1" x-data>
         <form method="POST" action="{{ route('workspace.income.receive', [$workspace, $entry]) }}">
             @csrf
-            <button class="rounded-full bg-accent/15 px-2 py-0.5 font-semibold text-accent hover:bg-accent/25">{{ __('ledger.mark_received') }}</button>
+            <button class="min-h-11 rounded-[12px] border border-accent px-3 text-sm font-semibold text-accent hover:bg-accent/10" aria-label="{{ __('ledger.confirm_received') }}">{{ __('ledger.confirm_short') }}</button>
         </form>
-        <button type="button" class="rounded-full px-1.5 py-0.5 text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('ledger.received_other_amount') }}"
+        <button type="button" class="inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('ledger.received_other_amount') }}"
                 x-on:click="$dispatch('open-sheet', 'receive-{{ $entry->public_id }}')"><x-icon name="edit" class="size-3.5" /></button>
     </span>
     @push('sheets')

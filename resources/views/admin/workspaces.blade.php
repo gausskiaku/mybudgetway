@@ -2,6 +2,10 @@
 @section('content')
     <h1 class="mb-1 text-2xl font-semibold">{{ __('admin.nav.workspaces') }}</h1>
     <p class="mb-4 text-sm text-muted">{{ __('admin.workspaces_notice') }}</p>
+    <form method="GET" class="mb-4 flex gap-2" role="search">
+        <input name="q" value="{{ $search }}" type="search" aria-label="{{ __('common.search') }}" placeholder="{{ __('common.search') }}" class="h-11 min-w-0 flex-1 rounded-[12px] border border-line bg-surface px-3">
+        <x-button variant="secondary" icon="search">{{ __('common.search') }}</x-button>
+    </form>
     <ul class="space-y-2">
         @foreach ($workspaces as $w)
             <li class="flex items-center justify-between gap-3 rounded-[16px] border border-line/60 bg-card px-4 py-3 text-sm">

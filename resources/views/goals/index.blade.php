@@ -10,22 +10,51 @@
         @endif
     </x-slot:header>
 
-    @if ($active->isEmpty() && $paused->isEmpty() && $completed->isEmpty())
+    @if ($active->isEmpty() && $paused->isEmpty() && $completed->isEmpty() && $archived->isEmpty())
         <x-empty-state icon="target" :title="__('goals.empty_title')" :text="__('goals.empty_text')">
             @if ($canEdit)<x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-sheet', 'new-goal')">{{ __('goals.new') }}</x-button>@endif
         </x-empty-state>
     @endif
 
-    @foreach (['active' => $active, 'paused' => $paused, 'completed' => $completed] as $group => $list)
+    @error('goal')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
+
+    @if ($monthly->isNotEmpty())
+        {{-- Where "planned savings" comes from: one line per goal (a duplicate shows at once). --}}
+        <details class="mb-4 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="monthly-savings">
+            <summary class="cursor-pointer">{{ __('goals.monthly_total', ['amount' => Format::money((string) $monthly->reduce(fn ($c, $s) => $c->plus($s['goal']->monthly_amount), \Brick\Math\BigDecimal::zero())->toScale(2), $cur)]) }} <span class="text-muted">({{ trans_choice('goals.monthly_count', $monthly->count(), ['count' => $monthly->count()]) }})</span></summary>
+            <ul class="mt-2 space-y-1">
+                @foreach ($monthly as $s)<li class="flex justify-between gap-3"><span class="truncate">{{ $s['goal']->name }}</span><span class="amount">{{ Format::money($s['goal']->monthly_amount, $cur) }}</span></li>@endforeach
+            </ul>
+            <p class="mt-2 text-xs text-muted">{{ __('goals.monthly_explained') }}</p>
+        </details>
+    @endif
+    @if ($active->isNotEmpty() || $paused->isNotEmpty() || $completed->isNotEmpty())
+        <details class="mb-4 text-xs text-muted" data-testid="goal-legend">
+            <summary class="inline-flex min-h-11 cursor-pointer items-center">{{ __('goals.legend') }}</summary>
+            <ul class="flex flex-wrap gap-x-4 gap-y-2">
+                @foreach (['active', 'late', 'paused', 'completed', 'archived'] as $state)
+                    <li class="flex items-center gap-1.5">
+                        @foreach ([1, 2, 3] as $prio)<span class="goal-tone goal-swatch size-3.5 rounded" data-state="{{ $state }}" data-priority="{{ $prio }}"></span>@endforeach
+                        {{ __('goals.states.'.$state) }}
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-2">{{ __('goals.legend_priority') }}</p>
+        </details>
+    @endif
+
+    @foreach (['active' => $active, 'paused' => $paused, 'completed' => $completed, 'archived' => $archived] as $group => $list)
         @if ($list->isNotEmpty())
-            @if ($group !== 'active')<h2 class="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-muted">{{ __('goals.statuses.'.$group) }}</h2>@endif
+            @if ($group === 'archived')<details class="mt-8" data-testid="archived-goals"><summary class="mb-3 cursor-pointer text-sm font-semibold uppercase tracking-wide text-muted">{{ __('goals.statuses.archived') }} ({{ $list->count() }})</summary>@endif
+            @if (! in_array($group, ['active', 'archived'], true))<h2 class="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-muted">{{ __('goals.statuses.'.$group) }}</h2>@endif
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($list as $s)
                     @php
                         $g = $s['goal'];
                         $m = $s['math'];
                     @endphp
-                    <a href="{{ route('workspace.goals.show', [$workspace, $g]) }}" class="block rounded-[16px] border border-line/60 bg-card p-5 hover:border-accent/50">
+                    <a href="{{ route('workspace.goals.show', [$workspace, $g]) }}" class="goal-tone goal-card block rounded-[16px] border border-line/60 p-5 hover:border-accent/50" data-state="{{ $g->state($m) }}" data-priority="{{ $g->priority }}">
+                        @include('goals.partials.badge')
                         <div class="flex items-center gap-4">
                             <x-progress-ring :pct="$m['progress_pct']" :label="__('goals.progress_label', ['pct' => Format::percent($m['progress_pct'])])" />
                             <div class="min-w-0">
@@ -42,6 +71,7 @@
                     </a>
                 @endforeach
             </div>
+            @if ($group === 'archived')</details>@endif
         @endif
     @endforeach
 
