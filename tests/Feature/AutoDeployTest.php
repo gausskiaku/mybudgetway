@@ -84,7 +84,7 @@ it('runs migrate, optimize:clear, config:cache and view:cache and returns a read
 
     $response = deployCall($this->token)->assertOk()->assertJson(['ok' => true]);
 
-    expect(array_column($calls, 0))->toBe(['migrate', 'optimize:clear', 'config:cache', 'view:cache'])
+    expect(array_column($calls, 0))->toBe(['migrate', 'optimize:clear', 'config:cache', 'route:cache', 'view:cache'])
         ->and($calls[0][1])->toMatchArray(['--force' => true]);
     $log = implode("\n", $response->json('log'));
     expect($log)->toContain('migrate : ok - INFO Nothing to migrate.')

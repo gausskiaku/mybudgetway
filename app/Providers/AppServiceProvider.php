@@ -14,6 +14,7 @@ use App\Modules\Scenarios\Livewire\ScenarioBuilder;
 use App\Modules\Shared\Audit\SecurityEvent;
 use App\Modules\Shared\Audit\SecurityLogger;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
+use App\Modules\Shared\Tenancy\RoleCache;
 use App\Modules\Workspaces\Events\WorkspaceCreated;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Services\WorkspaceService;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(RoleCache::class);
         $this->app->scoped(CurrentWorkspace::class);
         // Admin statistics receive feature usage as plain counts only.
         $this->app->bind(UsageCounts::class, FeatureUsageCounts::class);

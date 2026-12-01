@@ -1,6 +1,7 @@
 @php $uid = $tx->public_id; @endphp
 <form method="POST" action="{{ route('workspace.transactions.update', [$workspace, $tx]) }}" class="space-y-3">
     @csrf @method('PUT')
+    <input type="hidden" name="_tx" value="{{ $uid }}">
     <x-select name="type" :id="'tx_type_'.$uid" :label="__('ledger.type')" :value="$tx->type" :options="['expense' => __('ledger.expense'), 'income' => __('ledger.income')]" />
     <x-input name="amount" :id="'tx_amount_'.$uid" inputmode="decimal" :label="__('finance.amount')" :value="\App\Modules\Shared\Support\Format::input($tx->amount)" :hint="__('ledger.amount_hint')" required />
     <x-select name="category" :id="'tx_cat_'.$uid" :label="__('ledger.category')" :value="$tx->category?->public_id" :placeholder="__('planning.uncategorized')" :options="$categories->mapWithKeys(fn ($c) => [$c->public_id => $c->name])->all()" />

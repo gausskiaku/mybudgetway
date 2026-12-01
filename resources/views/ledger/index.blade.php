@@ -95,7 +95,7 @@
                                     </button>
                                     <div x-show="menu" x-cloak class="absolute right-0 z-20 mt-1 w-44 rounded-[12px] border border-line bg-elevated p-1 text-sm shadow-xl">
                                         @if ($canEdit)
-                                            <button type="button" class="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card" x-on:click="menu = false; $dispatch('open-sheet', 'tx-{{ $tx->public_id }}')"><x-icon name="edit" class="size-4" /> {{ __('common.edit') }}</button>
+                                            <button type="button" class="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card" x-on:click="menu = false; $dispatch('open-lazy', @js(route('workspace.transactions.edit', [$workspace, $tx])))"><x-icon name="edit" class="size-4" /> {{ __('common.edit') }}</button>
                                         @endif
                                         <form method="POST" action="{{ route('workspace.transactions.duplicate', [$workspace, $tx]) }}">@csrf
                                             <button class="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card"><x-icon name="copy" class="size-4" /> {{ __('common.duplicate') }}</button>
@@ -108,9 +108,10 @@
                                     </div>
                                 </div>
                             </li>
-                            @if ($canEdit)
+                            {{-- Sent back with an error: this form is shown again, open. --}}
+                            @if ($canEdit && old('_tx') === $tx->public_id && $errors->any())
                                 @push('sheets')
-                                    <x-bottom-sheet :name="'tx-'.$tx->public_id" :title="__('ledger.edit')">
+                                    <x-bottom-sheet :name="'tx-'.$tx->public_id" :title="__('ledger.edit')" x-init="$nextTick(() => show())">
                                         @include('ledger.partials.form', ['tx' => $tx, 'categories' => $categories, 'members' => $members])
                                     </x-bottom-sheet>
                                 @endpush

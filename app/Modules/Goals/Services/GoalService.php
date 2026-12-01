@@ -31,12 +31,8 @@ class GoalService
 
     public function saved(Goal $goal): string
     {
-        $base = GoalMovement::query()->withoutGlobalScope('workspace')->where('goal_id', $goal->id);
-
-        $in = M::of(Dec::sum((clone $base)->whereIn('type', [GoalMovement::INITIAL, GoalMovement::CONTRIBUTION])), 'CAD');
-        $out = M::of(Dec::sum((clone $base)->where('type', GoalMovement::WITHDRAWAL)), 'CAD');
-
-        return M::str($in->minus($out));
+        return Dec::normalize(DB::table('goal_movements')->where('goal_id', $goal->id)
+            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'withdrawal' THEN -amount ELSE amount END), 0) as v")->value('v'));
     }
 
     /** Saved before using the app. */
@@ -109,10 +105,14 @@ class GoalService
 
         // Project budgets: line items and funding sources (optional).
         $cur = $workspace->currency;
-        $itemsPlanned = M::of(Dec::sum($goal->items()->withoutGlobalScope('workspace')->getQuery(), 'planned_amount'), $cur);
-        $itemsPaid = M::of(Dec::sum($goal->items()->withoutGlobalScope('workspace')->getQuery(), 'paid_amount'), $cur);
-        $confirmed = M::of(Dec::sum($goal->fundingSources()->withoutGlobalScope('workspace')->where('status', 'confirmed')->getQuery()), $cur);
-        $possible = M::of(Dec::sum($goal->fundingSources()->withoutGlobalScope('workspace')->where('status', 'possible')->getQuery()), $cur);
+        $items = DB::table('goal_items')->where('goal_id', $goal->id)
+            ->selectRaw('COALESCE(SUM(planned_amount), 0) as planned, COALESCE(SUM(paid_amount), 0) as paid, COALESCE(SUM(GREATEST(paid_amount - planned_amount, 0)), 0) as over_budget')->first();
+        $funding = DB::table('goal_funding_sources')->where('goal_id', $goal->id)
+            ->selectRaw("COALESCE(SUM(CASE WHEN status = 'confirmed' THEN amount END), 0) as confirmed, COALESCE(SUM(CASE WHEN status = 'possible' THEN amount END), 0) as possible")->first();
+        $itemsPlanned = M::of(Dec::normalize($items->planned), $cur);
+        $itemsPaid = M::of(Dec::normalize($items->paid), $cur);
+        $confirmed = M::of(Dec::normalize($funding->confirmed), $cur);
+        $possible = M::of(Dec::normalize($funding->possible), $cur);
 
         $cost = $itemsPlanned->isZero() ? M::of((string) $goal->target_amount, $cur) : $itemsPlanned;
         $notFinanced = $cost->minus(M::of($saved, $cur))->minus($confirmed);
@@ -128,8 +128,7 @@ class GoalService
                 'items_planned' => M::str($itemsPlanned),
                 'items_paid' => M::str($itemsPaid),
                 // Sum of each item's overspending (paid above its planned amount).
-                'over_budget' => Dec::normalize(DB::table('goal_items')->where('goal_id', $goal->id)
-                    ->selectRaw('COALESCE(SUM(GREATEST(paid_amount - planned_amount, 0)), 0) as v')->value('v')),
+                'over_budget' => Dec::normalize($items->over_budget),
                 'funding_confirmed' => M::str($confirmed),
                 'funding_possible' => M::str($possible),
                 'not_financed' => M::str($notFinanced),

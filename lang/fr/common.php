@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'load_failed' => 'Impossible de charger le formulaire. Vérifiez votre connexion et réessayez.',
+    'loading' => 'Chargement…',
     'dialog' => [
         'delete_title' => 'Supprimer ?',
         'delete_action' => 'Supprimer',

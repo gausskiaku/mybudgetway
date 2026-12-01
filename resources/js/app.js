@@ -1,5 +1,4 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
-import { initCharts } from './charts';
 import { evaluateAmountExpression } from './amount';
 import { initLines } from './lines';
 
@@ -120,6 +119,27 @@ Alpine.data('catalogueForm', () => ({
 
 initLines(Alpine);
 
+// One sheet per page for the edit forms of long lists: the form is fetched
+// when it is opened instead of being in the page once per row.
+Alpine.data('lazySheet', () => ({
+    loading: false,
+    failed: false,
+    init() {
+        window.addEventListener('open-lazy', async (e) => {
+            this.$refs.body.innerHTML = '';
+            this.failed = false;
+            this.loading = true;
+            window.dispatchEvent(new CustomEvent('open-sheet', { detail: 'lazy' }));
+            const res = await fetch(e.detail, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(() => null);
+            this.loading = false;
+            this.failed = !res || !res.ok || res.redirected;
+            if (this.failed) return;
+            this.$refs.body.innerHTML = await res.text();
+            window.dispatchEvent(new CustomEvent('html-loaded'));
+        });
+    },
+}));
+
 // Pay day: the weekday, the weeks (even or odd) and the next dates, as typed.
 Alpine.data('payDates', () => ({
     text: '',
@@ -168,6 +188,11 @@ Alpine.data('notices', () => ({
 }));
 
 window.Alpine = Alpine;
+
+// The chart library is only downloaded on the pages that have a chart.
+const initCharts = (root) => {
+    if (root.querySelector('canvas[data-chart]')) import('./charts').then((m) => m.initCharts(root));
+};
 
 document.addEventListener('DOMContentLoaded', () => initCharts(document));
 document.addEventListener('livewire:navigated', () => initCharts(document));
@@ -260,6 +285,7 @@ const tokenize = (root) => {
     });
 };
 document.addEventListener('DOMContentLoaded', () => tokenize(document));
+window.addEventListener('html-loaded', () => tokenize(document));
 document.addEventListener('submit', (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.hasAttribute('wire:submit')) return;

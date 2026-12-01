@@ -60,6 +60,18 @@ class CategoryController extends Controller
         return back()->with('toast', __('planning.category_created'));
     }
 
+    /** The edit form alone, fetched when its sheet opens. */
+    public function edit(Workspace $workspace, Category $category): View
+    {
+        $this->authorize('editPlan', $workspace);
+
+        return view('planning.partials.category-form', [
+            'category' => $category,
+            'action' => route('workspace.categories.update', [$workspace, $category]),
+            'method' => 'PUT',
+        ]);
+    }
+
     public function update(Request $request, Workspace $workspace, Category $category): RedirectResponse
     {
         $this->authorize('editPlan', $workspace);

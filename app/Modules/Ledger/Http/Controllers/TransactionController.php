@@ -125,6 +125,19 @@ class TransactionController extends Controller
         ]);
     }
 
+    /** The edit form alone, fetched when its sheet opens. */
+    public function edit(Workspace $workspace, Transaction $transaction): View
+    {
+        $this->authorize('update', $transaction);
+
+        return view('ledger.partials.form', [
+            'workspace' => $workspace,
+            'tx' => $transaction,
+            'categories' => Category::query()->active()->orderBy('kind')->orderBy('name')->get(),
+            'members' => $this->members($workspace),
+        ]);
+    }
+
     public function store(Request $request, Workspace $workspace): RedirectResponse
     {
         $this->authorize('createTransaction', $workspace);

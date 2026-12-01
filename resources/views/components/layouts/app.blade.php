@@ -234,6 +234,15 @@
     @include('components.layouts.partials.menu', ['ws' => $ws, 'wsList' => $wsList, 'user' => $user])
 </x-bottom-sheet>
 
+{{-- Edit forms fetched on demand ($dispatch('open-lazy', url)). --}}
+<x-bottom-sheet name="lazy" :title="__('common.edit')">
+    <div x-data="lazySheet">
+        <p x-show="loading" class="py-8 text-center text-sm text-muted" role="status">{{ __('common.loading') }}</p>
+        <p x-show="failed" x-cloak class="py-8 text-center text-sm text-danger" role="alert">{{ __('common.load_failed') }}</p>
+        <div x-ref="body"></div>
+    </div>
+</x-bottom-sheet>
+
 {{ $sheets ?? '' }}
 @stack('sheets')
 

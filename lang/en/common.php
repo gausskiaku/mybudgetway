@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'load_failed' => 'The form could not be loaded. Check your connection and try again.',
+    'loading' => 'Loading…',
     'dialog' => [
         'delete_title' => 'Delete?',
         'delete_action' => 'Delete',

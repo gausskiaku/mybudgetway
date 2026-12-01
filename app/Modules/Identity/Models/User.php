@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Models;
 use App\Modules\Identity\Notifications\ResetPasswordNotification;
 use App\Modules\Identity\Notifications\VerifyEmailNotification;
 use App\Modules\Shared\Concerns\HasPublicId;
+use App\Modules\Shared\Tenancy\RoleCache;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Database\Factories\UserFactory;
@@ -102,10 +103,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function roleIn(Workspace $workspace): ?string
     {
-        return WorkspaceMember::query()
-            ->where('workspace_id', $workspace->id)
-            ->where('user_id', $this->id)
-            ->value('role');
+        return $this->roleInId($workspace->id);
+    }
+
+    public function roleInId(int $workspaceId): ?string
+    {
+        return app(RoleCache::class)->role($this->id, $workspaceId);
     }
 
     public function isMemberOf(Workspace $workspace): bool

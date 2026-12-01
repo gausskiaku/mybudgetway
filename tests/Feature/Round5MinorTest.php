@@ -83,7 +83,7 @@ it('#10 sheets prefill amounts in French and chart axes follow the page language
     planLine($this->ws, $cat, '2026-11', '820');
     $tx = spend($this->ws, $cat, '45.5', '2026-11-21');
     expect($this->get(route('workspace.planning', $this->ws))->getContent())->toContain("amount: '820,00'");
-    expect($this->get(route('workspace.transactions', $this->ws))->getContent())->toContain('value="45,50"');
+    expect($this->get(route('workspace.transactions.edit', [$this->ws, $tx]))->getContent())->toContain('value="45,50"');
     expect(file_get_contents(resource_path('js/charts.js')))->toContain('callback: (v) => axisFmt.format(v)');
 });
 

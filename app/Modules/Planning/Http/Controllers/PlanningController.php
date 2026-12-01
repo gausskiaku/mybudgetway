@@ -63,11 +63,12 @@ class PlanningController extends Controller
         // Original plan (value at the start of the month) for each manual expense line.
         $originals = [];
         if ($month->lte(now()->startOfMonth())) {
+            $all = $this->planning->originalAmounts($workspace, $month);
             foreach ($categories as $c) {
                 if ($c->children->isNotEmpty()) {
                     continue; // its total is made of several lines
                 }
-                $original = $this->planning->originalAmount($workspace, PlanEntry::lineKey(PlanEntry::EXPENSE, $c->id, null, null), $month);
+                $original = $all[PlanEntry::lineKey(PlanEntry::EXPENSE, $c->id, null, null)] ?? null;
                 if ($original !== null) {
                     $originals[$c->id] = $original;
                 }

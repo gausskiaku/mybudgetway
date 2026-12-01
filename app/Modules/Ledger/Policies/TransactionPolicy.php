@@ -15,10 +15,7 @@ class TransactionPolicy
 {
     private function role(User $user, Transaction $tx): ?string
     {
-        return WorkspaceMember::query()
-            ->where('workspace_id', $tx->workspace_id)
-            ->where('user_id', $user->id)
-            ->value('role');
+        return $user->roleInId($tx->workspace_id);
     }
 
     public function view(User $user, Transaction $tx): bool

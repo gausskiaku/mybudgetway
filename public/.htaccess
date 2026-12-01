@@ -1,3 +1,18 @@
+# Compression: a page weighs 5 to 10 times less on a phone.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# Files of /build have a hash in their name: they never change, so they are kept.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <If "%{REQUEST_URI} =~ m#/(icons|help)/.+\.(png|svg|webp|jpg)$#">
+        Header set Cache-Control "public, max-age=604800"
+    </If>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

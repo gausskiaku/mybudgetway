@@ -33,6 +33,7 @@ class DeployController extends Controller
         ['migrate', ['--force' => true]],
         ['optimize:clear', []],
         ['config:cache', []],
+        ['route:cache', []],
         ['view:cache', []],
     ];
 

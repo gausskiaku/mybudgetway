@@ -26,7 +26,7 @@
                             <x-category-dot :category="$category" />
                             {{-- Tap the name to rename it (default categories too). --}}
                             <button type="button" class="min-w-0 flex-1 text-left disabled:cursor-default" @disabled(! $canEdit)
-                                    x-on:click="edit = @js($category->public_id); $dispatch('open-sheet', 'cat-{{ $category->public_id }}')">
+                                    x-on:click="$dispatch('open-lazy', @js(route('workspace.categories.edit', [$workspace, $category])))">
                                 <span class="block truncate font-medium">{{ $category->name }}</span>
                                 <span class="flex flex-wrap gap-1 text-xs text-muted">
                                     @if ($category->is_essential)<span class="rounded-full bg-elevated px-2 py-0.5">{{ __('planning.essential') }}</span>@endif
@@ -37,7 +37,7 @@
                             @if ($canEdit)
                                 <div class="flex shrink-0 items-center">
                                     <button type="button" class="rounded-lg p-2 text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('common.edit') }} {{ $category->name }}"
-                                            x-on:click="edit = @js($category->public_id); $dispatch('open-sheet', 'cat-{{ $category->public_id }}')">
+                                            x-on:click="$dispatch('open-lazy', @js(route('workspace.categories.edit', [$workspace, $category])))">
                                         <x-icon name="edit" class="size-4" />
                                     </button>
                                     <form method="POST" action="{{ route($category->archived_at ? 'workspace.categories.restore' : 'workspace.categories.archive', [$workspace, $category]) }}">
@@ -54,9 +54,9 @@
                             @endif
                         </div>
                     </li>
-                    @if ($canEdit)
+                    @if ($canEdit && old('_cat') === $category->public_id && $errors->any())
                         @push('sheets')
-                            <x-bottom-sheet :name="'cat-'.$category->public_id" :title="__('planning.edit_category')">
+                            <x-bottom-sheet :name="'cat-'.$category->public_id" :title="__('planning.edit_category')" x-init="$nextTick(() => show())">
                                 @include('planning.partials.category-form', ['category' => $category, 'action' => route('workspace.categories.update', [$workspace, $category]), 'method' => 'PUT'])
                             </x-bottom-sheet>
                         @endpush

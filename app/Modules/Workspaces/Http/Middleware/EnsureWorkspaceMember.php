@@ -3,6 +3,7 @@
 namespace App\Modules\Workspaces\Http\Middleware;
 
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
+use App\Modules\Shared\Tenancy\RoleCache;
 use App\Modules\Workspaces\Models\Workspace;
 use Closure;
 use Illuminate\Http\Request;
@@ -24,6 +25,11 @@ class EnsureWorkspaceMember
             abort(404);
         }
 
+        $cache = app(RoleCache::class);
+        $cache->stop();
+        if ($request->isMethod('GET')) {
+            $cache->start();
+        }
         $role = $user->roleIn($workspace);
         if ($role === null) {
             abort(404);
@@ -37,6 +43,10 @@ class EnsureWorkspaceMember
             $user->forceFill(['last_workspace_id' => $workspace->id])->saveQuietly();
         }
 
-        return $next($request);
+        try {
+            return $next($request);
+        } finally {
+            $cache->stop();
+        }
     }
 }
