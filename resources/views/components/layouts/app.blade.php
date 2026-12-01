@@ -107,6 +107,9 @@
                     <span x-show="!collapsed">{{ trans_choice('allowance.pending_badge', $pendingAllowances, ['count' => $pendingAllowances]) }}</span>
                 </a>
             @endif
+            <a href="{{ route('guide') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg" data-testid="nav-guide">
+                <x-icon name="book" /> <span x-show="!collapsed">{{ __('guide.title') }}</span>
+            </a>
             <a href="{{ route('help') }}" class="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 text-sm text-muted hover:bg-elevated hover:text-fg {{ $route === 'help' ? 'bg-elevated text-fg' : '' }}" data-testid="nav-help">
                 <x-icon name="info" /> <span x-show="!collapsed">{{ __('nav.help') }}</span>
             </a>
@@ -178,6 +181,12 @@
             @endif
             @if (isset($header))
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">{{ $header }}</div>
+                @php
+                    $guideTopic = \App\Modules\Platform\Guide::forRoute($route);
+                @endphp
+                @if ($guideTopic)
+                    <a href="{{ route('guide.show', $guideTopic) }}" class="-mt-4 mb-3 inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-fg" data-testid="page-guide"><x-icon name="info" class="size-4" /> {{ __('guide.how') }}</a>
+                @endif
             @endif
             {{ $slot }}
         </main>

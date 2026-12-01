@@ -12,6 +12,7 @@ use App\Modules\Identity\Http\Controllers\RestoreAccountController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
 use App\Modules\Planning\Http\Controllers\AllowanceRequestController;
 use App\Modules\Platform\Http\Controllers\ContactController;
+use App\Modules\Platform\Http\Controllers\GuideController;
 use App\Modules\Platform\Http\Controllers\InstallController;
 use App\Modules\Platform\Http\Controllers\PlatformController;
 use App\Modules\Workspaces\Http\Controllers\InvitationController;
@@ -24,6 +25,10 @@ Route::get('/', function () {
 
 Route::get('/privacy', fn () => view('legal', ['page' => 'privacy']))->name('privacy');
 Route::get('/terms', fn () => view('legal', ['page' => 'terms']))->name('terms');
+
+// The user guide (public: useful before signing up too).
+Route::get('/guide', [GuideController::class, 'index'])->name('guide');
+Route::get('/guide/{topic}', [GuideController::class, 'show'])->where('topic', '[a-z-]+')->name('guide.show');
 
 Route::post('/locale/{locale}', LocaleController::class)->name('locale.switch');
 

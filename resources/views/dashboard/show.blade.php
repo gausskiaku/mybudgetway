@@ -93,6 +93,12 @@
             <form method="POST" action="{{ route('invitations.accept-mine', $inv->public_id) }}">@csrf <x-button size="sm">{{ __('workspaces.invitations.accept') }}</x-button></form>
         </div>
     @endforeach
+    {{-- The guide, announced once to everyone (new accounts and existing ones). --}}
+    <div x-data="{ hidden: localStorage.getItem('guideCard') === '1' }" x-show="! hidden" x-cloak class="mb-4 flex items-center gap-3 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="guide-card">
+        <x-icon name="book" class="size-5 shrink-0 text-mint" />
+        <a href="{{ route('guide') }}" class="min-w-0 flex-1 hover:underline" x-on:click="localStorage.setItem('guideCard', '1')"><strong>{{ __('guide.title') }}</strong> · {{ __('guide.card') }}</a>
+        <button type="button" x-on:click="localStorage.setItem('guideCard', '1'); hidden = true" class="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}"><x-icon name="x" class="size-4" /></button>
+    </div>
     @include('ledger.partials.due')
 
     <div class="grid gap-6 lg:grid-cols-3">

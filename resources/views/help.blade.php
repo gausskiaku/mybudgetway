@@ -6,6 +6,12 @@
         </div>
     </x-slot:header>
 
+    <a href="{{ route('guide') }}" class="mb-6 flex items-center gap-3 rounded-[16px] border border-accent/40 bg-accent/10 p-4 hover:border-accent" data-testid="help-guide">
+        <x-icon name="book" class="size-6 text-accent" />
+        <span class="flex-1"><span class="block font-semibold">{{ __('guide.title') }}</span><span class="block text-sm text-muted">{{ __('guide.subtitle') }}</span></span>
+        <x-icon name="chevron-right" class="size-4 text-muted" />
+    </a>
+
     <div class="grid gap-6 lg:grid-cols-2">
         <x-card :title="__('help.faq_title')" data-testid="help-faq">
             <div class="divide-y divide-line" x-data="{ open: null }">
