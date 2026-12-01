@@ -1,6 +1,33 @@
 <?php
 
 return [
+    'versions' => [
+        'title' => 'Versions',
+        'help' => 'Ce qui est en ligne, ce que chaque version a apporté et les mises en ligne reçues par le serveur.',
+        'live' => 'Version en ligne',
+        'number' => 'Numéro',
+        'commit' => 'Commit',
+        'local' => 'Copie locale',
+        'database' => 'Base de données',
+        'up_to_date' => 'À jour',
+        'pending' => '{1} :count migration en attente|[2,*] :count migrations en attente',
+        'last' => 'Dernière mise en ligne',
+        'ok' => 'Réussie',
+        'failed' => 'En échec',
+        'failed_at' => 'En échec à l’étape :step',
+        'none_yet' => 'Aucune enregistrée',
+        'none_yet_help' => 'Aucune mise en ligne enregistrée pour le moment. Les mises en ligne antérieures à cette page se trouvent sur GitHub.',
+        'releases' => 'Nouveautés',
+        'online' => 'En ligne',
+        'history' => 'Historique des mises en ligne',
+        'history_help' => 'Seulement celles qui ont atteint le serveur. Un arrêt avant l’envoi (tests, jeton) se voit sur GitHub.',
+        'backup_ok' => 'base sauvegardée',
+        'backup_failed' => 'sauvegarde impossible',
+        'migrations' => '{0} aucune migration|{1} :count migration|[2,*] :count migrations',
+        'github' => 'Voir sur GitHub',
+        'rollback' => 'Revenir à une version précédente',
+        'rollback_help' => 'Le retour se fait sur GitHub : Revert du commit sur main, la version précédente repart en ligne après les tests. Les changements de la base ne sont pas annulés, c’est pourquoi il n’y a pas de bouton ici. Téléchargez d’abord une sauvegarde dans Système.',
+    ],
     'errors_page' => [
         'browser' => 'navigateur',
         'title' => 'Erreurs',

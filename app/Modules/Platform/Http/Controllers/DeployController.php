@@ -4,6 +4,7 @@ namespace App\Modules\Platform\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Platform\DatabaseBackup;
+use App\Modules\Platform\Versions;
 use Dotenv\Dotenv;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -103,19 +104,27 @@ class DeployController extends Controller
         }
 
         $this->useDatabaseSettingsFrom($env);
-        $log[] = $this->backup($expected);
+        $versions = app(Versions::class);
+        $log[] = $backup = $this->backup($expected);
+        $backupOk = ! str_starts_with($backup, 'Attention');
+        $before = $versions->migrationCount();
+        $failedStep = null;
 
         foreach (self::STEPS as [$command, $args]) {
             try {
                 $code = Artisan::call($command, $args + ['--no-interaction' => true]);
                 $log[] = "$command : ".($code === 0 ? 'ok' : "code $code").$this->tail(Artisan::output());
                 if ($code !== 0 && $command === 'migrate') {
+                    $versions->record(false, $backupOk, max(0, $versions->migrationCount() - $before), $command);
+
                     return $this->answer(false, $log, 500);
                 }
             } catch (\Throwable $e) {
                 $log[] = "!! $command : ".Str::limit($e->getMessage(), 400);
+                $failedStep ??= $command;
                 if ($command === 'migrate') {
                     $log[] = 'Vérifiez DB_DATABASE, DB_USERNAME et DB_PASSWORD dans le fichier .env du site, puis relancez la mise en ligne.';
+                    $versions->record(false, $backupOk, max(0, $versions->migrationCount() - $before), $command);
 
                     return $this->answer(false, $log, 500);
                 }
@@ -123,6 +132,8 @@ class DeployController extends Controller
         }
 
         $failed = collect($log)->contains(fn ($line) => str_starts_with($line, '!!'));
+
+        $versions->record(! $failed, $backupOk, max(0, $versions->migrationCount() - $before), $failed ? ($failedStep ?? 'files') : null);
 
         return $this->answer(! $failed, $log, $failed ? 500 : 200);
     }

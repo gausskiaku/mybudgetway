@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Platform\DatabaseBackup;
 use App\Modules\Platform\ExchangeRates;
 use App\Modules\Platform\Settings;
+use App\Modules\Platform\Versions;
 use App\Modules\Shared\Audit\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,18 @@ class SystemController extends Controller
                 'debug' => (bool) config('app.debug'),
                 'rates' => settings('features.exchange_rates') ? (settings('rates.last_update') ?: null) : false,
             ],
+        ]);
+    }
+
+    public function versions(Versions $versions): View
+    {
+        return view('admin.versions', [
+            'releases' => $versions->releases(),
+            'current' => $versions->current(),
+            'commit' => $versions->commit(),
+            'repository' => $versions->repository(),
+            'deployments' => $versions->deployments(),
+            'pending' => $versions->pendingMigrations(),
         ]);
     }
 

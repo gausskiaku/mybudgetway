@@ -73,6 +73,12 @@ final class Installed
         return self::check('member_periods', fn () => Schema::hasTable('member_periods'));
     }
 
+    /** Versions put online. */
+    public static function deployments(): bool
+    {
+        return self::check('deployments', fn () => Schema::hasTable('deployments'));
+    }
+
     /** Deleted accounts kept 30 days. */
     public static function accountRestore(): bool
     {

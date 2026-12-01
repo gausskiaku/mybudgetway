@@ -158,6 +158,7 @@ return array(
     'App\\Modules\\Platform\\Services\\ErrorReporter' => $baseDir . '/app/Modules/Platform/Services/ErrorReporter.php',
     'App\\Modules\\Platform\\Settings' => $baseDir . '/app/Modules/Platform/Settings.php',
     'App\\Modules\\Platform\\ThrottledLoginRateLimiter' => $baseDir . '/app/Modules/Platform/ThrottledLoginRateLimiter.php',
+    'App\\Modules\\Platform\\Versions' => $baseDir . '/app/Modules/Platform/Versions.php',
     'App\\Modules\\Scenarios\\Exceptions\\ScenarioAlreadyApplied' => $baseDir . '/app/Modules/Scenarios/Exceptions/ScenarioAlreadyApplied.php',
     'App\\Modules\\Scenarios\\Http\\Controllers\\ScenarioController' => $baseDir . '/app/Modules/Scenarios/Http/Controllers/ScenarioController.php',
     'App\\Modules\\Scenarios\\Livewire\\ScenarioBuilder' => $baseDir . '/app/Modules/Scenarios/Livewire/ScenarioBuilder.php',

@@ -813,6 +813,7 @@ class ComposerStaticInitb184e66b64909047b23435e937e695ee
         'App\\Modules\\Platform\\Services\\ErrorReporter' => __DIR__ . '/../..' . '/app/Modules/Platform/Services/ErrorReporter.php',
         'App\\Modules\\Platform\\Settings' => __DIR__ . '/../..' . '/app/Modules/Platform/Settings.php',
         'App\\Modules\\Platform\\ThrottledLoginRateLimiter' => __DIR__ . '/../..' . '/app/Modules/Platform/ThrottledLoginRateLimiter.php',
+        'App\\Modules\\Platform\\Versions' => __DIR__ . '/../..' . '/app/Modules/Platform/Versions.php',
         'App\\Modules\\Scenarios\\Exceptions\\ScenarioAlreadyApplied' => __DIR__ . '/../..' . '/app/Modules/Scenarios/Exceptions/ScenarioAlreadyApplied.php',
         'App\\Modules\\Scenarios\\Http\\Controllers\\ScenarioController' => __DIR__ . '/../..' . '/app/Modules/Scenarios/Http/Controllers/ScenarioController.php',
         'App\\Modules\\Scenarios\\Livewire\\ScenarioBuilder' => __DIR__ . '/../..' . '/app/Modules/Scenarios/Livewire/ScenarioBuilder.php',

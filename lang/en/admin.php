@@ -1,6 +1,33 @@
 <?php
 
 return [
+    'versions' => [
+        'title' => 'Versions',
+        'help' => 'What is live, what each version brought and the deployments received by the server.',
+        'live' => 'Live version',
+        'number' => 'Number',
+        'commit' => 'Commit',
+        'local' => 'Local copy',
+        'database' => 'Database',
+        'up_to_date' => 'Up to date',
+        'pending' => '{1} :count pending migration|[2,*] :count pending migrations',
+        'last' => 'Last deployment',
+        'ok' => 'Succeeded',
+        'failed' => 'Failed',
+        'failed_at' => 'Failed at step :step',
+        'none_yet' => 'None recorded',
+        'none_yet_help' => 'No deployment recorded yet. Deployments older than this page are on GitHub.',
+        'releases' => 'What is new',
+        'online' => 'Live',
+        'history' => 'Deployment history',
+        'history_help' => 'Only those that reached the server. A stop before the upload (tests, token) shows on GitHub.',
+        'backup_ok' => 'database saved',
+        'backup_failed' => 'backup failed',
+        'migrations' => '{0} no migration|{1} :count migration|[2,*] :count migrations',
+        'github' => 'See on GitHub',
+        'rollback' => 'Return to a previous version',
+        'rollback_help' => 'This is done on GitHub: Revert the commit on main, and the previous version goes live again after the tests. Database changes are not undone, which is why there is no button here. Download a backup in System first.',
+    ],
     'errors_page' => [
         'browser' => 'browser',
         'title' => 'Errors',
