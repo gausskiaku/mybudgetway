@@ -120,7 +120,6 @@ jobs:
 
       # Avant d'envoyer le moindre fichier : le site actuel accepte-t-il le jeton et les migrations ?
       # Sinon on s'arrête ici et le site en ligne reste tel quel (jamais de nouveau code sans ses tables).
-      # Premier envoi (site pas encore démarré) : contrôle ignoré.
       - name: Contrôle avant envoi
         if: env.HAS_FTP == 'true'
         env:
@@ -134,8 +133,8 @@ jobs:
           fi
           up=$(curl -sS --max-time 60 -o /dev/null -w '%{http_code}' "${resolve[@]}" "$url/up" || true)
           if [ "$up" != "200" ]; then
-            echo "Le site ne répond pas encore (/up : ${up:-000}) : contrôle ignoré (premier envoi)."
-            exit 0
+            echo "::error title=Site injoignable avant envoi (/up : ${up:-000})::Rien n'a été envoyé, le site en ligne n'a pas changé. Relancer quand $url/up répond."
+            exit 1
           fi
           code=$(curl -sS --max-time 300 -o pre.json -w '%{http_code}' "${resolve[@]}" \
                  -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" -H 'Accept: application/json' "$url/api/deploy" || true)
