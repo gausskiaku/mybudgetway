@@ -3,6 +3,14 @@
 return [
     'ask_badge' => 'to confirm',
     'due' => [
+        'unpaid' => 'Not paid',
+        'marked_unpaid' => '“:name” marked as not paid. It is still owed.',
+        'unpaid_title' => 'Unpaid',
+        'unpaid_subtitle' => 'Not paid on their date: they are still owed and count in the projection.',
+        'settle_title' => 'Paid late',
+        'drop' => 'Will not be paid',
+        'drop_confirm' => 'This amount will no longer be owed and leaves the projection. The plan of the month does not change.',
+        'dropped' => 'Removed from the unpaid items.',
         'title' => 'To confirm',
         'subtitle' => 'Your fixed payments whose date has come.',
         'paid' => 'Paid',

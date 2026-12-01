@@ -22,6 +22,7 @@ final class MonthInput
      * @param  string  $circlePlanned  savings circles: turns of the month (signed; neither income nor spending)
      * @param  string  $circleActual  savings circles: turns confirmed this month (signed)
      * @param  string  $circleDue  savings circles: what the projection still expects (signed)
+     * @param  string  $circleReserve  savings circles: part of the pot to keep for the payments left (negative in the month of the pot, given back with each payment; "left to assign" only)
      */
     public function __construct(
         public readonly array $incomeLines = [],
@@ -38,6 +39,7 @@ final class MonthInput
         public readonly string $circlePlanned = '0',
         public readonly string $circleActual = '0',
         public readonly string $circleDue = '0',
+        public readonly string $circleReserve = '0',
     ) {}
 
     public static function empty(): self

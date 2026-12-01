@@ -15,7 +15,7 @@
                 <div><p class="text-xs text-muted">{{ __('household.joint_paid') }}</p><p class="amount text-xl font-semibold">{{ Format::money($data['joint'], $cur) }}</p></div>
             </div>
             <div class="mt-4 overflow-x-auto">
-                <table class="w-full text-sm" data-testid="split-table">
+                <table class="w-full min-w-[36rem] text-sm" data-testid="split-table">
                     <thead class="text-xs text-muted">
                         <tr><th class="py-1 text-left">{{ __('household.member') }}</th><th class="text-right">{{ __('household.percent') }}</th><th class="text-right">{{ __('household.contributed') }}</th><th class="text-right">{{ __('household.paid') }}</th><th class="text-right">{{ __('household.share_total') }}</th><th class="text-right">{{ __('household.balance') }}</th></tr>
                     </thead>

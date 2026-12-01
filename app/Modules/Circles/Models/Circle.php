@@ -24,6 +24,9 @@ class Circle extends Model
 
     public const ENDED = 'ended';
 
+    /** The group stopped before my turn: what I paid will not come back. */
+    public const LOST = 'lost';
+
     protected $fillable = ['name', 'contribution', 'payout', 'frequency', 'start_date', 'rounds', 'my_round', 'pays_own_round', 'status', 'note', 'created_by'];
 
     protected $hidden = ['id', 'workspace_id', 'created_by'];

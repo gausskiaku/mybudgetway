@@ -238,6 +238,25 @@ class LedgerReader
             $months[$ym]['circle'] = $flow;
         }
 
+        if (Installed::unpaid()) {
+            $owed = Dec::sum(DB::table('plan_entries')->where('workspace_id', $ws)->where('kind', 'expense')
+                ->whereNotNull('unpaid_at')->whereNull('settled_by')->where('month', '<', $current.'-01'));
+            $late = DB::table('plan_entries as p')->join('transactions as t', 't.id', '=', 'p.settled_by')->join('categories as c', 'c.id', '=', 't.category_id')
+                ->where('p.workspace_id', $ws)->whereNull('t.deleted_at')->where('p.month', '<', $current.'-01')
+                ->whereBetween('t.occurred_on', [$current.'-01', Months::lastDay($current)])
+                ->groupBy(DB::raw('COALESCE(c.parent_id, c.id)'))->selectRaw('COALESCE(c.parent_id, c.id) as cat, SUM(t.amount) as total')->get();
+            $get($current);
+            $due = BigDecimal::of($months[$current]['due'])->minus($owed);
+            foreach ($late as $r) {
+                $planned = BigDecimal::of($months[$current]['expense'][$r->cat]['planned'] ?? '0');
+                $actual = BigDecimal::of($months[$current]['expense'][$r->cat]['actual'] ?? '0');
+                $own = $actual->minus(Dec::normalize($r->total));
+                $expected = BigDecimal::max($planned, $own)->plus(Dec::normalize($r->total));
+                $due = $due->minus($expected->minus(BigDecimal::max($planned, $actual)));
+            }
+            $months[$current]['due'] = (string) $due->toScale(2);
+        }
+
         // Adjustments and closures.
         $rows = DB::table('balance_adjustments')->where('workspace_id', $ws)
             ->whereBetween('month', [$startDate, $endDate])
@@ -272,7 +291,7 @@ class LedgerReader
             foreach ($m['savings'] as $goal => $v) {
                 $savings[(string) $goal] = new SavingsLine((string) $goal, $v['planned'] ?? '0', $v['actual'] ?? '0', (string) ($goalNames[$goal] ?? ''));
             }
-            $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed'], $m['debt'], $m['due'], $m['debt_planned'], $m['debt_sched'], $m['paid'], $m['circle']['planned'] ?? '0', $m['circle']['actual'] ?? '0', $m['circle']['due'] ?? '0');
+            $inputs[$ym] = new MonthInput($m['income'], $expense, $savings, $m['other'], $m['adj'], $m['closed'], $m['debt'], $m['due'], $m['debt_planned'], $m['debt_sched'], $m['paid'], $m['circle']['planned'] ?? '0', $m['circle']['actual'] ?? '0', $m['circle']['due'] ?? '0', $m['circle']['reserve'] ?? '0');
         }
 
         return new EngineInput(

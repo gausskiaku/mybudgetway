@@ -45,6 +45,7 @@ class PlanEntry extends Model
             'expected_date' => 'immutable_date',
             'amount' => 'decimal:2',
             'occurrence' => 'integer',
+            'unpaid_at' => 'datetime',
         ];
     }
 

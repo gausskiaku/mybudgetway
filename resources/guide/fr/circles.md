@@ -16,6 +16,8 @@ Vos versements ne sont pas des dépenses et la cagnotte n’est pas un revenu : 
 Le jour venu, touchez **Versé** ou **Reçu**, sur l’aperçu ou dans le calendrier de la ristourne.
 
 ## Conseils
-- Décidez avant votre tour à quoi servira la cagnotte, et versez-la dans un objectif le jour même.
-- Gardez deux versements d’avance.
+- Le jour du tour, réservez d’abord ce qui reste à verser. Pour 10 tours de 2 000 : au tour 1, gardez 18 000 ; au tour 5, gardez 10 000 ; au tour 10, tout est libre.
+- Avant le tour, gardez deux versements d’avance.
+- Vous avez deux mains dans la même ristourne ? Créez-en deux.
+- Retirez de votre plan les lignes « ristourne » en dépense ou en revenu, sinon elle compte deux fois.
 - Une ristourne repose sur la confiance et n’est pas garantie : gardez votre fonds d’urgence à part.

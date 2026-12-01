@@ -43,7 +43,7 @@ return [
     'adjustments' => 'Ajustements',
     'debts' => 'Dettes',
     'debts_hint' => 'Emprunts, prêts et remboursements : ils changent le solde sans être un revenu ni une dépense.',
-    'debt_due' => 'Remboursements encore à faire ce mois-ci',
+    'debt_due' => 'Restes à payer (dettes, impayés)',
     'debt_planned' => 'Remboursements de dettes prévus',
     'member_paid' => 'Payé personnellement par des membres',
     'expected' => 'Attendu',

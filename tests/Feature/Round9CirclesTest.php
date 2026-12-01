@@ -6,6 +6,7 @@ use App\Modules\Circles\Services\CircleService;
 use App\Modules\Engine\VarianceBreakdown;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Services\LedgerReader;
+use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Wealth\Services\WealthService;
 use Carbon\CarbonImmutable;
@@ -93,6 +94,55 @@ it('takes over a circle already started without moving the balance', function ()
     expect($s['paid'])->toBe('6000.00')->and($s['received'])->toBe('20000.00')->and($s['position'])->toBe('-14000.00')->and($s['to_pay'])->toBe('14000.00')
         ->and(($this->row)('2027-01')->actualClosing)->toBe('10000.00')
         ->and(($this->row)('2027-12')->projectedClosing)->toBe('-4000.00');
+});
+
+it('owes the payments left after the pot, whatever was received', function () {
+    ($this->create)();
+    foreach ([1, 2, 3] as $r) {
+        ($this->confirm)($r);
+    }
+    ($this->confirm)(3, 'payout', ['amount' => '19500', 'occurred_on' => '2027-01-20'])->assertSessionHasNoErrors();
+    expect(app(CircleService::class)->summary(Circle::first(), $this->ws)['position'])->toBe('-14000.00')
+        ->and(app(CircleService::class)->netWorthAt($this->ws, '2027-01'))->toBe(['assets' => '0.00', 'liabilities' => '14000.00']);
+    foreach (range(4, 10) as $r) {
+        ($this->confirm)($r);
+    }
+    expect(app(CircleService::class)->netWorthAt($this->ws, '2027-12'))->toBe(['assets' => '0.00', 'liabilities' => '0.00']);
+});
+
+it('keeps the payments left out of what can be assigned', function () {
+    ($this->create)();
+    // February: 20,000 received, 4,000 paid, 12,000 still to pay from March on: 4,000 free.
+    $left = fn (string $ym) => bcadd(($this->row)($ym)->circlePlanned, ($this->row)($ym)->circleReserve, 2);
+    expect($left('2027-01'))->toBe('-4000.00')->and($left('2027-02'))->toBe('4000.00')
+        ->and($left('2027-03'))->toBe('0.00')->and($left('2027-05'))->toBe('0.00');
+    $s = app(CircleService::class)->summary(Circle::first(), $this->ws);
+    expect($s['reserve'])->toBe('14000.00')->and($s['free'])->toBe('6000.00');
+    $this->get(route('workspace.circles.show', [$this->ws, Circle::first()]))->assertSee('14,000.00')->assertSee('6,000.00');
+});
+
+it('records a loss when the group stops paying', function () {
+    ($this->create)();
+    ($this->confirm)(1);
+    $this->post(route('workspace.circles.status', [$this->ws, Circle::first()]), ['status' => 'lost'])->assertSessionHasNoErrors();
+    expect(app(CircleService::class)->netWorthAt($this->ws, '2027-01')['assets'])->toBe('0.00')
+        ->and(($this->row)('2027-12')->projectedClosing)->toBe('8000.00');
+});
+
+it('warns when a line already plans the circle, and refuses impossible takeovers', function () {
+    makeCategory($this->ws, 'Ristourne amis');
+    $this->get(route('workspace.circles', $this->ws))->assertSee('data-testid="circle-double"', false);
+    ($this->create)(['rounds_done' => 5])->assertSessionHasErrors('rounds_done');
+    ($this->create)(['start_date' => '2026-12-09', 'rounds_done' => 2])->assertSessionHasNoErrors();
+    $m = CircleMovement::query()->first();
+    $this->delete(route('workspace.circles.undo', [$this->ws, Circle::first(), $m]))->assertSessionHasErrors('circle');
+    expect(CircleMovement::query()->count())->toBe(2);
+});
+
+it('still expects the turns not confirmed when the month is closed early', function () {
+    ($this->create)();
+    makeFor($this->ws, MonthClosure::class, ['month' => '2027-01-01', 'closed_at' => now(), 'closed_by' => $this->owner->id]);
+    expect(($this->row)('2027-12')->projectedClosing)->toBe('10000.00');
 });
 
 it('supports circles where the receiver does not pay at their own turn', function () {

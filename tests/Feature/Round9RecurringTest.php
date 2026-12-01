@@ -154,6 +154,43 @@ it('never asks for variable lines', function () {
     expect(($this->due)())->toHaveCount(0);
 });
 
+it('keeps an unpaid fixed expense owed, in the projection, until it is paid late', function () {
+    $p = fn (string $today = '2027-03-10') => engineFor($this->ws, $today)->month(substr($today, 0, 7))->projectedClosing;
+    planLine($this->ws, $this->rent, '2027-03', '1200.00');
+    ($this->fixed)('ask');
+    $entry = ($this->due)()->first();
+    $this->post(route('workspace.due.unpaid', [$this->ws, $entry]))->assertSessionHasNoErrors();
+    expect(($this->due)())->toHaveCount(0)->and(app(DueService::class)->unpaid($this->ws))->toHaveCount(1)
+        ->and(Transaction::query()->count())->toBe(0)->and($p())->toBe('-1200.00');
+    $this->get(route('workspace.dashboard', $this->ws))->assertOk()->assertSee('data-testid="unpaid-entry"', false);
+
+    // Next month: the old rent and the new one are both expected.
+    $this->travelTo(CarbonImmutable::parse('2027-04-03 09:00'));
+    expect($p('2027-04-03'))->toBe('-2400.00');
+    $this->post(route('workspace.due.settle', [$this->ws, $entry]), ['occurred_on' => '2027-04-03'])->assertSessionHasNoErrors();
+    $this->post(route('workspace.due.settle', [$this->ws, $entry]), ['occurred_on' => '2027-04-03']);
+    expect(Transaction::query()->count())->toBe(1)->and($p('2027-04-03'))->toBe('-2400.00')
+        ->and(app(DueService::class)->unpaid($this->ws))->toHaveCount(0);
+
+    // The late payment is deleted: owed again.
+    $this->delete(route('workspace.transactions.destroy', [$this->ws, Transaction::query()->first()]));
+    expect(app(DueService::class)->unpaid($this->ws))->toHaveCount(1)->and($p('2027-04-03'))->toBe('-2400.00');
+    $this->post(route('workspace.due.drop', [$this->ws, $entry]))->assertSessionHasNoErrors();
+    expect($p('2027-04-03'))->toBe('-1200.00')->and(app(DueService::class)->unpaid($this->ws))->toHaveCount(0);
+});
+
+it('takes back an automatic payment that did not happen, and never records it again', function () {
+    planLine($this->ws, $this->rent, '2027-03', '1200.00');
+    ($this->fixed)('auto', 8);
+    app(AutoPayService::class)->run(CarbonImmutable::today());
+    $tx = Transaction::query()->sole();
+    $this->get(route('workspace.transactions', $this->ws))->assertOk()->assertSee(route('workspace.transactions.unpaid', [$this->ws, $tx]));
+    $this->post(route('workspace.transactions.unpaid', [$this->ws, $tx]))->assertSessionHasNoErrors();
+    expect(Transaction::query()->count())->toBe(0)->and(app(DueService::class)->unpaid($this->ws))->toHaveCount(1)
+        ->and(app(AutoPayService::class)->run(CarbonImmutable::today()))->toBe(0);
+    $this->actingAs(User::factory()->create())->post(route('workspace.due.settle', [$this->ws, app(DueService::class)->unpaid($this->ws)->first()]), ['occurred_on' => '2027-03-10'])->assertNotFound();
+});
+
 it('protects the confirmations', function () {
     planLine($this->ws, $this->rent, '2027-03', '1200.00');
     ($this->fixed)('ask');

@@ -16,6 +16,9 @@
     </x-slot:header>
     @error('circle')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
+    @if ($alreadyPlanned !== [])
+        <p class="mb-4 rounded-[12px] border border-warning/40 bg-warning/10 px-4 py-3 text-sm" data-testid="circle-double">{{ __('circles.double_count', ['names' => implode(', ', $alreadyPlanned)]) }}</p>
+    @endif
     @if ($circles->isEmpty())
         <x-empty-state icon="users" :title="__('circles.empty_title')" :text="__('circles.empty_text')">
             @if ($canEdit)<x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-sheet', 'new-circle')">{{ __('circles.new') }}</x-button>@endif
@@ -28,10 +31,10 @@
                 $c = $s['circle'];
                 $owes = str_starts_with($s['position'], '-');
             @endphp
-            <a href="{{ route('workspace.circles.show', [$workspace, $c]) }}" class="block rounded-[16px] border border-line/60 bg-card p-5 hover:border-accent/50 {{ $c->status === 'ended' ? 'opacity-70' : '' }}" data-testid="circle-card">
+            <a href="{{ route('workspace.circles.show', [$workspace, $c]) }}" class="block rounded-[16px] border border-line/60 bg-card p-5 hover:border-accent/50 {{ $c->status !== 'active' ? 'opacity-70' : '' }}" data-testid="circle-card">
                 <div class="flex items-start justify-between gap-3">
                     <p class="break-words font-semibold">{{ $c->name }}</p>
-                    @if ($c->status === 'ended')<span class="rounded-full bg-elevated px-2 py-0.5 text-xs">{{ __('circles.ended') }}</span>@endif
+                    @if ($c->status !== 'active')<span class="rounded-full bg-elevated px-2 py-0.5 text-xs">{{ $c->status === 'lost' ? __('circles.lost_badge') : __('circles.ended') }}</span>@endif
                 </div>
                 <p class="mt-1 text-sm text-muted">{{ __('circles.line', ['count' => $c->rounds, 'amount' => Format::money($c->contribution, $cur), 'frequency' => mb_strtolower($freqs[$c->frequency])]) }}</p>
                 <p class="mt-3 text-sm">{{ $owes ? __('circles.i_owe') : __('circles.owed_to_me') }} <span class="amount font-semibold {{ $owes ? 'text-danger' : 'text-accent' }}">{{ Format::money(ltrim($s['position'], '-'), $cur) }}</span></p>

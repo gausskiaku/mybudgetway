@@ -100,6 +100,11 @@
                                         <form method="POST" action="{{ route('workspace.transactions.duplicate', [$workspace, $tx]) }}">@csrf
                                             <button class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 py-2 hover:bg-card"><x-icon name="copy" class="size-4" /> {{ __('common.duplicate') }}</button>
                                         </form>
+                                        @if ($canEdit && $tx->recurring_rule_id && $tx->type === 'expense' && \App\Modules\Shared\Support\Installed::unpaid())
+                                            <form method="POST" action="{{ route('workspace.transactions.unpaid', [$workspace, $tx]) }}">@csrf
+                                                <button class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 py-2 text-warning hover:bg-card"><x-icon name="clock" class="size-4" /> {{ __('recurring.due.unpaid') }}</button>
+                                            </form>
+                                        @endif
                                         @if ($canEdit)
                                             <form method="POST" action="{{ route('workspace.transactions.destroy', [$workspace, $tx]) }}">@csrf @method('DELETE')
                                                 <button class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 py-2 text-danger hover:bg-card"><x-icon name="trash" class="size-4" /> {{ __('common.delete') }}</button>

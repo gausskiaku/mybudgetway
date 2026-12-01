@@ -7,7 +7,6 @@ use App\Modules\Circles\Models\CircleMovement;
 use App\Modules\Engine\Support\M;
 use App\Modules\Engine\Support\Months;
 use App\Modules\Identity\Models\User;
-use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
@@ -75,6 +74,8 @@ class CircleService
         $received = M::zero($cur);
         $toPay = M::zero($cur);
         $turns = [];
+        $payout = M::of((string) $circle->payout, $cur);
+        $reserve = M::of((string) $circle->contribution, $cur)->multipliedBy($circle->rounds - $circle->my_round);
         foreach ($circle->turns() as $turn) {
             $movement = $movements->get($turn['round'].':'.$turn['type']);
             if ($movement && $turn['type'] === CircleMovement::PAYOUT) {
@@ -86,7 +87,7 @@ class CircleService
             }
             $turns[] = $turn + ['movement' => $movement, 'state' => match (true) {
                 $movement !== null => 'done',
-                $circle->status === Circle::ENDED => 'cancelled',
+                $circle->status !== Circle::ACTIVE => 'cancelled',
                 $turn['date']->lte($today) => 'late',
                 default => 'upcoming',
             }];
@@ -98,7 +99,15 @@ class CircleService
             'paid' => M::str($paid),
             'received' => M::str($received),
             'to_pay' => M::str($toPay),
-            'position' => M::str($paid->minus($received)), // positive: the group owes me; negative: I owe the group
+            // Before the pot the group owes me what I paid; after it I owe the payments left,
+            // whatever was really received. Recorded as lost: nothing is owed any more.
+            'position' => M::str(match (true) {
+                $circle->status === Circle::LOST => M::zero($cur),
+                ! $received->isZero() => $toPay->negated(),
+                default => $paid,
+            }),
+            'reserve' => M::str($reserve),
+            'free' => M::str($payout->minus($reserve)->isNegative() ? M::zero($cur) : $payout->minus($reserve)),
             'next' => collect($turns)->first(fn ($t) => in_array($t['state'], ['late', 'upcoming'], true)),
             'payout_date' => $circle->dateOf($circle->my_round),
             'end_date' => $circle->dateOf($circle->rounds),
@@ -133,7 +142,7 @@ class CircleService
     /**
      * Signed cash flows per month for the engine.
      *
-     * @return array<string, array{planned: string, actual: string, due: string}>
+     * @return array<string, array{planned: string, actual: string, due: string, reserve: string}>
      */
     public function engineFlows(Workspace $workspace, string $startDate, string $endDate, CarbonImmutable $today): array
     {
@@ -158,12 +167,18 @@ class CircleService
             foreach ($circle->turns() as $turn) {
                 $date = $turn['date']->toDateString();
                 $movement = $movements->get($turn['round'].':'.$turn['type']);
-                if ($date < $startDate || $date > $endDate || ($movement && ! $movement->counts) || (! $movement && $circle->status === Circle::ENDED)) {
+                if ($date < $startDate || $date > $endDate || ($movement && ! $movement->counts) || (! $movement && $circle->status !== Circle::ACTIVE)) {
                     continue;
                 }
                 $ym = substr($date, 0, 7);
                 $amount = $signed($turn['type'], $turn['amount']);
                 $add($ym, 'planned', $amount);
+                // What is still to pay after the month of the pot is kept aside from it.
+                $potMonth = $circle->dateOf($circle->my_round)->format('Y-m');
+                if ($turn['type'] === CircleMovement::CONTRIBUTION && $ym > $potMonth && $potMonth.'-31' >= $startDate) {
+                    $add($potMonth, 'reserve', $amount);
+                    $add($ym, 'reserve', $amount->negated());
+                }
                 if (! $movement && $ym <= $current) {
                     $add($current, 'due', $amount);            // this month, or late: still expected now
                 } elseif ($movement && $ym > $current) {
@@ -172,7 +187,7 @@ class CircleService
             }
         }
 
-        return collect($flows)->map(fn ($f) => collect(['planned', 'actual', 'due'])
+        return collect($flows)->map(fn ($f) => collect(['planned', 'actual', 'due', 'reserve'])
             ->mapWithKeys(fn ($k) => [$k => (string) ($f[$k] ?? BigDecimal::zero())->toScale(2)])->all())->all();
     }
 
@@ -187,14 +202,15 @@ class CircleService
         $assets = BigDecimal::zero();
         $liabilities = BigDecimal::zero();
         if (Installed::circles()) {
-            $rows = DB::table('circle_movements')->where('workspace_id', $workspace->id)->where('occurred_on', '<=', Months::lastDay($ym))
-                ->groupBy('circle_id')->selectRaw("SUM(CASE WHEN type = 'contribution' THEN amount ELSE -amount END) as net")->pluck('net');
-            foreach ($rows as $value) {
-                $net = BigDecimal::of(Dec::normalize($value));
-                if ($net->isNegative()) {
-                    $liabilities = $liabilities->plus($net->negated());
+            $until = Months::lastDay($ym);
+            foreach (Circle::query()->withoutGlobalScopes()->where('workspace_id', $workspace->id)->where('status', '!=', Circle::LOST)->get() as $circle) {
+                $movements = $this->movements($circle)->filter(fn (CircleMovement $m) => $m->occurred_on->toDateString() <= $until);
+                if ($movements->contains('type', CircleMovement::PAYOUT)) {
+                    $left = collect($circle->turns())->where('type', CircleMovement::CONTRIBUTION)
+                        ->reject(fn ($t) => $movements->has($t['round'].':'.$t['type']))->count();
+                    $liabilities = $liabilities->plus(BigDecimal::of($circle->contribution)->multipliedBy($left));
                 } else {
-                    $assets = $assets->plus($net);
+                    $assets = $movements->reduce(fn (BigDecimal $c, CircleMovement $m) => $c->plus($m->amount), $assets);
                 }
             }
         }

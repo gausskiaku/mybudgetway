@@ -50,6 +50,7 @@ final class FinancialEngine
         $fc = $opening;
         $months = [];
         $schedule = Provisions::schedule($input);
+        $circleCarried = M::zero($cur);
 
         foreach (Months::between($input->startMonth, $input->endMonth) as $ym) {
             $month = $input->month($ym);
@@ -147,6 +148,10 @@ final class FinancialEngine
 
             if ($period === 'past' || ($period === 'current' && $month->closed)) {
                 $fc = $ac;
+                if ($period === 'current') {
+                    // Closed early: turns not confirmed yet are still to pay, next month.
+                    $circleCarried = $circleDue;
+                }
             } elseif ($period === 'current') {
                 // AC_{cur−1} is the actual opening of the current month.
                 $fc = $acOpening
@@ -157,7 +162,8 @@ final class FinancialEngine
                     ->plus($adj)->plus($debt)->plus($due)->plus($paidByMembers)
                     ->plus($circleActual)->plus($circleDue);
             } else {
-                $fc = $fc->plus($plannedResult)->plus($due)->plus($circleDue);
+                $fc = $fc->plus($plannedResult)->plus($due)->plus($circleDue)->plus($circleCarried);
+                $circleCarried = M::zero($cur);
             }
 
             $months[$ym] = new MonthResult(
@@ -194,6 +200,7 @@ final class FinancialEngine
                 memberPaid: M::str($paidByMembers),
                 circlePlanned: M::str($circlePlanned),
                 circleActual: M::str($circleActual),
+                circleReserve: M::str(M::of($month->circleReserve, $cur)),
             );
         }
 

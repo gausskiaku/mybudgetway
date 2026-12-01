@@ -61,6 +61,12 @@ final class Installed
         return self::check('ask_confirm', fn () => Schema::hasColumn('recurring_rules', 'ask_confirm'));
     }
 
+    /** Fixed expenses marked "not paid". */
+    public static function unpaid(): bool
+    {
+        return self::check('unpaid', fn () => Schema::hasColumn('plan_entries', 'unpaid_at') && Schema::hasColumn('plan_entries', 'settled_by'));
+    }
+
     /** Deleted accounts kept 30 days. */
     public static function accountRestore(): bool
     {

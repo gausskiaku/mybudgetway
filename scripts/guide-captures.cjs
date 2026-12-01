@@ -65,7 +65,7 @@ $small = imagescale($img, 600); imagewebp($small, $out, 80);
         };
         const top = (selector, offset = 90) => p.evaluate(([s, o]) => { const e = document.querySelector(s); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - o); }, [selector, offset]);
 
-        await go(ws + '/onboarding'); await shot('start');
+        await go(ws + '/welcome'); await shot('start');
         await go(ws + '/'); await shot('overview');
         await go(ws + '/planning?view=monthly'); await shot('planning');
         await top('[data-testid=line-search]', 150);

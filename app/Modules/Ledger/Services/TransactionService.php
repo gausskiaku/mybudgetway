@@ -120,6 +120,9 @@ class TransactionService
         DB::transaction(function () use ($tx) {
             $tx->delete();
             $this->syncEntryStatus($tx->plan_entry_id);
+            if (Installed::unpaid()) {
+                PlanEntry::query()->withoutGlobalScopes()->where('settled_by', $tx->id)->update(['settled_by' => null]);
+            }
         });
     }
 

@@ -32,6 +32,7 @@
                 <p class="text-xs text-muted">{{ __('wealth.liabilities') }}</p>
                 <p class="amount text-xl font-semibold {{ $current['liabilities'] !== '0.00' ? 'text-danger' : '' }}" data-testid="liabilities-total">{{ Format::money($current['liabilities'], $cur) }}</p>
                 <p class="text-xs text-muted">{{ __('wealth.liabilities_hint') }}</p>
+                @if (\App\Modules\Shared\Support\Installed::circles() && \App\Modules\Circles\Models\CircleMovement::query()->exists())<p class="mt-1 text-xs text-muted" data-testid="circle-wealth">{{ __('circles.wealth_hint') }}</p>@endif
             </x-card>
         </div>
 

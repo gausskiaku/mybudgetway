@@ -26,7 +26,7 @@
                     <div data-testid="circle-position"><p class="text-xs text-muted">{{ $owes ? __('circles.i_owe') : __('circles.owed_to_me') }}</p><p class="amount font-semibold {{ $owes ? 'text-danger' : 'text-accent' }}">{{ Format::money(ltrim($s['position'], '-'), $cur) }}</p></div>
                     <div><p class="text-xs text-muted">{{ __('circles.to_pay') }}</p><p class="amount font-semibold">{{ Format::money($s['to_pay'], $cur) }}</p></div>
                 </div>
-                <p class="mt-4 text-sm">{{ $got ? __('circles.advice_after', ['amount' => Format::money($s['to_pay'], $cur), 'date' => Format::date($s['end_date'])]) : __('circles.advice_before', ['payout' => Format::money($c->payout, $cur), 'date' => Format::date($s['payout_date']), 'round' => $c->my_round]) }}</p>
+                <p class="mt-4 text-sm">{{ $c->status === 'lost' ? __('circles.advice_lost') : ($got ? __('circles.advice_after', ['amount' => Format::money($s['to_pay'], $cur), 'date' => Format::date($s['end_date'])]) : __('circles.advice_before', ['payout' => Format::money($c->payout, $cur), 'date' => Format::date($s['payout_date']), 'round' => $c->my_round])) }}</p>
             </x-card>
 
             <x-card :title="__('circles.calendar')" padding="p-0">
@@ -39,12 +39,24 @@
                                 <span class="block font-medium">{{ __('circles.types.'.$t['type']) }}</span>
                                 <span class="block text-xs {{ $t['state'] === 'late' ? 'text-warning' : 'text-muted' }}">{{ Format::date($t['movement']?->occurred_on ?? $t['date']) }} · {{ __('circles.states.'.$t['state'].($t['state'] === 'done' ? '_'.$t['type'] : '')) }}</span>
                             </span>
-                            <span class="amount shrink-0 font-semibold {{ $payout ? 'text-accent' : '' }}">{{ $payout ? '+' : '−' }}{{ Format::money($t['movement']?->amount ?? $t['amount'], $cur) }}</span>
-                            @if ($t['movement'] && $canEdit)
+                            <span class="amount order-2 w-full pl-11 font-semibold sm:order-none sm:w-auto sm:pl-0 {{ $payout ? 'text-accent' : '' }}">{{ $payout ? '+' : '−' }}{{ Format::money($t['movement']?->amount ?? $t['amount'], $cur) }}</span>
+                            @if ($t['movement'] && ! $t['movement']->counts)
+                            @elseif ($t['movement'] && $canEdit)
                                 <form method="POST" action="{{ route('workspace.circles.undo', [$workspace, $c, $t['movement']]) }}" data-confirm="{{ __('circles.undo_confirm') }}" data-confirm-title="{{ __('common.dialog.title') }}" data-confirm-action="{{ __('common.undo') }}">@csrf @method('DELETE')
                                     <button class="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label="{{ __('common.undo') }}"><x-icon name="undo" class="size-4" /></button>
                                 </form>
                             @elseif (in_array($t['state'], ['late', 'upcoming'], true) && $canConfirm)
+                                <button type="button" x-data x-on:click="$dispatch('open-sheet', 'turn-{{ $t['round'].$t['type'] }}')" class="inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-elevated" aria-label="{{ __('circles.other') }}"><x-icon name="edit" class="size-4" /></button>
+                    @push('sheets')
+                        <x-bottom-sheet :name="'turn-'.$t['round'].$t['type']" :title="__('circles.types.'.$t['type'])">
+                            <form method="POST" action="{{ route('workspace.circles.confirm', [$workspace, $c, $t['round'], $t['type']]) }}" class="space-y-3">
+                                @csrf
+                                <x-input name="amount" :id="'ta_'.$t['round'].$t['type']" inputmode="decimal" :label="__('finance.amount')" :value="Format::input($t['amount'])" required />
+                                <x-input name="occurred_on" :id="'td_'.$t['round'].$t['type']" type="date" :label="__('ledger.date')" :value="now()->toDateString()" required />
+                                <x-button class="w-full">{{ __('circles.actions.'.$t['type']) }}</x-button>
+                            </form>
+                        </x-bottom-sheet>
+                    @endpush
                                 <form method="POST" action="{{ route('workspace.circles.confirm', [$workspace, $c, $t['round'], $t['type']]) }}">@csrf
                                     <button class="min-h-11 rounded-[12px] px-3 font-semibold {{ $t['state'] === 'late' ? 'bg-accent text-accent-contrast' : 'bg-elevated' }}">{{ __('circles.actions.'.$t['type']) }}</button>
                                 </form>
@@ -59,7 +71,7 @@
             <x-card :title="__('circles.advice_title')">
                 <ul class="list-disc space-y-2 pl-5 text-sm text-muted">
                     <li>{{ __('circles.how_2') }}</li>
-                    <li>{{ __('circles.advice_goal', ['payout' => Format::money($c->payout, $cur)]) }}</li>
+                    <li>{{ __('circles.advice_goal', ['reserve' => Format::money($s['reserve'], $cur), 'free' => Format::money($s['free'], $cur)]) }}</li>
                     <li>{{ __('circles.advice_reserve') }}</li>
                     <li>{{ __('circles.advice_risk') }}</li>
                 </ul>
@@ -73,11 +85,17 @@
                         <x-input name="note" id="ce_note" :label="__('ledger.notes')" :value="$c->note" maxlength="500" />
                         <x-button variant="secondary" class="w-full">{{ __('common.save') }}</x-button>
                     </form>
-                    <form method="POST" action="{{ route('workspace.circles.status', [$workspace, $c]) }}" class="mt-3" @if ($c->status === 'active') data-confirm="{{ __('circles.end_confirm') }}" data-confirm-title="{{ __('circles.end') }}" data-confirm-action="{{ __('circles.end') }}" @endif>
+                    <form method="POST" action="{{ route('workspace.circles.status', [$workspace, $c]) }}" class="mt-3" @if ($c->status === 'active') data-confirm="{{ $owes ? __('circles.end_owing', ['amount' => Format::money($s['to_pay'], $cur)]) : __('circles.end_confirm') }}" data-confirm-title="{{ __('circles.end') }}" data-confirm-action="{{ __('circles.end') }}" @endif>
                         @csrf
                         <input type="hidden" name="status" value="{{ $c->status === 'active' ? 'ended' : 'active' }}">
                         <x-button variant="ghost" class="w-full">{{ $c->status === 'active' ? __('circles.end') : __('circles.reopen') }}</x-button>
                     </form>
+                    @if ($c->status === 'active' && ! $got)
+                        <form method="POST" action="{{ route('workspace.circles.status', [$workspace, $c]) }}" data-confirm="{{ __('circles.lost_confirm') }}" data-confirm-title="{{ __('circles.lost') }}" data-confirm-action="{{ __('common.dialog.action') }}">@csrf
+                            <input type="hidden" name="status" value="lost">
+                            <x-button variant="ghost" class="w-full">{{ __('circles.lost') }}</x-button>
+                        </form>
+                    @endif
                     @if ($s['deletable'])
                         <form method="POST" action="{{ route('workspace.circles.destroy', [$workspace, $c]) }}" class="mt-2" data-confirm="{{ __('common.dialog.irreversible') }}">
                             @csrf @method('DELETE')

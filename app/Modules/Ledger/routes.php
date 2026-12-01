@@ -17,6 +17,10 @@ Route::get('/merchant-suggestion', [TransactionController::class, 'suggest'])->m
 Route::post('/due/confirm-all', [DueController::class, 'confirmAll'])->name('due.confirm-all');
 Route::post('/due/{entry}/confirm', [DueController::class, 'confirm'])->name('due.confirm');
 Route::post('/due/{entry}/skip', [DueController::class, 'skip'])->name('due.skip');
+Route::post('/due/{entry}/unpaid', [DueController::class, 'unpaid'])->name('due.unpaid');
+Route::post('/due/{entry}/settle', [DueController::class, 'settle'])->name('due.settle');
+Route::post('/due/{entry}/drop', [DueController::class, 'drop'])->name('due.drop');
+Route::post('/transactions/{transaction}/unpaid', [DueController::class, 'unpaidTransaction'])->name('transactions.unpaid');
 Route::post('/due/{entry}/undo', [DueController::class, 'undo'])->name('due.undo');
 
 Route::post('/income-lines/{entry}/receive', [IncomeReceiptController::class, 'receive'])->name('income.receive');

@@ -49,6 +49,7 @@ final class MonthResult
         public readonly string $memberPaid = '0.00',         // PAID: shared spending paid personally by members (actual only)
         public readonly string $circlePlanned = '0.00',      // savings circles, planned (signed)
         public readonly string $circleActual = '0.00',       // savings circles, confirmed (signed)
+        public readonly string $circleReserve = '0.00',      // savings circles, pot kept for the payments left (signed)
     ) {}
 
     public function isPast(): bool

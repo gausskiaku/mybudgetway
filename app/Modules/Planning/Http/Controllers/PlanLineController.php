@@ -222,7 +222,7 @@ class PlanLineController extends Controller
         $month = CarbonImmutable::parse($data['month'].'-01');
         $goal = Goal::query()->where('public_id', $data['goal'])->firstOrFail();
         $row = app(LedgerReader::class)->result($workspace, $data['month'])->month($data['month']);
-        $left = PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt, $row->circlePlanned);
+        $left = PlannerInsights::leftToAssign($row->plannedIncome, $row->plannedExpenses, $row->plannedSavings, $workspace->currency, $row->plannedProvisions, $row->provisionRelease, $row->scheduledDebt, (string) BigDecimal::of($row->circlePlanned)->plus($row->circleReserve));
         if (! BigDecimal::of($left)->isPositive()) {
             return back();
         }

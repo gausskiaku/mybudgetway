@@ -3,10 +3,12 @@
 namespace App\Modules\Ledger\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Ledger\Services\DueService;
 use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +56,53 @@ class DueController extends Controller
         $this->due->skip($entry);
 
         return back()->with('toast', __('recurring.due.skipped'));
+    }
+
+    public function unpaid(Request $request, Workspace $workspace, PlanEntry $entry): RedirectResponse
+    {
+        $this->authorize('createTransaction', $workspace);
+        abort_unless($entry->kind === PlanEntry::EXPENSE && $entry->recurring_rule_id !== null && $entry->expected_date !== null && Installed::unpaid(), 404);
+        $this->transactions->guardClosedMonth($workspace, $entry->expected_date->toDateString(), TransactionService::CLOSED_REVIEW);
+        $this->due->markUnpaid($workspace, $entry);
+
+        return back()->with('toast', __('recurring.due.marked_unpaid', ['name' => $entry->recurringRule?->targetName()]));
+    }
+
+    /** From a payment of the list: "it was not paid after all". */
+    public function unpaidTransaction(Workspace $workspace, Transaction $transaction): RedirectResponse
+    {
+        $this->authorize('delete', $transaction);
+        $entry = Installed::unpaid() ? $this->due->entryOf($transaction) : null;
+        if ($entry === null) {
+            return back()->with('toast', __('common.fix_errors')); // its date was changed by hand: delete it instead
+        }
+        $this->transactions->guardClosedMonth($workspace, $transaction->occurred_on->toDateString(), TransactionService::CLOSED_REVIEW);
+        $this->transactions->delete($transaction);
+        $this->due->markUnpaid($workspace, $entry);
+
+        return back()->with('toast', __('recurring.due.marked_unpaid', ['name' => $transaction->description]));
+    }
+
+    public function settle(Request $request, Workspace $workspace, PlanEntry $entry): RedirectResponse
+    {
+        $this->authorize('createTransaction', $workspace);
+        $data = $request->validate([
+            'amount' => ['nullable', 'string', 'max:60'],
+            'occurred_on' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:'.$workspace->startMonth()->toDateString()],
+        ]);
+        $this->transactions->guardClosedMonth($workspace, $data['occurred_on'], TransactionService::CLOSED_REVIEW);
+        $tx = $this->due->settle($workspace, $entry, $request->user(), $data['occurred_on'], filled($data['amount'] ?? null) ? Dec::parseUserAmount($data['amount']) : null);
+
+        return back()->with('toast', $tx ? __('recurring.due.confirmed', ['name' => $tx->description]) : __('common.already_saved'));
+    }
+
+    public function drop(Workspace $workspace, PlanEntry $entry): RedirectResponse
+    {
+        $this->authorize('createTransaction', $workspace);
+        abort_unless($entry->unpaid_at !== null && $entry->settled_by === null, 404);
+        $this->due->drop($entry);
+
+        return back()->with('toast', __('recurring.due.dropped'));
     }
 
     /** Undo of a confirmation: the transaction goes away and the item is asked again. */
