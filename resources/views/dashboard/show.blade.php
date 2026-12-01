@@ -197,7 +197,7 @@
             {{-- Budget status --}}
             <x-card :title="__('dashboard.budget_status')">
                 <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="rounded-[12px] bg-accent/10 p-2"><p class="amount text-xl font-semibold text-accent">{{ $statusCounts['normal'] }}</p><p class="text-xs">{{ __('dashboard.within_budget') }}</p></div>
+                    <div class="rounded-[12px] bg-accent/10 p-2"><p class="amount text-xl font-semibold text-accent">{{ $statusCounts['normal'] + $statusCounts['full'] }}</p><p class="text-xs">{{ __('dashboard.within_budget') }}</p></div>
                     <div class="rounded-[12px] bg-warning/10 p-2"><p class="amount text-xl font-semibold text-warning">{{ $statusCounts['warning'] }}</p><p class="text-xs">{{ __('dashboard.approaching') }}</p></div>
                     <div class="rounded-[12px] bg-danger/10 p-2"><p class="amount text-xl font-semibold text-danger">{{ $statusCounts['exceeded'] + $statusCounts['unplanned'] }}</p><p class="text-xs">{{ __('dashboard.exceeding') }}</p></div>
                 </div>

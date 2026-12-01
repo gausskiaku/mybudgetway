@@ -3,8 +3,9 @@
     $map = [
         'normal' => ['bg-accent/15 text-accent', 'check'],
         'warning' => ['bg-warning/15 text-warning', 'alert'],
-        'exceeded' => ['bg-danger/15 text-danger', 'alert'],
-        'unplanned' => ['bg-danger/15 text-danger', 'info'],
+        'full' => ['bg-[#5B9BD5]/20 text-fg', 'check'],
+        'exceeded' => ['bg-exceeded text-on-exceeded font-semibold', 'alert'],
+        'unplanned' => ['bg-exceeded text-on-exceeded font-semibold', 'info'],
         'none' => ['bg-elevated text-muted', 'info'],
     ];
     [$classes, $icon] = $map[$status] ?? $map['none'];

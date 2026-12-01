@@ -42,6 +42,10 @@ class Settings
         'mail.from_name' => ['string', '', false],
         'mail.footer_fr' => ['text', '', false],
         'mail.footer_en' => ['text', '', false],
+        // Error alerts
+        'alerts.enabled' => ['bool', true, false],
+        'alerts.email' => ['string', '', false],
+        'alerts.not_found' => ['bool', true, false],
         // Maintenance
         'maintenance.enabled' => ['bool', false, false],
         'maintenance.message_fr' => ['text', '', false],

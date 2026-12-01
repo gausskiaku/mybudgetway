@@ -8,7 +8,7 @@ namespace App\Modules\Admin;
  */
 class SettingsForm
 {
-    public const SECTIONS = ['branding', 'mail', 'maintenance', 'access', 'localization', 'features', 'legal', 'landing'];
+    public const SECTIONS = ['branding', 'mail', 'alerts', 'maintenance', 'access', 'localization', 'features', 'legal', 'landing'];
 
     /**
      * @return list<array{key: string, input: string, rules: array, options?: array, min?: int, max?: int}>
@@ -35,6 +35,11 @@ class SettingsForm
                 ['key' => 'mail.from_name', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:80']],
                 ['key' => 'mail.footer_fr', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
                 ['key' => 'mail.footer_en', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
+            ],
+            'alerts' => [
+                ['key' => 'alerts.enabled', 'input' => 'bool', 'rules' => ['boolean']],
+                ['key' => 'alerts.not_found', 'input' => 'bool', 'rules' => ['boolean']],
+                ['key' => 'alerts.email', 'input' => 'email', 'rules' => ['nullable', 'email', 'max:255']],
             ],
             'maintenance' => [
                 ['key' => 'maintenance.enabled', 'input' => 'bool', 'rules' => ['boolean']],

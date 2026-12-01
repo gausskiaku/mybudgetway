@@ -1,6 +1,27 @@
 <?php
 
 return [
+    'bulb' => [
+        'button' => 'Comment l’application gère ma ristourne ?',
+        'title' => 'La ristourne, expliquée',
+        'intro' => 'Exemple : 10 personnes versent 2 000 à chaque tour. À chaque tour, une personne reçoit 20 000. Vous êtes au tour 4.',
+        'before_title' => 'Tours 1 à 3 : vous épargnez',
+        'before' => 'Vous avez versé 6 000. Le groupe vous les doit : ce n’est pas une dépense.',
+        'turn_title' => 'Tour 4 : vous recevez 20 000',
+        'turn' => 'Vous avez versé 8 000 en tout. Les 12 000 de plus viennent des autres : ce n’est pas un revenu.',
+        'after_title' => 'Tours 5 à 10 : vous remboursez',
+        'after' => 'Vous devez encore 6 versements, soit 12 000, sans intérêt. Cette somme est à réserver dès le tour 4.',
+        'end_title' => 'À la fin : égalité',
+        'end' => 'Versé 20 000, reçu 20 000. Vous n’avez ni gagné ni perdu.',
+        'where_title' => 'Ce que vous voyez dans l’application',
+        'where_income' => 'Revenus et dépenses : la ristourne n’y apparaît jamais.',
+        'where_balance' => 'Solde : il baisse à chaque versement et monte à votre tour, en prévu, réel et projeté.',
+        'where_assign' => 'Reste à attribuer : le mois de la cagnotte, ce qui reste à verser est réservé. Seul le reste est libre.',
+        'where_wealth' => 'Patrimoine : avant, ce que le groupe vous doit. Après, ce que vous lui devez.',
+        'where_rate' => 'Taux d’épargne : la ristourne n’y est pas comptée.',
+        'where_trouble' => 'Si le groupe arrête de payer, notez la perte : elle sort de votre patrimoine.',
+        'note' => 'Repères généraux, pas un conseil personnalisé.',
+    ],
     'wealth_hint' => 'Après un tour de ristourne, mettez à jour le solde de votre compte pour que la valeur nette soit juste.',
     'double_count' => 'Ces lignes ressemblent à une ristourne : :names. Retirez-les de votre plan à venir, sinon elle comptera deux fois.',
     'end_owing' => 'Vous devez encore :amount au groupe. Si vous arrêtez, ces versements ne seront plus prévus, mais la dette reste dans votre patrimoine.',

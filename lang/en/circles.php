@@ -1,6 +1,27 @@
 <?php
 
 return [
+    'bulb' => [
+        'button' => 'How does the app handle my circle?',
+        'title' => 'Savings circles, explained',
+        'intro' => 'Example: 10 people pay 2,000 at each turn. At each turn, one person receives 20,000. You are turn 4.',
+        'before_title' => 'Turns 1 to 3: you save',
+        'before' => 'You paid 6,000. The group owes it to you: it is not spending.',
+        'turn_title' => 'Turn 4: you receive 20,000',
+        'turn' => 'You paid 8,000 in all. The other 12,000 come from the others: it is not income.',
+        'after_title' => 'Turns 5 to 10: you repay',
+        'after' => 'You still owe 6 payments, 12,000, without interest. Set this amount aside from turn 4.',
+        'end_title' => 'At the end: even',
+        'end' => 'Paid 20,000, received 20,000. You neither won nor lost.',
+        'where_title' => 'What you see in the app',
+        'where_income' => 'Income and spending: the circle never appears there.',
+        'where_balance' => 'Balance: it goes down at each payment and up at your turn, planned, actual and projected.',
+        'where_assign' => 'Left to assign: in the month of the pot, what is left to pay is kept aside. Only the rest is free.',
+        'where_wealth' => 'Net worth: before, what the group owes you. After, what you owe it.',
+        'where_rate' => 'Savings rate: the circle is not counted.',
+        'where_trouble' => 'If the group stops paying, record the loss: it leaves your net worth.',
+        'note' => 'General guidance, not personal advice.',
+    ],
     'wealth_hint' => 'After a circle turn, update the balance of your account so that the net worth is right.',
     'double_count' => 'These lines look like a savings circle: :names. Remove them from your plan to come, otherwise it counts twice.',
     'end_owing' => 'You still owe :amount to the group. If you stop, these payments will no longer be planned, but the debt stays in your net worth.',

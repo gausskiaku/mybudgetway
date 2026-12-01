@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@php($icons = ['branding' => 'sparkle', 'mail' => 'globe', 'maintenance' => 'tool', 'access' => 'lock', 'localization' => 'globe', 'features' => 'settings', 'legal' => 'book', 'landing' => 'home'])
+@php($icons = ['branding' => 'sparkle', 'mail' => 'globe', 'alerts' => 'alert', 'maintenance' => 'tool', 'access' => 'lock', 'localization' => 'globe', 'features' => 'settings', 'legal' => 'book', 'landing' => 'home'])
 @section('content')
     <h1 class="mb-1 text-2xl font-semibold">{{ __('admin.nav.settings') }}</h1>
     <p class="mb-4 text-sm text-muted">{{ __('admin_settings.intro') }}</p>

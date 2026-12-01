@@ -13,6 +13,7 @@ return [
     ],
     'intro' => 'Réglages de tout le service. Chaque modification est inscrite au journal admin (nom du réglage seulement, jamais la valeur).',
     'sections' => [
+        'alerts' => ['title' => 'Alertes d’erreur', 'text' => 'Être prévenu quand une page échoue pour un utilisateur.'],
         'branding' => ['title' => 'Image de marque', 'text' => 'Nom, slogan, logo, icône de l’app, couleur d’accent, courriel de soutien.'],
         'mail' => ['title' => 'Courriel (SMTP)', 'text' => 'Serveur d’envoi. Les valeurs vides reprennent celles du fichier .env.'],
         'maintenance' => ['title' => 'Mode maintenance', 'text' => 'Fermer l’app temporairement. Les admins gardent l’accès.'],
@@ -40,6 +41,9 @@ return [
         'mail_from_name' => ['label' => 'Nom de l’expéditeur', 'help' => 'Vide = nom de l’app.'],
         'mail_footer_fr' => ['label' => 'Pied des courriels (français)', 'help' => 'Vide = texte intégré.'],
         'mail_footer_en' => ['label' => 'Pied des courriels (anglais)', 'help' => 'Vide = texte intégré.'],
+        'alerts_enabled' => ['label' => 'M’envoyer un courriel à chaque nouvelle erreur'],
+        'alerts_not_found' => ['label' => 'Inclure les pages introuvables ou refusées (404, 403, 419)', 'help' => 'Seulement quand un lien de l’application y mène, pour ignorer les robots.'],
+        'alerts_email' => ['label' => 'Adresse des alertes', 'help' => 'Vide = tous les administrateurs.'],
         'maintenance_enabled' => ['label' => 'Mode maintenance activé', 'help' => 'Les utilisateurs voient le message ci-dessous. Les admins gardent l’accès complet.'],
         'maintenance_message_fr' => ['label' => 'Message (français)'],
         'maintenance_message_en' => ['label' => 'Message (anglais)'],

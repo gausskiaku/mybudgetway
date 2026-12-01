@@ -12,6 +12,7 @@ return [
     'status' => [
         'normal' => 'Normal',
         'warning' => 'Warning',
+        'full' => 'Complete',
         'exceeded' => 'Exceeded',
         'unplanned' => 'Unplanned',
         'none' => 'No budget',

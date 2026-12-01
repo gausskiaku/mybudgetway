@@ -15,6 +15,7 @@
             </div>
         </div>
     </x-slot:header>
+    <div class="mb-4">@include('circles.partials.bulb')</div>
     @error('circle')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     <div class="grid gap-4 lg:grid-cols-3">

@@ -28,6 +28,21 @@
                         @endif
                     </div>
                 @endunless
+                @if ($m->replied_at)
+                    <div class="mt-3 rounded-[12px] bg-accent/10 px-3 py-2" data-testid="message-reply">
+                        <p class="text-xs text-muted">{{ __('contact.replied_on', ['date' => \App\Modules\Shared\Support\Format::date($m->replied_at->toImmutable()).' '.$m->replied_at->format('H:i')]) }}</p>
+                        <p class="mt-1 whitespace-pre-line">{{ $m->reply }}</p>
+                    </div>
+                @endif
+                <details class="mt-3" data-testid="reply-form" @if ($errors->has('reply') && old('_message') === $m->public_id) open @endif>
+                    <summary class="inline-flex min-h-11 cursor-pointer items-center font-medium text-mint">{{ $m->replied_at ? __('contact.reply_again') : __('contact.reply') }}</summary>
+                    <form method="POST" action="{{ route('admin.messages.reply', $m->public_id) }}" class="mt-2 space-y-2">
+                        @csrf
+                        <input type="hidden" name="_message" value="{{ $m->public_id }}">
+                        <textarea name="reply" rows="6" maxlength="5000" required aria-label="{{ __('contact.reply') }}" class="block w-full rounded-[12px] border border-line bg-surface px-3 py-2">{{ old('_message') === $m->public_id ? old('reply') : '' }}</textarea>
+                        <x-button icon="check">{{ __('contact.reply_send') }}</x-button>
+                    </form>
+                </details>
                 <div class="mt-3 flex flex-wrap gap-2">
                     @unless ($m->mailed)
                         <form method="POST" action="{{ route('admin.messages.retry', $m->public_id) }}">@csrf <x-button size="sm" variant="secondary" icon="repeat" data-testid="mail-retry">{{ __('contact.retry') }}</x-button></form>

@@ -13,6 +13,7 @@ return [
     ],
     'intro' => 'Settings of the whole service. Each change is recorded in the admin log (setting name only, never the value).',
     'sections' => [
+        'alerts' => ['title' => 'Error alerts', 'text' => 'Be told when a page fails for a user.'],
         'branding' => ['title' => 'Branding', 'text' => 'Name, tagline, logo, app icon, accent colour, support email.'],
         'mail' => ['title' => 'Email (SMTP)', 'text' => 'Outgoing mail server. Empty values fall back to the .env file.'],
         'maintenance' => ['title' => 'Maintenance mode', 'text' => 'Close the app temporarily. Admins keep access.'],
@@ -40,6 +41,9 @@ return [
         'mail_from_name' => ['label' => 'Sender name', 'help' => 'Empty = app name.'],
         'mail_footer_fr' => ['label' => 'Email footer (French)', 'help' => 'Empty = built-in text.'],
         'mail_footer_en' => ['label' => 'Email footer (English)', 'help' => 'Empty = built-in text.'],
+        'alerts_enabled' => ['label' => 'Email me each new error'],
+        'alerts_not_found' => ['label' => 'Include pages not found or refused (404, 403, 419)', 'help' => 'Only when a link of the app leads there, to ignore robots.'],
+        'alerts_email' => ['label' => 'Alert address', 'help' => 'Empty = every administrator.'],
         'maintenance_enabled' => ['label' => 'Maintenance mode on', 'help' => 'Users see the message below. Platform admins keep full access.'],
         'maintenance_message_fr' => ['label' => 'Message (French)'],
         'maintenance_message_en' => ['label' => 'Message (English)'],

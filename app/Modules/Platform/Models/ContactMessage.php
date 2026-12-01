@@ -19,6 +19,6 @@ class ContactMessage extends Model
 
     protected function casts(): array
     {
-        return ['message' => 'encrypted', 'mailed' => 'boolean', 'handled_at' => 'datetime'];
+        return ['message' => 'encrypted', 'reply' => 'encrypted', 'replied_at' => 'datetime', 'mailed' => 'boolean', 'handled_at' => 'datetime'];
     }
 }

@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'errors_page' => [
+        'title' => 'Errors',
+        'intro' => 'Pages that failed for someone, grouped. No amount, name or address is kept. You receive an email the first time.',
+        'open_tab' => 'To fix',
+        'resolved_tab' => 'Fixed',
+        'resolve' => 'Mark as fixed',
+        'empty' => 'No error.',
+        'hits' => '{1} once|[2,*] :count times',
+        'mail_title' => 'Error :status met by a user',
+        'page' => 'Page:',
+        'kind' => 'Type:',
+        'message' => 'Message:',
+        'place' => 'Place:',
+        'open' => 'See the errors',
+    ],
     'confirm_suspend' => 'The person is logged out and can no longer log in. Their data is kept.',
     'confirm_demote' => 'This person will no longer have access to the administration.',
     'close_sessions' => 'Close their sessions',

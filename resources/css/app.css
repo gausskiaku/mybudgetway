@@ -24,6 +24,8 @@
     --c-muted: #8C969E;
     --c-warning: #E8B04A;
     --c-danger: #F0716A;
+    --c-exceeded: #FF3B30;
+    --c-on-exceeded: #1A0301;
     --c-planned: #8C969E;
     color-scheme: dark;
 }
@@ -41,6 +43,8 @@
     --c-muted: #56616A;
     --c-warning: #7A4E00;
     --c-danger: #A92A23;
+    --c-exceeded: #D70015;
+    --c-on-exceeded: #FFFFFF;
     --c-planned: #6B7680;
     color-scheme: light;
 }
@@ -59,6 +63,8 @@
     --color-warning: var(--c-warning);
     --color-danger: var(--c-danger);
     --color-planned: var(--c-planned);
+    --color-exceeded: var(--c-exceeded);
+    --color-on-exceeded: var(--c-on-exceeded);
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --radius-card: 16px;
     --radius-btn: 12px;

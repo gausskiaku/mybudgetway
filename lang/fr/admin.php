@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'errors_page' => [
+        'title' => 'Erreurs',
+        'intro' => 'Les pages qui ont échoué pour quelqu’un, regroupées. Aucun montant, nom ni adresse n’y figure. Vous recevez un courriel dès la première fois.',
+        'open_tab' => 'À corriger',
+        'resolved_tab' => 'Corrigées',
+        'resolve' => 'Marquer comme corrigée',
+        'empty' => 'Aucune erreur.',
+        'hits' => '{1} 1 fois|[2,*] :count fois',
+        'mail_title' => 'Erreur :status rencontrée par un utilisateur',
+        'page' => 'Page :',
+        'kind' => 'Type :',
+        'message' => 'Message :',
+        'place' => 'Emplacement :',
+        'open' => 'Voir les erreurs',
+    ],
     'confirm_suspend' => 'La personne est déconnectée et ne pourra plus se connecter. Ses données sont conservées.',
     'confirm_demote' => 'Cette personne n’aura plus accès à l’administration.',
     'close_sessions' => 'Fermer ses sessions',

@@ -47,7 +47,7 @@ class DashboardController extends Controller
         $focus = $result->month(min(max($to, $start), $until));
         $isSingleMonth = $from === $to;
 
-        $statusCounts = ['normal' => 0, 'warning' => 0, 'exceeded' => 0, 'unplanned' => 0];
+        $statusCounts = ['full' => 0, 'normal' => 0, 'warning' => 0, 'exceeded' => 0, 'unplanned' => 0];
         foreach ($categoryTotals as $c) {
             if (isset($statusCounts[$c->status])) {
                 $statusCounts[$c->status]++;

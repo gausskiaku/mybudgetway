@@ -2,6 +2,7 @@
 
 use App\Modules\Admin\Http\Controllers\AdminController;
 use App\Modules\Admin\Http\Controllers\AnnouncementController;
+use App\Modules\Admin\Http\Controllers\ErrorController;
 use App\Modules\Admin\Http\Controllers\MessageController;
 use App\Modules\Admin\Http\Controllers\SettingsController as AdminSettingsController;
 use App\Modules\Admin\Http\Controllers\StatisticsController;
@@ -173,6 +174,9 @@ Route::prefix(config('app.admin_path'))
         Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
         Route::get('/messages', [MessageController::class, 'index'])->name('messages');
+        Route::get('/errors', [ErrorController::class, 'index'])->name('errors');
+        Route::post('/errors/{error}/resolve', [ErrorController::class, 'resolve'])->name('errors.resolve');
+        Route::post('/messages/{message}/reply', [MessageController::class, 'reply'])->middleware('throttle:admin-user-mail')->name('messages.reply');
         Route::post('/messages/{message}/handle', [MessageController::class, 'handle'])->name('messages.handle');
         Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
         Route::post('/messages/{message}/retry', [MessageController::class, 'retry'])->middleware('throttle:admin-mail-test')->name('messages.retry');
