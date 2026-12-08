@@ -11,3 +11,6 @@ Une personne partage à partir du mois de son arrivée. Si elle partageait déj�
 
 ## Payé par
 En ajoutant une dépense commune, indiquez si le compte commun ou une personne l’a payée. La page montre qui a versé plus que sa part et propose une **régularisation**.
+
+## En fin de mois
+Pour un budget unique avec une contribution par personne, **Clôture du mois** dit qui verse combien à qui et garde le surplus dans la caisse familiale. Voir [La clôture du mois](/guide/closing).

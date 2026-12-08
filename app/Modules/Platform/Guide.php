@@ -18,7 +18,7 @@ class Guide
         'basics' => ['start' => ['sparkle', null], 'overview' => ['home', null], 'transactions' => ['list', null], 'install' => ['phone', null]],
         'plan' => ['planning' => ['calendar', null], 'lines' => ['grip', null], 'income' => ['income', null], 'recurring' => ['repeat', null]],
         'money' => ['goals' => ['target', 'goals'], 'circles' => ['users', 'circles'], 'debts' => ['debt', 'debts'], 'wealth' => ['piggy', null]],
-        'together' => ['members' => ['users', null], 'household' => ['wallet', null], 'allowance' => ['gift', 'allowance']],
+        'together' => ['members' => ['users', null], 'household' => ['wallet', null], 'closing' => ['check', null], 'allowance' => ['gift', 'allowance']],
         'further' => ['reports' => ['chart', null], 'whatif' => ['whatif', 'whatif'], 'import' => ['upload', 'import']],
         'account' => ['settings' => ['settings', null], 'account' => ['shield', null]],
     ];
@@ -27,7 +27,7 @@ class Guide
     private const CONTEXT = [
         'workspace.dashboard' => 'overview', 'workspace.onboarding' => 'start', 'workspace.planning' => 'planning', 'workspace.categories' => 'lines',
         'workspace.income' => 'income', 'workspace.recurring' => 'recurring', 'workspace.transactions' => 'transactions', 'workspace.goals' => 'goals',
-        'workspace.circles' => 'circles', 'workspace.debts' => 'debts', 'workspace.wealth' => 'wealth', 'workspace.household' => 'household',
+        'workspace.circles' => 'circles', 'workspace.debts' => 'debts', 'workspace.wealth' => 'wealth', 'workspace.household.settlement' => 'closing', 'workspace.household' => 'household',
         'workspace.allowances' => 'allowance', 'allowance-requests' => 'allowance', 'workspace.reports' => 'reports', 'workspace.whatif' => 'whatif',
         'workspace.import' => 'import', 'workspace.members' => 'members', 'workspaces.create' => 'members', 'workspace.settings' => 'settings', 'settings' => 'settings',
     ];
