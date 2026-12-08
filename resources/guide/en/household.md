@@ -11,3 +11,6 @@ A person shares from the month they arrive. If they were already sharing before,
 
 ## Paid by
 When adding a shared expense, say whether the joint account or a person paid it. The page shows who paid more than their share and offers a **settlement**.
+
+## At the end of the month
+For one budget with a contribution from each person, **Month-end closing** says who pays how much to whom and keeps the surplus in the family cash box. See [Month-end closing](/guide/closing).

@@ -52,6 +52,7 @@ return [
     'settlement' => [
         'title' => 'Month-end closing',
         'subtitle' => 'Who owes what to whom, the family cash box and closed months',
+        'open_hint' => 'At the end of the month, what each one paid is compared with their contribution: who owes what to whom, the family cash box and the surplus.',
         'open_link' => 'Month-end closing',
         'preview' => 'Preview, not closed yet',
         'in_progress' => 'Current month',

@@ -6,6 +6,7 @@
             <p class="text-sm text-muted">{{ __('household.hint') }}</p>
             @if (\App\Modules\Shared\Support\Installed::settlement())
                 <a href="{{ route('workspace.household.settlement', $workspace) }}" class="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-mint underline" data-testid="settlement-link">{{ __('household.settlement.open_link') }}</a>
+                <p class="text-xs text-muted" data-testid="settlement-hint">{{ __('household.settlement.open_hint') }} <a href="{{ route('guide.show', 'closing') }}" class="text-mint underline">{{ __('guide.how') }}</a></p>
             @endif
         </div>
         <x-month-switcher :month="\Carbon\CarbonImmutable::parse($month.'-01')" route="workspace.household" :params="[$workspace]" />

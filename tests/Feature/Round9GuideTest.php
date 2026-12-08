@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 it('has every topic in both languages, with a title and a summary', function () {
     foreach (['fr', 'en'] as $locale) {
         $topics = collect(app(Guide::class)->groups($locale))->collapse();
-        expect($topics)->toHaveCount(20);
+        expect($topics)->toHaveCount(21);
         foreach ($topics as $key => $t) {
             $page = app(Guide::class)->topic($key, $locale);
             expect($t['title'])->not->toBe('', $key)->and($t['summary'])->not->toBe('', $key)
@@ -100,4 +100,14 @@ it('has no folder of public/ that hides a page of the app', function () {
         }
         expect($first->contains(basename($dir)))->toBeFalse(basename($dir).'/ would be served instead of the page');
     }
+});
+
+it('explains the month-end closing in both languages, linked from the household and closing pages', function () {
+    $this->withHeader('Accept-Language', 'fr')->get('/guide/closing')->assertOk()
+        ->assertSee('La clôture du mois')->assertSee('Que faire du surplus ?')->assertSee('Partagé à parts égales')->assertSee('La famille doit 200 à Noah');
+    app()->setLocale('en');
+    $en = app(Guide::class)->topic('closing', 'en');
+    expect($en['title'])->toBe('Month-end closing')->and($en['html'])->toContain('Shared in equal parts')->toContain('The family owes 200 to Noah');
+    expect(Guide::forRoute('workspace.household.settlement'))->toBe('closing')->and(Guide::forRoute('workspace.household'))->toBe('household')
+        ->and(app(Guide::class)->topic('household', 'fr')['html'])->toContain('/guide/closing');
 });

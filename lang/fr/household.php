@@ -52,6 +52,7 @@ return [
     'settlement' => [
         'title' => 'Clôture du mois',
         'subtitle' => 'Qui doit quoi à qui, la caisse familiale et les mois clôturés',
+        'open_hint' => 'En fin de mois, ce que chacun a payé est comparé à sa contribution : qui doit quoi à qui, la caisse familiale et le surplus.',
         'open_link' => 'Clôture du mois',
         'preview' => 'Aperçu, pas encore clôturé',
         'in_progress' => 'Mois en cours',
