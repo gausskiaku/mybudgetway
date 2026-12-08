@@ -8,7 +8,7 @@ Chacun s’engage à verser une **contribution** au budget commun : ses revenus 
 En bas de la page, **Réglages de la clôture** :
 - **Chacun paie de son côté** : la personne qui saisit une dépense l’a payée (modifiable sur chaque opération). Sinon, c’est le compte commun qui paie.
 - **Qui tient la caisse** : la personne à qui le surplus est confié à chaque clôture, ou le compte commun.
-- **Mode strict** : un dépassement est attribué à la personne qui a dépassé et ajouté à sa contribution du mois suivant.
+- **Mode strict** : le déficit est toujours reporté, mais le rapport dit de qui il vient, la personne qui a dépassé dans ses dépenses. On attend qu’elle le rattrape : il s’ajoute à sa contribution du mois suivant, par exemple en dépensant moins.
 
 ## Les contributions
 Ce sont les revenus prévus. Dans **Planification**, **Sources de revenus**, choisissez le **Membre responsable** de chaque revenu : le salaire de chacun à son nom.
@@ -25,7 +25,7 @@ Noah verse 3 000 et Ines 2 000. Le poste *Montant personnel* de 400 est à parts
 - Ines : 500 + 200 − 2 000 = −1 300.
 - La famille a dépensé 3 000 sur 5 000 : surplus de 2 000. Si Noah tient la caisse, le rapport dit « Ines verse 1 300 à Noah » et la caisse a 2 000.
 
-Si Noah avait payé 3 600 et Ines 1 200, la famille aurait dépensé 200 de trop. Ines verse 600 à Noah, et le rapport dit « La famille doit 200 à Noah », reporté au mois suivant. En **Mode strict**, ces 200 s’ajoutent aussi à la contribution de Noah le mois suivant, puisque c’est lui qui a dépassé.
+Si Noah avait payé 3 600 et Ines 1 200, la famille aurait dépensé 200 de trop. Ines verse 600 à Noah, et le rapport dit « La famille doit 200 à Noah », reporté au mois suivant. En **Mode strict**, le rapport ajoute « Noah a dépassé : 200 à rattraper, ajoutés à sa contribution du mois prochain. » Le déficit reste reporté, mais on sait qu’il vient de Noah, qui le rattrape le mois suivant, par exemple en dépensant moins.
 
 ## Clôturer
 Un mois se clôture à partir de son dernier jour, avec **Clôturer le mois**. Avant, l’aperçu montre déjà le calcul. La clôture est bloquée tant que la liste **À corriger avant de clôturer** n’est pas vide :

@@ -8,7 +8,7 @@ Each person commits a **contribution** to the shared budget: their planned incom
 At the bottom of the page, **Closing settings**:
 - **Each pays on their own**: whoever records an expense paid it (can be changed on each transaction). Otherwise the joint account pays.
 - **Who keeps the cash box**: the person the surplus is entrusted to at each closing, or the joint account.
-- **Strict mode**: an overspend is attributed to whoever overspent and added to their contribution the next month.
+- **Strict mode**: the deficit is still carried over, but the report says where it comes from: whoever overspent. They are expected to make it up: it is added to their contribution the next month, for example by spending less.
 
 ## The contributions
 They are the planned income. In **Planning**, **Income sources**, pick the **Responsible member** of each income: each person's salary in their name.
@@ -25,7 +25,7 @@ Noah brings 3,000 and Ines 2,000. The *Personal allowance* line of 400 is in equ
 - Ines: 500 + 200 − 2,000 = −1,300.
 - The family spent 3,000 of 5,000: a surplus of 2,000. If Noah keeps the cash box, the report says "Ines pays 1,300 to Noah" and the cash box holds 2,000.
 
-Had Noah paid 3,600 and Ines 1,200, the family would have spent 200 too much. Ines pays 600 to Noah, and the report says "The family owes 200 to Noah", carried over to the next month. In **Strict mode**, those 200 are also added to Noah's contribution next month, since he overspent.
+Had Noah paid 3,600 and Ines 1,200, the family would have spent 200 too much. Ines pays 600 to Noah, and the report says "The family owes 200 to Noah", carried over to the next month. In **Strict mode**, the report adds "Noah overspent: 200 to make up, added to their contribution next month." The deficit is still carried over, but it is clear it comes from Noah, who makes it up the next month, for example by spending less.
 
 ## Closing
 A month can be closed from its last day, with **Close the month**. Before that, the preview already shows the result. Closing is blocked while the list **To fix before closing** is not empty:
