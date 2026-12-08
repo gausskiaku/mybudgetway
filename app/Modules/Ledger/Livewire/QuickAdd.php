@@ -64,8 +64,9 @@ class QuickAdd extends Component
         $this->returnUrl = url()->current();
         $this->occurred_on = now()->toDateString();
         $this->member = $workspace->type === 'personal' ? auth()->user()->public_id : 'shared';
-        // The joint account by default: "paid by me" is chosen on purpose (it creates a balance between members).
-        $this->paid_by = 'joint';
+        // Each member pays from their own money, settled at the end of the month:
+        // the person who records an expense paid it, unless they choose otherwise.
+        $this->paid_by = $workspace->type !== 'personal' && Installed::settlement() && $workspace->payer_default === 'member' ? auth()->user()->public_id : 'joint';
     }
 
     public function workspace(): Workspace

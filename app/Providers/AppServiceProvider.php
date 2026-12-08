@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Modules\Household\Services\MemberPeriods;
+use App\Modules\Household\Services\SettlementGuard;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Statistics\FeatureUsageCounts;
 use App\Modules\Ledger\Livewire\QuickAdd;
@@ -76,6 +77,12 @@ class AppServiceProvider extends ServiceProvider
         Transaction::saved(fn ($t) => $allowance()->transactionSaved($t));
         Transaction::deleted(fn ($t) => $allowance()->transactionDeleted($t));
         Transaction::restored(fn ($t) => $allowance()->transactionRestored($t));
+
+        // Month-end settlement: default payer, closed months locked.
+        Transaction::creating(fn ($t) => SettlementGuard::creating($t));
+        Transaction::saving(fn ($t) => SettlementGuard::saving($t));
+        Transaction::deleting(fn ($t) => SettlementGuard::deleting($t));
+        Transaction::restoring(fn ($t) => SettlementGuard::restoring($t));
 
         Livewire::component('quick-add', QuickAdd::class);
         Livewire::component('scenario-builder', ScenarioBuilder::class);

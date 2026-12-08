@@ -6,6 +6,7 @@ use App\Modules\Engine\GoalMath;
 use App\Modules\Engine\Support\M;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Goals\Models\GoalMovement;
+use App\Modules\Household\Models\CashWithdrawal;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Services\TransactionService;
 use App\Modules\Planning\Models\PlanEntry;
@@ -13,6 +14,7 @@ use App\Modules\Planning\Models\RecurringRule;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -69,6 +71,12 @@ class GoalService
 
     public function deleteMovement(Workspace $workspace, Goal $goal, GoalMovement $movement): void
     {
+        // Money put into the goal from the family cash box: deleting it here
+        // would make it vanish from both. Cancel the withdrawal (or reopen
+        // the month) instead, which gives it back to the cash box.
+        if (Installed::settlement() && CashWithdrawal::query()->withoutGlobalScopes()->where('goal_movement_id', $movement->id)->exists()) {
+            throw ValidationException::withMessages(['movement' => __('household.settlement.errors.goal_movement_linked')]);
+        }
         DB::transaction(function () use ($workspace, $goal, $movement) {
             $movement->delete();
             TransactionService::markReview($workspace, $movement->occurred_on->toDateString());

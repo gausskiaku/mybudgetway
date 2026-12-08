@@ -47,6 +47,9 @@
                     <x-select name="frequency" :id="'rl_freq_'.$rule->public_id" :label="__('planning.frequency')" :value="$rule->frequency" :options="$freqs" />
                     <x-input name="end_date" :id="'rl_end_'.$rule->public_id" type="date" :label="__('recurring.end_date')" :value="$rule->end_date?->toDateString()" />
                     <x-select name="mode" :id="'rl_mode_'.$rule->public_id" :label="__('planning.fixed.label')" :value="\App\Modules\Planning\Services\FixedExpenses::modeOf($rule)" :options="['manual' => __('planning.fixed.modes.manual'), 'ask' => __('planning.fixed.modes.ask'), 'auto' => __('planning.fixed.modes.auto')]" :hint="__('planning.fixed.hint')" />
+                    @if ($rule->kind === 'expense' && $workspace->type !== 'personal' && \App\Modules\Shared\Support\Installed::settlement())
+                        <x-select name="paid_by" :id="'rl_paid_by_'.$rule->public_id" :label="__('household.settlement.usual_payer')" :placeholder="__('household.settlement.payer_recorder')" :value="$rule->payer?->public_id" :options="$members" :hint="__('household.settlement.usual_payer_hint')" />
+                    @endif
                     <p class="text-xs text-muted">{{ __('recurring.future_only') }}</p>
                     @include('planning.partials.recurring-conflict', ['form' => $rule->public_id])
                     <x-button class="w-full">{{ __('common.save') }}</x-button>

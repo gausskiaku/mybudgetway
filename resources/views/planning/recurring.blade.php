@@ -58,6 +58,9 @@
                     @if ($workspace->type !== 'personal')
                         <x-select name="member" id="rr_member" :label="__('ledger.member')" :options="['shared' => __('finance.shared')] + $members" value="shared" />
                     @endif
+                    @if ($workspace->type !== 'personal' && \App\Modules\Shared\Support\Installed::settlement())
+                        <div x-show="kind === 'expense'"><x-select name="paid_by" id="rr_paid_by" :label="__('household.settlement.usual_payer')" :placeholder="__('household.settlement.payer_recorder')" :options="$members" :hint="__('household.settlement.usual_payer_hint')" /></div>
+                    @endif
                     <x-select name="mode" id="rr_mode" :label="__('planning.fixed.label')" value="ask" :options="['manual' => __('planning.fixed.modes.manual'), 'ask' => __('planning.fixed.modes.ask'), 'auto' => __('planning.fixed.modes.auto')]" :hint="__('planning.fixed.hint')" />
                     @include('planning.partials.recurring-conflict', ['form' => 'new'])
                     <x-button class="w-full" icon="plus">{{ __('recurring.add') }}</x-button>

@@ -241,10 +241,16 @@ class PlanningService
 
     public function closeMonth(Workspace $workspace, CarbonImmutable $month, User $by): void
     {
-        MonthClosure::query()->withoutGlobalScopes()->firstOrCreate(
+        // workspace_id is not fillable: set it by hand so this also works
+        // outside a request (the month-end settlement calls it directly).
+        $closure = MonthClosure::query()->withoutGlobalScopes()->firstOrNew(
             ['workspace_id' => $workspace->id, 'month' => $month->startOfMonth()->toDateString()],
             ['closed_at' => now(), 'closed_by' => $by->id],
         );
+        if (! $closure->exists) {
+            $closure->workspace_id = $workspace->id;
+            $closure->save();
+        }
     }
 
     public function reopenMonth(Workspace $workspace, CarbonImmutable $month): void

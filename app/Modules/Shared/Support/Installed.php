@@ -36,6 +36,12 @@ final class Installed
             && Schema::hasColumn('transactions', 'paid_by') && Schema::hasColumn('workspaces', 'split_mode'));
     }
 
+    /** Month-end settlement: closed months, family cash box, equal-parts lines, usual payer. */
+    public static function settlement(): bool
+    {
+        return self::check('settlement', fn () => self::split() && Schema::hasTable('month_settlements') && Schema::hasColumn('categories', 'equal_parts'));
+    }
+
     /** Debt types, rates, minimums, planned repayments, interest of repayments. */
     public static function debtPlans(): bool
     {

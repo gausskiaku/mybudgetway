@@ -13,6 +13,7 @@ use App\Modules\Planning\Services\LineBuilder;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Shared\Support\Dec;
 use App\Modules\Shared\Support\Format;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Carbon\CarbonImmutable;
@@ -20,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -69,6 +71,7 @@ class RecurringRuleController extends Controller
             'anchor_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:anchor_date'],
             'member' => ['nullable', 'string', 'max:26'],
+            'paid_by' => ['nullable', 'string', 'max:26'],
             'existing' => ['nullable', Rule::in([RecurringGenerator::REPLACE, RecurringGenerator::ADD])],
         ]);
 
@@ -97,7 +100,7 @@ class RecurringRuleController extends Controller
             'anchor_date' => CarbonImmutable::parse($data['anchor_date'])->max($workspace->startMonth())->toDateString(),
             'end_date' => $data['end_date'] ?? null,
             'created_by' => $request->user()->id,
-        ] + FixedExpenses::columns($this->mode($request, $data['kind']));
+        ] + $this->payer($request, $workspace, $data['kind']) + FixedExpenses::columns($this->mode($request, $data['kind']));
 
         // Same line already planned by hand in those months? Ask: replace or add on top.
         $draft = new RecurringRule($attributes);
@@ -134,6 +137,7 @@ class RecurringRuleController extends Controller
             'amount' => ['required', 'string', 'max:60'],
             'frequency' => ['required', Rule::in(RecurringRule::FREQUENCIES)],
             'end_date' => ['nullable', 'date'],
+            'paid_by' => ['nullable', 'string', 'max:26'],
             'existing' => ['nullable', Rule::in([RecurringGenerator::REPLACE, RecurringGenerator::ADD])],
         ]);
 
@@ -142,7 +146,7 @@ class RecurringRuleController extends Controller
             'amount' => Dec::parseUserAmount($data['amount']),
             'frequency' => $data['frequency'],
             'end_date' => $data['end_date'] ?? null,
-        ] + FixedExpenses::columns($this->mode($request, $recurringRule->kind));
+        ] + $this->payer($request, $workspace, $recurringRule->kind) + FixedExpenses::columns($this->mode($request, $recurringRule->kind));
         $draft = (clone $recurringRule)->fill($changes);
         $conflicts = $this->generator->manualConflicts($draft, CarbonImmutable::now()->startOfMonth());
         if ($conflicts->isNotEmpty() && empty($data['existing'])) {
@@ -158,6 +162,28 @@ class RecurringRuleController extends Controller
         });
 
         return back()->with('toast', __('recurring.updated'));
+    }
+
+    /**
+     * The usual payer of a shared recurring expense (empty: whoever records it).
+     *
+     * @return array<string, ?int>
+     */
+    private function payer(Request $request, Workspace $workspace, string $kind): array
+    {
+        if ($workspace->type === 'personal' || $kind !== PlanEntry::EXPENSE || ! Installed::settlement() || ! $request->has('paid_by')) {
+            return [];
+        }
+        $pid = (string) $request->input('paid_by');
+        if ($pid === '') {
+            return ['paid_by' => null];
+        }
+        $id = WorkspaceMember::query()->where('workspace_id', $workspace->id)->whereHas('user', fn ($q) => $q->where('public_id', $pid))->value('user_id');
+        if (! $id) {
+            throw ValidationException::withMessages(['paid_by' => __('ledger.errors.member')]);
+        }
+
+        return ['paid_by' => $id];
     }
 
     /** "auto_pay" alone (older forms) still means automatic. */

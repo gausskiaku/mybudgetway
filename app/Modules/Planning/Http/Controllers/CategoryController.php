@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Services\LineOrder;
 use App\Modules\Shared\Support\Dec;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Workspaces\Models\Workspace;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
@@ -55,7 +56,7 @@ class CategoryController extends Controller
             'warn_pct' => $data['warn_pct'] ?? null,
             'exceed_pct' => $data['exceed_pct'] ?? null,
             'sort' => (int) Category::query()->max('sort') + 1,
-        ]);
+        ] + $this->equalParts($request, $workspace));
 
         return back()->with('toast', __('planning.category_created'));
     }
@@ -94,7 +95,7 @@ class CategoryController extends Controller
             'provision_from' => $this->provisionFrom($data, $category),
             'warn_pct' => $data['warn_pct'] ?? null,
             'exceed_pct' => $data['exceed_pct'] ?? null,
-        ]);
+        ] + $this->equalParts($request, $workspace));
 
         return back()->with('toast', __('common.saved'));
     }
@@ -220,5 +221,15 @@ class CategoryController extends Controller
         $raw = $data['annual_target'] ?? null;
 
         return $raw === null || trim($raw) === '' ? null : Dec::parseUserAmount($raw, 'annual_target', allowZero: true);
+    }
+
+    /**
+     * "Shared in equal parts" (month-end settlement of a shared space).
+     *
+     * @return array<string, bool>
+     */
+    private function equalParts(Request $request, Workspace $workspace): array
+    {
+        return $workspace->type !== 'personal' && Installed::settlement() ? ['equal_parts' => $request->boolean('equal_parts')] : [];
     }
 }
