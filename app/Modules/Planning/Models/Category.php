@@ -26,7 +26,7 @@ class Category extends Model
 
     protected $fillable = [
         'parent_id', 'kind', 'name', 'description', 'icon', 'color', 'is_essential',
-        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at', 'system_key', 'due_month', 'provision_from', 'provision_history',
+        'annual_target', 'warn_pct', 'exceed_pct', 'sort', 'archived_at', 'system_key', 'due_month', 'provision_from', 'provision_history', 'equal_parts',
     ];
 
     protected $hidden = ['id', 'workspace_id', 'parent_id'];
@@ -36,6 +36,7 @@ class Category extends Model
         return [
             'description' => 'encrypted',
             'is_essential' => 'boolean',
+            'equal_parts' => 'boolean',
             'annual_target' => 'decimal:2',
             'provision_from' => 'immutable_date',
             'provision_history' => 'array',

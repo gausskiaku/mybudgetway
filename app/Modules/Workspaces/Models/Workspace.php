@@ -5,7 +5,9 @@ namespace App\Modules\Workspaces\Models;
 use App\Modules\Circles\Models\Circle;
 use App\Modules\Debts\Models\Debt;
 use App\Modules\Goals\Models\Goal;
+use App\Modules\Household\Models\CashWithdrawal;
 use App\Modules\Household\Models\HouseholdSettlement;
+use App\Modules\Household\Models\MonthSettlement;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\BalanceAdjustment;
@@ -76,6 +78,7 @@ class Workspace extends Model
             'warn_pct' => 'integer',
             'exceed_pct' => 'integer',
             'members_can_edit_plan' => 'boolean',
+            'settlement_strict' => 'boolean',
             'manual_rate' => 'decimal:6',
             'manual_rate_on' => 'immutable_date',
         ];
@@ -219,6 +222,16 @@ class Workspace extends Model
     public function settlements(): HasMany
     {
         return $this->hasMany(HouseholdSettlement::class);
+    }
+
+    public function monthSettlements(): HasMany
+    {
+        return $this->hasMany(MonthSettlement::class);
+    }
+
+    public function cashWithdrawals(): HasMany
+    {
+        return $this->hasMany(CashWithdrawal::class);
     }
 
     public function scenarios(): HasMany

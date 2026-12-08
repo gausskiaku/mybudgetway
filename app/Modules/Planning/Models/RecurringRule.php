@@ -18,7 +18,7 @@ class RecurringRule extends Model
     public const FREQUENCIES = ['weekly', 'biweekly', 'twice_monthly', 'monthly', 'quarterly', 'annual'];
 
     protected $fillable = [
-        'kind', 'category_id', 'income_source_id', 'goal_id', 'member_id', 'label', 'amount',
+        'kind', 'category_id', 'income_source_id', 'goal_id', 'member_id', 'paid_by', 'label', 'amount',
         'frequency', 'interval', 'anchor_date', 'end_date', 'paused_at', 'generated_through', 'created_by', 'auto_pay', 'ask_confirm', 'second_day',
     ];
 
@@ -85,5 +85,11 @@ class RecurringRule extends Model
                 PlanEntry::SAVINGS => $this->goal?->name,
                 default => $this->category?->name,
             } ?? '';
+    }
+
+    /** Usual payer of a shared expense (null: whoever records it). */
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'paid_by');
     }
 }

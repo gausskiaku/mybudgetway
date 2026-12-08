@@ -2,9 +2,11 @@
 
 namespace App\Modules\Ledger\Services;
 
+use App\Modules\Household\Services\MonthSettlementService;
 use App\Modules\Ledger\Models\Transaction;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Models\RecurringRule;
+use App\Modules\Shared\Support\Installed;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
@@ -40,6 +42,10 @@ class AutoPayService
                     ->get();
 
                 foreach ($entries as $entry) {
+                    // A closed month stays as it was closed: recorded once it is reopened.
+                    if (Installed::settlement() && MonthSettlementService::isLocked($workspace->id, $entry->expected_date->toDateString())) {
+                        continue;
+                    }
                     app(CurrentWorkspace::class)->runAs($workspace, function () use ($workspace, $rule, $entry, &$count) {
                         DB::transaction(function () use ($workspace, $rule, $entry, &$count) {
                             // Locked so two runs at the same time cannot both record it.

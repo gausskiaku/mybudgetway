@@ -2,6 +2,7 @@
 
 namespace App\Modules\Ledger\Services;
 
+use App\Modules\Household\Services\MonthSettlementService;
 use App\Modules\Identity\Models\User;
 use App\Modules\Ledger\Models\MerchantRule;
 use App\Modules\Ledger\Models\Transaction;
@@ -57,6 +58,11 @@ class TransactionService
     public function guardClosedMonth(Workspace $workspace, string $date, ?string $choice): void
     {
         $month = CarbonImmutable::parse($date)->startOfMonth();
+        // A month settled between members is locked for good: neither
+        // "reopen" (which would drop its closure) nor "save anyway" applies.
+        if (Installed::settlement() && MonthSettlementService::isLocked($workspace->id, $month->toDateString())) {
+            throw ValidationException::withMessages(['occurred_on' => __('household.settlement.locked', ['month' => Format::month($month)])]);
+        }
         $closure = MonthClosure::query()->withoutGlobalScopes()
             ->where('workspace_id', $workspace->id)->whereDate('month', $month->toDateString())->first();
         if (! $closure) {
