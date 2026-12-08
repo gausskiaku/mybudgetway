@@ -107,7 +107,7 @@ it('explains the month-end closing in both languages, linked from the household 
         ->assertSee('La clôture du mois')->assertSee('Que faire du surplus ?')->assertSee('Partagé à parts égales')->assertSee('La famille doit 200 à Noah');
     app()->setLocale('en');
     $en = app(Guide::class)->topic('closing', 'en');
-    expect($en['title'])->toBe('Month-end closing')->and($en['html'])->toContain('Shared in equal parts')->toContain('The family owes 200 to Noah');
+    expect($en['title'])->toBe('Month-end closing')->and($en['html'])->toContain('Shared in equal parts')->toContain('The family owes 200 to Noah')->toContain('/guide-images/en/closing.webp')->toContain('/guide-images/en/closing-surplus.webp');
     expect(Guide::forRoute('workspace.household.settlement'))->toBe('closing')->and(Guide::forRoute('workspace.household'))->toBe('household')
         ->and(app(Guide::class)->topic('household', 'fr')['html'])->toContain('/guide/closing');
 });

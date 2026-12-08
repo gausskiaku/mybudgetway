@@ -1,6 +1,8 @@
 # Month-end closing
 One budget for the couple or the family: at the end of the month, who owes what to whom.
 
+![The closing report](img:closing)
+
 ## The idea
 Each person commits a **contribution** to the shared budget: their planned income. During the month, each one pays expenses on their own. At closing, the app compares what each paid with their contribution and says who pays how much to whom. It is in **Household sharing**, then **Month-end closing**.
 
@@ -36,6 +38,8 @@ A month can be closed from its last day, with **Close the month**. Before that, 
 
 ## What to do with the surplus?
 If money is left, **Close the month** first opens this window. Put some **Into a goal**, or **Share between us** by percentages adding up to 100 %. The rest goes to the cash box for the months ahead. Example: 500 into the *Holidays* goal, 500 shared 50/50; 1,000 stays in the cash box.
+
+![What to do with the surplus?](img:closing-surplus)
 
 ## The family cash box
 It keeps the surplus from one closing to the next and first pays back what the family owes. Between closings, a **Cash withdrawal** puts it into a goal or shares it between you.

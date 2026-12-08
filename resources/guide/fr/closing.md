@@ -1,6 +1,8 @@
 # La clôture du mois
 Un seul budget pour le couple ou la famille : à la fin du mois, qui doit quoi à qui.
 
+![Le rapport de clôture](img:closing)
+
 ## Le principe
 Chacun s’engage à verser une **contribution** au budget commun : ses revenus prévus. Pendant le mois, chacun paie des dépenses de son côté. À la clôture, l’application compare ce que chacun a payé avec sa contribution et dit qui verse combien à qui. Elle se trouve dans **Partage du foyer**, puis **Clôture du mois**.
 
@@ -36,6 +38,8 @@ Un mois se clôture à partir de son dernier jour, avec **Clôturer le mois**. A
 
 ## Que faire du surplus ?
 S’il reste de l’argent, **Clôturer le mois** ouvre d’abord cette fenêtre. Mettez-en **Dans un objectif**, ou **Partager entre nous** selon des pourcentages qui totalisent 100 %. Le reste va dans la caisse pour les mois suivants. Exemple : 500 dans l’objectif *Vacances*, 500 partagés 50/50 ; il reste 1 000 dans la caisse.
+
+![Que faire du surplus ?](img:closing-surplus)
 
 ## La caisse familiale
 Elle garde le surplus d’une clôture à l’autre et rembourse d’abord ce que la famille doit. Entre deux clôtures, une **Sortie de caisse** la verse dans un objectif ou la partage entre vous.
