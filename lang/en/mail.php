@@ -2,9 +2,15 @@
 
 return [
     'footer' => 'You receive this message because this address is linked to a MyBudgetWay account or invitation.',
+    'footer_admin' => 'Internal message sent to the MyBudgetWay administrators.',
     'footer_support' => 'A question? Write to us:',
     'open_app' => 'Open the app',
+    'signoff' => 'See you soon,',
+    'fallback' => 'Button not working? Copy this link into your browser:',
     'deleted' => [
+        'eyebrow' => 'Account deletion',
+        'title' => 'Your account will be deleted on :date',
+        'preheader' => 'You can still get everything back until :date, in one click.',
         'subject' => 'Your account will be deleted on :date',
         'intro' => 'Your account is disabled. You can restore it until :date.',
         'after' => 'After that date, your personal data and your spaces are erased for good.',
@@ -12,6 +18,9 @@ return [
         'ignore' => 'If you did not ask for this deletion, restore your account and change your password.',
     ],
     'restored' => [
+        'eyebrow' => 'Account restored',
+        'title' => 'Welcome back',
+        'preheader' => 'Your account and your spaces are available again.',
         'subject' => 'Your account is restored',
         'intro' => 'Your account and your spaces are available again.',
         'action' => 'Log in',
@@ -20,6 +29,9 @@ return [
     'greeting' => 'Hello :name,',
     'salutation' => 'The MyBudgetWay team',
     'verify' => [
+        'eyebrow' => 'Welcome',
+        'title' => 'Confirm your email address',
+        'preheader' => 'One last step before you open your budget.',
         'subject' => 'Confirm your email address',
         'intro' => 'Thanks for joining MyBudgetWay. Confirm your email address to open your budget.',
         'action' => 'Confirm my email',
@@ -27,6 +39,9 @@ return [
         'ignore' => 'If you did not create an account, you can ignore this email.',
     ],
     'reset' => [
+        'eyebrow' => 'Account security',
+        'title' => 'Choose a new password',
+        'preheader' => 'The link is valid for :minutes minutes.',
         'subject' => 'Reset your password',
         'intro' => 'We received a request to reset the password of your account.',
         'action' => 'Choose a new password',
@@ -34,11 +49,35 @@ return [
         'ignore' => 'If you did not ask for this, no action is needed: your password stays the same.',
     ],
     'invitation' => [
+        'eyebrow' => 'Invitation',
         'subject' => ':name invites you to MyBudgetWay',
+        'preheader' => ':name invites you to share the budget “:workspace”.',
         'heading' => 'Join “:workspace”',
         'intro' => ':name invites you to share the budget “:workspace” on MyBudgetWay.',
+        'meta' => 'Invited by :name · valid for :days days',
         'expires' => 'The invitation is valid for :days days.',
         'action' => 'Accept the invitation',
         'ignore' => 'If you were not expecting this invitation, you can ignore this email.',
+        'alt' => 'In English: :name invites you to share the budget “:workspace” on MyBudgetWay.',
+    ],
+    'allowance' => [
+        'eyebrow' => 'Household',
+        'preheader' => 'Nothing changes until you accept.',
+    ],
+    'contact_reply' => [
+        'eyebrow' => 'Support reply',
+        'title' => 'Reply to your message',
+        'preheader' => 'We answered your message “:subject”.',
+    ],
+    'contact' => [
+        'eyebrow' => 'Contact form',
+    ],
+    'error' => [
+        'eyebrow' => 'Alert',
+        'seen' => 'Seen:',
+    ],
+    'test' => [
+        'eyebrow' => 'Sending test',
+        'title' => 'Email sending works',
     ],
 ];

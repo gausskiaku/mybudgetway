@@ -27,9 +27,14 @@ class AllowanceProposed extends Notification
 
         return (new MailMessage)
             ->subject(__('allowance.mail.subject', $params))
+            ->markdown('mail.notification', [
+                'eyebrow' => __('mail.allowance.eyebrow').' · '.$this->household->name,
+                'title' => __('allowance.mail.subject', $params),
+                'preheader' => __('mail.allowance.preheader'),
+                'note' => __('allowance.mail.consent'),
+            ])
             ->greeting(__('mail.greeting', ['name' => $notifiable->name]))
             ->line(__('allowance.mail.intro', $params))
-            ->line(__('allowance.mail.consent'))
             ->action(__('allowance.mail.action'), route('allowance-requests'))
             ->salutation(__('mail.salutation'));
     }

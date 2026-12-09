@@ -2,9 +2,15 @@
 
 return [
     'footer' => 'Vous recevez ce message parce que cette adresse est liée à un compte ou à une invitation MyBudgetWay.',
-    'footer_support' => 'Une question ? Écrivez-nous :',
+    'footer_admin' => 'Message interne envoyé aux administrateurs de MyBudgetWay.',
+    'footer_support' => 'Une question ? Écrivez-nous :',
     'open_app' => 'Ouvrir l’application',
+    'signoff' => 'À bientôt,',
+    'fallback' => 'Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :',
     'deleted' => [
+        'eyebrow' => 'Suppression du compte',
+        'title' => 'Votre compte sera supprimé le :date',
+        'preheader' => 'Vous pouvez encore tout récupérer jusqu’au :date, en un clic.',
         'subject' => 'Votre compte sera supprimé le :date',
         'intro' => 'Votre compte est désactivé. Vous pouvez le restaurer jusqu’au :date.',
         'after' => 'Après cette date, vos données personnelles et vos espaces sont effacés définitivement.',
@@ -12,6 +18,9 @@ return [
         'ignore' => 'Si vous n’avez pas demandé cette suppression, restaurez votre compte puis changez votre mot de passe.',
     ],
     'restored' => [
+        'eyebrow' => 'Compte restauré',
+        'title' => 'Content de vous revoir',
+        'preheader' => 'Votre compte et vos espaces sont de nouveau disponibles.',
         'subject' => 'Votre compte est restauré',
         'intro' => 'Votre compte et vos espaces sont de nouveau disponibles.',
         'action' => 'Me connecter',
@@ -20,6 +29,9 @@ return [
     'greeting' => 'Bonjour :name,',
     'salutation' => 'L’équipe MyBudgetWay',
     'verify' => [
+        'eyebrow' => 'Bienvenue',
+        'title' => 'Confirmez votre adresse courriel',
+        'preheader' => 'Une dernière étape avant d’ouvrir votre budget.',
         'subject' => 'Confirmez votre adresse courriel',
         'intro' => 'Merci de rejoindre MyBudgetWay. Confirmez votre adresse courriel pour ouvrir votre budget.',
         'action' => 'Confirmer mon courriel',
@@ -27,18 +39,45 @@ return [
         'ignore' => 'Si vous n’avez pas créé de compte, ignorez ce courriel.',
     ],
     'reset' => [
+        'eyebrow' => 'Sécurité du compte',
+        'title' => 'Choisissez un nouveau mot de passe',
+        'preheader' => 'Le lien est valable :minutes minutes.',
         'subject' => 'Réinitialisez votre mot de passe',
         'intro' => 'Nous avons reçu une demande de réinitialisation du mot de passe de votre compte.',
         'action' => 'Choisir un nouveau mot de passe',
         'expires' => 'Ce lien expire dans :minutes minutes.',
-        'ignore' => 'Si vous n’avez rien demandé, aucune action n’est nécessaire : votre mot de passe reste le même.',
+        'ignore' => 'Si vous n’avez rien demandé, aucune action n’est nécessaire : votre mot de passe reste le même.',
     ],
     'invitation' => [
+        'eyebrow' => 'Invitation',
         'subject' => ':name vous invite sur MyBudgetWay',
-        'heading' => 'Rejoignez « :workspace »',
-        'intro' => ':name vous invite à partager le budget « :workspace » sur MyBudgetWay.',
+        'preheader' => ':name vous invite à partager le budget « :workspace ».',
+        'heading' => 'Rejoignez « :workspace »',
+        'intro' => ':name vous invite à partager le budget « :workspace » sur MyBudgetWay.',
+        'meta' => 'Invitation de :name · valable :days jours',
         'expires' => 'L’invitation est valable :days jours.',
         'action' => 'Accepter l’invitation',
         'ignore' => 'Si vous n’attendiez pas cette invitation, ignorez ce courriel.',
+        'alt' => 'En français : :name vous invite à partager le budget « :workspace » sur MyBudgetWay.',
+    ],
+    'allowance' => [
+        'eyebrow' => 'Foyer',
+        'preheader' => 'Rien ne change tant que vous n’avez pas accepté.',
+    ],
+    'contact_reply' => [
+        'eyebrow' => 'Réponse du soutien',
+        'title' => 'Réponse à votre message',
+        'preheader' => 'Nous avons répondu à votre message « :subject ».',
+    ],
+    'contact' => [
+        'eyebrow' => 'Formulaire de contact',
+    ],
+    'error' => [
+        'eyebrow' => 'Alerte',
+        'seen' => 'Vue :',
+    ],
+    'test' => [
+        'eyebrow' => 'Test d’envoi',
+        'title' => 'L’envoi des courriels fonctionne',
     ],
 ];

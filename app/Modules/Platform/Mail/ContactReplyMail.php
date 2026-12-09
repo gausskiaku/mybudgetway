@@ -10,7 +10,11 @@ use Illuminate\Mail\Mailables\Envelope;
 /** The answer written in Administration > Messages, with the question under it. */
 class ContactReplyMail extends Mailable
 {
-    public function __construct(public ContactMessage $contact, public string $answer) {}
+    public function __construct(public ContactMessage $contact, public string $answer)
+    {
+        // The whole message (title, signature, footer) in the person's language.
+        $this->locale($contact->locale ?: config('app.locale'));
+    }
 
     public function envelope(): Envelope
     {
@@ -23,6 +27,7 @@ class ContactReplyMail extends Mailable
             'name' => (string) $this->contact->name,
             'body' => $this->answer,
             'question' => (string) $this->contact->message,
+            'subjectLine' => (string) $this->contact->subject,
             'lang' => $this->contact->locale,
         ]);
     }
