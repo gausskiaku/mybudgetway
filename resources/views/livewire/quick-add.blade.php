@@ -1,4 +1,5 @@
-<form x-data x-on:submit.prevent="$wire.save({ amount: $el.querySelector('#qa_amount').value, merchant: $el.querySelector('#qa_merchant')?.value ?? null })" class="space-y-4" novalidate data-testid="quick-add-form">
+<form x-data="quickAddForm" x-on:submit.prevent="submit()" class="space-y-4" novalidate data-testid="quick-add-form"
+      data-type="{{ $type }}" data-ws="{{ $workspace->public_id }}" data-currency="{{ $workspace->currency }}">
     {{-- The typed values travel with Save (never lost to a pending live update). --}}
     {{-- Type --}}
     <div class="grid {{ $goals->isNotEmpty() ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-[12px] bg-elevated p-1 text-sm" role="group" aria-label="{{ __('ledger.type') }}">
@@ -165,6 +166,11 @@
             </div>
         </div>
     @enderror
+    {{-- Offline mode: Save keeps the entry on this device (resources/js/offline). --}}
+    <p x-show="$store.offline && ! $store.offline.online" x-cloak class="flex items-start gap-2 rounded-[12px] bg-warning/10 border border-warning/40 p-3 text-sm" data-testid="qa-offline-hint">
+        <x-icon name="globe" class="mt-0.5 size-4 shrink-0 text-warning" /> <span>{{ __('offline.form_help') }}</span>
+    </p>
+    <p x-show="offlineError" x-cloak x-text="offlineError" class="text-sm text-danger" role="alert" data-testid="qa-offline-error"></p>
     <x-button class="w-full" size="lg" wire:loading.attr="disabled" :aria-label="__('ledger.save')" data-testid="qa-save">
         <span wire:loading.remove wire:target="save">{{ __('ledger.save') }}</span>
         <span wire:loading wire:target="save">{{ __('ledger.saving') }}</span>

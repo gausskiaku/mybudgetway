@@ -2,6 +2,7 @@ import './errors';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { evaluateAmountExpression } from './amount';
 import { initLines } from './lines';
+import { initOffline } from './offline';
 
 // Small Alpine helpers shared by Blade components.
 Alpine.data('sheet', (name) => ({
@@ -120,6 +121,7 @@ Alpine.data('catalogueForm', () => ({
 }));
 
 initLines(Alpine);
+initOffline(Alpine, Livewire);
 
 // One sheet per page for the edit forms of long lists: the form is fetched
 // when it is opened instead of being in the page once per row.
@@ -207,7 +209,8 @@ Livewire.hook('commit', ({ succeed }) => {
 
 Livewire.start();
 
-// PWA: offline shell only (see public/sw.js — no financial data is cached).
+// PWA: the service worker keeps the app shell and the offline page (public/sw.js);
+// the offline copy of figures is kept encrypted by resources/js/offline.
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }

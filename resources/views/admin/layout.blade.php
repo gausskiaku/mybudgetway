@@ -36,6 +36,7 @@
     <meta name="robots" content="noindex">
     <title>{{ __('admin.title') }} · {{ brand_name() }}</title>
     @include('components.layouts.partials.head-brand')
+    @include('offline.partials.meta')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

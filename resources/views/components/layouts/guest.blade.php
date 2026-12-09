@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'offline' => false, 'wide' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="dark">
 <head>
@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#0B0D0F">
     <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
     @include('components.layouts.partials.head-brand')
+    @include('offline.partials.meta', ['offlinePage' => $offline])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -20,7 +21,7 @@
         <x-locale-switch />
     </header>
     <main id="main" class="flex flex-1 items-start justify-center px-5 pb-12 pt-4 sm:items-center sm:pt-0">
-        <div class="w-full max-w-md">
+        <div class="w-full {{ $wide ? 'max-w-2xl' : 'max-w-md' }}">
             {{ $slot }}
         </div>
     </main>

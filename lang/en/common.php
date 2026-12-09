@@ -49,7 +49,7 @@ return [
     'coming_soon' => 'Coming soon',
     'coming_soon_text' => 'This section is being built. Nothing here is simulated: it will appear once it really works.',
     'offline_title' => 'You are offline',
-    'offline_text' => 'MyBudgetWay needs a connection to show your numbers. Your data is never stored on this device.',
+    'offline_text' => 'This page needs a connection.',
     'retry' => 'Try again',
     'not_found' => 'Not found',
     'actions' => 'Actions',

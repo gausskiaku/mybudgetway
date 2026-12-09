@@ -31,6 +31,8 @@ class RateLimitServiceProvider extends ServiceProvider
         'report-export' => [30, 1],
         'transactions-store' => [120, 1],
         'merchant-suggest' => [120, 1],
+        'offline-snapshot' => [30, 1],
+        'offline-sync' => [120, 1],
         'import' => [10, 1],
         'contact' => [10, 60],
         'installer' => [20, 10],

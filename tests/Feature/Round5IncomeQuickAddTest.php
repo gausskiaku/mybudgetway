@@ -37,7 +37,9 @@ it('#4 the amount field is no longer synced with a debounced live update', funct
     makeGoal($this->ws, 'Vacances');
     $html = Livewire::test(QuickAdd::class, ['workspace' => $this->ws])->html();
     expect($html)->not->toContain('wire:model.live.debounce.250ms="amount"')
-        ->toContain('$wire.save({ amount: $el.querySelector(');
+        ->toContain('x-data="quickAddForm"');
+    // The typed amount is read from the input and sent with Save (resources/js/offline/index.js).
+    expect(file_get_contents(resource_path('js/offline/index.js')))->toContain("amount: form.querySelector('#qa_amount')?.value")->toContain('this.$wire.save(typed)');
 });
 
 it('#10 put aside hides the merchant and the payment method', function () {

@@ -19,6 +19,15 @@ return [
     'remember' => 'Se souvenir de moi',
     'honeypot_label' => 'Laissez ce champ vide',
 
+    'google' => [
+        'continue' => 'Continuer avec Google',
+        'or' => 'ou',
+        'cancelled' => 'Connexion avec Google annulée.',
+        'failed' => 'La connexion avec Google n’a pas abouti. Réessayez dans un instant.',
+        'unverified' => 'Google n’a pas confirmé cette adresse courriel. Utilisez une autre méthode de connexion.',
+        'registration_closed' => 'Aucun compte n’existe avec cette adresse Google et les inscriptions sont fermées pour le moment.',
+    ],
+
     'login_title' => 'Bon retour',
     'login_subtitle' => 'Connectez-vous pour voir où vous en êtes.',
     'login_action' => 'Se connecter',
@@ -47,7 +56,7 @@ return [
     'verify_step2' => 'Cliquez sur « Confirmer mon courriel ».',
     'verify_step3' => 'Vous arrivez dans votre budget personnel, prêt à planifier.',
     'verify_sent' => 'Un nouveau lien a été envoyé. L’ancien ne fonctionne plus.',
-    'verify_mail_failed' => "Nous n’avons pas pu envoyer le courriel pour le moment. Votre compte est bien créé : réessayez « Envoyer un nouveau lien » dans quelques minutes. Si le problème persiste, contactez le support.",
+    'verify_mail_failed' => 'Nous n’avons pas pu envoyer le courriel pour le moment. Votre compte est bien créé : réessayez « Envoyer un nouveau lien » dans quelques minutes. Si le problème persiste, contactez le support.',
     'verify_resend' => 'Envoyer un nouveau lien',
     'verified' => 'Votre courriel est confirmé. Bienvenue !',
 

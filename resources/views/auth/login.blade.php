@@ -9,6 +9,8 @@
         <p class="mt-4 rounded-[12px] bg-elevated px-3 py-2 text-sm" role="status">{{ __('workspaces.invitations.login_to_accept') }}</p>
     @endif
 
+    @include('auth.partials.google-button')
+
     <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
         @csrf
         <x-input name="email" type="email" :label="__('auth.email')" autocomplete="email" :value="invitation_email()" required autofocus />

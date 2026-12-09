@@ -95,6 +95,41 @@ download is written to the admin audit log.
 - CSV/Excel exports neutralise spreadsheet formulas in text cells.
 - The PWA service worker caches only static build files and the offline page — never a page,
   a Livewire response or any financial figure.
+- Offline mode (admin switch `features.offline`, on by default) — see "Offline mode" below.
+
+## Offline mode
+
+What the device keeps, so the person can read their latest figures and add incomes or expenses
+without a connection (`resources/js/offline`, `App\Modules\Offline`):
+
+- **Only through the app's own encrypted store** (IndexedDB `mbw-offline`): every record is
+  encrypted with AES-GCM 256 by a key made on the device as a non-extractable `CryptoKey`
+  (scripts can use it, never read it out). Each record's additional data binds it to its owner
+  and its name. Without IndexedDB or WebCrypto (some private windows, plain http) nothing is
+  kept, never in clear. The service worker cache still holds no figure.
+- **Minimal copy** (`SnapshotBuilder`): the current month's figures as the overview shows them,
+  the month's lines, the last 10 operations (date, category, amount) and the choices of the
+  offline form (categories, member names). No notes, merchants, descriptions, plan history,
+  goal or debt details. Dropped after 30 days. Served with `no-store`, members only (404 for
+  others, like every `/w/...` route).
+- **Owner**: pages give the device a keyed hash of the account (HMAC with the app key, never the
+  id or the email). Another account on the device → everything of the previous one is erased.
+- **Logout** erases everything (key included); when entries made offline are still waiting,
+  the person is asked first. A page seen logged out (session over) erases the figures and keeps
+  the waiting entries encrypted and hidden until the same person logs in again (then sent).
+  Copies of spaces the person left are erased at the next visit. Admin switch off → figures
+  erased on devices at their next visit; entries already waiting are still accepted.
+- **Sending entries made offline** (`POST /w/{ws}/offline/transactions`): session + CSRF,
+  membership, `createTransaction` policy and the same validation as Quick Add. Each entry
+  carries a UUID made on the device, stored in `transactions.client_uuid` (unique per space):
+  a second sending (retry, two tabs, lost answer) returns the first result and creates nothing,
+  also after the transaction was deleted; an id of another member gets 409. A month closed
+  meanwhile is saved and marked to review (never reopened); a month settled between members
+  refuses (422, the person changes the date). Entries the server refuses stay on the device,
+  marked "to correct" or "refused", until the person corrects or deletes them: nothing is
+  dropped silently. Sending is serialised across tabs (Web Locks).
+- Tests: `tests/Feature/Offline/OfflineModeTest.php`; in a real browser:
+  `node scripts/offline-check.cjs <url>` on a demo database.
 - Users can export all their data (Excel) and delete their account (password + confirmation):
   they leave shared spaces, their single-member spaces are soft deleted and erased after 30 days.
 
