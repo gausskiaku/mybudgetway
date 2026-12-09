@@ -27,7 +27,7 @@ class WorkspaceInvitationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('mail.invitation.subject', ['name' => $this->inviter->name]),
+            subject: __('mail.invitation.subject', ['name' => $this->inviter->name, 'workspace' => $this->invitation->workspace->name]),
         );
     }
 

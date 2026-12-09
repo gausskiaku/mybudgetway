@@ -21,7 +21,7 @@ return [
         'eyebrow' => 'Compte restauré',
         'title' => 'Content de vous revoir',
         'preheader' => 'Votre compte et vos espaces sont de nouveau disponibles.',
-        'subject' => 'Votre compte est restauré',
+        'subject' => 'Votre compte est de nouveau actif',
         'intro' => 'Votre compte et vos espaces sont de nouveau disponibles.',
         'action' => 'Me connecter',
         'ignore' => 'Si ce n’était pas vous, changez votre mot de passe tout de suite.',
@@ -50,7 +50,7 @@ return [
     ],
     'invitation' => [
         'eyebrow' => 'Invitation',
-        'subject' => ':name vous invite sur MyBudgetWay',
+        'subject' => ':name vous invite à rejoindre « :workspace »',
         'preheader' => ':name vous invite à partager le budget « :workspace ».',
         'heading' => 'Rejoignez « :workspace »',
         'intro' => ':name vous invite à partager le budget « :workspace » sur MyBudgetWay.',
@@ -74,6 +74,7 @@ return [
     ],
     'error' => [
         'eyebrow' => 'Alerte',
+        'subject' => '[:app] Erreur :status · :path',
         'seen' => 'Vue :',
     ],
     'test' => [
