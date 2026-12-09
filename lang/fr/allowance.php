@@ -54,7 +54,7 @@ return [
     'pending_card' => '{1} Un foyer propose de lier votre montant personnel. Voir la proposition.|[2,*] :count foyers proposent de lier votre montant personnel. Voir les propositions.',
     'mail' => [
         'subject' => ':name propose de lier votre montant personnel',
-        'intro' => ':name propose d’afficher votre montant personnel de « :household » comme revenu dans votre budget personnel.',
+        'intro' => ':name propose d’afficher votre montant personnel de « :household » comme revenu dans votre budget personnel.',
         'consent' => 'Rien ne change tant que vous n’avez pas accepté. Vous pouvez refuser ou arrêter le lien à tout moment.',
         'action' => 'Voir la proposition',
     ],

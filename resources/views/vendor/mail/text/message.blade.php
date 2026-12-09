@@ -1,3 +1,4 @@
+@props(['preheader' => null, 'audience' => 'user'])
 <x-mail::layout>
 <x-slot:header>
 <x-mail::header :url="config('app.url')">
@@ -17,13 +18,12 @@
 
 <x-slot:footer>
 <x-mail::footer>
-{{ localized_setting('mail.footer', __('mail.footer')) }}
+--
+{{ $audience === 'admin' ? __('mail.footer_admin') : localized_setting('mail.footer', __('mail.footer')) }}
 @if (settings('brand.support_email'))
-
 {{ __('mail.footer_support') }} {{ settings('brand.support_email') }}
 @endif
-
-© {{ date('Y') }} {{ brand_name() }} · {{ parse_url((string) config('app.url'), PHP_URL_HOST) }}
+© {{ date('Y') }} {{ brand_name() }} · {{ config('app.url') }}
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

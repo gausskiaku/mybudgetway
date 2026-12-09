@@ -1,24 +1,25 @@
-<x-mail::message>
-# {{ __('mail.invitation.heading', ['workspace' => $workspaceName], 'fr') }}
+{{-- In the inviter's language, with one line in the other language for
+     an invitee who does not read it. --}}
+@php($other = app()->getLocale() === 'fr' ? 'en' : 'fr')
+<x-mail::message :preheader="__('mail.invitation.preheader', ['name' => $inviterName, 'workspace' => $workspaceName])">
+<x-mail::title :eyebrow="__('mail.invitation.eyebrow')">
+{{ __('mail.invitation.heading', ['workspace' => $workspaceName]) }}
+</x-mail::title>
 
-{{ __('mail.invitation.intro', ['name' => $inviterName, 'workspace' => $workspaceName], 'fr') }}
+{{ __('mail.invitation.intro', ['name' => $inviterName, 'workspace' => $workspaceName]) }}
 
-{{ __('mail.invitation.expires', ['days' => $days], 'fr') }}
-
----
-
-# {{ __('mail.invitation.heading', ['workspace' => $workspaceName], 'en') }}
-
-{{ __('mail.invitation.intro', ['name' => $inviterName, 'workspace' => $workspaceName], 'en') }}
-
-{{ __('mail.invitation.expires', ['days' => $days], 'en') }}
+<x-mail::spotlight :title="$workspaceName" :meta="__('mail.invitation.meta', ['name' => $inviterName, 'days' => $days])" />
 
 <x-mail::button :url="$url">
-{{ __('mail.invitation.action', [], 'fr') }} / {{ __('mail.invitation.action', [], 'en') }}
+{{ __('mail.invitation.action') }}
 </x-mail::button>
 
-{{ __('mail.invitation.ignore', [], 'fr') }}<br>
-{{ __('mail.invitation.ignore', [], 'en') }}
+{{ __('mail.invitation.ignore') }}
 
-{{ brand_name() }}
+<x-mail::signature />
+
+<x-slot:subcopy>
+<p class="alt-lang">{{ __('mail.invitation.alt', ['name' => $inviterName, 'workspace' => $workspaceName], $other) }} <a href="{{ $url }}">{{ __('mail.invitation.action', [], $other) }} →</a></p>
+<x-mail::fallback :url="$url" />
+</x-slot:subcopy>
 </x-mail::message>

@@ -11,8 +11,8 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Bilingual invitation (French and English in the same message), because
- * the invitee may not have an account and thus no language preference yet.
+ * Invitation in the inviter's language. The invitee may have no account and
+ * thus no language preference: one line at the bottom is in the other language.
  */
 class WorkspaceInvitationMail extends Mailable
 {
@@ -27,8 +27,7 @@ class WorkspaceInvitationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('mail.invitation.subject', ['name' => $this->inviter->name], 'fr')
-                .' / '.__('mail.invitation.subject', ['name' => $this->inviter->name], 'en'),
+            subject: __('mail.invitation.subject', ['name' => $this->inviter->name]),
         );
     }
 

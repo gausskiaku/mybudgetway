@@ -13,10 +13,15 @@ class VerifyEmailNotification extends VerifyEmail
 
         return (new MailMessage)
             ->subject(__('mail.verify.subject'))
+            ->markdown('mail.notification', [
+                'eyebrow' => __('mail.verify.eyebrow'),
+                'title' => __('mail.verify.title'),
+                'preheader' => __('mail.verify.preheader'),
+                'note' => __('mail.verify.expires', ['minutes' => config('auth.verification.expire', 60)]),
+            ])
             ->greeting(__('mail.greeting', ['name' => $notifiable->name]))
             ->line(__('mail.verify.intro'))
             ->action(__('mail.verify.action'), $url)
-            ->line(__('mail.verify.expires', ['minutes' => config('auth.verification.expire', 60)]))
             ->line(__('mail.verify.ignore'))
             ->salutation(__('mail.salutation'));
     }
