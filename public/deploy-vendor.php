@@ -42,14 +42,22 @@ function deploy_vendor_remove(string $dir): void
 }
 
 /**
- * Are the packages of composer.lock the ones already in vendor/? Then there is
- * nothing to unpack: classes of the app itself are found without the zip.
+ * Are the packages of composer.lock the ones already in vendor/, and only them
+ * (no dev tools, no leftover package)? Then there is nothing to unpack: classes
+ * of the app itself are found without the zip.
  */
 function deploy_vendor_matches(string $lockPath, string $installedPath): bool
 {
     $lock = json_decode((string) @file_get_contents($lockPath), true);
     $installed = json_decode((string) @file_get_contents($installedPath), true);
     if (! is_array($lock['packages'] ?? null) || ! is_array($installed['packages'] ?? null) || $lock['packages'] === []) {
+        return false;
+    }
+    // A vendor/ uploaded by hand from a development copy also holds the dev
+    // tools (phpunit, pest, faker...): thousands of useless files on the host.
+    // Then the zip, built with --no-dev, replaces it.
+    if (($installed['dev'] ?? false) === true || ($installed['dev-package-names'] ?? []) !== []
+        || count($installed['packages']) !== count($lock['packages'])) {
         return false;
     }
     $have = [];
