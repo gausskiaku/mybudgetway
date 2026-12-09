@@ -13,7 +13,11 @@ class ErrorReportMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '['.brand_name().'] '.($this->report->status ?: __('admin.errors_page.browser')).' · '.$this->report->path);
+        return new Envelope(subject: __('mail.error.subject', [
+            'app' => brand_name(),
+            'status' => $this->report->status ?: __('admin.errors_page.browser'),
+            'path' => $this->report->path,
+        ]));
     }
 
     public function content(): Content
