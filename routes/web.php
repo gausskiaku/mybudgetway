@@ -9,6 +9,7 @@ use App\Modules\Admin\Http\Controllers\StatisticsController;
 use App\Modules\Admin\Http\Controllers\SystemController;
 use App\Modules\Admin\Http\Controllers\TextController;
 use App\Modules\Identity\Http\Controllers\AccountController;
+use App\Modules\Identity\Http\Controllers\GoogleAuthController;
 use App\Modules\Identity\Http\Controllers\LocaleController;
 use App\Modules\Identity\Http\Controllers\RestoreAccountController;
 use App\Modules\Identity\Http\Controllers\SettingsController;
@@ -90,6 +91,12 @@ Route::middleware('throttle:6,1')->group(function () {
     Route::get('/account/restore/{user}', [RestoreAccountController::class, 'link'])->middleware('signed')->where('user', '[0-9A-Za-z]{26}')->name('account.restore.link');
     Route::get('/account/restore', [RestoreAccountController::class, 'show'])->name('account.restore');
     Route::post('/account/restore', [RestoreAccountController::class, 'restore'])->name('account.restore.store');
+});
+
+// "Continue with Google" (sign in or sign up).
+Route::middleware(['guest', 'throttle:10,1'])->prefix('auth/google')->name('auth.google')->group(function () {
+    Route::get('/', [GoogleAuthController::class, 'redirect']);
+    Route::get('/callback', [GoogleAuthController::class, 'callback'])->name('.callback');
 });
 
 // Invitation landing page (guests are asked to log in or register first).

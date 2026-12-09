@@ -49,7 +49,7 @@ return [
     'coming_soon' => 'Bientôt disponible',
     'coming_soon_text' => 'Cette section est en construction. Rien n’est simulé ici : elle apparaîtra quand elle fonctionnera vraiment.',
     'offline_title' => 'Vous êtes hors ligne',
-    'offline_text' => 'MyBudgetWay a besoin d’une connexion pour afficher vos chiffres. Vos données ne sont jamais stockées sur cet appareil.',
+    'offline_text' => 'Cette page a besoin d’une connexion.',
     'retry' => 'Réessayer',
     'not_found' => 'Introuvable',
     'actions' => 'Actions',

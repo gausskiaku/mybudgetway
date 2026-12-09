@@ -25,6 +25,7 @@
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_CA' : 'en_CA' }}">
     <meta name="twitter:card" content="summary_large_image">
     @include('components.layouts.partials.head-brand')
+    @include('offline.partials.meta')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

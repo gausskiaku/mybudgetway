@@ -18,3 +18,4 @@ Route::middleware('feature:debts')->group(app_path('Modules/Debts/routes.php'));
 Route::middleware('feature:circles')->group(app_path('Modules/Circles/routes.php'));
 require app_path('Modules/Wealth/routes.php');
 require app_path('Modules/Household/routes.php');
+require app_path('Modules/Offline/routes.php');

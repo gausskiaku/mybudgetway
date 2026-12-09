@@ -2,6 +2,8 @@
     <h1 class="text-2xl font-semibold">{{ __('auth.register_title') }}</h1>
     <p class="mt-1 text-sm text-muted">{{ __('auth.register_subtitle') }}</p>
 
+    @include('auth.partials.google-button')
+
     <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-4">
         @csrf
         {{-- Bot protection: hidden honeypot + signed start time --}}

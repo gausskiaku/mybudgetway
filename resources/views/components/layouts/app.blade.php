@@ -34,6 +34,7 @@
     <meta name="theme-color" content="#0B0D0F">
     <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
     @include('components.layouts.partials.head-brand')
+    @include('offline.partials.meta', ['offlineWs' => $ws, 'offlineSpaces' => $wsList])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -251,6 +252,25 @@
         <div x-ref="body"></div>
     </div>
 </x-bottom-sheet>
+
+{{-- Offline mode: status (offline, entries waiting or to correct) and the waiting list. --}}
+@if ($user && \App\Modules\Shared\Support\Installed::offlineSync())
+    <div x-data x-show="$store.offline && $store.offline.visible" x-cloak
+         class="pointer-events-none fixed inset-x-0 top-[calc(4.25rem+env(safe-area-inset-top))] z-40 flex justify-center px-4 lg:inset-x-auto lg:right-6 lg:top-4" data-testid="offline-status">
+        <button type="button" x-on:click="$dispatch('open-sheet', 'offline-queue')"
+                class="pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-lg"
+                x-bind:class="$store.offline.attention ? 'border-danger/40 bg-elevated text-danger' : (! $store.offline.online ? 'border-warning/40 bg-elevated text-warning' : 'border-line bg-elevated text-fg')">
+            <span class="size-2 shrink-0 rounded-full" x-bind:class="$store.offline.online ? 'bg-accent' : 'bg-warning'"></span>
+            <span class="truncate" x-text="$store.offline.chip()"></span>
+        </button>
+    </div>
+    <x-bottom-sheet name="offline-queue" :title="__('offline.queue_title')">
+        <div x-data="offlineQueue" class="space-y-3">
+            <p class="text-xs text-muted">{{ __('offline.queue_help') }}</p>
+            @include('offline.partials.queue')
+        </div>
+    </x-bottom-sheet>
+@endif
 
 {{ $sheets ?? '' }}
 @stack('sheets')

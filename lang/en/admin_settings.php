@@ -68,6 +68,7 @@ return [
         'features_import' => ['label' => 'Excel/CSV import'],
         'features_allowance' => ['label' => 'Household allowance link'],
         'features_pwa_prompt' => ['label' => 'Install app prompt'],
+        'features_offline' => ['label' => 'Offline mode (latest figures and expenses typed without a connection)', 'help' => 'A copy of the latest figures and the expenses not yet sent are kept encrypted on the device, and erased at logout. Off = the figures kept on devices are erased at their next visit; entries already waiting are still sent.'],
         'features_exchange_rates' => ['label' => 'Automatic exchange rates (ECB, daily)', 'help' => 'Only currency codes are sent to the Frankfurter service, never any user data. Off = rates are typed by hand.'],
         'legal_privacy_fr' => ['label' => 'Privacy policy (French)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
         'legal_privacy_en' => ['label' => 'Privacy policy (English)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],

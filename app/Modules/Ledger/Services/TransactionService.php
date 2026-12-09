@@ -91,14 +91,18 @@ class TransactionService
 
     /**
      * @param  array<string, mixed>  $data  validated input (public ids)
+     * @param  string|null  $clientUuid  id given by the device (offline mode), unique per space
      */
-    public function create(Workspace $workspace, User $by, array $data): Transaction
+    public function create(Workspace $workspace, User $by, array $data, ?string $clientUuid = null): Transaction
     {
         $attributes = $this->normalize($workspace, $data);
 
-        return DB::transaction(function () use ($workspace, $by, $attributes) {
+        return DB::transaction(function () use ($workspace, $by, $attributes, $clientUuid) {
             $tx = new Transaction($attributes + ['created_by' => $by->id]);
             $tx->workspace_id = $workspace->id;
+            if ($clientUuid !== null) {
+                $tx->client_uuid = $clientUuid;
+            }
             $tx->save();
 
             $this->learnMerchant($workspace, $tx);

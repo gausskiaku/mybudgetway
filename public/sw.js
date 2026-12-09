@@ -1,16 +1,53 @@
 /*
- * MyBudgetWay service worker — offline shell only.
+ * MyBudgetWay service worker — app shell and offline page.
  *
- * Privacy rule: no page, API response or financial figure is ever cached.
- * Only static, fingerprinted assets (JS, CSS, fonts, icons) and the offline
- * page are stored. Every other request goes to the network; when the
- * network is down, navigations show the offline page.
+ * Privacy rule: no page, API response or financial figure is ever put in
+ * this cache. Only static, fingerprinted assets (JS, CSS, fonts, icons) and
+ * the offline page are stored. The offline page holds no figure: it shows
+ * the copy the app keeps itself, encrypted, on the device (resources/js/offline),
+ * which is erased at logout.
+ *
+ * Every other request goes to the network; when the network is down,
+ * navigations show the offline page.
  */
-const VERSION = 'mbw-shell-v1';
-const PRECACHE = ['/offline', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+const VERSION = 'mbw-shell-v2';
+const PRECACHE = ['/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+
+function isStaticAsset(url) {
+    return url.origin === self.location.origin && (url.pathname.startsWith('/build/assets/') || url.pathname.startsWith('/icons/'));
+}
+
+// The offline page and every file it needs (its scripts, styles and their
+// fonts), fetched again after each new version of the app.
+async function refreshShell() {
+    const cache = await caches.open(VERSION);
+    const response = await fetch('/offline', { cache: 'no-store', credentials: 'same-origin' });
+    if (!response.ok || response.redirected) return;
+    const html = await response.clone().text();
+    const assets = new Set(html.match(/\/build\/assets\/[A-Za-z0-9._\-]+/g) || []);
+    for (const css of [...assets].filter((a) => a.endsWith('.css'))) {
+        const res = await fetch(css).catch(() => null);
+        if (!res || !res.ok) continue;
+        await cache.put(css, res.clone());
+        for (const m of (await res.text()).matchAll(/url\(["']?(\/build\/assets\/[^"')]+)["']?\)/g)) assets.add(m[1]);
+    }
+    await Promise.all([...assets].map((a) => cache.match(a).then((hit) => hit || cache.add(a).catch(() => {}))));
+    await cache.put('/offline', response);
+    // Files of older versions are dropped (other files come back on demand).
+    for (const req of await cache.keys()) {
+        const path = new URL(req.url).pathname;
+        if (path.startsWith('/build/assets/') && !assets.has(path)) await cache.delete(req);
+    }
+}
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+    event.waitUntil(
+        caches
+            .open(VERSION)
+            .then((cache) => cache.addAll(PRECACHE))
+            .then(() => refreshShell())
+            .then(() => self.skipWaiting()),
+    );
 });
 
 self.addEventListener('activate', (event) => {
@@ -22,9 +59,10 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-function isStaticAsset(url) {
-    return url.origin === self.location.origin && (url.pathname.startsWith('/build/assets/') || url.pathname.startsWith('/icons/'));
-}
+// The app asks for a fresh offline page after a new version (resources/js/offline).
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'refresh-shell') event.waitUntil(refreshShell().catch(() => {}));
+});
 
 self.addEventListener('fetch', (event) => {
     const request = event.request;
@@ -53,5 +91,5 @@ self.addEventListener('fetch', (event) => {
     if (request.mode === 'navigate') {
         event.respondWith(fetch(request).catch(() => caches.match('/offline')));
     }
-    // Everything else (Livewire, exports, images of goals...): default network behaviour, no cache.
+    // Everything else (Livewire, offline copy, exports, images of goals...): default network behaviour, no cache.
 });

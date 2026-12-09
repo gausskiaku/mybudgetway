@@ -20,6 +20,15 @@ return [
     'remember' => 'Remember me',
     'honeypot_label' => 'Leave this field empty',
 
+    'google' => [
+        'continue' => 'Continue with Google',
+        'or' => 'or',
+        'cancelled' => 'Google sign-in cancelled.',
+        'failed' => 'Google sign-in did not go through. Please try again in a moment.',
+        'unverified' => 'Google has not confirmed this email address. Please use another way to sign in.',
+        'registration_closed' => 'No account uses this Google address and sign-ups are closed for now.',
+    ],
+
     'login_title' => 'Welcome back',
     'login_subtitle' => 'Log in to see where you stand.',
     'login_action' => 'Log in',
@@ -48,7 +57,7 @@ return [
     'verify_step2' => 'Click “Confirm my email”.',
     'verify_step3' => 'You land in your personal budget, ready to plan.',
     'verify_sent' => 'A new link has been sent. The previous one no longer works.',
-    'verify_mail_failed' => "We could not send the email right now. Your account is created: try \"Send a new link\" in a few minutes. If it keeps failing, contact support.",
+    'verify_mail_failed' => 'We could not send the email right now. Your account is created: try "Send a new link" in a few minutes. If it keeps failing, contact support.',
     'verify_resend' => 'Send a new link',
     'verified' => 'Your email is confirmed. Welcome!',
 

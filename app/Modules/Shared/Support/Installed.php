@@ -85,6 +85,12 @@ final class Installed
         return self::check('deployments', fn () => Schema::hasTable('deployments'));
     }
 
+    /** Offline mode: transactions remember the id the device gave them. */
+    public static function offlineSync(): bool
+    {
+        return self::check('offline_sync', fn () => Schema::hasColumn('transactions', 'client_uuid'));
+    }
+
     /** Deleted accounts kept 30 days. */
     public static function accountRestore(): bool
     {
