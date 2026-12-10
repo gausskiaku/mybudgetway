@@ -24,6 +24,17 @@
         <p class="mb-4 flex items-start gap-2 rounded-[12px] bg-warning/15 px-3 py-2.5 text-sm text-warning" role="alert"><x-icon name="alert" class="mt-0.5 size-4 shrink-0" /> {{ __('admin_settings.verification_off_warning') }}</p>
     @endif
 
+    @if ($section === 'google')
+        @php
+            $googleOn = \App\Modules\Identity\Support\GoogleLogin::enabled();
+        @endphp
+        <x-card :title="__('admin_settings.google_check.title')" class="mb-4" data-testid="google-check">
+            <p class="flex items-start gap-2 text-sm {{ $googleOn ? '' : 'text-warning' }}"><x-icon :name="$googleOn ? 'check' : 'alert'" class="mt-0.5 size-4" /> {{ $googleOn ? __('admin_settings.google_check.on') : __('admin_settings.google_check.off') }}</p>
+            <p class="mt-3 text-sm text-muted">{{ __('admin_settings.google_check.redirect') }}</p>
+            <input readonly value="{{ url(config('services.google.redirect')) }}" class="{{ $inputClass }} mt-1 h-11 font-mono text-xs" onclick="this.select()" aria-label="{{ __('admin_settings.google_check.redirect') }}">
+        </x-card>
+    @endif
+
     @if ($section === 'mail')
         @php
             $from = (string) config('mail.from.address');

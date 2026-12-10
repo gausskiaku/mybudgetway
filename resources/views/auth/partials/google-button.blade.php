@@ -11,6 +11,6 @@
         {{ __('auth.google.continue') }}
     </a>
     <div class="mt-6 flex items-center gap-3 text-xs uppercase tracking-wide text-muted" aria-hidden="true">
-        <span class="h-px flex-1 bg-line"></span>{{ __('auth.google.or') }}<span class="h-px flex-1 bg-line"></span>
+        <span class="flex-1 border-t border-line"></span>{{ __('auth.google.or') }}<span class="flex-1 border-t border-line"></span>
     </div>
 @endif
