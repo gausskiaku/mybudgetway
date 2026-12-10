@@ -57,8 +57,9 @@ class MonthRecapNotification extends Notification implements ShouldQueue
         $row = $recap['row'];
         $monthName = Format::month(CarbonImmutable::parse($this->month.'-01'));
         $params = ['month' => $monthName, 'workspace' => $this->workspace->name];
-        $money = fn ($a) => Format::money($a, $cur);
-        $signed = fn ($a) => Format::money($a, $cur, signed: true);
+        // Whole amounts in the email (read at a glance); the PDF keeps the cents.
+        $money = fn ($a) => Format::money($a, $cur, whole: true);
+        $signed = fn ($a) => Format::money($a, $cur, signed: true, whole: true);
 
         $plan = $recap['plan'];
         $resultCents = Settlement::cents($row->actualResult);

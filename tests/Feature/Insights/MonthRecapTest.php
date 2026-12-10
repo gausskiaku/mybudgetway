@@ -58,6 +58,8 @@ it('sends the recap with its PDF to every member when a month is closed', functi
                 ->and($html)->toContain('Début du mois')
                 ->and($html)->toContain('au-dessus du budget')
                 ->and($html)->toContain('180 %')
+                ->and($html)->toContain("5\u{00A0}770\u{00A0}$") // whole amounts in the email
+                ->and($html)->not->toContain("5\u{00A0}770,00")
                 ->and($mail->rawAttachments[0]['name'])->toBe('recapitulatif-2027-03.pdf');
         } else {
             expect($mail->subject)->toBe('Your March 2027 recap · Foyer Martin')
