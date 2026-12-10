@@ -22,3 +22,8 @@ The **Annual** button, at the top, shows the twelve months in an editable table.
 
 ## Close a month
 A closed month projects its actual figures only. If you add a transaction in a closed month, the app asks what to do.
+
+## The month’s recap
+At closing, every member of the budget gets an email with the month’s position, like a bank statement: the balance at the start, money in, money out, the balance at the end and the gap with the plan. The attached PDF opens with a dashboard, then gives the detail: categories, the comparison with the previous month, debts, net worth and goals. If the month is reopened and closed again, an updated recap is sent.
+
+The PDF can also be downloaded at any time with **PDF recap**, next to the month’s **Closed** badge. Everyone chooses whether to get the email, with or without the PDF, in their preferences.
