@@ -125,6 +125,11 @@ class MonthRecapService
                 'result' => $previous->actualResult,
                 'closing' => $previous->actualClosing,
             ] : null,
+            // Up to six months ending with this one, for the trend chart.
+            'trend' => collect(range(5, 0))->map(fn ($i) => Months::add($ym, -$i))
+                ->filter(fn ($m) => $m >= $workspace->startMonth()->format('Y-m') && $result->has($m))
+                ->map(fn ($m) => ['month' => $m, 'income' => $result->month($m)->actualIncome, 'expenses' => $result->month($m)->actualExpenses, 'closing' => $result->month($m)->actualClosing])
+                ->values()->all(),
             'reconciliation' => $this->reconciliation($workspace, $ym),
             'debts' => $this->debts($workspace),
             'net_worth' => $this->netWorth($workspace, $ym),
@@ -371,7 +376,7 @@ class MonthRecapService
      * First page of the PDF: a few plain sentences, three gauges, the
      * biggest spending and what needs attention.
      *
-     * @return array{summary: list<string>, gauges: list<array>, top: list<array>, alerts: list<string>}
+     * @return array{summary: list<string>, gauges: list<array>, top: list<array>, alerts: list<string>, facts: list<array>, goals: list<array>}
      */
     public function dashboard(array $recap): array
     {
@@ -458,7 +463,54 @@ class MonthRecapService
             $alerts[] = __('recap.pdf.alert.negative');
         }
 
-        return ['summary' => $summary, 'gauges' => $gauges, 'top' => $top, 'alerts' => $alerts];
+        // Side column: key figures and goals.
+        $facts = [];
+        if ($recap['savings_rate']['actual'] !== null) {
+            $facts[] = ['label' => __('recap.pdf.fact.savings_rate'), 'value' => Format::percent($recap['savings_rate']['actual']),
+                'sub' => $recap['savings_rate']['planned'] !== null ? __('recap.pdf.fact.planned', ['value' => Format::percent($recap['savings_rate']['planned'])]) : null, 'neg' => false];
+        }
+        $facts[] = ['label' => __('recap.pdf.fact.month_change'), 'value' => Format::money($s['result'], $cur, signed: true), 'sub' => null, 'neg' => $c($s['result']) < 0];
+        if ($recap['previous']) {
+            $delta = M::str(M::of($row->actualExpenses, $cur)->minus(M::of($recap['previous']['expenses'], $cur)));
+            $facts[] = ['label' => __('recap.pdf.fact.vs_previous', ['month' => Format::month(CarbonImmutable::parse($recap['previous']['month'].'-01'), true)]),
+                'value' => Format::money($delta, $cur, signed: true), 'sub' => __('recap.pdf.fact.spending'), 'neg' => $c($delta) > 0];
+        }
+        if ($c($recap['reserve']) > 0) {
+            $facts[] = ['label' => __('recap.pdf.fact.reserve'), 'value' => Format::money($recap['reserve'], $cur), 'sub' => null, 'neg' => false];
+        }
+        if ($recap['net_worth']) {
+            $facts[] = ['label' => __('recap.pdf.fact.net_worth'), 'value' => Format::money($recap['net_worth']['now']['net'], $cur), 'sub' => null, 'neg' => $c($recap['net_worth']['now']['net']) < 0];
+        }
+        if ($recap['emergency'] && $recap['emergency']['months'] !== null) {
+            $facts[] = ['label' => __('recap.pdf.fact.emergency'), 'value' => __('recap.pdf.fact.months', ['months' => $recap['emergency']['months']]),
+                'sub' => __('recap.pdf.fact.target_months', ['months' => $recap['emergency']['target_months']]), 'neg' => false];
+        }
+        if ($recap['debts'] && $c($recap['debts']['totals']['i_owe']) > 0) {
+            $facts[] = ['label' => __('recap.pdf.fact.debts'), 'value' => Format::money($recap['debts']['totals']['i_owe'], $cur), 'sub' => null, 'neg' => false];
+        }
+        $goals = collect($recap['goals'])->reject(fn ($g) => $g['no_target'])->take(3)->map(fn ($g) => [
+            'name' => $g['name'],
+            'pct' => (int) round((float) $g['progress']),
+            'text' => __('recap.mail.gauge_of', ['actual' => Format::money($g['saved'], $cur), 'planned' => Format::money($g['target'], $cur)]),
+        ])->values()->all();
+
+        // Income and spending over the last months, as paired bars.
+        $trend = [];
+        if (count($recap['trend'] ?? []) >= 2) {
+            $peak = max(1, ...array_map(fn ($t) => max($c($t['income']), $c($t['expenses'])), $recap['trend']));
+            foreach ($recap['trend'] as $t) {
+                $trend[] = [
+                    'month' => Format::month(CarbonImmutable::parse($t['month'].'-01'), true),
+                    'current' => $t['month'] === $recap['month'],
+                    'income' => (int) round(max(0, $c($t['income'])) * 100 / $peak),
+                    'expenses' => (int) round(max(0, $c($t['expenses'])) * 100 / $peak),
+                    'income_label' => Format::money($t['income'], $cur, whole: true),
+                    'expenses_label' => Format::money($t['expenses'], $cur, whole: true),
+                ];
+            }
+        }
+
+        return ['summary' => $summary, 'gauges' => $gauges, 'top' => $top, 'alerts' => $alerts, 'facts' => $facts, 'goals' => $goals, 'trend' => $trend];
     }
 
     /**

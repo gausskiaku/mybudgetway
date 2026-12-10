@@ -3,6 +3,7 @@
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Notifications\MonthRecapNotification;
 use App\Modules\Insights\Services\MonthRecapService;
+use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\WorkspaceMember;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\App;
@@ -242,4 +243,16 @@ it('opens the PDF with a summary and a dashboard: gauges, biggest spending, what
         ->and(collect($d['gauges'])->firstWhere('label', 'Budget utilisé')['pct'])->toBe(104)
         ->and($d['top'][0]['label'])->toBe('Épicerie')
         ->and(implode(' ', $d['alerts']))->toContain('« Sorties » dépasse son budget de 80,00');
+});
+
+it('fills the side column with key figures and charts the last months', function () {
+    closeMonth($this, '2027-03');
+    App::setLocale('fr');
+    $svc = app(MonthRecapService::class);
+    $d = $svc->dashboard($svc->build($this->ws, '2027-03'));
+
+    expect(collect($d['facts'])->pluck('label')->all())->toContain('Taux d’épargne', 'Variation du solde')
+        ->and(collect($d['trend'])->pluck('month')->last())->toBe(Format::month(CarbonImmutable::parse('2027-03-01'), true))
+        ->and(collect($d['trend'])->last()['current'])->toBeTrue()
+        ->and(max(array_merge(...array_map(fn ($t) => [$t['income'], $t['expenses']], $d['trend']))))->toBe(100);
 });

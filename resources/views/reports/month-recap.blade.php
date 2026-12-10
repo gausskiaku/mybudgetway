@@ -102,6 +102,35 @@
         .alerts .dot { width: 12px; color: #E5534B; font-weight: 700; }
         .alerts .ok { color: #1C7A50; }
         .newpage { page-break-before: always; }
+        .glance { margin-top: 0; }
+        .bars .bl { width: 30%; }
+        td.side { width: 37%; background: #F4F7F5; padding: 12px 14px 14px; border-radius: 8px; }
+        .side-title { font-size: 7.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #0F1315; margin-bottom: 6px; }
+        .sgauges td { vertical-align: middle; padding: 3px 0; }
+        .sgauges td.ring { width: 54px; }
+        .sgauges img { width: 46px; height: 46px; }
+        .sgauges .gl { font-size: 9.5px; font-weight: 700; color: #0F1315; }
+        .sgauges .gt { font-size: 7.5px; color: #6B7680; }
+        .facts-side td { padding: 5px 0; border-bottom: 1px solid #E1E7E4; }
+        .fk { font-size: 7.5px; color: #6B7680; }
+        .fv { font-size: 12px; font-weight: 700; color: #0F1315; }
+        .fv.neg { color: #B4322B; }
+        .fs { font-size: 7.5px; color: #6B7680; }
+        .goal { margin-bottom: 7px; }
+        .goal td { padding: 0 0 2px; font-size: 9px; }
+        .goal .gp { font-weight: 700; }
+        .goal .track { height: 6px; }
+        .goal .fill { height: 6px; }
+        .legend { float: right; font-weight: 400; letter-spacing: 0; text-transform: none; color: #6B7680; font-size: 8px; }
+        .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+        .trend td { vertical-align: bottom; text-align: center; padding: 0 4px; }
+        .trend > tbody > tr > td { border-bottom: 1px solid #D5DCD8; }
+        .trend td.cur .m { font-weight: 700; color: #0F1315; }
+        .pair { width: 64px; margin: 0 auto; }
+        .pair td.slot { width: 30px; padding: 0 2px; vertical-align: bottom; height: 110px; }
+        .bar { width: 100%; border-radius: 3px 3px 0 0; }
+        .val { font-size: 6.5px; color: #6B7680; white-space: nowrap; margin-bottom: 2px; }
+        .m { font-size: 8px; color: #6B7680; padding-top: 4px; }
         .detail-title { font-size: 13px; font-weight: 700; color: #0F1315; margin: 0 0 2px; }
 
         /* Running footer with page numbers */
@@ -158,30 +187,17 @@
         <td><div class="k">{{ __('recap.pdf.expenses_short') }}</div><div class="v"><span class="op">−</span> {{ Format::money($s['expenses'], $cur) }}</div></td>
         <td class="closing"><div class="k">{{ __('recap.pdf.closing_short') }}</div><div class="v">{{ Format::money($s['closing'], $cur) }}</div></td>
     </tr></table>
-    {{-- At a glance: a few plain sentences --}}
-    @if (! empty($d['summary']))
-        <div class="glance">
-            <div class="k">{{ __('recap.pdf.glance') }}</div>
-            @foreach ($d['summary'] as $line)<p>{{ $line }}</p>@endforeach
-        </div>
-    @endif
+    {{-- First page: main column (summary, spending, attention) and a side
+         column (gauges, key figures, goals) to use the whole width. --}}
+    <table class="cols" style="margin-top: 16px;"><tr>
+        <td style="width: 63%; padding-right: 16px;">
+            @if (! empty($d['summary']))
+                <div class="glance">
+                    <div class="k">{{ __('recap.pdf.glance') }}</div>
+                    @foreach ($d['summary'] as $line)<p>{{ $line }}</p>@endforeach
+                </div>
+            @endif
 
-    {{-- Dashboard: gauges, biggest spending, what needs attention --}}
-    @if (! empty($d['gauges']))
-        <div class="panel-title">{{ __('recap.pdf.dashboard') }}</div>
-        <table class="gauges"><tr>
-            @foreach ($d['gauges'] as $g)
-                <td>
-                    @if ($g['src'])<img src="{{ $g['src'] }}" alt="">@else<div style="font-size: 20px; font-weight: 700; color: {{ $g['color'] }};">{{ $g['pct'] }} %</div>@endif
-                    <div class="gl">{{ $g['label'] }}</div>
-                    <div class="gt">{{ $g['text'] }}</div>
-                </td>
-            @endforeach
-        </tr></table>
-    @endif
-
-    <table class="cols" style="margin-top: 6px;"><tr>
-        <td style="width: 56%; padding-right: 18px;">
             <div class="panel-title">{{ __('recap.pdf.top_spending') }}</div>
             @if (empty($d['top']))
                 <p class="muted">{{ __('recap.pdf.no_categories') }}</p>
@@ -196,8 +212,7 @@
                     @endforeach
                 </table>
             @endif
-        </td>
-        <td>
+
             <div class="panel-title">{{ __('recap.pdf.attention') }}</div>
             <table class="alerts">
                 @forelse ($d['alerts'] as $a)
@@ -207,7 +222,62 @@
                 @endforelse
             </table>
         </td>
+        <td class="side">
+            @if (! empty($d['gauges']))
+                <div class="side-title">{{ __('recap.pdf.dashboard') }}</div>
+                <table class="sgauges">
+                    @foreach ($d['gauges'] as $g)
+                        <tr>
+                            <td class="ring">@if ($g['src'])<img src="{{ $g['src'] }}" alt="">@else<span style="font-weight: 700; color: {{ $g['color'] }};">{{ $g['pct'] }} %</span>@endif</td>
+                            <td><div class="gl">{{ $g['label'] }}</div><div class="gt">{{ $g['text'] }}</div></td>
+                        </tr>
+                    @endforeach
+                </table>
+            @endif
+
+            @if (! empty($d['facts']))
+                <div class="side-title" style="margin-top: 14px;">{{ __('recap.pdf.key_figures') }}</div>
+                <table class="facts-side">
+                    @foreach ($d['facts'] as $f)
+                        <tr><td>
+                            <div class="fk">{{ $f['label'] }}</div>
+                            <div class="fv {{ $f['neg'] ? 'neg' : '' }}">{{ $f['value'] }}</div>
+                            @if ($f['sub'])<div class="fs">{{ $f['sub'] }}</div>@endif
+                        </td></tr>
+                    @endforeach
+                </table>
+            @endif
+
+            @if (! empty($d['goals']))
+                <div class="side-title" style="margin-top: 14px;">{{ __('recap.pdf.goals_short') }}</div>
+                @foreach ($d['goals'] as $g)
+                    <div class="goal">
+                        <table><tr><td class="gn">{{ $u($g['name']) }}</td><td class="num gp">{{ $g['pct'] }} %</td></tr></table>
+                        <div class="track"><div class="fill" style="width: {{ max(2, min(100, $g['pct'])) }}%; background: {{ $accent }};"></div></div>
+                        <div class="fs">{{ $g['text'] }}</div>
+                    </div>
+                @endforeach
+            @endif
+        </td>
     </tr></table>
+
+    {{-- Trend: income and spending month by month (vertical bars) --}}
+    @if (! empty($d['trend']))
+        <div class="panel-title" style="margin-top: 20px;">{{ __('recap.pdf.trend') }}
+            <span class="legend"><span class="sw" style="background: {{ $accent }};"></span> {{ __('recap.pdf.trend_in') }} &nbsp; <span class="sw" style="background: #0F1315;"></span> {{ __('recap.pdf.trend_out') }}</span>
+        </div>
+        <table class="trend" style="width: {{ round(count($d['trend']) * 100 / 6, 2) }}%;"><tr>
+            @foreach ($d['trend'] as $t)
+                <td class="{{ $t['current'] ? 'cur' : '' }}" style="width: {{ round(100 / count($d['trend']), 2) }}%;">
+                    <table class="pair"><tr>
+                        <td class="slot"><div class="val">{{ $t['income_label'] }}</div><div class="bar" style="height: {{ max(2, round($t['income'] * 0.9)) }}px; background: {{ $accent }};"></div></td>
+                        <td class="slot"><div class="val">{{ $t['expenses_label'] }}</div><div class="bar" style="height: {{ max(2, round($t['expenses'] * 0.9)) }}px; background: #0F1315;"></div></td>
+                    </tr></table>
+                    <div class="m">{{ $t['month'] }}</div>
+                </td>
+            @endforeach
+        </tr></table>
+    @endif
 
     {{-- The details start on their own page --}}
     <div class="newpage"></div>
