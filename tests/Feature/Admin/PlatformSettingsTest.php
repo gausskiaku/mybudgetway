@@ -342,3 +342,39 @@ it('applies landing page content and section toggles', function () {
         ->not->toContain(__('landing.couples.title', [], 'en'))
         ->not->toContain(__('landing.faq.q1', [], 'en'));
 });
+
+it('takes the Google keys from the admin, secret encrypted, with .env as fallback', function () {
+    config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
+    $this->actingAs(admin());
+
+    $this->get(route('admin.settings.edit', 'google'))->assertOk()
+        ->assertSee(__('admin_settings.google_check.off'))
+        ->assertSee(url('/auth/google/callback'));
+
+    $secret = 'GOCSPX-'.str_repeat('y', 20);
+    $this->put(route('admin.settings.update', 'google'), settingsPayload('google', [
+        'google.client_id' => '123-invented.apps.googleusercontent.com', 'google.client_secret' => $secret,
+    ]))->assertSessionHasNoErrors();
+
+    $raw = DB::table('platform_settings')->where('key', 'google.client_secret')->value('value');
+    expect($raw)->not->toContain($secret);
+
+    reapplySettings();
+    expect(config('services.google.client_id'))->toBe('123-invented.apps.googleusercontent.com')
+        ->and(config('services.google.client_secret'))->toBe($secret);
+
+    $html = $this->get(route('admin.settings.edit', 'google'))->assertOk()->getContent();
+    expect($html)->not->toContain($secret)->toContain(e(__('admin_settings.google_check.on')));
+
+    auth()->logout();
+    $this->get('/login')->assertSee(__('auth.google.continue'));
+
+    // Emptied in the admin: the .env values are used again.
+    $this->actingAs(admin())->put(route('admin.settings.update', 'google'), settingsPayload('google', [
+        'google.client_id' => '', SettingsForm::field('google.client_secret').'_clear' => '1',
+    ]) + [SettingsForm::field('google.client_secret').'_clear' => '1'])->assertSessionHasNoErrors();
+    config(['services.google.client_id' => 'from-env', 'services.google.client_secret' => 'env-secret']);
+    reapplySettings();
+    expect(config('services.google.client_id'))->toBe('from-env')
+        ->and(config('services.google.client_secret'))->toBe('env-secret');
+});

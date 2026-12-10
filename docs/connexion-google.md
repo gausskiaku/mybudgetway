@@ -42,8 +42,14 @@ dès que les deux clés Google sont dans le fichier `.env`. Sans elles, rien ne 
 L’adresse de retour est toujours `APP_URL` + `/auth/google/callback`. Si `APP_URL` change,
 ajoutez la nouvelle adresse dans Google.
 
-## 2. Mettre les clés dans `.env`
+## 2. Enregistrer les clés
 
+**Le plus simple : depuis l’administration.** Administration → Paramètres → **Connexion avec Google**,
+collez l’ID client et le code secret, enregistrez. Le code secret est conservé chiffré et n’est jamais
+réaffiché. La page indique si le bouton est actif et rappelle l’adresse de retour à déclarer chez Google.
+Effet immédiat, sans mise en ligne.
+
+**Ou dans `.env`** (utilisé quand les champs de l’administration sont vides).
 Ces valeurs sont secrètes : **jamais dans Git**, seulement dans les fichiers `.env`.
 
 ```

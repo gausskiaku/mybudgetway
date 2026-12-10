@@ -64,6 +64,14 @@ class PlatformServiceProvider extends ServiceProvider
         }
         $config['mail.from.name'] = $settings->get('mail.from_name') ?: $config['app.name'];
 
+        // "Continue with Google": keys saved in the admin win over .env.
+        if ($settings->get('google.client_id') !== '') {
+            $config['services.google.client_id'] = $settings->get('google.client_id');
+        }
+        if ($settings->get('google.client_secret') !== '') {
+            $config['services.google.client_secret'] = $settings->get('google.client_secret');
+        }
+
         config($config);
     }
 }
