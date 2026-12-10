@@ -229,3 +229,17 @@ it('signs the PDF with the app name only, not the PDF library or anyone else', f
         ->and($info['Title'] ?? '')->not->toBe('')
         ->and(strtolower($pdf))->not->toContain('dompdf')->not->toContain('claude')->not->toContain('anthropic');
 });
+
+it('opens the PDF with a summary and a dashboard: gauges, biggest spending, what needs attention', function () {
+    closeMonth($this, '2027-03');
+    App::setLocale('fr');
+    $svc = app(MonthRecapService::class);
+    $d = $svc->dashboard($svc->build($this->ws, '2027-03'));
+
+    // March: 730 spent for 700 planned, outings 180 for 100.
+    expect(implode(' ', $d['summary']))->toContain('Les dépenses dépassent le budget de 30,00')
+        ->and(collect($d['gauges'])->pluck('label')->all())->toBe(['Revenus', 'Budget utilisé'])
+        ->and(collect($d['gauges'])->firstWhere('label', 'Budget utilisé')['pct'])->toBe(104)
+        ->and($d['top'][0]['label'])->toBe('Épicerie')
+        ->and(implode(' ', $d['alerts']))->toContain('« Sorties » dépasse son budget de 80,00');
+});

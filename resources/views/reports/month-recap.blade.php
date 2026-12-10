@@ -20,6 +20,7 @@
         ? new HtmlString('<span class="alt">'.e($text).'</span>')
         : $text;
     $fontsDir = $fonts ?? null;
+    $d = ($d ?? null) ?: ["summary" => [], "gauges" => [], "top" => [], "alerts" => []];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -82,6 +83,27 @@
         .pill.ok { color: #1C7A50; background: #E8F5EE; }
         .keep { page-break-inside: avoid; }
 
+        /* First page: summary and dashboard */
+        .glance { margin-top: 18px; padding: 12px 16px; background: #F4F7F5; border-left: 3px solid {{ $accent }}; }
+        .glance .k { font-size: 7.5px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; color: #6B7680; margin-bottom: 4px; }
+        .glance p { font-size: 10px; margin: 3px 0; color: #1D2327; }
+        .panel-title { font-size: 7.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #0F1315; margin: 22px 0 10px; }
+        .gauges td { width: 33%; text-align: center; vertical-align: top; padding: 0 6px; }
+        .gauges img { width: 92px; height: 92px; }
+        .gauges .gl { font-size: 10px; font-weight: 700; margin-top: 4px; color: #0F1315; }
+        .gauges .gt { font-size: 8px; color: #6B7680; }
+        .cols > tbody > tr > td { vertical-align: top; padding: 0; }
+        .bars td { padding: 3px 0; vertical-align: middle; font-size: 9px; }
+        .bars .bl { width: 34%; padding-right: 8px; }
+        .bars .ba { width: 22%; text-align: right; white-space: nowrap; padding-left: 8px; }
+        .track { width: 100%; background: #EEF2F0; height: 8px; border-radius: 4px; }
+        .fill { height: 8px; border-radius: 4px; }
+        .alerts td { padding: 4px 0; font-size: 9px; vertical-align: top; border-bottom: 1px solid #ECF0EE; }
+        .alerts .dot { width: 12px; color: #E5534B; font-weight: 700; }
+        .alerts .ok { color: #1C7A50; }
+        .newpage { page-break-before: always; }
+        .detail-title { font-size: 13px; font-weight: 700; color: #0F1315; margin: 0 0 2px; }
+
         /* Running footer with page numbers */
         footer { position: fixed; bottom: -40px; left: 0; right: 0; font-size: 7.5px; color: #6B7680; border-top: 1px solid #D5DCD8; padding-top: 6px; }
         footer td { padding: 0 80px 0 0; }
@@ -136,6 +158,60 @@
         <td><div class="k">{{ __('recap.pdf.expenses_short') }}</div><div class="v"><span class="op">−</span> {{ Format::money($s['expenses'], $cur) }}</div></td>
         <td class="closing"><div class="k">{{ __('recap.pdf.closing_short') }}</div><div class="v">{{ Format::money($s['closing'], $cur) }}</div></td>
     </tr></table>
+    {{-- At a glance: a few plain sentences --}}
+    @if (! empty($d['summary']))
+        <div class="glance">
+            <div class="k">{{ __('recap.pdf.glance') }}</div>
+            @foreach ($d['summary'] as $line)<p>{{ $line }}</p>@endforeach
+        </div>
+    @endif
+
+    {{-- Dashboard: gauges, biggest spending, what needs attention --}}
+    @if (! empty($d['gauges']))
+        <div class="panel-title">{{ __('recap.pdf.dashboard') }}</div>
+        <table class="gauges"><tr>
+            @foreach ($d['gauges'] as $g)
+                <td>
+                    @if ($g['src'])<img src="{{ $g['src'] }}" alt="">@else<div style="font-size: 20px; font-weight: 700; color: {{ $g['color'] }};">{{ $g['pct'] }} %</div>@endif
+                    <div class="gl">{{ $g['label'] }}</div>
+                    <div class="gt">{{ $g['text'] }}</div>
+                </td>
+            @endforeach
+        </tr></table>
+    @endif
+
+    <table class="cols" style="margin-top: 6px;"><tr>
+        <td style="width: 56%; padding-right: 18px;">
+            <div class="panel-title">{{ __('recap.pdf.top_spending') }}</div>
+            @if (empty($d['top']))
+                <p class="muted">{{ __('recap.pdf.no_categories') }}</p>
+            @else
+                <table class="bars">
+                    @foreach ($d['top'] as $b)
+                        <tr>
+                            <td class="bl">{{ $u($b['label']) }}</td>
+                            <td><div class="track"><div class="fill" style="width: {{ $b['width'] }}%; background: {{ $b['color'] }};"></div></div></td>
+                            <td class="ba">{{ $b['amount'] }}</td>
+                        </tr>
+                    @endforeach
+                </table>
+            @endif
+        </td>
+        <td>
+            <div class="panel-title">{{ __('recap.pdf.attention') }}</div>
+            <table class="alerts">
+                @forelse ($d['alerts'] as $a)
+                    <tr><td class="dot">!</td><td>{{ $u($a) }}</td></tr>
+                @empty
+                    <tr><td class="dot ok alt">✓</td><td>{{ __('recap.pdf.nothing') }}</td></tr>
+                @endforelse
+            </table>
+        </td>
+    </tr></table>
+
+    {{-- The details start on their own page --}}
+    <div class="newpage"></div>
+    <div class="detail-title">{{ __('recap.pdf.detail') }}</div>
     @php($n = 0)
 
     {{-- Plan against actual, for the month only (positive gap = better) --}}
@@ -321,6 +397,5 @@
         </div>
     @endif
 
-    <p class="note" style="margin-top: 16px;">{{ __('recap.pdf.amounts_in', ['currency' => $cur]) }}</p>
 </body>
 </html>

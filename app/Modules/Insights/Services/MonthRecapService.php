@@ -9,6 +9,7 @@ use App\Modules\Engine\Support\Months;
 use App\Modules\Goals\Services\GoalService;
 use App\Modules\Household\Services\MonthSettlementService;
 use App\Modules\Identity\Models\User;
+use App\Modules\Insights\Support\GaugeImage;
 use App\Modules\Insights\Support\PdfIdentity;
 use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Platform\BrandAssets;
@@ -348,7 +349,7 @@ class MonthRecapService
      */
     public function pdf(array $recap): string
     {
-        $pdf = Pdf::loadView('reports.month-recap', ['r' => $recap, 'logo' => self::logo(), 'fonts' => self::fonts()])
+        $pdf = Pdf::loadView('reports.month-recap', ['r' => $recap, 'd' => $this->dashboard($recap), 'logo' => self::logo(), 'fonts' => self::fonts()])
             ->setPaper('a4', 'portrait')
             ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true]);
 
@@ -364,6 +365,100 @@ class MonthRecapService
         $canvas->page_text($canvas->get_width() - 30 - $width, $canvas->get_height() - 22.5, $text, $font, 5.6, [0.42, 0.46, 0.5]);
 
         return $pdf->output();
+    }
+
+    /**
+     * First page of the PDF: a few plain sentences, three gauges, the
+     * biggest spending and what needs attention.
+     *
+     * @return array{summary: list<string>, gauges: list<array>, top: list<array>, alerts: list<string>}
+     */
+    public function dashboard(array $recap): array
+    {
+        $cur = $recap['currency'];
+        $row = $recap['row'];
+        $plan = $recap['plan'];
+        $s = $recap['statement'];
+        $money = fn ($a) => Format::money(ltrim((string) $a, '-'), $cur);
+        $c = fn ($a) => Settlement::cents($a);
+        $pct = fn ($actual, $planned) => $c($planned) > 0 ? max(0, (int) round($c($actual) * 100 / $c($planned))) : 0;
+
+        $summary = [];
+        $summary[] = $c($row->actualResult) >= 0
+            ? __('recap.mail.result_positive', ['amount' => $money($row->actualResult), 'planned' => Format::money($plan['result']['planned'], $cur, signed: true)])
+            : __('recap.mail.result_negative', ['amount' => $money($row->actualResult), 'planned' => Format::money($plan['result']['planned'], $cur, signed: true)]);
+        if ($c($row->plannedIncome) > 0) {
+            $g = $c($plan['income']['gap']);
+            $summary[] = match (true) {
+                $g < 0 => __('recap.pdf.sum.income_short', ['amount' => $money($plan['income']['gap'])]),
+                $g > 0 => __('recap.pdf.sum.income_more', ['amount' => $money($plan['income']['gap'])]),
+                default => __('recap.pdf.sum.income_ok', ['amount' => $money($s['income'])]),
+            };
+        }
+        $g = $c($plan['expenses']['gap']);
+        $summary[] = match (true) {
+            $g < 0 => __('recap.pdf.sum.spend_over', ['amount' => $money($plan['expenses']['gap'])]),
+            $g > 0 => __('recap.pdf.sum.spend_under', ['amount' => $money($plan['expenses']['gap'])]),
+            default => __('recap.pdf.sum.spend_exact'),
+        };
+        if ($c($row->plannedSavings) > 0) {
+            $summary[] = $c($plan['savings']['gap']) < 0
+                ? __('recap.pdf.sum.savings_short', ['actual' => $money($row->actualSavings), 'planned' => $money($row->plannedSavings)])
+                : __('recap.pdf.sum.savings_ok', ['actual' => $money($row->actualSavings)]);
+        }
+        if ($recap['previous']) {
+            $delta = M::str(M::of($row->actualExpenses, $cur)->minus(M::of($recap['previous']['expenses'], $cur)));
+            $diff = $c($delta);
+            $month = Format::month(CarbonImmutable::parse($recap['previous']['month'].'-01'));
+            if ($diff !== 0) {
+                $summary[] = __($diff > 0 ? 'recap.pdf.sum.vs_previous_up' : 'recap.pdf.sum.vs_previous_down', ['month' => $month, 'amount' => $money($delta)]);
+            }
+        }
+
+        $tone = fn (bool $bad, bool $warn = false) => $bad ? '#E5534B' : ($warn ? '#E8B04A' : '#39B982');
+        $gauges = [];
+        if ($c($row->plannedIncome) > 0) {
+            $gauges[] = ['label' => __('recap.mail.gauge_income'), 'pct' => $pct($s['income'], $row->plannedIncome), 'color' => $tone(false, $c($plan['income']['gap']) < 0),
+                'text' => __('recap.mail.gauge_of', ['actual' => $money($s['income']), 'planned' => $money($row->plannedIncome)])];
+        }
+        if ($c($row->plannedExpenses) > 0) {
+            $used = $pct($s['expenses'], $row->plannedExpenses);
+            $gauges[] = ['label' => __('recap.mail.gauge_budget'), 'pct' => $used, 'color' => $tone($c($plan['expenses']['gap']) < 0, $used >= 90),
+                'text' => __('recap.mail.gauge_of', ['actual' => $money($s['expenses']), 'planned' => $money($row->plannedExpenses)])];
+        }
+        if ($c($row->plannedSavings) > 0) {
+            $gauges[] = ['label' => __('recap.mail.gauge_savings'), 'pct' => $pct($row->actualSavings, $row->plannedSavings), 'color' => $tone(false, $c($plan['savings']['gap']) < 0),
+                'text' => __('recap.mail.gauge_of', ['actual' => $money($row->actualSavings), 'planned' => $money($row->plannedSavings)])];
+        }
+        $gauges = array_map(fn ($g) => $g + ['src' => GaugeImage::available() ? 'data:image/png;base64,'.base64_encode(GaugeImage::png($g['pct'], $g['color'])) : null], $gauges);
+
+        $max = max(1, (int) $recap['categories']->max(fn ($x) => $c($x->actual)));
+        $top = $recap['categories']->filter(fn ($x) => $c($x->actual) > 0)->take(6)->map(fn ($x) => [
+            'label' => $x->label,
+            'amount' => Format::money($x->actual, $cur),
+            'width' => max(2, (int) round($c($x->actual) * 100 / $max)),
+            'color' => in_array($x->status, ['exceeded', 'unplanned'], true) ? '#E5534B' : ($x->status === 'warning' ? '#E8B04A' : '#39B982'),
+        ])->values()->all();
+
+        $alerts = [];
+        foreach ($recap['over'] as $x) {
+            $alerts[] = $x->status === 'unplanned'
+                ? __('recap.pdf.alert.unplanned', ['name' => $x->label, 'amount' => $money($x->actual)])
+                : __('recap.pdf.alert.over', ['name' => $x->label, 'amount' => $money($x->remaining)]);
+        }
+        if ($c($row->plannedSavings) > 0 && $c($plan['savings']['gap']) < 0) {
+            $alerts[] = __('recap.pdf.alert.savings', ['amount' => $money($plan['savings']['gap'])]);
+        }
+        foreach ($recap['debts']['open'] ?? [] as $debt) {
+            if ($debt['overdue']) {
+                $alerts[] = __('recap.pdf.alert.debt', ['name' => $debt['name'], 'amount' => $money($debt['remaining'])]);
+            }
+        }
+        if ($c($s['closing']) < 0) {
+            $alerts[] = __('recap.pdf.alert.negative');
+        }
+
+        return ['summary' => $summary, 'gauges' => $gauges, 'top' => $top, 'alerts' => $alerts];
     }
 
     /**
