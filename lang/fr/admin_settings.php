@@ -79,6 +79,7 @@ return [
         'features_pwa_prompt' => ['label' => 'Invitation à installer l’app'],
         'features_offline' => ['label' => 'Mode hors ligne (derniers chiffres et dépenses saisies sans connexion)', 'help' => 'Une copie des derniers chiffres et les dépenses pas encore envoyées sont gardées chiffrées sur l’appareil, et effacées à la déconnexion. Désactivé = les chiffres gardés sur les appareils sont effacés à leur prochaine visite ; les ajouts déjà en attente sont quand même envoyés.'],
         'features_exchange_rates' => ['label' => 'Taux de change automatiques (BCE, chaque jour)', 'help' => 'Seuls des codes de devise sont envoyés au service Frankfurter, jamais de données des utilisateurs. Désactivé = les taux sont saisis à la main.'],
+        'features_month_recap' => ['label' => 'Récapitulatif mensuel par courriel à la clôture (avec PDF)', 'help' => 'À la clôture d’un mois récent, chaque membre reçoit la situation du mois et un PDF détaillé. Chacun peut le couper dans ses Paramètres. Le PDF reste téléchargeable dans l’appli si les exports sont activés.'],
         'legal_privacy_fr' => ['label' => 'Politique de confidentialité (français)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
         'legal_privacy_en' => ['label' => 'Politique de confidentialité (anglais)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
         'legal_terms_fr' => ['label' => 'Conditions d’utilisation (français)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],

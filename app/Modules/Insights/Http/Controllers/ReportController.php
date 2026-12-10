@@ -5,6 +5,7 @@ namespace App\Modules\Insights\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Engine\Support\Months;
 use App\Modules\Insights\Services\ExportService;
+use App\Modules\Insights\Services\MonthRecapService;
 use App\Modules\Insights\Services\ReportService;
 use App\Modules\Shared\Audit\SecurityLogger;
 use App\Modules\Shared\Support\Format;
@@ -75,6 +76,23 @@ class ReportController extends Controller
             'xlsx' => $this->exports->xlsx($workspace, $from, $to),
             'pdf' => $this->exports->pdf($workspace, $from, $to),
         };
+    }
+
+    /**
+     * The month-end recap PDF (the same one the closing email attaches).
+     */
+    public function monthRecap(Workspace $workspace, string $month, MonthRecapService $recaps): Response
+    {
+        $this->authorize('viewReports', $workspace);
+        abort_unless(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) === 1 && MonthRecapService::available($workspace, $month), 404);
+
+        SecurityLogger::audit('export.month_recap', null, ['month'], $workspace->id);
+
+        return response($recaps->pdf($recaps->build($workspace, $month)), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$recaps->filename($workspace, $month).'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Modules\Household\Models\CashWithdrawal;
 use App\Modules\Household\Models\MonthSettlement;
 use App\Modules\Household\Models\MonthSettlementMember;
 use App\Modules\Identity\Models\User;
+use App\Modules\Insights\Services\MonthRecapMailer;
 use App\Modules\Planning\Models\PlanEntry;
 use App\Modules\Planning\Services\PlanningService;
 use App\Modules\Shared\Support\Dec;
@@ -328,6 +329,11 @@ class MonthSettlementService
             }
 
             app(PlanningService::class)->closeMonth($workspace, CarbonImmutable::parse($ym.'-01'), $by);
+            if ($planningClosedBefore) {
+                // The month was already closed (and its recap sent) without the
+                // settlement: send the recap again, now with who pays whom.
+                app(MonthRecapMailer::class)->monthClosed($workspace, CarbonImmutable::parse($ym.'-01'), $by);
+            }
 
             return $settlement;
         });

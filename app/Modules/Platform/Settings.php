@@ -79,6 +79,7 @@ class Settings
         'features.pwa_prompt' => ['bool', true, false],
         'features.offline' => ['bool', true, false],
         'features.exchange_rates' => ['bool', true, false],
+        'features.month_recap' => ['bool', true, false],
         'rates.last_update' => ['string', '', false],
         // Texts rewritten by the admin: "file.key" => text (empty = built-in text)
         'texts.fr' => ['json', [], false],

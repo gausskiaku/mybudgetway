@@ -79,6 +79,7 @@ return [
         'features_pwa_prompt' => ['label' => 'Install app prompt'],
         'features_offline' => ['label' => 'Offline mode (latest figures and expenses typed without a connection)', 'help' => 'A copy of the latest figures and the expenses not yet sent are kept encrypted on the device, and erased at logout. Off = the figures kept on devices are erased at their next visit; entries already waiting are still sent.'],
         'features_exchange_rates' => ['label' => 'Automatic exchange rates (ECB, daily)', 'help' => 'Only currency codes are sent to the Frankfurter service, never any user data. Off = rates are typed by hand.'],
+        'features_month_recap' => ['label' => 'Monthly recap email at closing (with PDF)', 'help' => 'When a recent month is closed, each member gets the month’s statement and a detailed PDF. Everyone can turn it off in their Settings. The PDF stays downloadable in the app when exports are on.'],
         'legal_privacy_fr' => ['label' => 'Privacy policy (French)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
         'legal_privacy_en' => ['label' => 'Privacy policy (English)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
         'legal_terms_fr' => ['label' => 'Terms of use (French)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],

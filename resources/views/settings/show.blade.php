@@ -10,6 +10,23 @@
                 <x-select name="locale" :label="__('common.language')" :value="$user->locale" :options="['fr' => __('common.languages.fr'), 'en' => __('common.languages.en')]" />
                 <x-select name="theme" :label="__('settings.theme')" :value="$user->theme" :options="['dark' => __('settings.themes.dark'), 'light' => __('settings.themes.light')]" />
                 <x-select name="planning_view" :label="__('settings.planning_view')" :value="$user->planning_view" :options="['monthly' => __('settings.planning_views.monthly'), 'annual' => __('settings.planning_views.annual')]" :hint="__('settings.planning_view_hint')" />
+                @if (\App\Modules\Insights\Services\MonthRecapMailer::installed() && feature_enabled('month_recap'))
+                    <div id="monthly-recap">
+                        <label class="flex items-start gap-3 text-sm">
+                            <input type="hidden" name="monthly_recap" value="0">
+                            <input type="checkbox" name="monthly_recap" value="1" class="mt-0.5 size-5 shrink-0" @checked($user->monthly_recap) data-testid="monthly-recap">
+                            <span><span class="font-medium">{{ __('settings.monthly_recap') }}</span><span class="mt-0.5 block text-xs text-muted">{{ __('settings.monthly_recap_hint') }}</span></span>
+                        </label>
+                        <label class="mt-2 flex items-start gap-3 pl-8 text-sm">
+                            <input type="hidden" name="monthly_recap_pdf" value="0">
+                            <input type="checkbox" name="monthly_recap_pdf" value="1" class="mt-0.5 size-5 shrink-0" @checked($user->monthly_recap_pdf) data-testid="monthly-recap-pdf">
+                            <span><span class="font-medium">{{ __('settings.monthly_recap_pdf') }}</span><span class="mt-0.5 block text-xs text-muted">{{ __('settings.monthly_recap_pdf_hint') }}</span></span>
+                        </label>
+                    </div>
+                @else
+                    <input type="hidden" name="monthly_recap" value="{{ $user->monthly_recap ? 1 : 0 }}">
+                    <input type="hidden" name="monthly_recap_pdf" value="{{ $user->monthly_recap_pdf ? 1 : 0 }}">
+                @endif
                 <div class="flex justify-end"><x-button>{{ __('common.save') }}</x-button></div>
             </form>
         </x-card>

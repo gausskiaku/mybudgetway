@@ -88,6 +88,9 @@
                 </span>
                 @if ($isClosed)
                     <span class="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-xs"><x-icon name="lock" class="size-3.5" /> {{ __('planning.closed') }}</span>
+                    @if (feature_enabled('exports'))
+                        <a href="{{ route('workspace.reports.month-recap', [$workspace, $ym]) }}" class="inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-mint hover:underline" title="{{ __('recap.download_hint') }}" data-testid="month-recap-pdf"><x-icon name="download" class="size-3.5" /> {{ __('recap.download') }}</a>
+                    @endif
                     @if ($needsReview ?? false)
                         <span class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning" data-testid="needs-review"><x-icon name="alert" class="size-3.5" /> {{ __('planning.needs_review') }}</span>
                     @endif
