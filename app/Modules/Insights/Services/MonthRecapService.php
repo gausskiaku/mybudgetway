@@ -11,6 +11,7 @@ use App\Modules\Household\Services\MonthSettlementService;
 use App\Modules\Identity\Models\User;
 use App\Modules\Insights\Support\PdfIdentity;
 use App\Modules\Planning\Models\MonthClosure;
+use App\Modules\Platform\BrandAssets;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Shared\Support\Installed;
 use App\Modules\Shared\Tenancy\CurrentWorkspace;
@@ -20,6 +21,7 @@ use App\Modules\Workspaces\Models\Workspace;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * The month-end recap ("statement of the month"): opening balance, money in,
@@ -94,6 +96,9 @@ class MonthRecapService
 
         return [
             'workspace' => $workspace,
+            // Who the statement is for, as on a bank statement.
+            'people' => $workspace->users()->orderBy('workspace_members.joined_at')->pluck('users.name')
+                ->reject(fn ($n) => str_starts_with((string) $n, 'erased-'))->values()->all(),
             'month' => $ym,
             'currency' => $cur,
             'as_of' => CarbonImmutable::today(),
@@ -343,11 +348,49 @@ class MonthRecapService
      */
     public function pdf(array $recap): string
     {
-        $pdf = Pdf::loadView('reports.month-recap', ['r' => $recap])
+        $pdf = Pdf::loadView('reports.month-recap', ['r' => $recap, 'logo' => self::logo(), 'fonts' => self::fonts()])
             ->setPaper('a4', 'portrait')
             ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true]);
 
-        return PdfIdentity::render($pdf)->output();
+        PdfIdentity::render($pdf);
+
+        // "Page 1 of 2" at the right of the footer (CSS cannot count pages here).
+        $canvas = $pdf->getDomPDF()->getCanvas();
+        $metrics = $pdf->getDomPDF()->getFontMetrics();
+        $font = $metrics->getFont('Inter') ?? $metrics->getFont('DejaVu Sans');
+        $count = $canvas->get_page_count();
+        $text = __('recap.pdf.page').' {PAGE_NUM} '.__('recap.pdf.of').' {PAGE_COUNT}';
+        $width = $metrics->getTextWidth(str_replace(['{PAGE_NUM}', '{PAGE_COUNT}'], $count, $text), $font, 5.6);
+        $canvas->page_text($canvas->get_width() - 30 - $width, $canvas->get_height() - 22.5, $text, $font, 5.6, [0.42, 0.46, 0.5]);
+
+        return $pdf->output();
+    }
+
+    /**
+     * The app's typeface (Inter) when the font cache can be written; the PDF
+     * falls back to the built-in DejaVu otherwise rather than failing.
+     */
+    public static function fonts(): ?string
+    {
+        $cache = storage_path('fonts');
+        if (! is_dir($cache)) {
+            @mkdir($cache, 0775, true);
+        }
+
+        return is_dir($cache) && is_writable($cache) && is_file(resource_path('fonts/Inter-400.ttf')) ? resource_path('fonts') : null;
+    }
+
+    /**
+     * The brand icon as a data: URI (the PDF loads nothing from the network).
+     */
+    private static function logo(): ?string
+    {
+        $custom = BrandAssets::DIR.'/icon-192.png';
+        $png = settings()->has('brand.icon') && Storage::disk('local')->exists($custom)
+            ? Storage::disk('local')->get($custom)
+            : @file_get_contents(public_path('icons/icon-192.png'));
+
+        return $png ? 'data:image/png;base64,'.base64_encode($png) : null;
     }
 
     /**

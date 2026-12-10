@@ -1,14 +1,25 @@
 @php
     use App\Modules\Engine\Settlement;
+    use App\Modules\Engine\Support\M;
     use App\Modules\Shared\Support\Format;
     use Carbon\CarbonImmutable;
+    use Illuminate\Support\HtmlString;
+
     $cur = $r['currency'];
     $s = $r['statement'];
     $row = $r['row'];
     $neg = fn ($a) => str_starts_with((string) $a, '-') ? 'neg' : '';
     $num = fn ($a) => Format::number($a);
-    $gap = fn ($actual, $planned) => \App\Modules\Engine\Support\M::str(\App\Modules\Engine\Support\M::of($actual, $cur)->minus(\App\Modules\Engine\Support\M::of($planned, $cur)));
-    $monthName = Format::month(CarbonImmutable::parse($r['month'].'-01'));
+    $gap = fn ($actual, $planned) => M::str(M::of($actual, $cur)->minus(M::of($planned, $cur)));
+    $start = CarbonImmutable::parse($r['month'].'-01');
+    $monthName = Format::month($start);
+    $accent = (string) (settings('brand.accent') ?: '#39B982');
+    // Text typed by people (categories, names) may hold letters the bundled
+    // Inter subset lacks: those lines fall back to DejaVu, which has them.
+    $u = fn ($text) => preg_match('/[^\x{0000}-\x{00FF}\x{0131}\x{0152}\x{0153}\x{02BB}\x{02BC}\x{02C6}\x{02DA}\x{02DC}\x{2000}-\x{206F}\x{20AC}\x{2122}\x{2212}]/u', (string) $text)
+        ? new HtmlString('<span class="alt">'.e($text).'</span>')
+        : $text;
+    $fontsDir = $fonts ?? null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -16,118 +27,188 @@
     <meta charset="utf-8">
     <title>{{ __('recap.pdf.title') }} · {{ $monthName }}</title>
     <style>
-        @page { margin: 28px 32px 40px; }
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #111417; }
-        h1 { font-size: 18px; margin: 0 0 2px; }
-        h2 { font-size: 12.5px; margin: 16px 0 5px; padding-bottom: 3px; border-bottom: 2px solid #39B982; }
+        @if ($fontsDir)
+        @font-face { font-family: 'Inter'; font-weight: 400; src: url('{{ $fontsDir }}/Inter-400.ttf') format('truetype'); }
+        @font-face { font-family: 'Inter'; font-weight: 600; src: url('{{ $fontsDir }}/Inter-600.ttf') format('truetype'); }
+        @font-face { font-family: 'Inter'; font-weight: 700; src: url('{{ $fontsDir }}/Inter-700.ttf') format('truetype'); }
+        @endif
+        @page { margin: 34px 40px 58px; }
+        body { font-family: 'Inter', 'DejaVu Sans', sans-serif; font-size: 9.5px; line-height: 1.45; color: #1D2327; }
+        .alt { font-family: 'DejaVu Sans', sans-serif; }
         p { margin: 3px 0; }
-        .muted { color: #56616A; }
-        .small { font-size: 8.5px; }
+        strong, b { font-weight: 600; }
+        .muted { color: #6B7680; }
+        .small { font-size: 8px; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 4px 6px; border-bottom: 1px solid #D9DFDC; vertical-align: top; }
-        th { text-align: left; color: #56616A; font-weight: normal; }
         .num { text-align: right; white-space: nowrap; }
-        .neg { color: #C3322A; }
-        .total td { font-weight: bold; border-top: 2px solid #111417; border-bottom: 0; }
-        .head td { border: 0; padding: 0; }
-        .kpi { background: #F1F6F3; border-radius: 6px; padding: 8px 10px; }
-        .kpi .label { color: #56616A; font-size: 8.5px; }
-        .kpi .value { font-size: 14px; font-weight: bold; }
-        .badge { color: #C3322A; }
-        footer { position: fixed; bottom: -26px; left: 0; right: 0; font-size: 8px; color: #56616A; }
+        .neg { color: #B4322B; }
+
+        /* Letterhead */
+        .letterhead td { vertical-align: middle; padding: 0; }
+        .brand { font-size: 13px; font-weight: 700; color: #0F1315; }
+        .brand img { width: 26px; height: 26px; vertical-align: middle; margin-right: 7px; border-radius: 6px; }
+        .doc-kind { font-size: 8px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: {{ $accent }}; }
+        .doc-month { font-size: 19px; font-weight: 700; color: #0F1315; line-height: 1.15; }
+        .rule { height: 3px; background: {{ $accent }}; margin: 12px 0 14px; }
+
+        /* Who and when */
+        .meta td { vertical-align: top; padding: 0; }
+        .meta .label { font-size: 7.5px; font-weight: 600; letter-spacing: 0.9px; text-transform: uppercase; color: #6B7680; }
+        .meta .who { font-size: 12px; font-weight: 700; color: #0F1315; margin-top: 2px; }
+        .facts td { padding: 1.5px 0; font-size: 9px; }
+        .facts td.k { color: #6B7680; width: 70px; }
+
+        /* Summary band: opening + in − out = closing */
+        .band { margin: 16px 0 6px; }
+        .band td { width: 25%; padding: 10px 12px; background: #F4F7F5; border-right: 2px solid #FFFFFF; vertical-align: top; }
+        .band td.closing { background: #0F1315; color: #FFFFFF; border-right: 0; }
+        .band .k { font-size: 7.5px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; color: #6B7680; }
+        .band td.closing .k { color: #A9B4BB; }
+        .band .v { font-size: 14px; font-weight: 700; margin-top: 3px; white-space: nowrap; }
+        .band .op { color: #8C969E; font-weight: 400; }
+
+        /* Sections and tables */
+        h2 { font-size: 8px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #0F1315; margin: 20px 0 6px; padding-bottom: 5px; border-bottom: 1px solid #0F1315; }
+        h2 .n { color: {{ $accent }}; margin-right: 6px; }
+        .grid th { font-size: 7.5px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: #6B7680; text-align: left; padding: 0 6px 5px; border-bottom: 1px solid #D5DCD8; }
+        .grid th.num { text-align: right; }
+        .grid td { padding: 5px 6px; border-bottom: 1px solid #ECF0EE; vertical-align: top; }
+        .grid tr.total td { font-weight: 700; border-top: 1px solid #0F1315; border-bottom: 0; padding-top: 6px; }
+        .grid tr.sub td { color: #4A545B; }
+        .note { margin-top: 5px; font-size: 8px; color: #6B7680; }
+        .pill { font-size: 7.5px; font-weight: 600; padding: 1px 5px; border-radius: 6px; }
+        .pill.bad { color: #B4322B; background: #FCEBEA; }
+        .pill.warn { color: #8A5A00; background: #FFF3DA; }
+        .pill.ok { color: #1C7A50; background: #E8F5EE; }
+        .keep { page-break-inside: avoid; }
+
+        /* Running footer with page numbers */
+        footer { position: fixed; bottom: -40px; left: 0; right: 0; font-size: 7.5px; color: #6B7680; border-top: 1px solid #D5DCD8; padding-top: 6px; }
+        footer td { padding: 0 80px 0 0; }
     </style>
 </head>
 <body>
-    <footer>{{ brand_name() }} · {{ $r['workspace']->name }} · {{ $monthName }} · {{ __('recap.pdf.confidential') }}</footer>
+    <footer>
+        <table><tr>
+            <td>{{ brand_name() }} · {{ $u($r['workspace']->name) }} · {{ __('recap.pdf.title') }}, {{ $monthName }} · {{ __('recap.pdf.confidential') }}</td>
+        </tr></table>
+    </footer>
 
-    <table class="head"><tr>
-        <td>
-            <h1>{{ __('recap.pdf.title') }} · {{ $monthName }}</h1>
-            <p class="muted">{{ $r['workspace']->name }} ·
-                @if ($r['closed'] && $r['closed_at'])
-                    {{ __('recap.pdf.closed', ['date' => Format::date($r['closed_at']->toImmutable()), 'name' => $r['closed_by'] ?? '—']) }}
-                @else
-                    <span class="badge">{{ __('recap.pdf.not_closed') }}</span>
-                @endif
-            </p>
+    {{-- Letterhead --}}
+    <table class="letterhead"><tr>
+        <td><span class="brand">@if ($logo ?? null)<img src="{{ $logo }}" alt="">@endif{{ brand_name() }}</span></td>
+        <td class="num">
+            <div class="doc-kind">{{ __('recap.pdf.title') }}</div>
+            <div class="doc-month">{{ mb_strtoupper(mb_substr($monthName, 0, 1)).mb_substr($monthName, 1) }}</div>
         </td>
-        <td class="num muted small">{{ __('recap.pdf.generated', ['date' => Format::date(now()->toImmutable())]) }}</td>
+    </tr></table>
+    <div class="rule"></div>
+
+    {{-- Who it is for, and when --}}
+    <table class="meta"><tr>
+        <td style="width: 52%;">
+            <div class="label">{{ __('recap.pdf.prepared_for') }}</div>
+            <div class="who">{{ $u($r['workspace']->name) }}</div>
+            @if (count($r['people'] ?? []) > 0)
+                <div class="muted">{{ $u(implode(', ', $r['people'])) }}</div>
+            @endif
+        </td>
+        <td>
+            <table class="facts">
+                <tr><td class="k">{{ __('recap.pdf.period') }}</td><td>{{ __('recap.pdf.period_value', ['from' => Format::date($start), 'to' => Format::date($start->endOfMonth())]) }}</td></tr>
+                <tr><td class="k">{{ __('recap.pdf.closed_label') }}</td><td>
+                    @if ($r['closed'] && $r['closed_at'])
+                        {{ __('recap.pdf.closed_value', ['date' => Format::date($r['closed_at']->toImmutable()), 'name' => $r['closed_by'] ?? '—']) }}
+                    @else
+                        <span class="neg">{{ __('recap.pdf.not_closed_value') }}</span>
+                    @endif
+                </td></tr>
+                <tr><td class="k">{{ __('recap.pdf.issued') }}</td><td>{{ Format::date(now()->toImmutable()) }}</td></tr>
+                <tr><td class="k">{{ __('recap.pdf.currency') }}</td><td>{{ $cur }}</td></tr>
+            </table>
+        </td>
     </tr></table>
 
-    {{-- Key figures --}}
-    <table style="margin-top: 10px;"><tr class="head">
-        <td style="width: 25%; padding-right: 6px;"><div class="kpi"><div class="label">{{ __('recap.mail.opening') }}</div><div class="value {{ $neg($s['opening']) }}">{{ Format::money($s['opening'], $cur) }}</div></div></td>
-        <td style="width: 25%; padding-right: 6px;"><div class="kpi"><div class="label">{{ __('recap.mail.income') }}</div><div class="value">{{ Format::money($s['income'], $cur) }}</div></div></td>
-        <td style="width: 25%; padding-right: 6px;"><div class="kpi"><div class="label">{{ __('recap.mail.expenses') }}</div><div class="value">{{ Format::money($s['expenses'], $cur) }}</div></div></td>
-        <td style="width: 25%;"><div class="kpi"><div class="label">{{ __('recap.mail.closing') }}</div><div class="value {{ $neg($s['closing']) }}">{{ Format::money($s['closing'], $cur) }}</div></div></td>
+    {{-- Summary band --}}
+    <table class="band"><tr>
+        <td><div class="k">{{ __('recap.pdf.opening_short') }}</div><div class="v {{ $neg($s['opening']) }}">{{ Format::money($s['opening'], $cur) }}</div></td>
+        <td><div class="k">{{ __('recap.pdf.income_short') }}</div><div class="v"><span class="op">+</span> {{ Format::money($s['income'], $cur) }}</div></td>
+        <td><div class="k">{{ __('recap.pdf.expenses_short') }}</div><div class="v"><span class="op">−</span> {{ Format::money($s['expenses'], $cur) }}</div></td>
+        <td class="closing"><div class="k">{{ __('recap.pdf.closing_short') }}</div><div class="v">{{ Format::money($s['closing'], $cur) }}</div></td>
     </tr></table>
+    @php($n = 0)
 
     {{-- Plan against actual, for the month only (positive gap = better) --}}
     @php($pl = $r['plan'])
     @php($judge = fn ($g) => $g === null ? '' : (str_starts_with($g, '-') ? 'neg' : ''))
-    <h2>{{ __('recap.pdf.statement') }}</h2>
-    <table>
-        <thead><tr><th>{{ __('recap.pdf.line') }}</th><th class="num">{{ __('recap.pdf.planned') }}</th><th class="num">{{ __('recap.pdf.actual') }}</th><th class="num">{{ __('recap.pdf.gap') }}</th></tr></thead>
+    <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.statement') }}</h2>
+    <table class="grid">
+        <thead><tr><th></th><th class="num">{{ __('recap.pdf.planned') }}</th><th class="num">{{ __('recap.pdf.actual') }}</th><th class="num">{{ __('recap.pdf.gap') }}</th></tr></thead>
         <tbody>
             @foreach ([['+', 'recap.mail.income', 'income'], ['−', 'recap.mail.expenses', 'expenses'], ['−', 'recap.mail.savings', 'savings'], ['±', 'recap.mail.other', 'other']] as [$sign, $label, $k])
-                <tr><td>{{ $sign }} {{ __($label) }}</td><td class="num">{{ $num($pl[$k]['planned']) }}</td><td class="num">{{ $num($pl[$k]['actual']) }}</td>
+                <tr><td><span class="muted">{{ $sign }}</span>&nbsp; {{ __($label) }}</td><td class="num">{{ $num($pl[$k]['planned']) }}</td><td class="num">{{ $num($pl[$k]['actual']) }}</td>
                     <td class="num {{ $judge($pl[$k]['gap']) }}">{{ $pl[$k]['gap'] === null ? '' : Format::money($pl[$k]['gap'], $cur, signed: true) }}</td></tr>
             @endforeach
-            <tr class="total"><td>= {{ __('recap.pdf.result') }}</td><td class="num">{{ $num($pl['result']['planned']) }}</td><td class="num {{ $neg($pl['result']['actual']) }}">{{ $num($pl['result']['actual']) }}</td>
+            <tr class="total"><td>=&nbsp; {{ __('recap.pdf.result') }}</td><td class="num">{{ $num($pl['result']['planned']) }}</td><td class="num {{ $neg($pl['result']['actual']) }}">{{ $num($pl['result']['actual']) }}</td>
                 <td class="num">{{ Format::money($pl['result']['gap'], $cur, signed: true) }}</td></tr>
         </tbody>
     </table>
+    <p class="note">{{ __('recap.pdf.gap_hint') }}@if (Settlement::cents($r['reserve']) !== 0 || Settlement::cents($r['provisions']) !== 0) {{ __('recap.pdf.other_hint') }}@endif</p>
+
     @if (Settlement::cents($r['provisions']) !== 0 || Settlement::cents($r['provision_release']) !== 0 || Settlement::cents($r['reserve']) !== 0)
-        <table style="margin-top: 6px;"><tbody>
-            @if (Settlement::cents($r['provisions']) !== 0)<tr><td>{{ __('recap.pdf.provisions') }}</td><td class="num">{{ Format::money($r['provisions'], $cur) }}</td></tr>@endif
-            @if (Settlement::cents($r['provision_release']) !== 0)<tr><td>{{ __('recap.pdf.provision_release') }}</td><td class="num">{{ Format::money($r['provision_release'], $cur) }}</td></tr>@endif
+        <table class="grid keep" style="margin-top: 8px;"><tbody>
+            @if (Settlement::cents($r['provisions']) !== 0)<tr class="sub"><td>{{ __('recap.pdf.provisions') }}</td><td class="num">{{ Format::money($r['provisions'], $cur) }}</td></tr>@endif
+            @if (Settlement::cents($r['provision_release']) !== 0)<tr class="sub"><td>{{ __('recap.pdf.provision_release') }}</td><td class="num">{{ Format::money($r['provision_release'], $cur) }}</td></tr>@endif
             <tr><td><strong>{{ __('recap.pdf.reserve') }}</strong></td><td class="num"><strong>{{ Format::money($r['reserve'], $cur) }}</strong></td></tr>
         </tbody></table>
     @endif
-    <p class="muted small">{{ __('recap.pdf.gap_hint') }} {{ __('recap.pdf.other_hint') }}</p>
 
     @if ($s['other_parts'] !== [])
-        <p style="margin-top: 6px;"><strong>{{ __('recap.pdf.other_parts') }}</strong></p>
-        <table>
+        <table class="grid keep" style="margin-top: 8px;">
+            <thead><tr><th>{{ __('recap.pdf.other_parts') }}</th><th></th></tr></thead>
             <tbody>
                 @foreach ($s['other_parts'] as $k => $a)
-                    <tr><td>{{ __('recap.pdf.parts.'.$k) }}</td><td class="num">{{ Format::money($a, $cur, signed: true) }}</td></tr>
+                    <tr class="sub"><td>{{ __('recap.pdf.parts.'.$k) }}</td><td class="num">{{ Format::money($a, $cur, signed: true) }}</td></tr>
                 @endforeach
             </tbody>
         </table>
     @endif
 
-    <h2>{{ __('recap.pdf.opening_closing') }}</h2>
-    <table>
-        <tbody>
-            <tr><td>{{ __('recap.mail.opening') }}</td><td class="num {{ $neg($s['opening']) }}">{{ Format::money($s['opening'], $cur) }}</td></tr>
-            <tr><td>{{ __('recap.pdf.month_change') }}</td><td class="num {{ $neg($s['result']) }}">{{ Format::money($s['result'], $cur, signed: true) }}</td></tr>
-            <tr class="total"><td>{{ __('recap.mail.closing') }}</td><td class="num {{ $neg($s['closing']) }}">{{ Format::money($s['closing'], $cur) }}</td></tr>
-        </tbody>
-    </table>
-    <p class="muted small">{{ $r['reconciliation']
-        ? __('recap.pdf.reconciled', ['date' => Format::date($r['reconciliation']['on']), 'month' => Format::month(CarbonImmutable::parse($r['reconciliation']['month'].'-01')), 'difference' => Format::money($r['reconciliation']['difference'], $cur, signed: true)])
-        : __('recap.pdf.not_reconciled') }}</p>
-    <p>{{ $r['savings_rate']['actual'] !== null
-        ? __('recap.pdf.savings_rate', ['actual' => Format::percent($r['savings_rate']['actual']), 'planned' => $r['savings_rate']['planned'] !== null ? Format::percent($r['savings_rate']['planned']) : '—'])
-        : __('recap.pdf.savings_rate_none') }} <span class="muted">{{ __('recap.pdf.savings_rate_note') }}</span></p>
+    {{-- Balances --}}
+    <div class="keep">
+        <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.opening_closing') }}</h2>
+        <table class="grid">
+            <tbody>
+                <tr><td>{{ __('recap.mail.opening') }}</td><td class="num {{ $neg($s['opening']) }}">{{ Format::money($s['opening'], $cur) }}</td></tr>
+                <tr><td>{{ __('recap.pdf.month_change') }}</td><td class="num {{ $neg($s['result']) }}">{{ Format::money($s['result'], $cur, signed: true) }}</td></tr>
+                <tr class="total"><td>{{ __('recap.mail.closing') }}</td><td class="num {{ $neg($s['closing']) }}">{{ Format::money($s['closing'], $cur) }}</td></tr>
+            </tbody>
+        </table>
+        <p class="note">{{ $r['reconciliation']
+            ? __('recap.pdf.reconciled', ['date' => Format::date($r['reconciliation']['on']), 'month' => Format::month(CarbonImmutable::parse($r['reconciliation']['month'].'-01')), 'difference' => Format::money($r['reconciliation']['difference'], $cur, signed: true)])
+            : __('recap.pdf.not_reconciled') }}</p>
+        <p style="margin-top: 6px;">{{ $r['savings_rate']['actual'] !== null
+            ? __('recap.pdf.savings_rate', ['actual' => Format::percent($r['savings_rate']['actual']), 'planned' => $r['savings_rate']['planned'] !== null ? Format::percent($r['savings_rate']['planned']) : '—'])
+            : __('recap.pdf.savings_rate_none') }} <span class="muted">{{ __('recap.pdf.savings_rate_note') }}</span></p>
+    </div>
 
     {{-- Spending by category --}}
-    <h2>{{ __('recap.pdf.categories') }}</h2>
+    <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.categories') }}</h2>
     @if ($r['categories']->isEmpty())
         <p class="muted">{{ __('recap.pdf.no_categories') }}</p>
     @else
-        <table>
-            <thead><tr><th>{{ __('recap.pdf.category') }}</th><th class="num">{{ __('recap.pdf.planned') }}</th><th class="num">{{ __('recap.pdf.actual') }}</th><th class="num">{{ __('recap.pdf.remaining') }}</th><th class="num">{{ __('recap.pdf.used') }}</th><th>{{ __('recap.pdf.status') }}</th></tr></thead>
+        <table class="grid">
+            <thead><tr><th>{{ __('recap.pdf.category') }}</th><th class="num">{{ __('recap.pdf.planned') }}</th><th class="num">{{ __('recap.pdf.actual') }}</th><th class="num">{{ __('recap.pdf.remaining') }}</th><th class="num">{{ __('recap.pdf.used') }}</th><th class="num">{{ __('recap.pdf.status') }}</th></tr></thead>
             <tbody>
                 @foreach ($r['categories'] as $c)
+                    @php($pill = match ($c->status) { 'exceeded', 'unplanned' => 'bad', 'warning' => 'warn', default => 'ok' })
                     <tr>
-                        <td>{{ $c->label }}</td>
+                        <td>{{ $u($c->label) }}</td>
                         <td class="num">{{ $num($c->planned) }}</td>
                         <td class="num">{{ $num($c->actual) }}</td>
                         <td class="num {{ $neg($c->remaining) }}">{{ $num($c->remaining) }}</td>
                         <td class="num">{{ $c->usedPct !== null ? Format::percent($c->usedPct) : '—' }}</td>
-                        <td class="{{ in_array($c->status, ['exceeded', 'unplanned'], true) ? 'neg' : '' }}">{{ __('finance.status.'.$c->status) }}</td>
+                        <td class="num"><span class="pill {{ $pill }}">{{ __('finance.status.'.$c->status) }}</span></td>
                     </tr>
                 @endforeach
                 <tr class="total"><td>{{ __('planning.total') }}</td><td class="num">{{ $num($row->plannedExpenses) }}</td><td class="num">{{ $num($row->actualExpenses) }}</td><td class="num {{ $neg($gap($row->plannedExpenses, $row->actualExpenses)) }}">{{ $num($gap($row->plannedExpenses, $row->actualExpenses)) }}</td><td></td><td></td></tr>
@@ -138,97 +219,108 @@
     {{-- Previous month --}}
     @if ($r['previous'])
         @php($pm = $r['previous'])
-        <h2>{{ __('recap.pdf.previous', ['month' => Format::month(CarbonImmutable::parse($pm['month'].'-01'))]) }}</h2>
-        <table>
-            <thead><tr><th>{{ __('recap.pdf.line') }}</th><th class="num">{{ Format::month(CarbonImmutable::parse($pm['month'].'-01'), true) }}</th><th class="num">{{ Format::month(CarbonImmutable::parse($r['month'].'-01'), true) }}</th><th class="num">{{ __('recap.pdf.change') }}</th></tr></thead>
-            <tbody>
-                @foreach ([['recap.mail.income', 'income', $row->actualIncome], ['recap.mail.expenses', 'expenses', $row->actualExpenses], ['recap.mail.savings', 'savings', $row->actualSavings], ['recap.pdf.result', 'result', $row->actualResult], ['recap.mail.closing', 'closing', $row->actualClosing]] as [$label, $key, $now])
-                    <tr><td>{{ __($label) }}</td><td class="num {{ $neg($pm[$key]) }}">{{ $num($pm[$key]) }}</td><td class="num {{ $neg($now) }}">{{ $num($now) }}</td><td class="num">{{ Format::money($gap($now, $pm[$key]), $cur, signed: true) }}</td></tr>
-                @endforeach
-            </tbody>
-        </table>
+        <div class="keep">
+            <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.previous', ['month' => Format::month(CarbonImmutable::parse($pm['month'].'-01'))]) }}</h2>
+            <table class="grid">
+                <thead><tr><th></th><th class="num">{{ Format::month(CarbonImmutable::parse($pm['month'].'-01'), true) }}</th><th class="num">{{ Format::month($start, true) }}</th><th class="num">{{ __('recap.pdf.change') }}</th></tr></thead>
+                <tbody>
+                    @foreach ([['recap.mail.income', 'income', $row->actualIncome], ['recap.mail.expenses', 'expenses', $row->actualExpenses], ['recap.mail.savings', 'savings', $row->actualSavings], ['recap.pdf.result', 'result', $row->actualResult], ['recap.mail.closing', 'closing', $row->actualClosing]] as [$label, $key, $now])
+                        <tr><td>{{ __($label) }}</td><td class="num {{ $neg($pm[$key]) }}">{{ $num($pm[$key]) }}</td><td class="num {{ $neg($now) }}">{{ $num($now) }}</td><td class="num">{{ Format::money($gap($now, $pm[$key]), $cur, signed: true) }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 
     {{-- By member --}}
     @if (count($r['members']) > 1)
-        <h2>{{ __('recap.pdf.members') }}</h2>
-        <table>
-            <thead><tr><th>{{ __('recap.pdf.member') }}</th><th class="num">{{ __('finance.actual_income') }}</th><th class="num">{{ __('finance.actual_expenses') }}</th></tr></thead>
-            <tbody>
-                @foreach ($r['members'] as $m)
-                    <tr><td>{{ $m['member'] }}</td><td class="num">{{ $num($m['income']) }}</td><td class="num">{{ $num($m['expenses']) }}</td></tr>
-                @endforeach
-            </tbody>
-        </table>
+        <div class="keep">
+            <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.members') }}</h2>
+            <table class="grid">
+                <thead><tr><th>{{ __('recap.pdf.member') }}</th><th class="num">{{ __('finance.actual_income') }}</th><th class="num">{{ __('finance.actual_expenses') }}</th></tr></thead>
+                <tbody>
+                    @foreach ($r['members'] as $m)
+                        <tr><td>{{ $u($m['member']) }}</td><td class="num">{{ $num($m['income']) }}</td><td class="num">{{ $num($m['expenses']) }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 
     {{-- Household settlement --}}
     @if ($r['settlement'])
-        <h2>{{ __('recap.pdf.settlement') }}</h2>
-        @foreach ($r['settlement']['lines'] as $line)<p>{{ $line }}</p>@endforeach
-        @if ($r['settlement']['has_transfers'])
-            <p class="muted">{{ $r['settlement']['settled'] ? __('recap.pdf.settled') : __('recap.pdf.not_settled') }}</p>
-        @endif
+        <div class="keep">
+            <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.settlement') }}</h2>
+            @foreach ($r['settlement']['lines'] as $line)<p>{{ $u($line) }}</p>@endforeach
+            @if ($r['settlement']['has_transfers'])
+                <p class="note">{{ $r['settlement']['settled'] ? __('recap.pdf.settled') : __('recap.pdf.not_settled') }}</p>
+            @endif
+        </div>
     @endif
 
     {{-- Debts --}}
     @if ($r['debts'])
         @php($dt = $r['debts']['totals'])
-        <h2>{{ __('recap.pdf.debts', ['date' => Format::date($r['as_of'])]) }}</h2>
-        <p>{{ __('recap.pdf.i_owe') }}{{ __('recap.pdf.colon') }} <strong>{{ Format::money($dt['i_owe'], $cur) }}</strong> · {{ __('recap.pdf.owed_to_me') }}{{ __('recap.pdf.colon') }} <strong>{{ Format::money($dt['owed_to_me'], $cur) }}</strong></p>
-        <table>
-            <thead><tr><th>{{ __('recap.pdf.who') }}</th><th>{{ __('recap.pdf.direction') }}</th><th class="num">{{ __('recap.pdf.remaining') }}</th><th>{{ __('recap.pdf.due') }}</th></tr></thead>
-            <tbody>
-                @foreach ($r['debts']['open'] as $d)
-                    <tr><td>{{ $d['name'] }}</td><td>{{ $d['i_owe'] ? __('recap.pdf.i_owe') : __('recap.pdf.owed_to_me') }}</td><td class="num">{{ $num($d['remaining']) }}</td>
-                        <td class="{{ $d['overdue'] ? 'neg' : '' }}">{{ $d['due'] ? Format::date($d['due']) : '—' }}{{ $d['overdue'] ? ' · '.__('recap.pdf.overdue') : '' }}</td></tr>
-                @endforeach
-            </tbody>
-        </table>
+        <div class="keep">
+            <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.debts', ['date' => Format::date($r['as_of'])]) }}</h2>
+            <p>{{ __('recap.pdf.i_owe') }}{{ __('recap.pdf.colon') }} <strong>{{ Format::money($dt['i_owe'], $cur) }}</strong> &nbsp;·&nbsp; {{ __('recap.pdf.owed_to_me') }}{{ __('recap.pdf.colon') }} <strong>{{ Format::money($dt['owed_to_me'], $cur) }}</strong></p>
+            <table class="grid" style="margin-top: 4px;">
+                <thead><tr><th>{{ __('recap.pdf.who') }}</th><th>{{ __('recap.pdf.direction') }}</th><th class="num">{{ __('recap.pdf.remaining') }}</th><th class="num">{{ __('recap.pdf.due') }}</th></tr></thead>
+                <tbody>
+                    @foreach ($r['debts']['open'] as $d)
+                        <tr><td>{{ $u($d['name']) }}</td><td>{{ $d['i_owe'] ? __('recap.pdf.i_owe') : __('recap.pdf.owed_to_me') }}</td><td class="num">{{ $num($d['remaining']) }}</td>
+                            <td class="num {{ $d['overdue'] ? 'neg' : '' }}">{{ $d['due'] ? Format::date($d['due']) : '—' }}{{ $d['overdue'] ? ' · '.__('recap.pdf.overdue') : '' }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 
     {{-- Net worth --}}
     @if ($r['net_worth'])
         @php($nw = $r['net_worth'])
-        <h2>{{ __('recap.pdf.net_worth') }}</h2>
-        <table>
-            <thead><tr><th>{{ __('recap.pdf.line') }}</th>@if ($nw['before'])<th class="num">{{ Format::month(CarbonImmutable::parse($r['month'].'-01')->subMonth(), true) }}</th>@endif<th class="num">{{ Format::month(CarbonImmutable::parse($r['month'].'-01'), true) }}</th>@if ($nw['before'])<th class="num">{{ __('recap.pdf.change') }}</th>@endif</tr></thead>
-            <tbody>
-                @foreach (['assets', 'liabilities', 'net'] as $k)
-                    <tr class="{{ $k === 'net' ? 'total' : '' }}"><td>{{ __('recap.pdf.'.$k) }}</td>
-                        @if ($nw['before'])<td class="num">{{ $num($nw['before'][$k]) }}</td>@endif
-                        <td class="num {{ $neg($nw['now'][$k]) }}">{{ $num($nw['now'][$k]) }}</td>
-                        @if ($nw['before'])<td class="num">{{ Format::money($gap($nw['now'][$k], $nw['before'][$k]), $cur, signed: true) }}</td>@endif
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @endif
-
-    @if ($r['net_worth'] && $r['net_worth']['last_value'])
-        <p class="muted small">{{ __('recap.pdf.last_value', ['month' => Format::month(CarbonImmutable::parse($r['net_worth']['last_value'].'-01'))]) }}</p>
+        <div class="keep">
+            <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.net_worth') }}</h2>
+            <table class="grid">
+                <thead><tr><th></th>@if ($nw['before'])<th class="num">{{ Format::month($start->subMonth(), true) }}</th>@endif<th class="num">{{ Format::month($start, true) }}</th>@if ($nw['before'])<th class="num">{{ __('recap.pdf.change') }}</th>@endif</tr></thead>
+                <tbody>
+                    @foreach (['assets', 'liabilities', 'net'] as $k)
+                        <tr class="{{ $k === 'net' ? 'total' : '' }}"><td>{{ __('recap.pdf.'.$k) }}</td>
+                            @if ($nw['before'])<td class="num">{{ $num($nw['before'][$k]) }}</td>@endif
+                            <td class="num {{ $neg($nw['now'][$k]) }}">{{ $num($nw['now'][$k]) }}</td>
+                            @if ($nw['before'])<td class="num">{{ Format::money($gap($nw['now'][$k], $nw['before'][$k]), $cur, signed: true) }}</td>@endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @if ($nw['last_value'])
+                <p class="note">{{ __('recap.pdf.last_value', ['month' => Format::month(CarbonImmutable::parse($nw['last_value'].'-01'))]) }}</p>
+            @endif
+        </div>
     @endif
 
     {{-- Goals --}}
     @if ($r['goals'] !== [] || $r['emergency'])
-        <h2>{{ __('recap.pdf.goals', ['date' => Format::date($r['as_of'])]) }}</h2>
-        @if ($r['emergency'])
-            <p>{{ $r['emergency']['months'] !== null
-                ? __('recap.pdf.emergency', ['date' => Format::date($r['as_of']), 'months' => $r['emergency']['months'], 'target' => $r['emergency']['target_months']])
-                : __('recap.pdf.emergency_none', ['date' => Format::date($r['as_of']), 'saved' => Format::money($r['emergency']['saved'], $cur)]) }}</p>
-        @endif
-        @if ($r['goals'] !== [])
-            <table>
-                <thead><tr><th>{{ __('recap.pdf.goal') }}</th><th class="num">{{ __('recap.pdf.saved') }}</th><th class="num">{{ __('recap.pdf.target') }}</th><th class="num">%</th></tr></thead>
-                <tbody>
-                    @foreach ($r['goals'] as $g)
-                        <tr><td>{{ $g['name'] }}{{ $g['reached'] ? ' · '.__('recap.pdf.reached') : '' }}</td><td class="num">{{ $num($g['saved']) }}</td><td class="num">{{ $g['no_target'] ? '—' : $num($g['target']) }}</td><td class="num">{{ $g['no_target'] ? '—' : Format::percent($g['progress']) }}</td></tr>
-                    @endforeach
-                </tbody>
-            </table>
-        @endif
+        <div class="keep">
+            <h2><span class="n">{{ sprintf('%02d', ++$n) }}</span>{{ __('recap.pdf.goals', ['date' => Format::date($r['as_of'])]) }}</h2>
+            @if ($r['emergency'])
+                <p>{{ $r['emergency']['months'] !== null
+                    ? __('recap.pdf.emergency', ['date' => Format::date($r['as_of']), 'months' => $r['emergency']['months'], 'target' => $r['emergency']['target_months']])
+                    : __('recap.pdf.emergency_none', ['date' => Format::date($r['as_of']), 'saved' => Format::money($r['emergency']['saved'], $cur)]) }}</p>
+            @endif
+            @if ($r['goals'] !== [])
+                <table class="grid" style="margin-top: 4px;">
+                    <thead><tr><th>{{ __('recap.pdf.goal') }}</th><th class="num">{{ __('recap.pdf.saved') }}</th><th class="num">{{ __('recap.pdf.target') }}</th><th class="num">%</th></tr></thead>
+                    <tbody>
+                        @foreach ($r['goals'] as $g)
+                            <tr><td>{{ $u($g['name']) }}@if ($g['reached']) <span class="pill ok">{{ __('recap.pdf.reached') }}</span>@endif</td><td class="num">{{ $num($g['saved']) }}</td><td class="num">{{ $g['no_target'] ? '—' : $num($g['target']) }}</td><td class="num">{{ $g['no_target'] ? '—' : Format::percent($g['progress']) }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
     @endif
 
-    <p class="muted small" style="margin-top: 14px;">{{ __('recap.pdf.amounts_in', ['currency' => $cur]) }}</p>
+    <p class="note" style="margin-top: 16px;">{{ __('recap.pdf.amounts_in', ['currency' => $cur]) }}</p>
 </body>
 </html>
