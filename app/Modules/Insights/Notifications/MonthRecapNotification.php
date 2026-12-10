@@ -64,52 +64,79 @@ class MonthRecapNotification extends Notification implements ShouldQueue
         $resultCents = Settlement::cents($row->actualResult);
         $spendGapCents = Settlement::cents($plan['expenses']['gap']); // positive = under the plan
         $plannedSavingsCents = Settlement::cents($row->plannedSavings);
-        $savingsGapCents = Settlement::cents($plan['savings']['gap']);
-        $savingsShort = $plannedSavingsCents > 0 && $savingsGapCents < 0;
+        $savingsShort = $plannedSavingsCents > 0 && Settlement::cents($plan['savings']['gap']) < 0;
         $incomeShort = Settlement::cents($plan['income']['gap']) < 0;
 
-        $lines = [
-            __('recap.mail.opening') => $money($s['opening']),
-            __('recap.mail.income') => '+ '.$money($s['income']),
-            __('recap.mail.expenses') => '− '.$money($s['expenses']),
+        // Mini dashboard, readable at a glance: coloured tiles, status
+        // chips against the plan and a bar per category.
+        $closingTone = match (true) {
+            Settlement::cents($s['closing']) < 0 => 'bad',
+            $resultCents < 0 => 'warn',
+            default => 'good',
+        };
+        $tiles = [
+            ['label' => __('recap.mail.opening_short'), 'value' => $money($s['opening']), 'tone' => 'neutral'],
+            ['label' => __('recap.mail.closing_short'), 'value' => $money($s['closing']), 'tone' => $closingTone,
+                'sub' => __('recap.mail.over_month', ['amount' => $signed($row->actualResult)])],
+            ['label' => __('recap.mail.income_short_label'), 'value' => '+ '.$money($s['income']), 'tone' => $incomeShort ? 'warn' : 'good',
+                'sub' => __('recap.mail.planned_sub', ['amount' => $money($row->plannedIncome)])],
+            ['label' => __('recap.mail.expenses_short_label'), 'value' => '− '.$money($s['expenses']), 'tone' => $spendGapCents < 0 ? 'bad' : 'good',
+                'sub' => __('recap.mail.planned_sub', ['amount' => $money($row->plannedExpenses)])],
         ];
-        if (Settlement::cents($s['savings']) !== 0) {
-            $lines[__('recap.mail.savings')] = '− '.$money($s['savings']);
+        if (Settlement::cents($s['savings']) !== 0 || $plannedSavingsCents > 0) {
+            $tiles[] = ['label' => __('recap.mail.savings_short_label'), 'value' => $money($s['savings']), 'tone' => $savingsShort ? 'warn' : 'good',
+                'sub' => __('recap.mail.planned_sub', ['amount' => $money($row->plannedSavings)])];
         }
         if (Settlement::cents($s['other']) !== 0) {
-            $lines[__('recap.mail.other')] = $signed($s['other']);
+            $tiles[] = ['label' => __('recap.mail.other_short'), 'value' => $signed($s['other']), 'tone' => 'neutral', 'sub' => __('recap.mail.other_sub')];
         }
-        $lines[__('recap.mail.closing')] = $money($s['closing']);
         // The plan sets money aside for yearly bills: part of the balance is not free.
         if (Settlement::cents($recap['reserve']) > 0) {
-            $lines[__('recap.mail.provisions')] = $money($recap['reserve']);
+            $tiles[] = ['label' => __('recap.mail.reserve_short'), 'value' => $money($recap['reserve']), 'tone' => 'neutral', 'sub' => __('recap.mail.reserve_sub')];
         }
 
-        // What happened, in a few sentences: the result against the plan,
-        // spending against the plan, and savings (a month that "ends higher"
-        // only because nothing was set aside is not a good month).
-        $summary = [
-            // The result alone is not judged: skipping planned savings would
-            // make it look "better than planned". Income, spending and savings are.
-            $resultCents >= 0
-                ? __('recap.mail.result_positive', ['amount' => $money($row->actualResult), 'planned' => $signed($plan['result']['planned'])])
-                : __('recap.mail.result_negative', ['amount' => $money(ltrim($row->actualResult, '-')), 'planned' => $signed($plan['result']['planned'])]),
-            match (true) {
-                $spendGapCents < 0 => __('recap.mail.spending_over', ['amount' => $money(ltrim($plan['expenses']['gap'], '-')), 'planned' => $money($row->plannedExpenses)]),
-                $spendGapCents > 0 => __('recap.mail.spending_under', ['amount' => $money($plan['expenses']['gap']), 'planned' => $money($row->plannedExpenses)]),
-                default => __('recap.mail.spending_even'),
-            },
-        ];
-        if ($incomeShort) {
-            array_splice($summary, 1, 0, [__('recap.mail.income_short', ['amount' => $money(ltrim($plan['income']['gap'], '-')), 'planned' => $money($row->plannedIncome)])]);
+        $chips = [];
+        if (Settlement::cents($row->plannedIncome) > 0) {
+            $chips[] = ['label' => __('recap.mail.chip_income'), 'tone' => $incomeShort ? 'warn' : 'good', 'text' => $incomeShort
+                ? __('recap.mail.chip_under', ['amount' => $money(ltrim($plan['income']['gap'], '-'))])
+                : __('recap.mail.chip_as_planned')];
         }
+        $chips[] = ['label' => __('recap.mail.chip_spending'), 'tone' => $spendGapCents < 0 ? 'bad' : 'good', 'text' => match (true) {
+            $spendGapCents < 0 => __('recap.mail.chip_over', ['amount' => $money(ltrim($plan['expenses']['gap'], '-'))]),
+            $spendGapCents > 0 => __('recap.mail.chip_left', ['amount' => $money($plan['expenses']['gap'])]),
+            default => __('recap.mail.chip_as_planned'),
+        }];
         if ($plannedSavingsCents > 0) {
-            $summary[] = match (true) {
-                $savingsShort => __('recap.mail.savings_short', ['actual' => $money($row->actualSavings), 'planned' => $money($row->plannedSavings)]),
-                $savingsGapCents > 0 => __('recap.mail.savings_more', ['actual' => $money($row->actualSavings), 'planned' => $money($row->plannedSavings)]),
-                default => __('recap.mail.savings_ok', ['actual' => $money($row->actualSavings)]),
-            };
+            $chips[] = ['label' => __('recap.mail.chip_savings'), 'tone' => $savingsShort ? 'warn' : 'good',
+                'text' => __('recap.mail.chip_savings_text', ['actual' => $money($row->actualSavings), 'planned' => $money($row->plannedSavings)])];
         }
+
+        // Categories: the biggest spending, plus every one over budget.
+        $top = $recap['categories']->take(6)->merge($recap['over'])->unique('key')
+            ->sortByDesc(fn ($c) => Settlement::cents($c->actual))->values();
+        $bars = $top->map(function ($c) use ($money) {
+            $unplanned = Settlement::cents($c->planned) === 0;
+
+            return [
+                'label' => $c->label,
+                'actual' => $money($c->actual),
+                'planned' => $unplanned ? null : $money($c->planned),
+                'width' => $unplanned ? 100 : (int) min(100, max(0, round((float) ($c->usedPct ?? 0)))),
+                'pct_label' => $unplanned ? __('recap.mail.unplanned') : Format::percent($c->usedPct),
+                'tone' => match ($c->status) {
+                    'exceeded', 'unplanned' => 'bad',
+                    'warning' => 'warn',
+                    default => 'good',
+                },
+            ];
+        })->all();
+        $more = $recap['categories']->count() - count($bars);
+        // The result in one sentence, next to the plan. It is not judged:
+        // skipping planned savings would make it look "better than planned";
+        // the chips judge income, spending and savings instead.
+        $summary = $resultCents >= 0
+            ? __('recap.mail.result_positive', ['amount' => $money($row->actualResult), 'planned' => $signed($plan['result']['planned'])])
+            : __('recap.mail.result_negative', ['amount' => $money(ltrim($row->actualResult, '-')), 'planned' => $signed($plan['result']['planned'])]);
 
         $self = $this->closedById !== null && $this->closedById === $notifiable->id;
         $intro = match (true) {
@@ -130,8 +157,11 @@ class MonthRecapNotification extends Notification implements ShouldQueue
                 // No amount here: the preview shows on locked screens.
                 'preheader' => __('recap.mail.preheader', $params),
                 'intro' => __($intro, ['name' => $this->closedBy] + $params),
-                'lines' => $lines,
-                'summary' => implode(' ', $summary),
+                'tiles' => $tiles,
+                'chips' => $chips,
+                'bars' => $bars,
+                'moreCategories' => $more > 0 ? __('recap.mail.more_categories', ['count' => $more]) : null,
+                'summary' => $summary,
                 // A lower balance is not a bad month when savings went out as planned.
                 'tone' => $incomeShort || $spendGapCents < 0 || $savingsShort ? 'warning' : 'info',
                 'withPdf' => $withPdf,

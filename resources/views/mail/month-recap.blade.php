@@ -14,20 +14,14 @@
 
 {{ $intro }}
 
-<x-mail::facts :rows="$lines" />
+<x-mail::dashboard :tiles="$tiles" :chips="$chips" />
 
 <x-mail::callout :tone="$tone">
 {{ $summary }}
 </x-mail::callout>
 
-@if ($recap['over']->isNotEmpty())
-**{{ __('recap.mail.over_title') }}**
-
-@foreach ($recap['over']->take(5) as $c)
-- {{ $c->status === 'unplanned'
-    ? __('recap.mail.over_unplanned', ['category' => $c->label, 'actual' => Format::money($c->actual, $cur)])
-    : __('recap.mail.over_line', ['category' => $c->label, 'actual' => Format::money($c->actual, $cur), 'planned' => Format::money($c->planned, $cur)]) }}
-@endforeach
+@if ($bars !== [])
+<x-mail::dashboard :bars="$bars" :bars-title="__('recap.mail.categories_title')" :note="$moreCategories" />
 
 @endif
 @if ($recap['settlement'])

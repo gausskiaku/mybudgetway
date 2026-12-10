@@ -15,6 +15,7 @@
 .content-cell { padding: 30px 24px 28px !important; }
 .footer-cell { padding: 22px 16px 0 !important; }
 h1 { font-size: 23px !important; }
+.dash-value { font-size: 17px !important; white-space: normal !important; }
 .button-cell, .button { display: block !important; width: 100% !important; text-align: center !important; }
 }
 </style>

@@ -55,13 +55,15 @@ it('sends the recap with its PDF to every member when a month is closed', functi
 
         if ($user->is($this->owner)) {
             expect($mail->subject)->toBe('Récapitulatif de mars 2027 · Foyer Martin')
-                ->and($html)->toContain('Solde au début du mois')
-                ->and($html)->toContain('Sorties : 180,00')
+                ->and($html)->toContain('Début du mois')
+                ->and($html)->toContain('au-dessus du budget')
+                ->and($html)->toContain('180 %')
                 ->and($mail->rawAttachments[0]['name'])->toBe('recapitulatif-2027-03.pdf');
         } else {
             expect($mail->subject)->toBe('Your March 2027 recap · Foyer Martin')
-                ->and($html)->toContain('Balance at the start of the month')
-                ->and($html)->toContain('Categories over budget');
+                ->and($html)->toContain('Start of month')
+                ->and($html)->toContain('Spending by category')
+                ->and((string) $mail->render()->toHtml())->not->toContain('&lt;table');
         }
 
         return true;
