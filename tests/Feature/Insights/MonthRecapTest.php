@@ -216,3 +216,16 @@ it('draws round gauges instead of the chips when the admin picked that template'
         ->and($sent->getHtmlBody())->toContain('cid:')->not->toContain('data:image/png')
         ->and($sent->getTextBody())->toContain('Budget');
 });
+
+it('signs the PDF with the app name only, not the PDF library or anyone else', function () {
+    closeMonth($this, '2027-03');
+    $svc = app(MonthRecapService::class);
+    $pdf = $svc->pdf($svc->build($this->ws, '2027-03'));
+
+    preg_match_all('#/(Producer|Creator|Author|Title) \(([^)]*)\)#', $pdf, $m, PREG_SET_ORDER);
+    // PDF text strings are UTF-16 with a byte-order mark.
+    $info = collect($m)->mapWithKeys(fn ($x) => [$x[1] => str_starts_with($x[2], "\xFE\xFF") ? mb_convert_encoding(substr($x[2], 2), 'UTF-8', 'UTF-16BE') : $x[2]]);
+    expect($info->only(['Producer', 'Creator', 'Author'])->unique()->values()->all())->toBe([brand_name()])
+        ->and($info['Title'] ?? '')->not->toBe('')
+        ->and(strtolower($pdf))->not->toContain('dompdf')->not->toContain('claude')->not->toContain('anthropic');
+});

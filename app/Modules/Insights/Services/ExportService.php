@@ -2,6 +2,7 @@
 
 namespace App\Modules\Insights\Services;
 
+use App\Modules\Insights\Support\PdfIdentity;
 use App\Modules\Workspaces\Models\Workspace;
 use Barryvdh\DomPDF\Facade\Pdf;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -120,7 +121,7 @@ class ExportService
             ->setPaper('a4', 'landscape')
             ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true]);
 
-        return $pdf->download($this->filename($workspace, $from, $to, 'pdf'));
+        return PdfIdentity::render($pdf)->download($this->filename($workspace, $from, $to, 'pdf'));
     }
 
     /**

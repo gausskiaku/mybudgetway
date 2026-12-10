@@ -9,6 +9,7 @@ use App\Modules\Engine\Support\Months;
 use App\Modules\Goals\Services\GoalService;
 use App\Modules\Household\Services\MonthSettlementService;
 use App\Modules\Identity\Models\User;
+use App\Modules\Insights\Support\PdfIdentity;
 use App\Modules\Planning\Models\MonthClosure;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Shared\Support\Installed;
@@ -342,10 +343,11 @@ class MonthRecapService
      */
     public function pdf(array $recap): string
     {
-        return Pdf::loadView('reports.month-recap', ['r' => $recap])
+        $pdf = Pdf::loadView('reports.month-recap', ['r' => $recap])
             ->setPaper('a4', 'portrait')
-            ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true])
-            ->output();
+            ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true]);
+
+        return PdfIdentity::render($pdf)->output();
     }
 
     /**
