@@ -48,6 +48,7 @@ return [
         'mail_from_name' => ['label' => 'Sender name', 'help' => 'Empty = app name.'],
         'mail_footer_fr' => ['label' => 'Email footer (French)', 'help' => 'Empty = built-in text.'],
         'mail_footer_en' => ['label' => 'Email footer (English)', 'help' => 'Empty = built-in text.'],
+        'mail_recap_style' => ['label' => 'Monthly recap template', 'help' => 'Rounded: tiles and ✓ / ! chips, no image. Round gauges: three rings (income, budget used, savings) as small images that some mail apps hide until shown; the figures stay written below.'],
         'alerts_enabled' => ['label' => 'Email me each new error'],
         'alerts_not_found' => ['label' => 'Include refused or missing pages (every 4xx error)', 'help' => 'Only when a link of the app leads there, to ignore robots.'],
         'alerts_email' => ['label' => 'Alert address', 'help' => 'Empty = every administrator.'],
@@ -79,6 +80,7 @@ return [
         'features_pwa_prompt' => ['label' => 'Install app prompt'],
         'features_offline' => ['label' => 'Offline mode (latest figures and expenses typed without a connection)', 'help' => 'A copy of the latest figures and the expenses not yet sent are kept encrypted on the device, and erased at logout. Off = the figures kept on devices are erased at their next visit; entries already waiting are still sent.'],
         'features_exchange_rates' => ['label' => 'Automatic exchange rates (ECB, daily)', 'help' => 'Only currency codes are sent to the Frankfurter service, never any user data. Off = rates are typed by hand.'],
+        'features_month_recap' => ['label' => 'Monthly recap email at closing (with PDF)', 'help' => 'When a recent month is closed, each member gets the month’s statement and a detailed PDF. Everyone can turn it off in their Settings. The PDF stays downloadable in the app when exports are on.'],
         'legal_privacy_fr' => ['label' => 'Privacy policy (French)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
         'legal_privacy_en' => ['label' => 'Privacy policy (English)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
         'legal_terms_fr' => ['label' => 'Terms of use (French)', 'help' => 'Markdown. Empty = built-in text. HTML is removed.'],
@@ -96,6 +98,7 @@ return [
         'landing_faq_en' => ['label' => 'FAQ (English)', 'help' => 'One block per question: a line "Q: …" then a line "A: …". Empty = built-in FAQ.'],
     ],
     'options' => [
+        'rounded' => 'Rounded (default)', 'gauges' => 'Round gauges',
         'env' => 'From .env file', 'smtp' => 'SMTP', 'log' => 'Log file (no sending)',
         'tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL', 'none' => 'None',
         'open' => 'Open to everyone', 'invite' => 'By invitation only', 'closed' => 'Closed',

@@ -5,6 +5,7 @@ namespace App\Modules\Planning\Services;
 use App\Modules\Engine\Support\M;
 use App\Modules\Goals\Models\Goal;
 use App\Modules\Identity\Models\User;
+use App\Modules\Insights\Services\MonthRecapMailer;
 use App\Modules\Planning\Models\Category;
 use App\Modules\Planning\Models\IncomeSource;
 use App\Modules\Planning\Models\MonthClosure;
@@ -250,6 +251,8 @@ class PlanningService
         if (! $closure->exists) {
             $closure->workspace_id = $workspace->id;
             $closure->save();
+            // Month-end recap to the members (queued, sent once the closing is saved).
+            app(MonthRecapMailer::class)->monthClosed($workspace, $month->startOfMonth(), $by);
         }
     }
 

@@ -40,6 +40,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'locale',
         'theme',
         'planning_view',
+        'monthly_recap',
+        'monthly_recap_pdf',
     ];
 
     protected $hidden = [
@@ -62,6 +64,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'deletion_snapshot' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
+            'monthly_recap' => 'boolean',
+            'monthly_recap_pdf' => 'boolean',
         ];
     }
 

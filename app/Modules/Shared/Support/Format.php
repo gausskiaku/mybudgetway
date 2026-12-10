@@ -18,11 +18,17 @@ class Format
         return app()->getLocale() === 'fr' ? 'fr_CA' : 'en_CA';
     }
 
-    public static function money(string|int|BigDecimal|null $amount, string $currency = 'CAD', bool $signed = false): string
+    /**
+     * $whole: rounded to the unit, without cents (summaries read at a glance).
+     */
+    public static function money(string|int|BigDecimal|null $amount, string $currency = 'CAD', bool $signed = false, bool $whole = false): string
     {
-        $value = BigDecimal::of((string) ($amount ?? '0'))->toScale(2, RoundingMode::HALF_UP);
+        $value = BigDecimal::of((string) ($amount ?? '0'))->toScale($whole ? 0 : 2, RoundingMode::HALF_UP);
 
         $formatter = new NumberFormatter(self::intlLocale(), NumberFormatter::CURRENCY);
+        if ($whole) {
+            $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, 0);
+        }
         $text = $formatter->formatCurrency((float) (string) $value->abs(), $currency);
         // (float) is used for display only, on a value already rounded to the cent.
 

@@ -11,4 +11,5 @@ Route::get('/welcome', [OnboardingController::class, 'show'])->name('onboarding'
 Route::post('/welcome', [OnboardingController::class, 'store'])->name('onboarding.store');
 Route::get('/reports', [ReportController::class, 'show'])->name('reports');
 Route::get('/reports/export/{format}', [ReportController::class, 'export'])->middleware(['throttle:report-export', 'feature:exports'])->name('reports.export');
+Route::get('/reports/month/{month}', [ReportController::class, 'monthRecap'])->middleware(['throttle:report-export', 'feature:exports'])->name('reports.month-recap');
 Route::get('/more', [SectionController::class, 'more'])->name('more');

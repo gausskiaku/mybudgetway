@@ -3,6 +3,7 @@
 namespace App\Modules\Identity\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Insights\Services\MonthRecapMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,16 @@ class SettingsController extends Controller
             'locale' => ['required', Rule::in(config('app.available_locales'))],
             'theme' => ['required', Rule::in(['dark', 'light'])],
             'planning_view' => ['required', Rule::in(['monthly', 'annual'])],
+            'monthly_recap' => ['nullable', 'boolean'],
+            'monthly_recap_pdf' => ['nullable', 'boolean'],
         ]);
+        // Unchecked box: nothing is sent. Only stored once the column exists.
+        if (MonthRecapMailer::installed()) {
+            $data['monthly_recap'] = $request->boolean('monthly_recap');
+            $data['monthly_recap_pdf'] = $request->boolean('monthly_recap_pdf', true);
+        } else {
+            unset($data['monthly_recap'], $data['monthly_recap_pdf']);
+        }
 
         $request->user()->forceFill($data)->save();
         $request->session()->put('locale', $data['locale']);

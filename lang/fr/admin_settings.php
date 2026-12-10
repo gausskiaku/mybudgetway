@@ -48,6 +48,7 @@ return [
         'mail_from_name' => ['label' => 'Nom de l’expéditeur', 'help' => 'Vide = nom de l’app.'],
         'mail_footer_fr' => ['label' => 'Pied des courriels (français)', 'help' => 'Vide = texte intégré.'],
         'mail_footer_en' => ['label' => 'Pied des courriels (anglais)', 'help' => 'Vide = texte intégré.'],
+        'mail_recap_style' => ['label' => 'Modèle du récapitulatif mensuel', 'help' => 'Arrondi : tuiles et pastilles ✓ / !, sans image. Jauges rondes : trois anneaux (revenus, budget utilisé, épargne), en petites images que certaines boîtes courriel cachent tant qu’on ne les a pas affichées ; les chiffres restent écrits dessous.'],
         'alerts_enabled' => ['label' => 'M’envoyer un courriel à chaque nouvelle erreur'],
         'alerts_not_found' => ['label' => 'Inclure les pages refusées ou introuvables (toutes les erreurs 4xx)', 'help' => 'Seulement quand un lien de l’application y mène, pour ignorer les robots.'],
         'alerts_email' => ['label' => 'Adresse des alertes', 'help' => 'Vide = tous les administrateurs.'],
@@ -79,6 +80,7 @@ return [
         'features_pwa_prompt' => ['label' => 'Invitation à installer l’app'],
         'features_offline' => ['label' => 'Mode hors ligne (derniers chiffres et dépenses saisies sans connexion)', 'help' => 'Une copie des derniers chiffres et les dépenses pas encore envoyées sont gardées chiffrées sur l’appareil, et effacées à la déconnexion. Désactivé = les chiffres gardés sur les appareils sont effacés à leur prochaine visite ; les ajouts déjà en attente sont quand même envoyés.'],
         'features_exchange_rates' => ['label' => 'Taux de change automatiques (BCE, chaque jour)', 'help' => 'Seuls des codes de devise sont envoyés au service Frankfurter, jamais de données des utilisateurs. Désactivé = les taux sont saisis à la main.'],
+        'features_month_recap' => ['label' => 'Récapitulatif mensuel par courriel à la clôture (avec PDF)', 'help' => 'À la clôture d’un mois récent, chaque membre reçoit la situation du mois et un PDF détaillé. Chacun peut le couper dans ses Paramètres. Le PDF reste téléchargeable dans l’appli si les exports sont activés.'],
         'legal_privacy_fr' => ['label' => 'Politique de confidentialité (français)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
         'legal_privacy_en' => ['label' => 'Politique de confidentialité (anglais)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
         'legal_terms_fr' => ['label' => 'Conditions d’utilisation (français)', 'help' => 'Markdown. Vide = texte intégré. Le HTML est retiré.'],
@@ -96,6 +98,7 @@ return [
         'landing_faq_en' => ['label' => 'FAQ (anglais)', 'help' => 'Un bloc par question : une ligne « Q: … » puis une ligne « A: … ». Vide = FAQ intégrée.'],
     ],
     'options' => [
+        'rounded' => 'Arrondi (par défaut)', 'gauges' => 'Jauges rondes',
         'env' => 'Fichier .env', 'smtp' => 'SMTP', 'log' => 'Fichier journal (aucun envoi)',
         'tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL', 'none' => 'Aucun',
         'open' => 'Ouverte à tous', 'invite' => 'Sur invitation seulement', 'closed' => 'Fermée',
