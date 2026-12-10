@@ -6,6 +6,8 @@ Langue, thème, mot de passe et vérification en deux étapes.
 ## Préférences
 Touchez vos initiales en haut à droite : langue, thème clair ou sombre, vue de planification par défaut.
 
+Le courriel de fin de mois se règle au même endroit : **Recevoir le récapitulatif du mois par courriel**, et **Joindre le PDF détaillé au courriel** pour recevoir aussi le PDF.
+
 ## Sécurité
 Changez votre mot de passe et activez la **vérification en deux étapes**. Gardez les codes de récupération en lieu sûr.
 

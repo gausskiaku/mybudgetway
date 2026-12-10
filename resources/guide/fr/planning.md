@@ -22,3 +22,8 @@ Le bouton **Annuel**, en haut, montre les douze mois dans un tableau modifiable.
 
 ## Clôturer un mois
 Un mois clôturé ne projette plus que ses chiffres réels. Si vous ajoutez une transaction dans un mois clos, l’application vous demande quoi faire.
+
+## Le récapitulatif du mois
+À la clôture, chaque membre du budget reçoit un courriel avec la situation du mois, comme un relevé de compte : le solde au début, les entrées, les sorties, le solde à la fin et l’écart avec le plan. Le PDF joint commence par un tableau de bord, puis donne le détail : les catégories, la comparaison avec le mois précédent, les dettes, la valeur nette et les objectifs. Si le mois est rouvert puis clôturé à nouveau, un récapitulatif mis à jour est envoyé.
+
+Le PDF se télécharge aussi à tout moment avec **Récapitulatif PDF**, à côté du badge **Clôturé** du mois. Chacun choisit de recevoir le courriel, avec ou sans le PDF, dans ses préférences.
