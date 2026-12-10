@@ -1,4 +1,4 @@
-@props(['tiles' => [], 'chips' => [], 'bars' => [], 'barsTitle' => null, 'note' => null])
+@props(['tiles' => [], 'chips' => [], 'gauges' => [], 'mail' => null, 'bars' => [], 'barsTitle' => null, 'note' => null])
 @foreach ($tiles as $tile)
 {{ $tile['label'] }}{{ __('recap.pdf.colon') }} {{ $tile['value'] }}@if (! empty($tile['sub'])) ({{ $tile['sub'] }})@endif
 

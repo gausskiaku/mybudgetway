@@ -35,6 +35,7 @@ class SettingsForm
                 ['key' => 'mail.from_name', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:80']],
                 ['key' => 'mail.footer_fr', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
                 ['key' => 'mail.footer_en', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:300']],
+                ['key' => 'mail.recap_style', 'input' => 'select', 'options' => ['rounded' => 'rounded', 'gauges' => 'gauges'], 'rules' => ['required', 'in:rounded,gauges']],
             ],
             'google' => [
                 ['key' => 'google.client_id', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:255', 'regex:/^\S+$/']],

@@ -14,7 +14,7 @@
 
 {{ $intro }}
 
-<x-mail::dashboard :tiles="$tiles" :chips="$chips" />
+<x-mail::dashboard :tiles="$tiles" :chips="$chips" :gauges="$gauges ?? []" :mail="$message ?? null" />
 
 <x-mail::callout :tone="$tone">
 {{ $summary }}

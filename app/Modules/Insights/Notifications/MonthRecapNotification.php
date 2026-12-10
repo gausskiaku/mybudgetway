@@ -5,6 +5,7 @@ namespace App\Modules\Insights\Notifications;
 use App\Modules\Engine\Settlement;
 use App\Modules\Insights\Services\MonthRecapMailer;
 use App\Modules\Insights\Services\MonthRecapService;
+use App\Modules\Insights\Support\GaugeImage;
 use App\Modules\Shared\Support\Format;
 use App\Modules\Workspaces\Models\Workspace;
 use Carbon\CarbonImmutable;
@@ -112,6 +113,31 @@ class MonthRecapNotification extends Notification implements ShouldQueue
                 'text' => __('recap.mail.chip_savings_text', ['actual' => $money($row->actualSavings), 'planned' => $money($row->plannedSavings)])];
         }
 
+        // "Round gauges" template (Admin > Settings > Mail): three rings
+        // instead of the chips. The rings are small PNGs; the figures stay
+        // written below each one, for mail apps that hide images.
+        $gauges = [];
+        if (settings('mail.recap_style') === 'gauges' && GaugeImage::available()) {
+            $pct = fn (string $actual, string $planned) => Settlement::cents($planned) > 0
+                ? (int) round(Settlement::cents($actual) * 100 / Settlement::cents($planned)) : 0;
+            if (Settlement::cents($row->plannedIncome) > 0) {
+                $gauges[] = ['label' => __('recap.mail.gauge_income'), 'pct' => max(0, $pct($s['income'], $row->plannedIncome)), 'tone' => $incomeShort ? 'warn' : 'good',
+                    'text' => __('recap.mail.gauge_of', ['actual' => $money($s['income']), 'planned' => $money($row->plannedIncome)])];
+            }
+            if (Settlement::cents($row->plannedExpenses) > 0) {
+                $used = max(0, $pct($s['expenses'], $row->plannedExpenses));
+                $gauges[] = ['label' => __('recap.mail.gauge_budget'), 'pct' => $used, 'tone' => match (true) {
+                    $spendGapCents < 0 => 'bad',
+                    $used >= 90 => 'warn',
+                    default => 'good',
+                }, 'text' => __('recap.mail.gauge_of', ['actual' => $money($s['expenses']), 'planned' => $money($row->plannedExpenses)])];
+            }
+            if ($plannedSavingsCents > 0) {
+                $gauges[] = ['label' => __('recap.mail.gauge_savings'), 'pct' => max(0, $pct($row->actualSavings, $row->plannedSavings)), 'tone' => $savingsShort ? 'warn' : 'good',
+                    'text' => __('recap.mail.gauge_of', ['actual' => $money($row->actualSavings), 'planned' => $money($row->plannedSavings)])];
+            }
+        }
+
         // Categories: the biggest spending, plus every one over budget.
         $top = $recap['categories']->take(6)->merge($recap['over'])->unique('key')
             ->sortByDesc(fn ($c) => Settlement::cents($c->actual))->values();
@@ -160,6 +186,7 @@ class MonthRecapNotification extends Notification implements ShouldQueue
                 'intro' => __($intro, ['name' => $this->closedBy] + $params),
                 'tiles' => $tiles,
                 'chips' => $chips,
+                'gauges' => $gauges,
                 'bars' => $bars,
                 'moreCategories' => $more > 0 ? __('recap.mail.more_categories', ['count' => $more]) : null,
                 'summary' => $summary,

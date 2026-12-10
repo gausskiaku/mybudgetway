@@ -48,6 +48,7 @@ return [
         'mail_from_name' => ['label' => 'Sender name', 'help' => 'Empty = app name.'],
         'mail_footer_fr' => ['label' => 'Email footer (French)', 'help' => 'Empty = built-in text.'],
         'mail_footer_en' => ['label' => 'Email footer (English)', 'help' => 'Empty = built-in text.'],
+        'mail_recap_style' => ['label' => 'Monthly recap template', 'help' => 'Rounded: tiles and ✓ / ! chips, no image. Round gauges: three rings (income, budget used, savings) as small images that some mail apps hide until shown; the figures stay written below.'],
         'alerts_enabled' => ['label' => 'Email me each new error'],
         'alerts_not_found' => ['label' => 'Include refused or missing pages (every 4xx error)', 'help' => 'Only when a link of the app leads there, to ignore robots.'],
         'alerts_email' => ['label' => 'Alert address', 'help' => 'Empty = every administrator.'],
@@ -97,6 +98,7 @@ return [
         'landing_faq_en' => ['label' => 'FAQ (English)', 'help' => 'One block per question: a line "Q: …" then a line "A: …". Empty = built-in FAQ.'],
     ],
     'options' => [
+        'rounded' => 'Rounded (default)', 'gauges' => 'Round gauges',
         'env' => 'From .env file', 'smtp' => 'SMTP', 'log' => 'Log file (no sending)',
         'tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL', 'none' => 'None',
         'open' => 'Open to everyone', 'invite' => 'By invitation only', 'closed' => 'Closed',

@@ -42,6 +42,7 @@ class Settings
         'mail.from_name' => ['string', '', false],
         'mail.footer_fr' => ['text', '', false],
         'mail.footer_en' => ['text', '', false],
+        'mail.recap_style' => ['string', 'rounded', false], // month recap email: rounded | gauges
         // "Continue with Google" (empty = the GOOGLE_* values of .env)
         'google.client_id' => ['string', '', false],
         'google.client_secret' => ['string', '', true],

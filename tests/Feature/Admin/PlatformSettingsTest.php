@@ -378,3 +378,15 @@ it('takes the Google keys from the admin, secret encrypted, with .env as fallbac
     expect(config('services.google.client_id'))->toBe('from-env')
         ->and(config('services.google.client_secret'))->toBe('env-secret');
 });
+
+it('lets the admin pick the month recap email template, "rounded" by default', function () {
+    expect(app(Settings::class)->get('mail.recap_style'))->toBe('rounded');
+
+    $this->actingAs(admin())
+        ->put(route('admin.settings.update', 'mail'), settingsPayload('mail', ['mail.recap_style' => 'gauges']))
+        ->assertSessionHasNoErrors();
+    expect(app(Settings::class)->get('mail.recap_style'))->toBe('gauges');
+
+    $this->put(route('admin.settings.update', 'mail'), settingsPayload('mail', ['mail.recap_style' => 'pie']))
+        ->assertSessionHasErrors();
+});

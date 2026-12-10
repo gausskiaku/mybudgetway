@@ -1,4 +1,4 @@
-@props(['tiles' => [], 'chips' => [], 'bars' => [], 'barsTitle' => null, 'note' => null])
+@props(['tiles' => [], 'chips' => [], 'gauges' => [], 'mail' => null, 'bars' => [], 'barsTitle' => null, 'note' => null])
 @php
     // Email-safe "mini dashboard": tables and inline colours only (Gmail,
     // Outlook, Apple Mail). No blank line inside: Markdown would cut the HTML.
@@ -30,7 +30,26 @@
 </tr>
 @endforeach
 </table>
-@if ($chips !== [])
+@if ($gauges !== [])
+@php
+    // Inline image (cid:) when the email is sent; data: URI in previews.
+    $src = function ($g) use ($t, $mail) {
+        $png = \App\Modules\Insights\Support\GaugeImage::png($g['pct'], $t($g['tone'])['bar']);
+        $name = 'jauge-'.\Illuminate\Support\Str::slug($g['label']).'.png';
+        return $mail ? $mail->embedData($png, $name, 'image/png') : 'data:image/png;base64,'.base64_encode($png);
+    };
+    $w = (int) floor(100 / count($gauges));
+@endphp
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin: 0 0 18px;"><tr>
+@foreach ($gauges as $g)
+<td width="{{ $w }}%" align="center" valign="top" style="padding: 4px;">
+<img src="{{ $src($g) }}" width="104" height="104" alt="{{ $g['label'] }} {{ $g['pct'] }} %" style="display: block; margin: 0 auto; width: 104px; height: 104px; border: 0;">
+<p style="margin: 6px 0 0; text-align: center; font-size: 14px; line-height: 1.3; font-weight: 700; color: {{ $g['tone'] === 'good' ? '#111417' : $t($g['tone'])['fg'] }};">{{ $g['label'] }}</p>
+<p style="margin: 2px 0 0; text-align: center; font-size: 12px; line-height: 1.3; color: #56616A;">{{ $g['text'] }}</p>
+</td>
+@endforeach
+</tr></table>
+@elseif ($chips !== [])
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin: 0 0 18px;">
 @foreach ($chips as $chip)
 <tr><td style="padding: 0 0 6px;">

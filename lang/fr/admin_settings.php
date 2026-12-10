@@ -48,6 +48,7 @@ return [
         'mail_from_name' => ['label' => 'Nom de l’expéditeur', 'help' => 'Vide = nom de l’app.'],
         'mail_footer_fr' => ['label' => 'Pied des courriels (français)', 'help' => 'Vide = texte intégré.'],
         'mail_footer_en' => ['label' => 'Pied des courriels (anglais)', 'help' => 'Vide = texte intégré.'],
+        'mail_recap_style' => ['label' => 'Modèle du récapitulatif mensuel', 'help' => 'Arrondi : tuiles et pastilles ✓ / !, sans image. Jauges rondes : trois anneaux (revenus, budget utilisé, épargne), en petites images que certaines boîtes courriel cachent tant qu’on ne les a pas affichées ; les chiffres restent écrits dessous.'],
         'alerts_enabled' => ['label' => 'M’envoyer un courriel à chaque nouvelle erreur'],
         'alerts_not_found' => ['label' => 'Inclure les pages refusées ou introuvables (toutes les erreurs 4xx)', 'help' => 'Seulement quand un lien de l’application y mène, pour ignorer les robots.'],
         'alerts_email' => ['label' => 'Adresse des alertes', 'help' => 'Vide = tous les administrateurs.'],
@@ -97,6 +98,7 @@ return [
         'landing_faq_en' => ['label' => 'FAQ (anglais)', 'help' => 'Un bloc par question : une ligne « Q: … » puis une ligne « A: … ». Vide = FAQ intégrée.'],
     ],
     'options' => [
+        'rounded' => 'Arrondi (par défaut)', 'gauges' => 'Jauges rondes',
         'env' => 'Fichier .env', 'smtp' => 'SMTP', 'log' => 'Fichier journal (aucun envoi)',
         'tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL', 'none' => 'Aucun',
         'open' => 'Ouverte à tous', 'invite' => 'Sur invitation seulement', 'closed' => 'Fermée',

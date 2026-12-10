@@ -195,3 +195,24 @@ it('compares the month with the plan line by line, leaves other movements unjudg
         ->and(array_sum(array_map(fn ($k) => (float) $recap['statement'][$k], ['opening', 'income'])) - (float) $recap['statement']['expenses'] - (float) $recap['statement']['savings'] + (float) $recap['statement']['other'])
         ->toEqual((float) $recap['statement']['closing']);
 });
+
+it('draws round gauges instead of the chips when the admin picked that template', function () {
+    App::setLocale('fr');
+    $html = fn () => (string) (new MonthRecapNotification($this->ws, '2027-03', 'Noah', false, $this->owner->id))->toMail($this->owner)->render();
+
+    // Default template: chips, no image.
+    expect($html())->toContain('✓')->not->toContain('data:image/png');
+
+    settings()->set('mail.recap_style', 'gauges');
+    expect($html())->toContain('data:image/png;base64,')
+        ->toContain('Budget utilisé')
+        ->toContain("730\u{00A0}\$\u{00A0}CA sur 700\u{00A0}\$\u{00A0}CA"); // figures stay written under the ring
+
+    // Sent for real: the rings travel as inline images (cid:), not data: URIs.
+    closeMonth($this, '2027-03');
+    $sent = collect(app('mail.manager')->mailer('array')->getSymfonyTransport()->messages())->first()->getOriginalMessage();
+    $inline = collect($sent->getAttachments())->filter(fn ($a) => $a->getDisposition() === 'inline');
+    expect($inline)->toHaveCount(2) // income and budget used (no savings planned)
+        ->and($sent->getHtmlBody())->toContain('cid:')->not->toContain('data:image/png')
+        ->and($sent->getTextBody())->toContain('Budget');
+});
