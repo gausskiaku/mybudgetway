@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'meta_title' => 'MyBudgetWay — planifiez votre argent, suivez la réalité',
+    'meta_title' => 'MyBudgetWay — application de budget gratuite pour couple et famille',
     'meta_description' => 'Une application de budget calme et privée pour vous, votre couple ou votre famille. Planifiez chaque mois, voyez les déficits et surplus reportés, sachez où vous en êtes. Français et anglais.',
     'nav' => [
         'how' => 'Comment ça marche',

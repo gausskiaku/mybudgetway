@@ -124,3 +124,17 @@ if (! function_exists('currency_name')) {
         return $name ? mb_strtolower($name) : $code;
     }
 }
+
+if (! function_exists('localized_url')) {
+    /**
+     * The address of a public page in a given language, for search engines:
+     * the default language has no parameter, the others carry ?lang=xx
+     * (read by SetLocale). Other query parameters are dropped.
+     */
+    function localized_url(string $locale, ?string $url = null): string
+    {
+        $url = $url ?? url()->current();
+
+        return $locale === config('app.default_locale') ? $url : $url.'?lang='.$locale;
+    }
+}

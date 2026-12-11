@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'meta_title' => 'MyBudgetWay — plan your money, track your reality',
+    'meta_title' => 'MyBudgetWay — free budgeting app for couples and families',
     'meta_description' => 'A calm, private budgeting app for you, your couple or your family. Plan each month, see deficits and surpluses carried forward, and know where you stand. French and English.',
     'nav' => [
         'how' => 'How it works',
