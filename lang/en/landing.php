@@ -40,7 +40,7 @@ return [
         'example' => 'Example figures',
         'caption' => 'Real screenshots of the app, using a demo account.',
         'phone_alt' => 'The month’s transactions on a phone.',
-        'note' => 'Eating out ran a little over this month. You see it right away, not on the 31st.',
+        'note' => 'See how the month will end today. No need to wait for the 31st.',
     ],
     'how' => [
         'title' => 'Three habits, no spreadsheet',
