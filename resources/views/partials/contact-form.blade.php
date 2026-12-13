@@ -6,7 +6,7 @@
     $hasErrors = $errors->hasAny(['name', 'email', 'subject', 'message']);
 @endphp
 @if ($sent)
-    <p class="mt-6 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="status" data-testid="contact-sent"
+    <p class="mt-6 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="status" data-testid="contact-sent"
        x-data x-init="$el.scrollIntoView({ block: 'center' })">{{ __('contact.sent') }}</p>
 @endif
 <form method="POST" action="{{ route('contact.store') }}" class="mt-6 space-y-3" data-testid="contact-form"
@@ -25,7 +25,7 @@
     <x-input name="subject" id="contact_subject" :label="__('contact.subject')" maxlength="120" required />
     <div class="space-y-1.5">
         <label for="contact_message" class="block text-sm font-medium">{{ __('contact.message') }}</label>
-        <textarea id="contact_message" name="message" rows="5" minlength="10" maxlength="4000" required class="block w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-fg">{{ old('message') }}</textarea>
+        <textarea id="contact_message" name="message" rows="5" minlength="10" maxlength="4000" required class="block w-full rounded-lg border border-line bg-card px-3 py-2 text-fg shadow-[inset_0_1px_2px_rgb(var(--c-shadow)/0.05)] transition hover:border-line-strong focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/20">{{ old('message') }}</textarea>
         @error('message')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
     </div>
     <x-button size="lg" icon="check" class="w-full sm:w-auto">{{ __('contact.send') }}</x-button>

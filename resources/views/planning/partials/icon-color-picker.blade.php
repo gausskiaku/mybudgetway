@@ -8,7 +8,7 @@
         @foreach (Category::ICONS as $name)
             <label class="relative cursor-pointer" title="{{ __('planning.icons.'.$name) }}">
                 <input type="radio" name="icon" value="{{ $name }}" class="peer sr-only" @checked(($icon ?? 'wallet') === $name) aria-label="{{ __('planning.icons.'.$name) }}">
-                <span class="flex size-11 items-center justify-center rounded-[12px] border border-line bg-surface text-muted transition peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent" aria-hidden="true">
+                <span class="flex size-11 items-center justify-center rounded-lg border border-line bg-surface text-muted transition peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent" aria-hidden="true">
                     <x-icon :name="$name" class="size-5" />
                 </span>
                 <span class="pointer-events-none absolute -right-1 -top-1 hidden size-4 items-center justify-center rounded-full bg-accent text-accent-contrast peer-checked:flex" aria-hidden="true"><x-icon name="check" class="size-3" /></span>

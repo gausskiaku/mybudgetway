@@ -9,7 +9,7 @@
 @php
     $dec = \Brick\Math\BigDecimal::of((string) ($value ?? '0'));
     $sign = $dec->getSign();
-    $sizes = ['sm' => 'text-sm', 'md' => 'text-base', 'lg' => 'text-base min-[400px]:text-lg sm:text-xl', 'xl' => 'text-[28px] sm:text-[40px] leading-tight'];
+    $sizes = ['sm' => 'text-sm', 'md' => 'text-base', 'lg' => 'text-base min-[400px]:text-lg sm:text-xl', 'xl' => 'font-display text-[34px] sm:text-[46px] leading-[1.05] tracking-[-0.02em]'];
 
     if ($kind === 'balance') {
         $color = $sign > 0 ? 'text-accent' : ($sign < 0 ? 'text-danger' : 'text-muted');

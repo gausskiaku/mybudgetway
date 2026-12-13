@@ -7,7 +7,7 @@ it('shows the public landing page in English', function () {
     $html = $this->withHeader('Accept-Language', 'en')->get('/')->assertOk()->getContent();
 
     expect($html)->toContain('<html lang="en"')
-        ->toContain('Your money. Your plans. Your way.')
+        ->toContain('Know where your money is going')
         ->toContain(__('landing.hero.cta_primary', [], 'en'))
         ->toContain(route('register'))
         ->toContain(route('login'))
@@ -20,12 +20,12 @@ it('shows the landing page in French with the language toggle', function () {
     $html = $this->withHeader('Accept-Language', 'fr-CA')->get('/')->assertOk()->getContent();
 
     expect($html)->toContain('<html lang="fr"')
-        ->toContain('Votre argent. Vos plans. À votre façon.')
+        ->toContain('Sachez où va votre argent')
         ->toContain(__('landing.hero.cta_primary', [], 'fr'))
         ->toContain(route('locale.switch', 'en'));
 
     $this->post(route('locale.switch', 'en'));
-    $this->get('/')->assertSee('Your money. Your plans. Your way.');
+    $this->get('/')->assertSee('Know where your money is going');
 });
 
 it('has SEO and Open Graph tags and no external resources', function () {

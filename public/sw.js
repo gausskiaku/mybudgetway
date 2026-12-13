@@ -10,7 +10,7 @@
  * Every other request goes to the network; when the network is down,
  * navigations show the offline page.
  */
-const VERSION = 'mbw-shell-v2';
+const VERSION = 'mbw-shell-v3'; // v3: new visual identity (icons)
 const PRECACHE = ['/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 function isStaticAsset(url) {

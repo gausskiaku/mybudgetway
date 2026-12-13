@@ -1,5 +1,5 @@
 <x-layouts.guest :title="__('auth.reset_title')">
-    <h1 class="text-2xl font-semibold">{{ __('auth.reset_title') }}</h1>
+    <h1 class="text-[2rem] leading-tight font-semibold tracking-tight text-ink">{{ __('auth.reset_title') }}</h1>
 
     <form method="POST" action="{{ route('password.update') }}" class="mt-6 space-y-4">
         @csrf

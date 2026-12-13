@@ -16,14 +16,14 @@ it('gives each language of a public page its own address (hreflang)', function (
     $this->flushSession();
     $en = $this->get('/?lang=en')->assertOk()->getContent();
     expect($en)->toContain('<html lang="en"')
-        ->toContain('Your money. Your plans. Your way.')
+        ->toContain('Know where your money is going')
         ->toContain('<link rel="canonical" href="'.url('/').'?lang=en">');
 });
 
 it('lets the language switch win over a ?lang= address', function () {
     $this->get('/?lang=en')->assertOk();
     $this->from(url('/').'?lang=en')->post(route('locale.switch', 'fr'))->assertRedirect(url('/'));
-    $this->get('/')->assertSee('Votre argent. Vos plans. À votre façon.');
+    $this->get('/')->assertSee('Sachez où va votre argent');
 });
 
 it('serves a sitemap with every public page in both languages', function () {

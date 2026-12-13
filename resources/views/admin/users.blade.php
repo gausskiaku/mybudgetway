@@ -4,7 +4,7 @@
         <h1 class="text-2xl font-semibold">{{ __('admin.nav.users') }}</h1>
         <form method="GET" class="flex w-full gap-2 sm:w-auto" role="search">
             <label for="q" class="sr-only">{{ __('common.search') }}</label>
-            <input id="q" name="q" value="{{ $search }}" type="search" class="h-11 min-w-0 flex-1 rounded-[12px] border border-line bg-surface px-3 text-sm sm:w-64" placeholder="{{ __('admin.search_users') }}">
+            <input id="q" name="q" value="{{ $search }}" type="search" class="h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm sm:w-64" placeholder="{{ __('admin.search_users') }}">
             <x-button variant="secondary" icon="search">{{ __('common.search') }}</x-button>
         </form>
     </div>
@@ -17,7 +17,7 @@
     <ul class="space-y-2" data-testid="admin-users">
         @forelse ($users as $u)
             <li>
-                <a href="{{ route('admin.users.show', $u) }}" class="flex min-h-16 items-center gap-3 rounded-[16px] border border-line/60 bg-card px-4 py-3 hover:bg-elevated">
+                <a href="{{ route('admin.users.show', $u) }}" class="flex min-h-16 items-center gap-3 rounded-xl border border-line/60 bg-card px-4 py-3 hover:bg-elevated">
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-elevated text-sm font-semibold">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
                     <span class="min-w-0 flex-1">
                         <span class="flex flex-wrap items-center gap-2 font-medium">
@@ -37,7 +37,7 @@
                 </a>
             </li>
         @empty
-            <li class="rounded-[16px] border border-line/60 bg-card px-4 py-6 text-center text-sm text-muted">{{ __('admin.no_users') }}</li>
+            <li class="rounded-xl border border-line/60 bg-card px-4 py-6 text-center text-sm text-muted">{{ __('admin.no_users') }}</li>
         @endforelse
     </ul>
     <div class="mt-4">{{ $users->links() }}</div>

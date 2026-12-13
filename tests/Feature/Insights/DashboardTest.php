@@ -103,5 +103,5 @@ it('lets a member without plan rights see the dashboard but not the onboarding',
 
 it('renders in French', function () {
     $this->owner->update(['locale' => 'fr']);
-    $this->actingAs($this->owner)->get(route('workspace.dashboard', $this->ws))->assertOk()->assertSee('Aperçu')->assertSee('Le solde dans le temps');
+    $this->actingAs($this->owner)->get(route('workspace.dashboard', $this->ws))->assertOk()->assertSee('Aperçu')->assertSee('Votre solde, mois après mois');
 });

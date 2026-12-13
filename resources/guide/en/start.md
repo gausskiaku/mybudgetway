@@ -2,7 +2,7 @@
 Create your account and get a first budget in a few minutes.
 
 ## Create your account
-1. Tap **Start free** on the home page, then enter your name, your address and a password.
+1. Tap **Start for free** on the home page, then enter your name, your address and a password.
 2. Open the email you receive and tap **Confirm my email**. Check the spam folder too.
 3. Your personal budget is ready.
 

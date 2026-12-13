@@ -23,7 +23,7 @@ it('shows the contact section with nav and footer links in both languages', func
     $this->withHeader('Accept-Language', 'fr')->get('/')->assertSee('id="contact"', false)->assertSee('Nous écrire')
         ->assertSee('data-testid="footer-contact"', false)->assertSee(route('home').'#contact', false);
     $this->post(route('locale.switch', 'en'));
-    $this->get('/')->assertSee('Contact us');
+    $this->get('/')->assertSee('Write to us');
 });
 
 it('stores the message, emails the contact address and thanks the visitor', function () {

@@ -17,14 +17,14 @@
             </x-empty-state>
         </div>
 
-        <div x-show="backOnline" x-cloak class="flex items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="status">
+        <div x-show="backOnline" x-cloak class="flex items-center gap-3 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="status">
             <span class="flex-1">{{ __('offline.back_online') }}</span>
             <x-button type="button" size="sm" x-on:click="reload()">{{ __('offline.reload') }}</x-button>
         </div>
 
         <template x-if="view === 'ready' && snap">
             <div class="space-y-5" data-testid="offline-snapshot">
-                <div class="flex items-start gap-2 rounded-[12px] border border-warning/40 bg-warning/10 px-3 py-2 text-sm" role="status">
+                <div class="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm" role="status">
                     <x-icon name="globe" class="mt-0.5 size-4 shrink-0 text-warning" />
                     <span><strong>{{ __('offline.title') }}</strong> · <span x-text="@js(__('offline.figures_of', ['time' => '__T__'])).replace('__T__', figuresOf())" data-testid="offline-figures-of"></span></span>
                 </div>
@@ -36,7 +36,7 @@
                     </div>
                     <template x-if="spaceList().length > 1">
                         <label class="text-xs text-muted">{{ __('offline.space') }}
-                            <select x-on:change="show($event.target.value)" class="mt-1 block h-11 rounded-[12px] border border-line bg-surface px-3 text-sm text-fg" data-testid="offline-space">
+                            <select x-on:change="show($event.target.value)" class="mt-1 block h-11 rounded-lg border border-line bg-surface px-3 text-sm text-fg" data-testid="offline-space">
                                 <template x-for="s in spaceList()" :key="s.id">
                                     <option x-bind:value="s.id" x-bind:selected="s.id === snap.workspace.id" x-text="s.name"></option>
                                 </template>

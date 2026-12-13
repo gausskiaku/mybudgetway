@@ -10,7 +10,7 @@
     </div>
 
     @if ($user->isPendingDeletion())
-        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[12px] border border-danger/40 bg-danger/10 p-4 text-sm" data-testid="pending-deletion">
+        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-danger/40 bg-danger/10 p-4 text-sm" data-testid="pending-deletion">
             <p class="flex-1">{{ __('admin.pending_deletion_text', ['date' => $fmt($user->deletion_requested_at->toImmutable()->addDays(\App\Modules\Identity\Services\AccountService::GRACE_DAYS))]) }}</p>
             <form method="POST" action="{{ route('admin.users.restore', $user) }}">@csrf <x-button variant="secondary" icon="undo">{{ __('account.restore.action') }}</x-button></form>
         </div>

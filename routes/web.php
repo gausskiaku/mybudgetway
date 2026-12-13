@@ -71,8 +71,8 @@ Route::get('/manifest.webmanifest', function () {
         'scope' => '/',
         'display' => 'standalone',
         'orientation' => 'portrait',
-        'background_color' => '#0B0D0F',
-        'theme_color' => '#0B0D0F',
+        'background_color' => '#F4EFE6',
+        'theme_color' => '#F4EFE6',
         'categories' => ['finance', 'productivity'],
         'icons' => $icons,
     ], 200, ['Content-Type' => 'application/manifest+json']);

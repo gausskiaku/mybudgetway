@@ -6,7 +6,7 @@
         <label class="relative mt-6 block">
             <span class="sr-only">{{ __('guide.search') }}</span>
             <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
-            <input type="search" x-model="q" placeholder="{{ __('guide.search') }}" autocomplete="off" class="block h-12 w-full rounded-[12px] border border-line bg-surface pl-10 pr-3 text-base">
+            <input type="search" x-model="q" placeholder="{{ __('guide.search') }}" autocomplete="off" class="block h-12 w-full rounded-lg border border-line bg-surface pl-10 pr-3 text-base">
         </label>
         @foreach ($groups as $group => $topics)
             <section class="mt-8">
@@ -14,8 +14,8 @@
                 <ul class="grid gap-3 sm:grid-cols-2">
                     @foreach ($topics as $key => $t)
                         <li x-show="has(@js($t['title'].' '.$t['summary']))">
-                            <a href="{{ route('guide.show', $key) }}" class="flex h-full items-start gap-3 rounded-[16px] border border-line/60 bg-card p-4 hover:border-accent/50" data-testid="guide-topic">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent/15 text-accent"><x-icon :name="$t['icon']" /></span>
+                            <a href="{{ route('guide.show', $key) }}" class="flex h-full items-start gap-3 rounded-xl border border-line/60 bg-card p-4 hover:border-accent/50" data-testid="guide-topic">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent"><x-icon :name="$t['icon']" /></span>
                                 <span><span class="block font-semibold">{{ $t['title'] }}</span><span class="mt-0.5 block text-sm text-muted">{{ $t['summary'] }}</span></span>
                             </a>
                         </li>

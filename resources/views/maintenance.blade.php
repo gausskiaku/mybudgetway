@@ -1,7 +1,7 @@
 {{-- Shown (HTTP 503) while the admin has switched maintenance mode on. --}}
 @php($ends = settings('maintenance.ends_at'))
 <x-layouts.guest :title="__('admin_settings.maintenance_title')">
-    <div class="rounded-[16px] border border-line bg-card p-6 text-center" data-testid="maintenance-page">
+    <div class="rounded-xl border border-line bg-card p-6 text-center" data-testid="maintenance-page">
         <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-warning/15 text-warning"><x-icon name="tool" /></span>
         <h1 class="mt-4 text-xl font-semibold">{{ __('admin_settings.maintenance_title') }}</h1>
         <p class="mt-2 whitespace-pre-line text-muted">{{ localized_setting('maintenance.message', __('admin_settings.maintenance_default')) }}</p>

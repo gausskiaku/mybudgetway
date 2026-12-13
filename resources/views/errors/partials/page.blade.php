@@ -15,23 +15,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#0B0D0F">
+    <meta name="theme-color" content="#F4EFE6">
     <title>{{ $code }} · {{ __('errors.pages.'.$key.'.title') }} · {{ $app }}</title>
     <link rel="icon" href="/favicon.ico">
     <style>
         *{box-sizing:border-box}html,body{margin:0;height:100%}
-        body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0B0D0F;color:#E8EAED;display:flex;align-items:center;justify-content:center;padding:24px}
-        main{width:100%;max-width:420px;text-align:center}
-        .brand{display:inline-flex;align-items:center;gap:8px;color:#E8EAED;text-decoration:none;font-weight:600;margin-bottom:40px}
+        body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4EFE6;color:#221E19;display:flex;align-items:center;justify-content:center;padding:24px}
+        main{width:100%;max-width:440px;text-align:left}
+        .brand{display:inline-flex;align-items:center;gap:10px;color:#221E19;text-decoration:none;font-weight:600;margin-bottom:48px;font-family:Georgia,"Iowan Old Style",serif;font-size:18px}
         .brand img{width:28px;height:28px}
-        .code{font-size:72px;line-height:1;font-weight:700;letter-spacing:-2px;color:#3DDC97;margin:0}
-        h1{font-size:22px;margin:16px 0 8px}
-        p{color:#9AA0A6;margin:0 0 32px;line-height:1.5}
-        .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-        a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;text-decoration:none;font-weight:500;font-size:15px}
-        .primary{background:#3DDC97;color:#0B0D0F}.secondary{background:#1C2024;color:#E8EAED}
-        a.btn:hover{filter:brightness(1.1)}
-        @media (prefers-color-scheme: light){body{background:#F7F8FA;color:#111418}.brand{color:#111418}p{color:#5F6368}.secondary{background:#E8EAED;color:#111418}.code{color:#1A9E66}.primary{background:#1A9E66;color:#fff}}
+        .code{font-family:Georgia,"Iowan Old Style",serif;font-size:96px;line-height:1;font-weight:600;letter-spacing:-3px;color:#1F5A44;margin:0}
+        h1{font-family:Georgia,"Iowan Old Style",serif;font-size:26px;font-weight:600;margin:20px 0 8px;letter-spacing:-.3px}
+        p{color:#6E6457;margin:0 0 32px;line-height:1.6}
+        .actions{display:flex;gap:10px;flex-wrap:wrap}
+        a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+        .primary{background:#1F5A44;color:#FBF8F2}.secondary{background:transparent;color:#221E19;border:1px solid #CFC2AE}
+        a.btn:hover{filter:brightness(1.08)}
+        @media (prefers-color-scheme: dark){body{background:#171512;color:#F1EBE1}.brand{color:#F1EBE1}p{color:#A59C8E}.secondary{color:#F1EBE1;border-color:#4A4339}.code{color:#8FCBA7}.primary{background:#8FCBA7;color:#12211A}}
     </style>
 </head>
 <body>

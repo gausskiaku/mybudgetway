@@ -20,7 +20,7 @@ return [
     'menu' => 'Menu',
     'sections' => 'Sections',
     'account' => 'Compte',
-    'add' => 'Ajouter une transaction',
+    'add' => 'Noter une transaction',
     'admin' => 'Administration',
     'expand' => 'Déplier le menu',
     'collapse' => 'Replier le menu',

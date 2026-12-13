@@ -1,8 +1,11 @@
 @import 'tailwindcss';
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
+@import '@fontsource/ibm-plex-sans/latin-400-italic.css';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -10,43 +13,57 @@
 @source "../**/*.js";
 @source "../../app/**/*.php";
 
-/* Design tokens. Dark is the default; light swaps the same variables. */
+/*
+ * MyBudgetWay — visual identity.
+ * "Papier" (light) is the house style: warm paper, ink, a deep pine green for
+ * what is going well and a marigold highlighter for what deserves a look.
+ * "Soir" (dark) is the same notebook read under a lamp: warm charcoal, not
+ * blue-black. Every colour comes from these variables; views never hard-code them.
+ */
 :root {
-    --c-bg: #0B0D0F;
-    --c-surface: #14171A;
-    --c-card: #1B2024;
-    --c-elevated: #23292E;
-    --c-line: #2C3338;
-    --c-accent: #39B982;
-    --c-accent-contrast: #06140E;
-    --c-mint: #9FE3C4;
-    --c-text: #F2F4F3;
-    --c-muted: #8C969E;
-    --c-warning: #E8B04A;
-    --c-danger: #F0716A;
-    --c-exceeded: #FF3B30;
-    --c-on-exceeded: #1A0301;
-    --c-planned: #8C969E;
-    color-scheme: dark;
+    --c-bg: #F4EFE6;
+    --c-surface: #FAF6EF;
+    --c-card: #FFFDF8;
+    --c-elevated: #EFE8DC;
+    --c-line: #E2D8C8;
+    --c-line-strong: #CFC2AE;
+    --c-accent: #1F5A44;
+    --c-accent-contrast: #FBF8F2;
+    --c-mint: #2E6B52;
+    --c-ink: #1E1A15;
+    --c-text: #221E19;
+    --c-muted: #6E6457;
+    --c-warning: #8A5A00;
+    --c-danger: #B03A22;
+    --c-exceeded: #B03A22;
+    --c-on-exceeded: #FFFFFF;
+    --c-planned: #A0937F;
+    --c-marker: #F3C553;
+    --c-shadow: 32 24 12;
+    color-scheme: light;
 }
 
-:root[data-theme='light'] {
-    --c-bg: #F4F6F5;
-    --c-surface: #FFFFFF;
-    --c-card: #FFFFFF;
-    --c-elevated: #ECEFED;
-    --c-line: #D9DFDC;
-    --c-accent: #136B44;
-    --c-accent-contrast: #FFFFFF;
-    --c-mint: #1F7A52;
-    --c-text: #111417;
-    --c-muted: #56616A;
-    --c-warning: #7A4E00;
-    --c-danger: #A92A23;
-    --c-exceeded: #D70015;
-    --c-on-exceeded: #FFFFFF;
-    --c-planned: #6B7680;
-    color-scheme: light;
+:root[data-theme='dark'] {
+    --c-bg: #171512;
+    --c-surface: #1D1A16;
+    --c-card: #23201B;
+    --c-elevated: #2D2923;
+    --c-line: #39332B;
+    --c-line-strong: #4A4339;
+    --c-accent: #8FCBA7;
+    --c-accent-contrast: #12211A;
+    --c-mint: #A9D6BA;
+    --c-ink: #F3EDE3;
+    --c-text: #F1EBE1;
+    --c-muted: #A59C8E;
+    --c-warning: #E6B85E;
+    --c-danger: #EF8B70;
+    --c-exceeded: #E2654A;
+    --c-on-exceeded: #1C0B06;
+    --c-planned: #8C8374;
+    --c-marker: #D9A93C;
+    --c-shadow: 0 0 0;
+    color-scheme: dark;
 }
 
 @theme inline {
@@ -55,9 +72,11 @@
     --color-card: var(--c-card);
     --color-elevated: var(--c-elevated);
     --color-line: var(--c-line);
+    --color-line-strong: var(--c-line-strong);
     --color-accent: var(--c-accent);
     --color-accent-contrast: var(--c-accent-contrast);
     --color-mint: var(--c-mint);
+    --color-ink: var(--c-ink);
     --color-fg: var(--c-text);
     --color-muted: var(--c-muted);
     --color-warning: var(--c-warning);
@@ -65,9 +84,43 @@
     --color-planned: var(--c-planned);
     --color-exceeded: var(--c-exceeded);
     --color-on-exceeded: var(--c-on-exceeded);
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --radius-card: 16px;
-    --radius-btn: 12px;
+    --color-marker: var(--c-marker);
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+    --radius-card: 12px;
+    --radius-btn: 8px;
+}
+
+/* A card that sits on the paper instead of floating above it. */
+@utility shadow-paper {
+    box-shadow: 0 1px 0 rgb(var(--c-shadow) / .04), 0 1px 3px rgb(var(--c-shadow) / .06), 0 8px 24px -12px rgb(var(--c-shadow) / .10);
+}
+
+/* The marigold highlighter stroke, drawn under a word or a figure. */
+@utility marker {
+    background-image: linear-gradient(transparent 58%, color-mix(in srgb, var(--c-marker) 55%, transparent) 58%, color-mix(in srgb, var(--c-marker) 55%, transparent) 92%, transparent 92%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    padding: 0 .12em;
+    margin: 0 -.12em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+@utility font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.015em;
+}
+
+/* Small caps label used above figures and sections, like a ledger heading. */
+@utility eyebrow {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--c-muted);
 }
 
 html {
@@ -77,12 +130,54 @@ html {
 }
 
 body {
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'kern', 'liga';
+    text-rendering: optimizeLegibility;
 }
+
+/* Page titles are set in the display serif everywhere in the app. */
+main h1 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--c-marker) 60%, transparent);
+    color: var(--c-ink);
+}
+
+a, button, summary, [role='button'] {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(.2, .7, .3, 1);
+}
+button:not(:disabled):active, a[class*='bg-accent']:active { transform: translateY(1px); }
+
+/* Content rises in gently when a page opens; never more than once. */
+@keyframes mbw-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#main > * { animation: mbw-rise 420ms cubic-bezier(.2, .7, .3, 1) both; }
+#main > *:nth-child(2) { animation-delay: 40ms; }
+#main > *:nth-child(3) { animation-delay: 80ms; }
+#main > *:nth-child(4) { animation-delay: 120ms; }
+#main > *:nth-child(5) { animation-delay: 160ms; }
+#main > *:nth-child(n+6) { animation-delay: 200ms; }
+.reveal-on .reveal { opacity: 0; transform: translateY(14px); transition: opacity 600ms ease, transform 600ms cubic-bezier(.2, .7, .3, 1); }
+.reveal-on .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Progress bars fill from the left when they appear. */
+@keyframes mbw-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.progress-fill { transform-origin: left center; animation: mbw-fill 700ms cubic-bezier(.2, .7, .3, 1) both; }
+
+/* Underline that draws itself, for quiet text links. */
+.link-draw { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 220ms ease; }
+.link-draw:hover { background-size: 100% 1px; }
 
 .amount,
 .tabular {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.005em;
 }
 
 [x-cloak] {
@@ -94,6 +189,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .reveal-on .reveal { opacity: 1; transform: none; }
     *,
     *::before,
     *::after {
@@ -125,7 +221,7 @@ body {
 
 /* Admin-written Markdown (legal pages) */
 .legal-md { color: var(--c-muted); line-height: 1.7; }
-.legal-md h1, .legal-md h2, .legal-md h3 { color: var(--c-text); font-weight: 600; margin-top: 2rem; margin-bottom: .5rem; }
+.legal-md h1, .legal-md h2, .legal-md h3 { color: var(--c-text); font-family: var(--font-display); font-weight: 600; margin-top: 2rem; margin-bottom: .5rem; }
 .legal-md h1 { font-size: 1.5rem; } .legal-md h2 { font-size: 1.125rem; } .legal-md h3 { font-size: 1rem; }
 .legal-md p, .legal-md ul, .legal-md ol { margin-top: .75rem; }
 .legal-md ul { list-style: disc; padding-left: 1.25rem; } .legal-md ol { list-style: decimal; padding-left: 1.25rem; }
@@ -172,19 +268,19 @@ li[data-drop='after']::after { bottom: -2px; }
 }
 
 /* Confirmation dialog. */
-.confirm-dialog::backdrop { background: rgb(0 0 0 / .65); }
+.confirm-dialog::backdrop { background: rgb(var(--c-shadow) / .45); backdrop-filter: blur(2px); }
 .confirm-dialog .confirm-icon { background: color-mix(in srgb, var(--c-accent) 16%, transparent); color: var(--c-accent); }
 .confirm-dialog .confirm-accept { background: var(--c-accent); color: var(--c-accent-contrast); }
 .confirm-dialog[data-tone='danger'] .confirm-icon { background: color-mix(in srgb, var(--c-danger) 16%, transparent); color: var(--c-danger); }
-.confirm-dialog[data-tone='danger'] .confirm-accept { background: #C3322A; color: #fff; }
+.confirm-dialog[data-tone='danger'] .confirm-accept { background: var(--c-danger); color: var(--c-on-exceeded); }
 
 /* Goals: one colour per state, its strength follows the priority (the label
    and the dots say the same thing in words: never colour alone). */
-.goal-tone { --goal: #3B82F6; --goal-strength: 60%; }
-.goal-tone[data-state='late'] { --goal: #F97316; }
-.goal-tone[data-state='paused'] { --goal: #A78BFA; }
-.goal-tone[data-state='completed'] { --goal: #22C55E; }
-.goal-tone[data-state='archived'] { --goal: #8C969E; }
+.goal-tone { --goal: #3D6A96; --goal-strength: 60%; }
+.goal-tone[data-state='late'] { --goal: #C8662B; }
+.goal-tone[data-state='paused'] { --goal: #8A6CA6; }
+.goal-tone[data-state='completed'] { --goal: var(--c-accent); }
+.goal-tone[data-state='archived'] { --goal: var(--c-muted); }
 .goal-tone[data-priority='1'] { --goal-strength: 100%; }
 .goal-tone[data-priority='3'] { --goal-strength: 32%; }
 .goal-card { border-left: 6px solid color-mix(in srgb, var(--goal) var(--goal-strength), var(--c-card));
@@ -210,7 +306,7 @@ input::-webkit-datetime-edit { display: flex; justify-content: center; align-ite
 [data-sheet-panel] form > button[type="submit"]:last-of-type,
 [data-sheet-panel] form > .sheet-footer {
     position: sticky; bottom: 0; z-index: 5;
-    box-shadow: 0 -12px 16px -8px var(--c-surface);
+    box-shadow: 0 -12px 16px -8px var(--c-card);
 }
 [data-sheet-panel]::-webkit-scrollbar { width: 8px; }
 
@@ -246,3 +342,24 @@ input::-webkit-datetime-edit { display: flex; justify-content: center; align-ite
     .grid > *, .flex-1 { min-width: 0; }
     input, select, textarea { max-width: 100%; }
 }
+
+/* Page headers: the title carries the page, the subtitle sits quietly under it. */
+.page-header h1 { font-size: 1.75rem; line-height: 1.15; }
+@media (min-width: 640px) { .page-header h1 { font-size: 2.125rem; } }
+.page-header h1 + p { margin-top: .35rem; }
+
+/* Light paper grain, so large surfaces never look flat or printed by a machine. */
+:root:not([data-theme='dark']) body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Dashboard: the month's figures read like a line of a ledger, ruled, not floating. */
+.dash-ledger > div { padding: .9rem 1rem .9rem 0; }
+.dash-ledger > div:nth-child(n+3) { border-top: 1px solid var(--c-line); }
+@media (min-width: 640px) {
+    .dash-ledger > div { padding: 1rem 1.25rem; border-left: 1px solid var(--c-line); }
+    .dash-ledger > div:nth-child(4n+1) { border-left: 0; padding-left: 0; }
+    .dash-ledger > div:nth-child(n+3) { border-top: 0; }
+    .dash-ledger > div:nth-child(n+5) { border-top: 1px solid var(--c-line); }
+}
+.dash-ledger p.text-xs:first-child { font-size: .75rem; color: var(--c-muted); margin-bottom: .2rem; }

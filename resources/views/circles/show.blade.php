@@ -16,7 +16,7 @@
         </div>
     </x-slot:header>
     <div class="mb-4">@include('circles.partials.bulb')</div>
-    @error('circle')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
+    @error('circle')<p class="mb-4 rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
@@ -59,7 +59,7 @@
                         </x-bottom-sheet>
                     @endpush
                                 <form method="POST" action="{{ route('workspace.circles.confirm', [$workspace, $c, $t['round'], $t['type']]) }}">@csrf
-                                    <button class="min-h-11 rounded-[12px] px-3 font-semibold {{ $t['state'] === 'late' ? 'bg-accent text-accent-contrast' : 'bg-elevated' }}">{{ __('circles.actions.'.$t['type']) }}</button>
+                                    <button class="min-h-11 rounded-lg px-3 font-semibold {{ $t['state'] === 'late' ? 'bg-accent text-accent-contrast' : 'bg-elevated' }}">{{ __('circles.actions.'.$t['type']) }}</button>
                                 </form>
                             @endif
                         </li>
