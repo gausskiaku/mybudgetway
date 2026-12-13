@@ -338,3 +338,27 @@ window.addEventListener('pageshow', (e) => {
         if (t) t.value = newToken();
     });
 });
+
+// Sections marked .reveal ease in the first time they scroll into view.
+function initReveal(root) {
+    const items = root.querySelectorAll('.reveal:not(.is-visible)');
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        items.forEach((el) => el.classList.add('is-visible'));
+        return;
+    }
+    // Only below-the-fold sections are hidden, so nothing flashes and no-JS visitors see everything.
+    const fold = window.innerHeight;
+    items.forEach((el) => { if (el.getBoundingClientRect().top < fold) el.classList.add('is-visible'); });
+    document.documentElement.classList.add('reveal-on');
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+            }
+        });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach((el) => io.observe(el));
+}
+document.addEventListener('DOMContentLoaded', () => initReveal(document));

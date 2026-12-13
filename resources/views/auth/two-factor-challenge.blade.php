@@ -1,6 +1,6 @@
 <x-layouts.guest :title="__('auth.two_factor_title')">
     <div x-data="{ recovery: false }">
-        <h1 class="text-2xl font-semibold">{{ __('auth.two_factor_title') }}</h1>
+        <h1 class="text-[2rem] leading-tight font-semibold tracking-tight text-ink">{{ __('auth.two_factor_title') }}</h1>
         <p class="mt-1 text-sm text-muted" x-show="!recovery">{{ __('auth.two_factor_code_help') }}</p>
         <p class="mt-1 text-sm text-muted" x-show="recovery" x-cloak>{{ __('auth.two_factor_recovery_help') }}</p>
         <form method="POST" action="{{ route('two-factor.login') }}" class="mt-6 space-y-4">

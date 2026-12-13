@@ -8,9 +8,9 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 @endif
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="{{ brand_name() }}">
 @php($accent = settings('brand.accent'))
-@if ($accent && strtoupper($accent) !== '#39B982' && preg_match('/^#[0-9a-fA-F]{6}$/', $accent))
+@if ($accent && ! in_array(strtoupper($accent), ['#39B982', '#1F5A44'], true) && preg_match('/^#[0-9a-fA-F]{6}$/', $accent))
     <style nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">:root, :root[data-theme='light'] { --c-accent: {{ $accent }}; }</style>
 @endif

@@ -78,7 +78,7 @@
                 <fieldset class="grid grid-cols-2 gap-2">
                     <legend class="sr-only">{{ __('debts.new') }}</legend>
                     @foreach (['i_owe', 'owed_to_me'] as $dir)
-                        <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line px-3 py-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                        <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
                             <input type="radio" name="direction" value="{{ $dir }}" x-model="dir" @checked(old('direction', 'i_owe') === $dir) class="accent-[var(--c-accent)]" required>
                             {{ __('debts.direction_long.'.$dir) }}
                         </label>

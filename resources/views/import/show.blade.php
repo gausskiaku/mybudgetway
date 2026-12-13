@@ -14,7 +14,7 @@
         @endforeach
     </div>
     @if (($s['before_start'] ?? 0) > 0)
-        <p class="mb-4 rounded-[12px] bg-warning/10 px-3 py-2 text-sm text-warning">{{ __('import.before_start_skipped', ['count' => $s['before_start']]) }}</p>
+        <p class="mb-4 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">{{ __('import.before_start_skipped', ['count' => $s['before_start']]) }}</p>
     @endif
 
     @if ($preview)
@@ -29,7 +29,7 @@
                                 <p class="amount text-xs text-muted">{{ trans_choice('import.cells', $l['count'], ['count' => $l['count']]) }} · {{ Format::money($l['total'], $cur) }}</p>
                             </div>
                             <label class="sr-only" for="map_{{ $i }}">{{ __('import.category_for', ['label' => $l['label']]) }}</label>
-                            <select id="map_{{ $i }}" name="mapping[{{ $l['label'] }}]" class="h-10 w-full rounded-[10px] border border-line bg-surface px-2 text-sm sm:w-64">
+                            <select id="map_{{ $i }}" name="mapping[{{ $l['label'] }}]" class="h-10 w-full rounded-md border border-line bg-surface px-2 text-sm sm:w-64">
                                 <option value="new" @selected($l['suggested'] === 'new')>{{ __('import.create_category', ['name' => $l['label']]) }}</option>
                                 <option value="skip">{{ __('import.skip') }}</option>
                                 @foreach ($preview['categories'] as $c)
@@ -49,7 +49,7 @@
                             <div class="flex flex-wrap items-center gap-3">
                                 <span class="min-w-0 flex-1 truncate text-sm">{{ $label }}</span>
                                 <label class="sr-only" for="mem_{{ $i }}">{{ __('import.member_for', ['label' => $label]) }}</label>
-                                <select id="mem_{{ $i }}" name="members[{{ $label }}]" class="h-10 rounded-[10px] border border-line bg-surface px-2 text-sm">
+                                <select id="mem_{{ $i }}" name="members[{{ $label }}]" class="h-10 rounded-md border border-line bg-surface px-2 text-sm">
                                     <option value="shared">{{ __('finance.shared') }}</option>
                                     @foreach ($members as $pid => $name)
                                         <option value="{{ $pid }}" @selected(($memberGuess[$label] ?? null) === $pid)>{{ $name }}</option>

@@ -8,8 +8,8 @@
         <p class="mt-2 text-lg text-muted">{{ $page['summary'] }}</p>
         <div class="legal-md guide-md mt-6">{!! $page['html'] !!}</div>
         <nav class="mt-12 grid grid-cols-2 gap-3 border-t border-line pt-6 text-sm" aria-label="{{ __('guide.title') }}">
-            <span>@if ($previous)<a href="{{ route('guide.show', $previous['key']) }}" class="block rounded-[12px] border border-line p-3 hover:border-accent/50"><span class="block text-xs text-muted">{{ __('common.previous') }}</span>{{ $previous['title'] }}</a>@endif</span>
-            <span>@if ($next)<a href="{{ route('guide.show', $next['key']) }}" class="block rounded-[12px] border border-line p-3 text-right hover:border-accent/50"><span class="block text-xs text-muted">{{ __('common.next') }}</span>{{ $next['title'] }}</a>@endif</span>
+            <span>@if ($previous)<a href="{{ route('guide.show', $previous['key']) }}" class="block rounded-lg border border-line p-3 hover:border-accent/50"><span class="block text-xs text-muted">{{ __('common.previous') }}</span>{{ $previous['title'] }}</a>@endif</span>
+            <span>@if ($next)<a href="{{ route('guide.show', $next['key']) }}" class="block rounded-lg border border-line p-3 text-right hover:border-accent/50"><span class="block text-xs text-muted">{{ __('common.next') }}</span>{{ $next['title'] }}</a>@endif</span>
         </nav>
     </article>
 </x-layouts.public>

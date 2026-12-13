@@ -16,11 +16,11 @@
         </x-empty-state>
     @endif
 
-    @error('goal')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
+    @error('goal')<p class="mb-4 rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     @if ($monthly->isNotEmpty())
         {{-- Where "planned savings" comes from: one line per goal (a duplicate shows at once). --}}
-        <details class="mb-4 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="monthly-savings">
+        <details class="mb-4 rounded-lg border border-line bg-card px-4 py-3 text-sm" data-testid="monthly-savings">
             <summary class="cursor-pointer">{{ __('goals.monthly_total', ['amount' => Format::money((string) $monthly->reduce(fn ($c, $s) => $c->plus($s['goal']->monthly_amount), \Brick\Math\BigDecimal::zero())->toScale(2), $cur)]) }} <span class="text-muted">({{ trans_choice('goals.monthly_count', $monthly->count(), ['count' => $monthly->count()]) }})</span></summary>
             <ul class="mt-2 space-y-1">
                 @foreach ($monthly as $s)<li class="flex justify-between gap-3"><span class="truncate">{{ $s['goal']->name }}</span><span class="amount">{{ Format::money($s['goal']->monthly_amount, $cur) }}</span></li>@endforeach
@@ -53,7 +53,7 @@
                         $g = $s['goal'];
                         $m = $s['math'];
                     @endphp
-                    <a href="{{ route('workspace.goals.show', [$workspace, $g]) }}" class="goal-tone goal-card block rounded-[16px] border border-line/60 p-5 hover:border-accent/50" data-state="{{ $g->state($m) }}" data-priority="{{ $g->priority }}">
+                    <a href="{{ route('workspace.goals.show', [$workspace, $g]) }}" class="goal-tone goal-card block rounded-xl border border-line/60 p-5 hover:border-accent/50" data-state="{{ $g->state($m) }}" data-priority="{{ $g->priority }}">
                         @include('goals.partials.badge')
                         <div class="flex items-center gap-4">
                             <x-progress-ring :pct="$m['progress_pct']" :label="__('goals.progress_label', ['pct' => Format::percent($m['progress_pct'])])" />

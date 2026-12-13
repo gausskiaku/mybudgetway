@@ -28,7 +28,7 @@ class Settings
         'brand.tagline_en' => ['string', '', false],
         'brand.logo' => ['string', '', false],
         'brand.icon' => ['string', '', false],
-        'brand.accent' => ['string', '#39B982', false],
+        'brand.accent' => ['string', '#1F5A44', false],
         'brand.support_email' => ['string', '', false],
         'brand.contact_email' => ['string', '', false],
         // Email (SMTP)
@@ -101,7 +101,7 @@ class Settings
         'landing.cta_secondary_en' => ['string', '', false],
         'landing.faq_fr' => ['json', [], false],
         'landing.faq_en' => ['json', [], false],
-        'landing.sections' => ['json', ['how' => true, 'features' => true, 'couples' => true, 'privacy' => true, 'faq' => true], false],
+        'landing.sections' => ['json', ['how' => true, 'features' => true, 'couples' => true, 'story' => true, 'privacy' => true, 'faq' => true], false],
     ];
 
     /** @var array<string, mixed>|null */

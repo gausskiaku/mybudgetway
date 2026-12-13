@@ -6,8 +6,8 @@ return [
     'preferences' => 'Preferences',
     'theme' => 'Theme',
     'themes' => [
-        'dark' => 'Dark',
-        'light' => 'Light',
+        'dark' => 'Evening (dark)',
+        'light' => 'Paper (light)',
     ],
     'planning_view' => 'Default planning view',
     'planning_views' => [

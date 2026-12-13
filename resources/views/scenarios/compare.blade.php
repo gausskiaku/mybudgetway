@@ -11,7 +11,7 @@
     <form method="GET" class="mb-6 flex flex-wrap items-end gap-2">
         @for ($i = 0; $i < 3; $i++)
             <label class="text-xs text-muted">{{ __('scenarios.scenario_n', ['n' => $i + 1]) }}
-                <select name="ids[]" class="mt-1 block h-10 rounded-[12px] border border-line bg-surface px-2 text-sm text-fg">
+                <select name="ids[]" class="mt-1 block h-10 rounded-lg border border-line bg-surface px-2 text-sm text-fg">
                     <option value="">—</option>
                     @foreach ($all as $s)
                         <option value="{{ $s->public_id }}" @selected(($selected[$i] ?? null) === $s->public_id)>{{ $s->name }}</option>

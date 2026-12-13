@@ -1,5 +1,5 @@
 <x-layouts.guest :title="__('workspaces.invitations.page_title')">
-    <div class="rounded-[16px] border border-line bg-card p-6">
+    <div class="rounded-xl border border-line bg-card p-6">
         @if ($state === 'pending')
             <div class="mb-4 flex size-12 items-center justify-center rounded-full bg-accent/15 text-accent"><x-icon name="users" class="size-6" /></div>
             <h1 class="text-xl font-semibold">{{ $inviterName ? __('workspaces.invitations.page_heading_by', ['inviter' => $inviterName, 'name' => $workspaceName]) : __('workspaces.invitations.page_heading', ['name' => $workspaceName]) }}</h1>
@@ -15,7 +15,7 @@
                         <x-button class="w-full" size="lg">{{ __('workspaces.invitations.accept') }}</x-button>
                     </form>
                 @else
-                    <p class="mt-4 rounded-[12px] bg-danger/15 px-3 py-2 text-sm text-danger" role="alert">{{ __('workspaces.errors.invitation_email_mismatch') }}</p>
+                    <p class="mt-4 rounded-lg bg-danger/15 px-3 py-2 text-sm text-danger" role="alert">{{ __('workspaces.errors.invitation_email_mismatch') }}</p>
                 @endif
             @else
                 <div class="mt-6 flex flex-col gap-3">

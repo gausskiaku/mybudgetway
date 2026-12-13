@@ -76,7 +76,7 @@ class SettingsForm
                 ['key' => 'legal.terms_en', 'input' => 'textarea', 'rows' => 10, 'rules' => ['nullable', 'string', 'max:20000']],
             ],
             'landing' => [
-                ['key' => 'landing.sections', 'input' => 'checkboxes', 'options' => ['how' => 'how', 'features' => 'features', 'couples' => 'couples', 'privacy' => 'privacy', 'faq' => 'faq'], 'rules' => ['nullable', 'array'], 'item_rules' => ['in:how,features,couples,privacy,faq'], 'assoc' => true],
+                ['key' => 'landing.sections', 'input' => 'checkboxes', 'options' => ['how' => 'how', 'features' => 'features', 'couples' => 'couples', 'story' => 'story', 'privacy' => 'privacy', 'faq' => 'faq'], 'rules' => ['nullable', 'array'], 'item_rules' => ['in:how,features,couples,story,privacy,faq'], 'assoc' => true],
                 ['key' => 'landing.hero_title_fr', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:120']],
                 ['key' => 'landing.hero_title_en', 'input' => 'text', 'rules' => ['nullable', 'string', 'max:120']],
                 ['key' => 'landing.hero_value_fr', 'input' => 'textarea', 'rules' => ['nullable', 'string', 'max:400']],

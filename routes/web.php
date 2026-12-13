@@ -38,6 +38,16 @@ Route::post('/locale/{locale}', LocaleController::class)->name('locale.switch');
 
 Route::get('/offline', fn () => view('offline'))->name('offline');
 
+// For search engines: every public page, in each language (hreflang).
+Route::get('/sitemap.xml', function (\App\Modules\Platform\Guide $guide) {
+    $pages = [route('home'), route('guide'), route('privacy'), route('terms')];
+    foreach (collect($guide->groups())->collapse()->keys() as $topic) {
+        $pages[] = route('guide.show', $topic);
+    }
+
+    return response()->view('sitemap', ['pages' => $pages], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
+
 // PWA manifest, localized (name, description, language), with the brand.
 Route::get('/manifest.webmanifest', function () {
     $icons = settings()->has('brand.icon') ? [
@@ -61,8 +71,8 @@ Route::get('/manifest.webmanifest', function () {
         'scope' => '/',
         'display' => 'standalone',
         'orientation' => 'portrait',
-        'background_color' => '#0B0D0F',
-        'theme_color' => '#0B0D0F',
+        'background_color' => '#171512',
+        'theme_color' => '#171512',
         'categories' => ['finance', 'productivity'],
         'icons' => $icons,
     ], 200, ['Content-Type' => 'application/manifest+json']);

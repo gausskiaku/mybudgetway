@@ -1,5 +1,5 @@
 <x-layouts.guest :title="__('auth.confirm_title')">
-    <h1 class="text-2xl font-semibold">{{ __('auth.confirm_title') }}</h1>
+    <h1 class="text-[2rem] leading-tight font-semibold tracking-tight text-ink">{{ __('auth.confirm_title') }}</h1>
     <p class="mt-1 text-sm text-muted">{{ __('auth.confirm_subtitle') }}</p>
     <form method="POST" action="{{ route('password.confirm') }}" class="mt-6 space-y-4">
         @csrf

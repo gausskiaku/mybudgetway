@@ -5,7 +5,7 @@
         @if ($rule->kind === 'expense')
             <x-category-dot :category="$rule->category" />
         @else
-            <span class="flex size-9 shrink-0 items-center justify-center rounded-[12px] {{ $rule->kind === 'income' ? 'bg-accent/15 text-accent' : 'bg-mint/15 text-mint' }}"><x-icon :name="$rule->kind === 'income' ? 'income' : 'piggy'" class="size-[18px]" /></span>
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $rule->kind === 'income' ? 'bg-accent/15 text-accent' : 'bg-mint/15 text-mint' }}"><x-icon :name="$rule->kind === 'income' ? 'income' : 'piggy'" class="size-[18px]" /></span>
         @endif
         <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-3">

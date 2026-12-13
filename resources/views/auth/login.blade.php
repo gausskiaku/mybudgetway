@@ -1,12 +1,12 @@
 <x-layouts.guest :title="__('auth.login_title')">
-    <h1 class="text-2xl font-semibold">{{ __('auth.login_title') }}</h1>
+    <h1 class="text-[2rem] leading-tight font-semibold tracking-tight text-ink">{{ __('auth.login_title') }}</h1>
     <p class="mt-1 text-sm text-muted">{{ __('auth.login_subtitle') }}</p>
 
     @if (session('status'))
-        <p class="mt-4 rounded-[12px] bg-accent/15 px-3 py-2 text-sm text-accent" role="status">{{ session('status') }}</p>
+        <p class="mt-4 rounded-lg bg-accent/15 px-3 py-2 text-sm text-accent" role="status">{{ session('status') }}</p>
     @endif
     @if (session('invitation_token'))
-        <p class="mt-4 rounded-[12px] bg-elevated px-3 py-2 text-sm" role="status">{{ __('workspaces.invitations.login_to_accept') }}</p>
+        <p class="mt-4 rounded-lg bg-elevated px-3 py-2 text-sm" role="status">{{ __('workspaces.invitations.login_to_accept') }}</p>
     @endif
 
     @include('auth.partials.google-button')

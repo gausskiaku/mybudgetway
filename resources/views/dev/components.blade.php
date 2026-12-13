@@ -18,7 +18,7 @@
                 <x-input name="demo_error" :label="__('auth.email')" />
                 <div x-data="amountField('12+8+30')" class="space-y-1.5">
                     <label for="demo_amount" class="block text-sm font-medium">{{ __('finance.amount') }}</label>
-                    <input id="demo_amount" x-model="raw" inputmode="decimal" class="tabular block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
+                    <input id="demo_amount" x-model="raw" inputmode="decimal" class="tabular block h-11 w-full rounded-lg border border-line bg-surface px-3">
                     <p class="text-xs text-muted" x-show="preview">= <span x-text="preview"></span></p>
                 </div>
                 <x-select name="demo_select" :label="__('workspaces.fields.type')" :options="['a' => __('workspaces.types.personal'), 'b' => __('workspaces.types.household')]" />

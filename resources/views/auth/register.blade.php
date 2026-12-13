@@ -1,5 +1,5 @@
 <x-layouts.guest :title="__('auth.register_title')">
-    <h1 class="text-2xl font-semibold">{{ __('auth.register_title') }}</h1>
+    <h1 class="text-[2rem] leading-tight font-semibold tracking-tight text-ink">{{ __('auth.register_title') }}</h1>
     <p class="mt-1 text-sm text-muted">{{ __('auth.register_subtitle') }}</p>
 
     @include('auth.partials.google-button')

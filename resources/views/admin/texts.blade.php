@@ -10,7 +10,7 @@
     <p class="mb-3 text-xs text-muted">{{ trans_choice('admin.texts.count', $total, ['count' => $total]) }}</p>
     <ul class="space-y-3">
         @foreach ($rows as $row)
-            <li class="rounded-[16px] border border-line/60 bg-card p-4" data-testid="text-row">
+            <li class="rounded-xl border border-line/60 bg-card p-4" data-testid="text-row">
                 <form method="POST" action="{{ route('admin.texts.update') }}" class="space-y-3">
                     @csrf @method('PUT')
                     <input type="hidden" name="key" value="{{ $row['key'] }}">
@@ -18,7 +18,7 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         @foreach (['fr', 'en'] as $l)
                             <label class="block space-y-1 text-sm"><span class="font-medium">{{ __('common.languages.'.$l) }}</span>
-                                <textarea name="{{ $l }}" rows="{{ min(8, 2 + intdiv(mb_strlen($row[$l]), 60)) }}" maxlength="2000" placeholder="{{ $row[$l] }}" class="block w-full rounded-[12px] border border-line bg-surface px-3 py-2">{{ $row['custom_'.$l] }}</textarea>
+                                <textarea name="{{ $l }}" rows="{{ min(8, 2 + intdiv(mb_strlen($row[$l]), 60)) }}" maxlength="2000" placeholder="{{ $row[$l] }}" class="block w-full rounded-lg border border-line bg-surface px-3 py-2">{{ $row['custom_'.$l] }}</textarea>
                             </label>
                         @endforeach
                     </div>

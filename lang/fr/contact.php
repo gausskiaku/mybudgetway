@@ -10,7 +10,7 @@ return [
     'mail_from' => 'De :',
     'mail_reply' => 'Répondez à ce courriel pour écrire directement à cette personne.',
     'title' => 'Nous écrire',
-    'subtitle' => 'Une question, une idée, un problème ? Écrivez-nous, nous répondons par courriel.',
+    'subtitle' => 'Une question, une idée, un bogue ? Une vraie personne lit chaque message et vous répond par courriel.',
     'name' => 'Votre nom',
     'email' => 'Votre courriel',
     'subject' => 'Sujet',

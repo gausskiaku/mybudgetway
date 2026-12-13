@@ -6,8 +6,8 @@ return [
     'preferences' => 'Préférences',
     'theme' => 'Thème',
     'themes' => [
-        'dark' => 'Sombre',
-        'light' => 'Clair',
+        'dark' => 'Soir (sombre)',
+        'light' => 'Papier (clair)',
     ],
     'planning_view' => 'Vue de planification par défaut',
     'planning_views' => [
