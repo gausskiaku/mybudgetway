@@ -38,6 +38,8 @@ return [
         'warning' => 'Attention',
         'exceeded' => 'Dépassé',
         'example' => 'Chiffres d’exemple',
+        'caption' => 'Vraies captures de l’application, avec un compte de démonstration.',
+        'phone_alt' => 'Les transactions du mois sur téléphone.',
         'note' => 'Les restos ont un peu débordé ce mois-ci. On le voit tout de suite, pas le 31.',
     ],
     'how' => [

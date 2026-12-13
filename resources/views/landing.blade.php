@@ -1,31 +1,10 @@
 @php
     use App\Modules\Shared\Support\Format;
-    // Invented example figures for the product preview.
-    $planned = [0, 420, 380, 900, 1350, 1700, 2100];
-    $actual = [0, 300, -250, 180, 640, null, null];
-    $projected = [null, null, null, null, 640, 1020, 1480];
-    $w = 320; $h = 140; $min = -400; $max = 2200;
-    $x = fn ($i) => 10 + $i * (($w - 20) / 6);
-    $y = fn ($v) => $h - 10 - (($v - $min) / ($max - $min)) * ($h - 20);
-    $path = function (array $values) use ($x, $y) {
-        $d = '';
-        foreach ($values as $i => $v) {
-            if ($v === null) { continue; }
-            $d .= ($d === '' ? 'M' : 'L').round($x($i), 1).' '.round($y($v), 1).' ';
-        }
-        return trim($d);
-    };
-    $zero = round($y(0), 1);
     // Admin-editable content (empty = built-in text).
     $show = (array) settings('landing.sections') + ['how' => true, 'features' => true, 'couples' => true, 'story' => true, 'privacy' => true, 'faq' => true];
     $faq = localized_setting('landing.faq') ?: array_map(fn ($i) => ['q' => __('landing.faq.q'.$i), 'a' => __('landing.faq.a'.$i)], range(1, 6));
     $canRegister = settings('access.registration') === 'open';
     $maintenance = \App\Modules\Platform\Http\Middleware\MaintenanceMode::active();
-    $bars = [
-        ['landing.preview.groceries', 'cart', 612, 900, 'normal', 68],
-        ['landing.preview.transport', 'car', 268, 320, 'warning', 84],
-        ['landing.preview.restaurants', 'utensils', 265, 250, 'exceeded', 100],
-    ];
 @endphp
 <x-layouts.public>
     @push('head')
@@ -81,55 +60,14 @@
                 <p class="mt-6 flex items-center gap-2 text-sm text-muted"><x-icon name="shield" class="size-4 text-accent" /> {{ __('landing.hero.reassurance') }}</p>
             </div>
 
-            {{-- Product preview: pure HTML/SVG with invented numbers --}}
-            <div class="relative mx-auto w-full max-w-[30rem] lg:mx-0" role="img" aria-label="{{ __('landing.preview.aria') }}">
-                <div class="absolute inset-0 translate-x-3 translate-y-3 rotate-[2.2deg] rounded-2xl border border-line bg-surface" aria-hidden="true"></div>
-                <div class="relative -rotate-[0.8deg] rounded-2xl border border-line bg-card p-6 shadow-paper transition-transform duration-500 hover:rotate-0" aria-hidden="true">
-                    <div class="flex items-center justify-between">
-                        <span class="flex items-center gap-2 text-xs font-semibold"><span class="size-2 rounded-full bg-accent"></span>{{ __('landing.preview.space') }}</span>
-                        <span class="font-display text-sm text-muted">{{ __('landing.preview.month') }}</span>
-                    </div>
-                    <p class="eyebrow mt-6">{{ __('landing.preview.projected') }}</p>
-                    <p class="amount mt-1 font-display text-[2.6rem] font-semibold leading-none tracking-tight text-accent">+{{ Format::money('1480.00') }}</p>
-                    <p class="mt-1 text-sm text-muted">{{ __('landing.preview.surplus') }}</p>
-
-                    <svg viewBox="0 0 {{ $w }} {{ $h }}" class="mt-5 h-auto w-full overflow-visible">
-                        <path d="M10 {{ $zero }} L{{ $w - 10 }} {{ $zero }}" stroke="var(--c-line-strong)" stroke-width="1" />
-                        <path d="{{ $path($actual) }} L{{ round($x(4), 1) }} {{ $zero }} L10 {{ $zero }} Z" fill="var(--c-danger)" opacity="0.07" />
-                        <path d="{{ $path($planned) }}" fill="none" stroke="var(--c-planned)" stroke-width="1.5" stroke-dasharray="5 4" />
-                        <path d="{{ $path($actual) }}" fill="none" stroke="var(--c-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="draw-line" />
-                        <path d="{{ $path($projected) }}" fill="none" stroke="var(--c-accent)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" />
-                        <circle cx="{{ round($x(4), 1) }}" cy="{{ round($y(640), 1) }}" r="4.5" fill="var(--c-marker)" stroke="var(--c-card)" stroke-width="2" />
-                    </svg>
-                    <div class="mt-2 flex flex-wrap gap-4 text-xs text-muted">
-                        <span class="flex items-center gap-1.5"><span class="w-4 border-t-[1.5px] border-dashed border-planned"></span>{{ __('landing.preview.legend_planned') }}</span>
-                        <span class="flex items-center gap-1.5"><span class="h-[2.5px] w-4 rounded bg-accent"></span>{{ __('landing.preview.legend_actual') }}</span>
-                        <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dotted border-accent"></span>{{ __('landing.preview.legend_projected') }}</span>
-                    </div>
-
-                    <ul class="mt-6 divide-y divide-line border-t border-line">
-                        @foreach ($bars as [$label, $icon, $actualV, $plannedV, $status, $pct])
-                            <li class="py-3">
-                                <div class="flex items-center justify-between text-sm">
-                                    <span class="flex items-center gap-2 font-medium"><x-icon :name="$icon" class="size-4 text-muted" />{{ __($label) }}</span>
-                                    <span class="amount text-xs text-muted"><span class="font-semibold text-fg">{{ Format::money((string) $actualV) }}</span> / {{ Format::money((string) $plannedV) }}</span>
-                                </div>
-                                <div class="mt-2 flex items-center gap-3">
-                                    <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-elevated">
-                                        <div class="progress-fill h-full rounded-full {{ ['normal' => 'bg-accent', 'warning' => 'bg-warning', 'exceeded' => 'bg-danger'][$status] }}" style="--pct: {{ $pct }}%"></div>
-                                    </div>
-                                    <span class="w-16 text-right text-xs font-semibold {{ ['normal' => 'text-accent', 'warning' => 'text-warning', 'exceeded' => 'text-danger'][$status] }}">{{ __('landing.preview.'.$status) }}</span>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                    <p class="mt-3 text-right text-[11px] uppercase tracking-[0.12em] text-muted/80">{{ __('landing.preview.example') }}</p>
-                </div>
-                {{-- A sticky note in the margin --}}
-                <p class="absolute -bottom-10 -left-3 max-w-[13.5rem] rotate-[-3deg] rounded-sm bg-marker px-4 py-3 font-display text-[15px] leading-snug text-[#3A2E12] shadow-[0_10px_20px_-10px_rgb(var(--c-shadow)/0.45)] sm:-left-10 lg:-bottom-8" aria-hidden="true">
-                    {{ __('landing.preview.note') }}
-                </p>
-            </div>
+            {{-- Product preview: real screenshots of the app, taken with the demo account --}}
+            <figure class="relative mx-auto w-full max-w-[36rem] pb-10 lg:mx-0 lg:w-[calc(100%+10rem)] lg:max-w-none xl:w-[calc(100%+16rem)]">
+                <img src="{{ asset('images/landing/app-ordinateur.webp') }}" width="1600" height="1000" alt="{{ __('landing.preview.aria') }}" fetchpriority="high" decoding="async"
+                     class="block w-full rounded-xl border border-line-strong bg-card shadow-[0_30px_80px_-30px_rgb(0_0_0/0.65)]">
+                <img src="{{ asset('images/landing/app-telephone.webp') }}" width="780" height="1688" alt="{{ __('landing.preview.phone_alt') }}" loading="lazy" decoding="async"
+                     class="absolute -bottom-2 -left-3 w-[28%] max-w-[12rem] rounded-[1.6rem] border-[5px] border-[#0d0c0a] shadow-[0_24px_50px_-18px_rgb(0_0_0/0.8)] sm:-left-8">
+                <figcaption class="mt-4 pl-[31%] text-xs text-muted sm:pl-[29%]">{{ __('landing.preview.caption') }}</figcaption>
+            </figure>
         </div>
     </section>
 
