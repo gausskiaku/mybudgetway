@@ -66,10 +66,14 @@
                      class="block w-full rounded-xl border border-line-strong bg-card shadow-[0_30px_80px_-30px_rgb(0_0_0/0.65)]">
                 <img src="{{ asset('images/landing/app-telephone.webp') }}" width="780" height="1688" alt="{{ __('landing.preview.phone_alt') }}" loading="lazy" decoding="async"
                      class="absolute -bottom-2 -left-3 w-[28%] max-w-[12rem] rounded-[1.6rem] border-[5px] border-[#0d0c0a] shadow-[0_24px_50px_-18px_rgb(0_0_0/0.8)] sm:-left-8">
-                {{-- A sticky note in the margin --}}
-                <p class="absolute -top-7 right-2 max-w-[10rem] rotate-[3deg] rounded-sm bg-marker px-3 py-2.5 font-display text-[13px] sm:max-w-[12.5rem] sm:px-4 sm:py-3 sm:text-[15px] leading-snug text-[#3A2E12] shadow-[0_10px_20px_-10px_rgb(0_0_0/0.6)] sm:right-8 lg:left-[44%] lg:right-auto" aria-hidden="true">
-                    {{ __('landing.preview.note') }}
-                </p>
+                {{-- A product callout pinned to the screenshot --}}
+                <div class="absolute -top-7 right-2 flex max-w-[15rem] items-start gap-3 rounded-xl border border-line-strong bg-card/95 p-3 pr-4 shadow-[0_18px_40px_-16px_rgb(0_0_0/0.7)] backdrop-blur sm:right-8 sm:max-w-[17.5rem] lg:left-[44%] lg:right-auto" aria-hidden="true">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent"><x-icon name="clock" class="size-4" /></span>
+                    <span class="block">
+                        <span class="block text-[13px] font-semibold text-ink">{{ __('landing.preview.note_title') }}</span>
+                        <span class="mt-0.5 block text-xs leading-snug text-muted">{{ __('landing.preview.note') }}</span>
+                    </span>
+                </div>
                 <figcaption class="mt-4 pl-[31%] text-xs text-muted sm:pl-[29%]">{{ __('landing.preview.caption') }}</figcaption>
             </figure>
         </div>

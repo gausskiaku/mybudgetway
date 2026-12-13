@@ -40,6 +40,7 @@ return [
         'example' => 'Example figures',
         'caption' => 'Real screenshots of the app, using a demo account.',
         'phone_alt' => 'The month’s transactions on a phone.',
+        'note_title' => 'Live projection',
         'note' => 'See how the month will end today. No need to wait for the 31st.',
     ],
     'how' => [

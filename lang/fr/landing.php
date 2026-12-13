@@ -40,6 +40,7 @@ return [
         'example' => 'Chiffres d’exemple',
         'caption' => 'Vraies captures de l’application, avec un compte de démonstration.',
         'phone_alt' => 'Les transactions du mois sur téléphone.',
+        'note_title' => 'Projection en direct',
         'note' => 'Le résultat du mois s’affiche dès aujourd’hui. Pas besoin d’attendre le 31.',
     ],
     'how' => [
