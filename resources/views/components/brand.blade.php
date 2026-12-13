@@ -14,7 +14,7 @@
     @endif
     @if ($wordmark)
         @if ($name === 'MyBudgetWay')
-            <span class="font-display {{ $text }} font-semibold leading-none tracking-tight text-ink">MyBudget<em class="font-medium text-accent">Way</em></span>
+            <span class="font-display {{ $text }} font-semibold leading-none tracking-tight text-ink">MyBudget<span class="text-accent">Way</span></span>
         @else
             <span class="font-display {{ $text }} truncate font-semibold leading-none tracking-tight text-ink">{{ $name }}</span>
         @endif

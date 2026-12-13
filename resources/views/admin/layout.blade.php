@@ -27,12 +27,12 @@
     $bottomNav = array_filter($adminNav, fn ($item) => in_array($item[0], ['admin.dashboard', 'admin.users', 'admin.statistics', 'admin.settings'], true));
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ auth()->user()?->theme === 'dark' ? 'dark' : 'light' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ auth()->user()?->theme === 'light' ? 'light' : 'dark' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#F4EFE6">
+    <meta name="theme-color" content="#171512">
     <meta name="robots" content="noindex">
     <title>{{ __('admin.title') }} · {{ brand_name() }}</title>
     @include('components.layouts.partials.head-brand')

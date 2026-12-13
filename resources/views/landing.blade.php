@@ -68,7 +68,7 @@
                     @if ($heroTitle)
                         {{ $heroTitle }}
                     @else
-                        {{ __('landing.hero.title') }} <span class="marker italic font-medium">{{ __('landing.hero.title_mark') }}</span>
+                        {{ __('landing.hero.title') }} <span class="marker">{{ __('landing.hero.title_mark') }}</span>
                     @endif
                 </h1>
                 <p class="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-muted sm:text-lg">{{ localized_setting('landing.hero_value', __('landing.hero.value')) }}</p>
@@ -87,7 +87,7 @@
                 <div class="relative -rotate-[0.8deg] rounded-2xl border border-line bg-card p-6 shadow-paper transition-transform duration-500 hover:rotate-0" aria-hidden="true">
                     <div class="flex items-center justify-between">
                         <span class="flex items-center gap-2 text-xs font-semibold"><span class="size-2 rounded-full bg-accent"></span>{{ __('landing.preview.space') }}</span>
-                        <span class="font-display text-sm italic text-muted">{{ __('landing.preview.month') }}</span>
+                        <span class="font-display text-sm text-muted">{{ __('landing.preview.month') }}</span>
                     </div>
                     <p class="eyebrow mt-6">{{ __('landing.preview.projected') }}</p>
                     <p class="amount mt-1 font-display text-[2.6rem] font-semibold leading-none tracking-tight text-accent">+{{ Format::money('1480.00') }}</p>
@@ -126,7 +126,7 @@
                     <p class="mt-3 text-right text-[11px] uppercase tracking-[0.12em] text-muted/80">{{ __('landing.preview.example') }}</p>
                 </div>
                 {{-- A sticky note in the margin --}}
-                <p class="absolute -bottom-10 -left-3 max-w-[13.5rem] rotate-[-3deg] rounded-sm bg-marker px-4 py-3 font-display text-[15px] italic leading-snug text-[#3A2E12] shadow-[0_10px_20px_-10px_rgb(var(--c-shadow)/0.45)] sm:-left-10 lg:-bottom-8" aria-hidden="true">
+                <p class="absolute -bottom-10 -left-3 max-w-[13.5rem] rotate-[-3deg] rounded-sm bg-marker px-4 py-3 font-display text-[15px] leading-snug text-[#3A2E12] shadow-[0_10px_20px_-10px_rgb(var(--c-shadow)/0.45)] sm:-left-10 lg:-bottom-8" aria-hidden="true">
                     {{ __('landing.preview.note') }}
                 </p>
             </div>
@@ -145,7 +145,7 @@
                 <ol class="grid gap-x-10 gap-y-10 sm:grid-cols-3">
                     @foreach ([1, 2, 3] as $n)
                         <li class="border-t-2 border-ink pt-5">
-                            <span class="font-display text-[2.75rem] font-medium italic leading-none text-accent">{{ $n }}</span>
+                            <span class="font-display text-[2.75rem] font-medium leading-none text-accent">{{ $n }}</span>
                             <h3 class="mt-4 text-lg font-semibold text-ink">{{ __('landing.how.step'.$n.'_title') }}</h3>
                             <p class="mt-2 text-[15px] leading-relaxed text-muted">{{ __('landing.how.step'.$n.'_text') }}</p>
                         </li>
@@ -174,13 +174,13 @@
                 </div>
                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm" aria-hidden="true">
                     <div class="rounded-xl border border-line bg-surface p-4">
-                        <p class="font-display italic text-muted">{{ __('landing.features.carry_jan') }}</p>
+                        <p class="font-display text-muted">{{ __('landing.features.carry_jan') }}</p>
                         <p class="eyebrow mt-3">{{ __('landing.features.carry_end') }}</p>
                         <p class="amount mt-1 text-xl font-semibold text-danger">−{{ Format::money('1000.00') }}</p>
                     </div>
                     <svg viewBox="0 0 40 24" class="w-10 text-accent" fill="none"><path d="M2 12h32m-8-8 8 8-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <div class="rounded-xl border border-line bg-surface p-4">
-                        <p class="font-display italic text-muted">{{ __('landing.features.carry_feb') }}</p>
+                        <p class="font-display text-muted">{{ __('landing.features.carry_feb') }}</p>
                         <p class="eyebrow mt-3">{{ __('landing.features.carry_start') }}</p>
                         <p class="amount mt-1 text-xl font-semibold text-danger"><span class="marker">−{{ Format::money('1000.00') }}</span></p>
                     </div>
@@ -217,7 +217,7 @@
             </div>
             {{-- A small shared ledger: who paid what this week. --}}
             <div class="reveal rounded-2xl border border-line bg-card p-6 shadow-paper" aria-hidden="true">
-                <p class="font-display text-lg italic text-muted">{{ __('landing.couples.ledger_title') }}</p>
+                <p class="font-display text-lg text-muted">{{ __('landing.couples.ledger_title') }}</p>
                 <ul class="mt-4 divide-y divide-dashed divide-line-strong">
                     @foreach ([['A', 'bg-accent text-accent-contrast', 'landing.preview.groceries', '120.40'], ['S', 'bg-marker text-[#3A2E12]', 'landing.preview.transport', '64.00'], ['A', 'bg-accent text-accent-contrast', 'landing.preview.restaurants', '38.50'], [null, 'bg-elevated text-fg', 'landing.preview.groceries', '212.10']] as [$who, $tone, $cat, $amount])
                         <li class="flex items-center gap-4 py-3.5">
@@ -318,7 +318,7 @@
     {{-- Final call to action --}}
     <section class="border-t border-line">
         <div class="reveal mx-auto max-w-4xl px-5 py-24 text-center sm:px-6 lg:py-32">
-            <h2 class="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-[3.4rem]">{{ __('landing.final.title') }} <span class="marker italic font-medium">{{ __('landing.final.title_mark') }}</span></h2>
+            <h2 class="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-[3.4rem]">{{ __('landing.final.title') }} <span class="marker">{{ __('landing.final.title_mark') }}</span></h2>
             <p class="mx-auto mt-5 max-w-md text-lg text-muted">{{ __('landing.final.text') }}</p>
             <x-button :href="route($canRegister ? 'register' : 'login')" size="lg" class="group mt-9">{{ $canRegister ? localized_setting('landing.cta_primary', __('landing.final.cta')) : __('landing.nav.login') }} <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" /></x-button>
         </div>

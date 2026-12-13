@@ -26,12 +26,12 @@
     $pendingAllowances = $user && feature_enabled('allowance') ? \App\Modules\Planning\Models\AllowanceLink::query()->where('member_id', $user->id)->where('status', 'pending')->count() : 0;
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $user?->theme === 'dark' ? 'dark' : 'light' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $user?->theme === 'light' ? 'light' : 'dark' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="{{ $user?->theme === 'dark' ? '#171512' : '#F4EFE6' }}">
+    <meta name="theme-color" content="{{ $user?->theme === 'light' ? '#F4EFE6' : '#171512' }}">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
     @include('components.layouts.partials.head-brand')

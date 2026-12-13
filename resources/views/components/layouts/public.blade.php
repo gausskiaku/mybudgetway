@@ -93,7 +93,7 @@
     <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 text-sm text-muted sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <div>
             <x-brand />
-            <p class="mt-4 max-w-xs font-display text-base italic text-fg/80">{{ brand_tagline() }}</p>
+            <p class="mt-4 max-w-xs font-display text-base text-fg/80">{{ brand_tagline() }}</p>
             <p class="mt-6 text-xs">{{ __('landing.footer.rights') }}</p>
         </div>
         <nav class="flex flex-col gap-3 md:items-end" aria-label="{{ __('landing.footer.privacy') }}">

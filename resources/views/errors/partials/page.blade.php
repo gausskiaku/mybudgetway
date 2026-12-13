@@ -20,12 +20,12 @@
     <link rel="icon" href="/favicon.ico">
     <style>
         *{box-sizing:border-box}html,body{margin:0;height:100%}
-        body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4EFE6;color:#221E19;display:flex;align-items:center;justify-content:center;padding:24px}
+        body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4EFE6;color:#221E19;display:flex;align-items:center;justify-content:center;padding:24px}
         main{width:100%;max-width:440px;text-align:left}
-        .brand{display:inline-flex;align-items:center;gap:10px;color:#221E19;text-decoration:none;font-weight:600;margin-bottom:48px;font-family:Georgia,"Iowan Old Style",serif;font-size:18px}
+        .brand{display:inline-flex;align-items:center;gap:10px;color:#221E19;text-decoration:none;font-weight:600;margin-bottom:48px;font-size:18px}
         .brand img{width:28px;height:28px}
-        .code{font-family:Georgia,"Iowan Old Style",serif;font-size:96px;line-height:1;font-weight:600;letter-spacing:-3px;color:#1F5A44;margin:0}
-        h1{font-family:Georgia,"Iowan Old Style",serif;font-size:26px;font-weight:600;margin:20px 0 8px;letter-spacing:-.3px}
+        .code{font-size:96px;line-height:1;font-weight:600;letter-spacing:-3px;color:#1F5A44;margin:0}
+        h1{font-size:26px;font-weight:600;margin:20px 0 8px;letter-spacing:-.3px}
         p{color:#6E6457;margin:0 0 32px;line-height:1.6}
         .actions{display:flex;gap:10px;flex-wrap:wrap}
         a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
