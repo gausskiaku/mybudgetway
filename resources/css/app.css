@@ -34,6 +34,8 @@
     --c-planned: #A0937F;
     --c-marker: #F3C553;
     --c-shadow: 32 24 12;
+    --c-band: #1F5A44;
+    --c-on-band: #FBF8F2;
     color-scheme: light;
 }
 
@@ -57,6 +59,8 @@
     --c-planned: #8C8374;
     --c-marker: #D9A93C;
     --c-shadow: 0 0 0;
+    --c-band: #1C2A22;
+    --c-on-band: #E8F1EA;
     color-scheme: dark;
 }
 
@@ -79,6 +83,8 @@
     --color-exceeded: var(--c-exceeded);
     --color-on-exceeded: var(--c-on-exceeded);
     --color-marker: var(--c-marker);
+    --color-band: var(--c-band);
+    --color-on-band: var(--c-on-band);
     --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
     --radius-card: 12px;
@@ -357,3 +363,6 @@ input::-webkit-datetime-edit { display: flex; justify-content: center; align-ite
     .dash-ledger > div:nth-child(n+5) { border-top: 1px solid var(--c-line); }
 }
 .dash-ledger p.text-xs:first-child { font-size: .75rem; color: var(--c-muted); margin-bottom: .2rem; }
+
+/* On the dark theme the highlighted words take the accent colour instead of a highlighter stroke. */
+:root[data-theme='dark'] .marker { background-image: none; color: var(--c-accent); }

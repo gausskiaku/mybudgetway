@@ -1,11 +1,11 @@
 @props(['title' => null, 'offline' => false, 'wide' => false])
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#F4EFE6">
+    <meta name="theme-color" content="#171512">
     <meta name="robots" content="noindex, follow">
     <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
     @include('components.layouts.partials.head-brand')
@@ -29,19 +29,19 @@
     </div>
 
     {{-- A quiet companion panel on large screens: a note from the notebook, not a sales pitch. --}}
-    <aside class="relative hidden overflow-hidden bg-accent text-accent-contrast lg:flex lg:flex-col lg:justify-between lg:p-14" aria-hidden="true">
+    <aside class="relative hidden overflow-hidden bg-band text-on-band lg:flex lg:flex-col lg:justify-between lg:p-14" aria-hidden="true">
         <svg class="absolute -right-32 -top-44 h-[480px] w-[480px] opacity-[0.10]" viewBox="0 0 64 64" fill="none">
             <path d="M15 47.5c9.5 0 9-13 17.5-13S41 22 49 22" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
             <circle cx="49" cy="22" r="7" stroke="currentColor" stroke-width="1.2"/>
         </svg>
-        <p class="eyebrow !text-accent-contrast/70">{{ __('auth.aside.eyebrow') }}</p>
+        <p class="eyebrow !text-on-band/70">{{ __('auth.aside.eyebrow') }}</p>
         <figure class="relative max-w-md">
             <blockquote class="font-display text-[2.1rem] font-medium leading-[1.15] tracking-tight">
                 {{ __('auth.aside.quote') }}
             </blockquote>
-            <figcaption class="mt-6 max-w-sm text-[15px] leading-relaxed text-accent-contrast/75">{{ __('auth.aside.note') }}</figcaption>
+            <figcaption class="mt-6 max-w-sm text-[15px] leading-relaxed text-on-band/75">{{ __('auth.aside.note') }}</figcaption>
         </figure>
-        <ul class="relative space-y-2.5 text-sm text-accent-contrast/80">
+        <ul class="relative space-y-2.5 text-sm text-on-band/80">
             @foreach (['one', 'two', 'three'] as $k)
                 <li class="flex items-center gap-3"><span class="size-1.5 rounded-full bg-marker"></span>{{ __('auth.aside.'.$k) }}</li>
             @endforeach

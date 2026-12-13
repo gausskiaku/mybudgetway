@@ -252,18 +252,18 @@
 
     {{-- Privacy: a dark band, so the promise does not look like one more feature card. --}}
     @if ($show['privacy'])
-    <section id="privacy" class="scroll-mt-20 bg-accent text-accent-contrast">
+    <section id="privacy" class="scroll-mt-20 bg-band text-on-band">
         <div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
             <div class="reveal grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
                 <div>
                     <h2 class="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-[2.5rem]">{{ __('landing.privacy.title') }}</h2>
-                    <p class="mt-4 max-w-sm text-accent-contrast/75">{{ __('landing.privacy.subtitle') }}</p>
+                    <p class="mt-4 max-w-sm text-on-band/75">{{ __('landing.privacy.subtitle') }}</p>
                 </div>
                 <ul class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
                     @foreach ([['bank', 'lock'], ['sold', 'shield'], ['ai', 'x'], ['control', 'download']] as [$key, $icon])
-                        <li class="border-t border-accent-contrast/20 pt-5">
+                        <li class="border-t border-on-band/20 pt-5">
                             <h3 class="flex items-center gap-2.5 font-semibold"><x-icon :name="$icon" class="size-5 text-marker" /> {{ __('landing.privacy.'.$key.'_title') }}</h3>
-                            <p class="mt-2 text-[15px] leading-relaxed text-accent-contrast/75">{{ __('landing.privacy.'.$key.'_text') }}</p>
+                            <p class="mt-2 text-[15px] leading-relaxed text-on-band/75">{{ __('landing.privacy.'.$key.'_text') }}</p>
                         </li>
                     @endforeach
                 </ul>

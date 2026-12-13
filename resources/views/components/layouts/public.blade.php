@@ -5,14 +5,14 @@
     $locale = app()->getLocale();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}" data-theme="light" class="scroll-smooth">
+<html lang="{{ $locale }}" data-theme="dark" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#F4EFE6">
+    <meta name="theme-color" content="#171512">
     <link rel="canonical" href="{{ localized_url($locale) }}">
     @foreach (config('app.available_locales') as $alt)
         <link rel="alternate" hreflang="{{ $alt }}" href="{{ localized_url($alt) }}">
