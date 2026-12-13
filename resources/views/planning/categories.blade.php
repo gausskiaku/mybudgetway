@@ -7,7 +7,7 @@
         </div>
         <x-button variant="ghost" :href="route('workspace.planning', $workspace)" icon="chevron-left">{{ __('nav.planning') }}</x-button>
     </x-slot:header>
-    @error('category')<p class="mb-4 rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
+    @error('category')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3" x-data="{ edit: null }">
         <x-card class="min-w-0 lg:col-span-2" padding="p-0">

@@ -64,7 +64,7 @@ it('B: the top banner and the card use the same figure, and only one banner is s
 
     $html = $this->actingAs($this->owner)->get(route('workspace.dashboard', $this->ws))->getContent();
     expect(substr_count($html, 'data-warning='))->toBeGreaterThan(1)
-        ->and(preg_match_all('/<p class="flex items-start gap-2 rounded-lg border border-warning/', $html))->toBe(1)
+        ->and(preg_match_all('/<p class="flex items-start gap-2 rounded-\[12px\] border border-warning/', $html))->toBe(1)
         ->and($html)->toContain(__('dashboard.more_alerts', ['count' => 1]) === 'dashboard.more_alerts' ? 'more alert' : 'more alert');
 
     // The gap warning, when shown, uses the projected month end vs plan (same as the card).

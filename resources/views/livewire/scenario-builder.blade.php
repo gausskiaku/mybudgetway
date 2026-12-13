@@ -9,15 +9,15 @@
         <div class="grid gap-3 sm:grid-cols-3">
             <div class="space-y-1.5 sm:col-span-1">
                 <label for="sc_name" class="block text-sm font-medium">{{ __('workspaces.fields.name') }}</label>
-                <input id="sc_name" wire:model.live.debounce.600ms="name" @disabled(! $canEdit) maxlength="80" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                <input id="sc_name" wire:model.live.debounce.600ms="name" @disabled(! $canEdit) maxlength="80" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
             </div>
             <div class="space-y-1.5">
                 <label for="sc_start" class="block text-sm font-medium">{{ __('scenarios.start_month') }}</label>
-                <input id="sc_start" type="month" wire:model.live="startMonth" @disabled(! $canEdit) class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                <input id="sc_start" type="month" wire:model.live="startMonth" @disabled(! $canEdit) class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
             </div>
             <div class="space-y-1.5">
                 <label for="sc_horizon" class="block text-sm font-medium">{{ __('scenarios.horizon') }}</label>
-                <select id="sc_horizon" wire:model.live="horizon" @disabled(! $canEdit) class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                <select id="sc_horizon" wire:model.live="horizon" @disabled(! $canEdit) class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
                     @foreach (\App\Modules\Scenarios\Models\Scenario::HORIZONS as $h)
                         <option value="{{ $h }}">{{ trans_choice('scenarios.months', $h, ['count' => $h]) }}</option>
                     @endforeach
@@ -67,7 +67,7 @@
             {{-- Phones: one card per month (no wide table). --}}
             <ul class="mt-4 space-y-2 sm:hidden" data-testid="scenario-month-cards">
                 @foreach ($cmp['rows'] as $r)
-                    <li class="rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+                    <li class="rounded-[12px] border border-line bg-surface px-3 py-2 text-sm">
                         <p class="font-medium capitalize">{{ Format::month($r['month'].'-01') }}</p>
                         <dl class="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
                             <dt class="text-muted">{{ __('scenarios.result_now') }}</dt><dd class="amount text-right text-muted">{{ Format::number($r['base_result']) }}</dd>
@@ -103,7 +103,7 @@
         <div class="space-y-6">
             <x-card :title="__('scenarios.changes')">
                 @forelse ($scenario->changes as $change)
-                    <div class="mb-3 rounded-lg bg-surface p-3 text-sm" wire:key="change-{{ $change->public_id }}">
+                    <div class="mb-3 rounded-[12px] bg-surface p-3 text-sm" wire:key="change-{{ $change->public_id }}">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <p class="truncate font-medium">{{ in_array($change->target_type, ['new_expense', 'new_income'], true) ? $change->new_line_name : ($names[$change->target_type][$change->target_id] ?? '—') }}</p>
@@ -121,7 +121,7 @@
                             <input id="amt_{{ $change->public_id }}" value="{{ \App\Modules\Shared\Support\Format::input($change->amount) }}" inputmode="decimal" @disabled(! $canEdit)
                                    wire:change="updateAmount('{{ $change->public_id }}', $event.target.value)"
                                    wire:keyup.debounce.500ms="updateAmount('{{ $change->public_id }}', $event.target.value)"
-                                   class="amount h-9 w-32 rounded-md border border-line bg-card px-2 text-right">
+                                   class="amount h-9 w-32 rounded-[10px] border border-line bg-card px-2 text-right">
                             <span class="text-xs text-muted">{{ $change->mode === 'percent' ? '%' : $workspace->currency }}</span>
                         </div>
                     </div>
@@ -135,7 +135,7 @@
                     <form wire:submit="addChange" class="space-y-3">
                         <div class="space-y-1.5">
                             <label for="ch_type" class="block text-sm font-medium">{{ __('scenarios.what') }}</label>
-                            <select id="ch_type" wire:model.live="targetType" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                            <select id="ch_type" wire:model.live="targetType" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
                                 @foreach (\App\Modules\Scenarios\Models\ScenarioChange::TARGETS as $t)
                                     <option value="{{ $t }}">{{ __('scenarios.targets.'.$t) }}</option>
                                 @endforeach
@@ -144,7 +144,7 @@
                         @if (in_array($targetType, ['new_expense', 'new_income'], true))
                             <div class="space-y-1.5">
                                 <label for="ch_name" class="block text-sm font-medium">{{ __('scenarios.line_name') }}</label>
-                                <input id="ch_name" wire:model="newLineName" maxlength="60" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                                <input id="ch_name" wire:model="newLineName" maxlength="60" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
                                 @error('newLineName')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
                             </div>
                         @else
@@ -153,7 +153,7 @@
                             @endphp
                             <div class="space-y-1.5">
                                 <label for="ch_target" class="block text-sm font-medium">{{ __('scenarios.line') }}</label>
-                                <select id="ch_target" wire:model="target" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                                <select id="ch_target" wire:model="target" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
                                     <option value="">—</option>
                                     @foreach ($options as $o)
                                         <option value="{{ $o->public_id }}">{{ $o->name }}</option>
@@ -163,7 +163,7 @@
                             </div>
                             <div class="space-y-1.5">
                                 <label for="ch_mode" class="block text-sm font-medium">{{ __('scenarios.how') }}</label>
-                                <select id="ch_mode" wire:model.live="mode" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                                <select id="ch_mode" wire:model.live="mode" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
                                     @foreach (\App\Modules\Scenarios\Models\ScenarioChange::MODES as $m)
                                         <option value="{{ $m }}">{{ __('scenarios.modes.'.$m) }}</option>
                                     @endforeach
@@ -172,19 +172,19 @@
                         @endif
                         <div class="space-y-1.5">
                             <label for="ch_amount" class="block text-sm font-medium">{{ $mode === 'percent' && ! in_array($targetType, ['new_expense', 'new_income'], true) ? __('scenarios.percent') : __('finance.amount') }}</label>
-                            <input id="ch_amount" wire:model="amount" inputmode="decimal" class="amount block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                            <input id="ch_amount" wire:model="amount" inputmode="decimal" class="amount block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
                             @error('amount')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
                         </div>
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="oneTime" class="accent-[var(--c-accent)]"> {{ __('scenarios.one_time') }}</label>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="space-y-1.5">
                                 <label for="ch_start" class="block text-sm font-medium">{{ $oneTime ? __('scenarios.in_month') : __('scenarios.from') }}</label>
-                                <input id="ch_start" type="month" wire:model="changeStart" class="block h-11 w-full rounded-lg border border-line bg-surface px-2">
+                                <input id="ch_start" type="month" wire:model="changeStart" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-2">
                             </div>
                             @unless ($oneTime)
                                 <div class="space-y-1.5">
                                     <label for="ch_end" class="block text-sm font-medium">{{ __('scenarios.until_optional') }}</label>
-                                    <input id="ch_end" type="month" wire:model="changeEnd" class="block h-11 w-full rounded-lg border border-line bg-surface px-2">
+                                    <input id="ch_end" type="month" wire:model="changeEnd" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-2">
                                 </div>
                             @endunless
                         </div>

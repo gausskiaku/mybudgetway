@@ -4,6 +4,6 @@
         <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-elevated text-muted"><x-icon name="lock" /></span>
         <h1 class="mt-4 text-xl font-semibold">{{ __('admin_settings.registration_closed_title') }}</h1>
         <p class="mt-2 text-muted">{{ __($mode === 'invite' ? 'admin_settings.registration_invite_text' : 'admin_settings.registration_closed_text') }}</p>
-        <x-button :href="route('login')" class="mt-6 w-full">{{ __('auth.login_link') }}</x-button>
+        <x-site.button :href="route('login')" class="mt-6 w-full">{{ __('auth.login_link') }}</x-site.button>
     </div>
 </x-layouts.guest>

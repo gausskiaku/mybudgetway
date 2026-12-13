@@ -13,11 +13,11 @@
         </div>
         <input type="hidden" name="{{ \App\Modules\Identity\Support\RegistrationGuard::TIMESTAMP }}" value="{{ \App\Modules\Identity\Support\RegistrationGuard::token() }}">
 
-        <x-input name="name" :label="__('auth.name')" autocomplete="name" required autofocus maxlength="80" />
-        <x-input name="email" type="email" :label="__('auth.email')" autocomplete="email" :value="invitation_email()" required />
-        <x-input name="password" type="password" :label="__('auth.password_field')" autocomplete="new-password" required :hint="__('auth.password_hint', ['min' => settings('access.password_min')])" />
-        <x-input name="password_confirmation" type="password" :label="__('auth.password_confirmation')" autocomplete="new-password" required />
-        <x-button class="w-full" size="lg">{{ __('auth.register_action') }}</x-button>
+        <x-site.input name="name" :label="__('auth.name')" autocomplete="name" required autofocus maxlength="80" />
+        <x-site.input name="email" type="email" :label="__('auth.email')" autocomplete="email" :value="invitation_email()" required />
+        <x-site.input name="password" type="password" :label="__('auth.password_field')" autocomplete="new-password" required :hint="__('auth.password_hint', ['min' => settings('access.password_min')])" />
+        <x-site.input name="password_confirmation" type="password" :label="__('auth.password_confirmation')" autocomplete="new-password" required />
+        <x-site.button class="w-full" size="lg">{{ __('auth.register_action') }}</x-site.button>
     </form>
 
     <p class="mt-4 text-center text-xs text-muted">{{ __('auth.privacy_note') }}</p>

@@ -18,7 +18,7 @@
 
     <form method="POST" action="{{ route('verification.send') }}" class="mt-6">
         @csrf
-        <x-button class="w-full" variant="secondary">{{ __('auth.verify_resend') }}</x-button>
+        <x-site.button class="w-full" variant="secondary">{{ __('auth.verify_resend') }}</x-site.button>
     </form>
     <form method="POST" action="{{ route('logout') }}" class="mt-3 text-center">
         @csrf

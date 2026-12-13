@@ -51,7 +51,7 @@
         </x-card>
 
         <x-card :title="__('settings.two_factor')" :subtitle="__('settings.two_factor_text')">
-            @error('two_factor')<p class="mb-3 rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
+            @error('two_factor')<p class="mb-3 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
             @if (! $user->two_factor_secret)
                 <form method="POST" action="{{ route('two-factor.enable') }}">
                     @csrf
@@ -59,7 +59,7 @@
                 </form>
             @elseif (! $user->two_factor_confirmed_at)
                 <p class="text-sm">{{ __('settings.two_factor_scan') }}</p>
-                <div class="my-4 inline-block rounded-lg bg-white p-3">{!! $user->twoFactorQrCodeSvg() !!}</div>
+                <div class="my-4 inline-block rounded-[12px] bg-white p-3">{!! $user->twoFactorQrCodeSvg() !!}</div>
                 <form method="POST" action="{{ route('two-factor.confirm') }}" class="space-y-3">
                     @csrf
                     <x-input name="code" :label="__('auth.two_factor_code')" inputmode="numeric" autocomplete="one-time-code" bag="confirmTwoFactorAuthentication" required />
@@ -69,7 +69,7 @@
                 <p class="flex items-center gap-2 text-sm text-accent"><x-icon name="check" class="size-4" /> {{ __('settings.two_factor_on') }}</p>
                 @if (session('status') === 'two-factor-authentication-confirmed' || session('status') === 'recovery-codes-generated')
                     <p class="mt-3 text-sm">{{ __('settings.recovery_codes_text') }}</p>
-                    <ul class="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-surface p-3 font-mono text-sm">
+                    <ul class="mt-2 grid grid-cols-2 gap-1 rounded-[12px] bg-surface p-3 font-mono text-sm">
                         @foreach ($user->recoveryCodes() as $code)<li>{{ $code }}</li>@endforeach
                     </ul>
                 @endif

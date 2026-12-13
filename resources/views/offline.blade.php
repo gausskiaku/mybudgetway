@@ -7,19 +7,19 @@
 
         {{-- Nothing kept on this device (or the account was seen logged out). --}}
         <div x-show="view === 'empty' || view === 'locked'" x-cloak data-testid="offline-empty">
-            <x-empty-state icon="globe" :title="__('common.offline_title')">
+            <x-site.empty-state icon="globe" :title="__('common.offline_title')">
                 <p class="mb-4 max-w-sm text-sm text-muted" x-show="view === 'empty'">{{ __('offline.no_data_text') }}</p>
                 <div x-show="view === 'locked'" class="mb-4 max-w-sm space-y-1 text-sm">
                     <p class="font-medium text-warning" x-show="store.pending + store.attention > 0" x-text="store.chip()"></p>
                     <p class="text-muted">{{ __('offline.locked_text') }}</p>
                 </div>
-                <x-button :href="route('home')" variant="secondary">{{ __('common.retry') }}</x-button>
-            </x-empty-state>
+                <x-site.button :href="route('home')" variant="secondary">{{ __('common.retry') }}</x-site.button>
+            </x-site.empty-state>
         </div>
 
         <div x-show="backOnline" x-cloak class="flex items-center gap-3 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="status">
             <span class="flex-1">{{ __('offline.back_online') }}</span>
-            <x-button type="button" size="sm" x-on:click="reload()">{{ __('offline.reload') }}</x-button>
+            <x-site.button type="button" size="sm" x-on:click="reload()">{{ __('offline.reload') }}</x-site.button>
         </div>
 
         <template x-if="view === 'ready' && snap">
@@ -45,7 +45,7 @@
                     </template>
                 </div>
 
-                <x-card>
+                <x-site.card>
                     <p class="text-sm text-muted" x-text="snap.headline.caption"></p>
                     <p class="amount mt-1 text-4xl font-semibold" x-bind:class="snap.headline.negative ? 'text-danger' : 'text-accent'" x-text="snap.headline.value" data-testid="offline-headline"></p>
                     <p class="text-xs text-muted" x-text="snap.headline.label"></p>
@@ -54,9 +54,9 @@
                             <div><p class="text-xs text-muted" x-text="f.label"></p><p class="amount font-semibold" x-bind:class="f.tone === 'danger' ? 'text-danger' : (f.tone === 'accent' ? 'text-accent' : '')" x-text="f.value"></p></div>
                         </template>
                     </div>
-                </x-card>
+                </x-site.card>
 
-                <x-button type="button" class="w-full" size="lg" icon="plus" x-show="editing === null" x-on:click="openForm(snap.workspace.id)" data-testid="offline-add">{{ __('offline.add_expense') }}</x-button>
+                <x-site.button type="button" class="w-full" size="lg" icon="plus" x-show="editing === null" x-on:click="openForm(snap.workspace.id)" data-testid="offline-add">{{ __('offline.add_expense') }}</x-site.button>
             </div>
         </template>
 
@@ -64,12 +64,12 @@
         <section x-show="view === 'ready' || view === 'queue'" x-cloak class="space-y-2">
             <h2 class="text-sm font-semibold">{{ __('offline.queue_title') }}</h2>
             <p class="text-xs text-muted">{{ __('offline.queue_help') }}</p>
-            <x-card>@include('offline.partials.queue', ['page' => true])</x-card>
+            <x-site.card>@include('offline.partials.queue', ['page' => true])</x-site.card>
         </section>
 
         <template x-if="view === 'ready' && snap">
             <div class="space-y-5">
-                <x-card :title="__('offline.lines')">
+                <x-site.card :title="__('offline.lines')">
                     <p x-show="snap.categories.length === 0" class="text-sm text-muted">{{ __('offline.no_lines') }}</p>
                     <ul class="space-y-3">
                         <template x-for="c in snap.categories" :key="c.label">
@@ -86,9 +86,9 @@
                             </li>
                         </template>
                     </ul>
-                </x-card>
+                </x-site.card>
 
-                <x-card :title="__('offline.recent')" x-show="snap.recent.length > 0">
+                <x-site.card :title="__('offline.recent')" x-show="snap.recent.length > 0">
                     <ul class="divide-y divide-line text-sm">
                         <template x-for="(r, i) in snap.recent" :key="i">
                             <li class="flex items-center justify-between gap-3 py-2">
@@ -97,7 +97,7 @@
                             </li>
                         </template>
                     </ul>
-                </x-card>
+                </x-site.card>
 
                 <p class="text-xs text-muted">{{ __('offline.read_only') }}</p>
             </div>

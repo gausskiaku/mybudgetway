@@ -53,7 +53,7 @@
                 <p class="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-muted sm:text-lg">{{ localized_setting('landing.hero_value', __('landing.hero.value')) }}</p>
                 <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
                     @if ($canRegister)
-                        <x-button :href="route('register')" size="lg" data-testid="cta-register" class="group">{{ localized_setting('landing.cta_primary', __('landing.hero.cta_primary')) }} <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" /></x-button>
+                        <x-site.button :href="route('register')" size="lg" data-testid="cta-register" class="group">{{ localized_setting('landing.cta_primary', __('landing.hero.cta_primary')) }} <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" /></x-site.button>
                     @endif
                     <a href="{{ route('login') }}" class="link-draw inline-flex h-12 items-center justify-center px-2 text-base font-medium text-fg sm:justify-start">{{ localized_setting('landing.cta_secondary', __('landing.hero.cta_secondary')) }}</a>
                 </div>
@@ -263,7 +263,7 @@
         <div class="reveal mx-auto max-w-4xl px-5 py-24 text-center sm:px-6 lg:py-32">
             <h2 class="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-[3.4rem]">{{ __('landing.final.title') }} <span class="marker">{{ __('landing.final.title_mark') }}</span></h2>
             <p class="mx-auto mt-5 max-w-md text-lg text-muted">{{ __('landing.final.text') }}</p>
-            <x-button :href="route($canRegister ? 'register' : 'login')" size="lg" class="group mt-9">{{ $canRegister ? localized_setting('landing.cta_primary', __('landing.final.cta')) : __('landing.nav.login') }} <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" /></x-button>
+            <x-site.button :href="route($canRegister ? 'register' : 'login')" size="lg" class="group mt-9">{{ $canRegister ? localized_setting('landing.cta_primary', __('landing.final.cta')) : __('landing.nav.login') }} <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" /></x-site.button>
         </div>
     </section>
 </x-layouts.public>

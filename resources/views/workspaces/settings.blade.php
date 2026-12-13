@@ -15,7 +15,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <x-card :title="__('workspaces.general')" class="lg:col-span-2">
             @unless ($canEdit)
-                <p class="mb-4 flex items-center gap-2 rounded-lg bg-elevated px-3 py-2 text-sm text-muted"><x-icon name="lock" class="size-4" /> {{ __('workspaces.owner_only') }}</p>
+                <p class="mb-4 flex items-center gap-2 rounded-[12px] bg-elevated px-3 py-2 text-sm text-muted"><x-icon name="lock" class="size-4" /> {{ __('workspaces.owner_only') }}</p>
             @endunless
             <form method="POST" action="{{ route('workspace.settings.update', $workspace) }}" class="space-y-4">
                 @csrf @method('PUT')
@@ -36,7 +36,7 @@
                         <x-input name="warn_pct" type="number" min="1" max="99" :label="__('workspaces.fields.warn_pct')" :value="$workspace->warn_pct" required />
                         <x-input name="exceed_pct" type="number" min="50" max="200" :label="__('workspaces.fields.exceed_pct')" :value="$workspace->exceed_pct" required />
                     </div>
-                    <label class="flex items-start gap-3 rounded-lg bg-surface p-3">
+                    <label class="flex items-start gap-3 rounded-[12px] bg-surface p-3">
                         <input type="checkbox" name="members_can_edit_plan" value="1" class="mt-0.5 size-4 accent-[var(--c-accent)]" @checked(old('members_can_edit_plan', $workspace->members_can_edit_plan))>
                         <span>
                             <span class="block text-sm font-medium">{{ __('workspaces.fields.members_can_edit_plan') }}</span>

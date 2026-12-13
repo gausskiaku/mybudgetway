@@ -8,8 +8,8 @@
 
     <form method="POST" action="{{ route('password.email') }}" class="mt-6 space-y-4">
         @csrf
-        <x-input name="email" type="email" :label="__('auth.email')" autocomplete="email" required autofocus />
-        <x-button class="w-full" size="lg">{{ __('auth.forgot_action') }}</x-button>
+        <x-site.input name="email" type="email" :label="__('auth.email')" autocomplete="email" required autofocus />
+        <x-site.button class="w-full" size="lg">{{ __('auth.forgot_action') }}</x-site.button>
     </form>
     <p class="mt-6 text-center text-sm"><a href="{{ route('login') }}" class="text-mint hover:underline">{{ __('auth.back_to_login') }}</a></p>
 </x-layouts.guest>

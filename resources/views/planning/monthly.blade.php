@@ -18,7 +18,7 @@
         </div>
         @php $left = \Brick\Math\BigDecimal::of($leftToAssign); @endphp
         @if (! $left->isZero() && $row->plannedIncome !== '0.00')
-            <div class="mb-4 rounded-lg border px-4 py-3 text-sm {{ $left->isNegative() ? 'border-danger/40 bg-danger/10' : 'border-accent/40 bg-accent/10' }}" data-testid="left-to-assign">
+            <div class="mb-4 rounded-[12px] border px-4 py-3 text-sm {{ $left->isNegative() ? 'border-danger/40 bg-danger/10' : 'border-accent/40 bg-accent/10' }}" data-testid="left-to-assign">
                 <p class="font-semibold">{{ $left->isNegative() ? __('planner.over_assigned', ['amount' => Format::money((string) $left->abs(), $cur)]) : __('planner.left_to_assign', ['amount' => Format::money($leftToAssign, $cur)]) }}</p>
                 <p class="text-xs text-muted">{{ __('planner.left_to_assign_help', ['currency_name' => currency_name($cur)]) }}</p>
                 @if ($left->isPositive() && $goals->isNotEmpty())
@@ -32,7 +32,7 @@
             </div>
         @endif
         @if ($row->plannedExpenses === '0.00' && $row->plannedIncome === '0.00')
-            <p class="mb-4 rounded-lg border border-dashed border-line px-4 py-3 text-sm text-muted" data-testid="empty-month">{{ __('planning.empty_month') }}</p>
+            <p class="mb-4 rounded-[12px] border border-dashed border-line px-4 py-3 text-sm text-muted" data-testid="empty-month">{{ __('planning.empty_month') }}</p>
         @endif
     @endif
 
@@ -84,7 +84,7 @@
                 <span class="relative text-muted" x-data="{ tip: false }" data-testid="planned-closing">
                     {{ __('planning.planned_closing') }} <x-amount :value="$row->plannedClosing" :currency="$cur" size="sm" :show-label="false" />
                     <button type="button" class="ml-0.5 inline-flex size-6 items-center justify-center rounded-full align-middle hover:bg-elevated" x-on:click="tip = ! tip" x-bind:aria-expanded="tip" aria-label="{{ __('planning.planned_closing_what') }}"><x-icon name="info" class="size-4" /></button>
-                    <span x-show="tip" x-cloak role="tooltip" class="absolute left-0 top-full z-20 mt-1 w-64 rounded-lg border border-line bg-elevated p-3 text-xs text-fg shadow-lg">{{ __('planning.planned_closing_tooltip') }}</span>
+                    <span x-show="tip" x-cloak role="tooltip" class="absolute left-0 top-full z-20 mt-1 w-64 rounded-[12px] border border-line bg-elevated p-3 text-xs text-fg shadow-lg">{{ __('planning.planned_closing_tooltip') }}</span>
                 </span>
                 @if ($isClosed)
                     <span class="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-0.5 text-xs"><x-icon name="lock" class="size-3.5" /> {{ __('planning.closed') }}</span>
@@ -97,7 +97,7 @@
                 @endif
             </div>
             @if ($closingNegative)
-                <p class="mt-3 flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+                <p class="mt-3 flex items-start gap-2 rounded-[12px] bg-danger/10 px-3 py-2 text-sm text-danger">
                     <x-icon name="alert" class="mt-0.5 size-4 shrink-0" />
                     {{ __('planning.deficit_carried', ['amount' => Format::money(ltrim($closing, '-'), $cur), 'month' => Format::month($month->addMonth())]) }}
                 </p>
@@ -130,7 +130,7 @@
                                 <span class="sr-only">{{ __('planning.search_lines') }}</span>
                                 <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
                                 <input type="search" x-model="q" placeholder="{{ __('planning.search_lines') }}" autocomplete="off" enterkeyhint="search" data-testid="line-search"
-                                       class="block h-11 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-base sm:text-sm">
+                                       class="block h-11 w-full rounded-[12px] border border-line bg-surface pl-9 pr-3 text-base sm:text-sm">
                             </label>
                         </div>
                     @endif
@@ -241,7 +241,7 @@
                                     $sourcePlanned = $lines->reduce(fn ($carry, $e) => $carry->plus($e->amount), \Brick\Math\BigDecimal::zero());
                                 @endphp
                                 @continue((! $source->active || in_array($source->id, $startsLater ?? [], true)) && $lines->isEmpty())
-                                <li class="rounded-lg bg-surface p-3">
+                                <li class="rounded-[12px] bg-surface p-3">
                                     <div class="flex items-center justify-between gap-2">
                                         <button type="button" class="min-h-11 truncate text-left font-medium hover:underline disabled:no-underline" @disabled(! $canEdit)
                                             x-on:click="edit = { type: 'income_source', target: @js($source->public_id), name: @js($source->name), amount: @js(Format::input((string) $sourcePlanned->toScale(2))), note: @js($lines->whereNotNull('recurring_rule_id')->isNotEmpty() ? __('planning.recurring_note') : '') }; $dispatch('open-sheet', 'edit-line')">
@@ -370,14 +370,14 @@
                 <div x-data="amountField('')" x-effect="raw = edit.amount" class="space-y-1.5">
                     <label for="plan_amount" class="block text-sm font-medium">{{ __('planning.planned_amount') }}</label>
                     <input id="plan_amount" name="amount" x-model="raw" x-on:input="edit.amount = raw" inputmode="decimal" autocomplete="off" required
-                           class="amount block h-12 w-full rounded-lg border border-line bg-surface px-3 text-lg">
+                           class="amount block h-12 w-full rounded-[12px] border border-line bg-surface px-3 text-lg">
                     <p class="text-xs text-muted" x-show="preview">= <span x-text="preview"></span></p>
                     <p class="text-xs text-muted" x-show="edit.note" x-text="edit.note"></p>
                 </div>
                 <fieldset class="space-y-2">
                     <legend class="mb-1 text-sm font-medium">{{ __('planning.apply_to') }}</legend>
                     @foreach (['month' => __('planning.scope_month'), 'forward' => __('planning.scope_forward'), 'year' => __('planning.scope_year')] as $value => $label)
-                        <label class="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5 text-sm has-[:checked]:border-accent">
+                        <label class="flex items-center gap-3 rounded-[12px] border border-line px-3 py-2.5 text-sm has-[:checked]:border-accent">
                             <input type="radio" name="scope" value="{{ $value }}" @checked($value === 'month') class="accent-[var(--c-accent)]"> {{ $label }}
                         </label>
                     @endforeach
@@ -386,7 +386,7 @@
                 <x-button class="w-full" size="lg">{{ __('common.save') }}</x-button>
             </form>
             {{-- Rent, car, phone: the same amount every month, recorded by itself or with one tap. --}}
-            <details class="mt-4 rounded-lg border border-line px-3 py-2" x-show="edit.type === 'category'" data-testid="fixed-expense">
+            <details class="mt-4 rounded-[12px] border border-line px-3 py-2" x-show="edit.type === 'category'" data-testid="fixed-expense">
                 <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-mint">{{ __('planning.fixed.title') }}</summary>
                 <p class="mt-2 text-sm" x-show="edit.fixed?.several">{{ __('planning.fixed.several') }} <a href="{{ route('workspace.recurring', $workspace) }}" class="text-mint underline">{{ __('recurring.title') }}</a></p>
                 <form method="POST" action="{{ route('workspace.planning.fixed', $workspace) }}" class="mt-2 space-y-3 pb-2" x-show="! edit.fixed?.several">
@@ -394,18 +394,18 @@
                     <input type="hidden" name="target" x-bind:value="edit.target">
                     <input type="hidden" name="month" value="{{ $ym }}">
                     @foreach (['manual', 'ask', 'auto'] as $mode)
-                        <label class="flex items-start gap-3 rounded-lg border border-line px-3 py-2.5 text-sm has-[:checked]:border-accent">
+                        <label class="flex items-start gap-3 rounded-[12px] border border-line px-3 py-2.5 text-sm has-[:checked]:border-accent">
                             <input type="radio" name="mode" value="{{ $mode }}" x-bind:checked="edit.fixed?.mode === '{{ $mode }}'" class="mt-0.5 size-4 accent-[var(--c-accent)]">
                             <span>{{ __('planning.fixed.modes.'.$mode) }}<span class="block text-xs text-muted">{{ __('planning.fixed.helps.'.$mode) }}</span></span>
                         </label>
                     @endforeach
                     <label class="flex items-center justify-between gap-3 text-sm"><span>{{ __('planning.fixed.day_long') }}</span>
-                        <input type="number" name="day" min="1" max="31" required x-bind:value="edit.fixed?.day" class="h-11 w-20 rounded-lg border border-line bg-surface px-3 text-center"></label>
+                        <input type="number" name="day" min="1" max="31" required x-bind:value="edit.fixed?.day" class="h-11 w-20 rounded-[12px] border border-line bg-surface px-3 text-center"></label>
                     <x-button variant="secondary" class="w-full">{{ __('common.save') }}</x-button>
                 </form>
             </details>
             {{-- A raise or a rent increase: new amount from a month on (recurring item split, history kept). --}}
-            <details class="mt-4 rounded-lg border border-line px-3 py-2" x-show="edit.type !== 'goal'" data-testid="change-from">
+            <details class="mt-4 rounded-[12px] border border-line px-3 py-2" x-show="edit.type !== 'goal'" data-testid="change-from">
                 <summary class="cursor-pointer text-sm font-medium text-mint">{{ __('planning.change_from_title') }}</summary>
                 <form method="POST" action="{{ route('workspace.planning.change-from', $workspace) }}" class="mt-3 space-y-3">
                     @csrf

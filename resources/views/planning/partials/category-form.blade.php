@@ -27,7 +27,7 @@
     <x-input name="annual_target" :id="'cat_target_'.$uid" inputmode="decimal" :label="__('planning.annual_target')" :value="\App\Modules\Shared\Support\Format::input($category?->annual_target)" :hint="__('planning.annual_target_hint')" />
     <x-select name="due_month" :id="'cat_due_'.$uid" :label="__('planning.due_month')" :value="$category?->due_month" :placeholder="__('planning.no_due_month')"
         :options="collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => \Carbon\CarbonImmutable::create(2026, $m, 1)->locale(app()->getLocale())->translatedFormat('F')])->all()" :hint="__('planning.sinking_explained')" />
-    <details class="rounded-lg bg-surface p-3 text-sm">
+    <details class="rounded-[12px] bg-surface p-3 text-sm">
         <summary class="cursor-pointer font-medium">{{ __('planning.thresholds_override') }}</summary>
         <div class="mt-3 grid grid-cols-2 gap-3">
             <x-input name="warn_pct" :id="'cat_warn_'.$uid" type="number" min="1" max="99" :label="__('workspaces.fields.warn_pct')" :value="$category?->warn_pct" />

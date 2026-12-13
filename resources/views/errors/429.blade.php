@@ -8,6 +8,6 @@
         <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-warning/15 text-warning"><x-icon name="clock" /></span>
         <h1 class="mt-4 text-xl font-semibold">{{ __('errors.too_many_title') }}</h1>
         <p class="mt-2 text-muted">{{ trans_choice('errors.too_many_text', $minutes, ['minutes' => $minutes]) }}</p>
-        <x-button :href="url()->previous() !== url()->current() ? url()->previous() : route('home')" variant="secondary" class="mt-6 w-full">{{ __('errors.back') }}</x-button>
+        <x-site.button :href="url()->previous() !== url()->current() ? url()->previous() : route('home')" variant="secondary" class="mt-6 w-full">{{ __('errors.back') }}</x-site.button>
     </div>
 </x-layouts.guest>

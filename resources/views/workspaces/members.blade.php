@@ -22,7 +22,7 @@
                             <form method="POST" action="{{ route('workspace.members.role', [$workspace, $m->user->public_id]) }}" class="flex items-center gap-2">
                                 @csrf @method('PUT')
                                 <label class="sr-only" for="role_{{ $m->user->public_id }}">{{ __('workspaces.fields.role') }}</label>
-                                <select id="role_{{ $m->user->public_id }}" name="role" class="h-9 rounded-md border border-line bg-surface px-2 text-sm">
+                                <select id="role_{{ $m->user->public_id }}" name="role" class="h-9 rounded-[10px] border border-line bg-surface px-2 text-sm">
                                     @foreach (['admin', 'member'] as $r)
                                         <option value="{{ $r }}" @selected($m->role === $r)>{{ __('workspaces.roles.'.$r) }}</option>
                                     @endforeach

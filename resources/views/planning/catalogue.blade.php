@@ -34,7 +34,7 @@
                                     <x-icon :name="$icon" class="size-4 text-muted" />
                                 </label>
                                 <input name="items[{{ $key }}][name]" value="{{ __('catalogue.items.'.$key) }}" maxlength="60" @disabled($exists)
-                                       class="h-10 min-w-[12rem] flex-1 rounded-md border border-line bg-surface px-2 text-sm" aria-label="{{ __('catalogue.custom_name') }} — {{ __('catalogue.items.'.$key) }}">
+                                       class="h-10 min-w-[12rem] flex-1 rounded-[10px] border border-line bg-surface px-2 text-sm" aria-label="{{ __('catalogue.custom_name') }} — {{ __('catalogue.items.'.$key) }}">
                                 @if ($exists)
                                     <span class="text-xs text-muted">{{ __('catalogue.exists') }}</span>
                                 @else
@@ -42,7 +42,7 @@
                                         {{-- Typing an amount checks the line. --}}
                                         <input name="items[{{ $key }}][amount]" inputmode="decimal" placeholder="0" data-amount
                                                x-on:input="on = $event.target.value.trim() !== ''"
-                                               class="amount h-10 w-24 rounded-md border border-line bg-surface px-2 text-right text-sm" aria-label="{{ __('planning.planned_amount') }} — {{ __('catalogue.items.'.$key) }}">
+                                               class="amount h-10 w-24 rounded-[10px] border border-line bg-surface px-2 text-right text-sm" aria-label="{{ __('planning.planned_amount') }} — {{ __('catalogue.items.'.$key) }}">
                                         <span class="w-16 text-xs text-muted">{{ __('catalogue.'.$frequency) }}</span>
                                     </span>
                                 @endif
@@ -53,7 +53,7 @@
                             @if (! $exists && $frequency === 'annual' && $kind === 'expense')
                                 <div class="flex flex-wrap items-center gap-2 pl-9 text-xs text-muted" x-show="on" x-cloak>
                                     <label for="due_{{ $key }}">{{ __('catalogue.due_month') }}</label>
-                                    <select id="due_{{ $key }}" name="items[{{ $key }}][due_month]" class="h-10 rounded-md border border-line bg-surface px-2 text-sm text-fg">
+                                    <select id="due_{{ $key }}" name="items[{{ $key }}][due_month]" class="h-10 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg">
                                         @foreach ($monthNames as $m => $label)
                                             <option value="{{ $m }}" @selected($m === $defaultDue)>{{ $label }}</option>
                                         @endforeach
@@ -70,8 +70,8 @@
             <ul class="space-y-2">
                 @for ($i = 0; $i < 3; $i++)
                     <li class="flex gap-2" data-custom>
-                        <input name="custom[{{ $i }}][name]" maxlength="60" placeholder="{{ __('catalogue.custom_name') }}" data-name class="h-10 min-w-0 flex-1 rounded-md border border-line bg-surface px-2 text-sm" aria-label="{{ __('catalogue.custom_name') }} {{ $i + 1 }}">
-                        <input name="custom[{{ $i }}][amount]" inputmode="decimal" placeholder="0" data-amount class="amount h-10 w-24 rounded-md border border-line bg-surface px-2 text-right text-sm" aria-label="{{ __('planning.planned_amount') }} {{ $i + 1 }}">
+                        <input name="custom[{{ $i }}][name]" maxlength="60" placeholder="{{ __('catalogue.custom_name') }}" data-name class="h-10 min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-2 text-sm" aria-label="{{ __('catalogue.custom_name') }} {{ $i + 1 }}">
+                        <input name="custom[{{ $i }}][amount]" inputmode="decimal" placeholder="0" data-amount class="amount h-10 w-24 rounded-[10px] border border-line bg-surface px-2 text-right text-sm" aria-label="{{ __('planning.planned_amount') }} {{ $i + 1 }}">
                     </li>
                 @endfor
             </ul>
@@ -84,13 +84,13 @@
         <div x-show="asking" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="alertdialog" aria-modal="true" aria-labelledby="empty-lines-title" data-testid="empty-lines-confirm"
              x-on:keydown.escape.window="asking = false">
             <div class="absolute inset-0 bg-black/60" x-on:click="asking = false"></div>
-            <div class="relative w-full space-y-4 rounded-t-2xl border border-line bg-surface p-5 safe-bottom sm:max-w-md sm:rounded-xl">
+            <div class="relative w-full space-y-4 rounded-t-[20px] border border-line bg-surface p-5 safe-bottom sm:max-w-md sm:rounded-[16px]">
                 <h2 id="empty-lines-title" class="text-lg font-semibold">{{ __('catalogue.empty_title') }}</h2>
                 <p class="text-sm"><span x-text="emptyCount"></span> {{ __('catalogue.empty_body') }}</p>
                 <div class="grid gap-2">
-                    <button type="submit" name="empty_lines" value="skip" data-default-choice class="min-h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast">{{ __('catalogue.empty_skip') }}</button>
-                    <button type="submit" name="empty_lines" value="create" class="min-h-11 rounded-lg border border-line px-4 text-sm">{{ __('catalogue.empty_create') }}</button>
-                    <button type="button" x-on:click="asking = false" class="min-h-11 rounded-lg px-4 text-sm text-muted">{{ __('catalogue.empty_back') }}</button>
+                    <button type="submit" name="empty_lines" value="skip" data-default-choice class="min-h-11 rounded-[12px] bg-accent px-4 text-sm font-semibold text-accent-contrast">{{ __('catalogue.empty_skip') }}</button>
+                    <button type="submit" name="empty_lines" value="create" class="min-h-11 rounded-[12px] border border-line px-4 text-sm">{{ __('catalogue.empty_create') }}</button>
+                    <button type="button" x-on:click="asking = false" class="min-h-11 rounded-[12px] px-4 text-sm text-muted">{{ __('catalogue.empty_back') }}</button>
                 </div>
             </div>
         </div>
