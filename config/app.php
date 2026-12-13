@@ -92,6 +92,10 @@ return [
 
     'locale' => env('APP_LOCALE', 'fr'),
 
+    // The site's own language, kept apart from 'locale' (which setLocale() changes per visitor):
+    // its pages have no ?lang= in their address (sitemap, hreflang).
+    'default_locale' => env('APP_LOCALE', 'fr'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'available_locales' => ['fr', 'en'],

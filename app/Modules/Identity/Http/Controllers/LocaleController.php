@@ -21,6 +21,15 @@ class LocaleController extends Controller
             $user->forceFill(['locale' => $locale])->save();
         }
 
-        return back();
+        // Back to the page, without a ?lang= that would win over the new choice.
+        $previous = url()->previous();
+        $parts = parse_url($previous);
+        if (isset($parts['query'])) {
+            parse_str($parts['query'], $query);
+            unset($query['lang']);
+            $previous = strtok($previous, '?').($query ? '?'.http_build_query($query) : '');
+        }
+
+        return redirect()->to($previous);
     }
 }

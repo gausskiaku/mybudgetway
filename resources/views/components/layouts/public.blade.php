@@ -13,17 +13,22 @@
     <meta name="description" content="{{ $description }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B0D0F">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ localized_url($locale) }}">
+    @foreach (config('app.available_locales') as $alt)
+        <link rel="alternate" hreflang="{{ $alt }}" href="{{ localized_url($alt) }}">
+    @endforeach
+    <link rel="alternate" hreflang="x-default" href="{{ localized_url(config('app.default_locale')) }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ brand_name() }}">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ localized_url($locale) }}">
     <meta property="og:image" content="{{ url('/og-image.png') }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_CA' : 'en_CA' }}">
     <meta name="twitter:card" content="summary_large_image">
+    @stack('head')
     @include('components.layouts.partials.head-brand')
     @include('offline.partials.meta')
     @vite(['resources/css/app.css', 'resources/js/app.js'])

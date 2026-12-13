@@ -1,2 +1,14 @@
 User-agent: *
-Disallow:
+Disallow: /app
+Disallow: /w/
+Disallow: /settings
+Disallow: /help
+Disallow: /workspaces/
+Disallow: /invitations/
+Disallow: /install/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /maintenance/
+Disallow: /offline
+
+Sitemap: https://budget.surmyway.com/sitemap.xml

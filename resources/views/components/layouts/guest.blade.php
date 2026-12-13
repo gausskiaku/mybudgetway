@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B0D0F">
+    <meta name="robots" content="noindex, follow">
     <title>{{ $title ? $title.' · ' : '' }}{{ brand_name() }}</title>
     @include('components.layouts.partials.head-brand')
     @include('offline.partials.meta', ['offlinePage' => $offline])

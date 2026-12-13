@@ -28,6 +28,29 @@
     ];
 @endphp
 <x-layouts.public>
+    @push('head')
+    {{-- Structured data: the site's name in Google results and what the app is. --}}
+    @php
+        $ld = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                ['@type' => 'WebSite', 'name' => brand_name(), 'url' => url('/'), 'inLanguage' => ['fr', 'en']],
+                [
+                    '@type' => 'WebApplication',
+                    'name' => brand_name(),
+                    'url' => url('/'),
+                    'description' => __('landing.meta_description'),
+                    'applicationCategory' => 'FinanceApplication',
+                    'operatingSystem' => 'Web, Android, iOS',
+                    'inLanguage' => ['fr', 'en'],
+                    'image' => url('/og-image.png'),
+                    'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'CAD'],
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @endpush
     @if ($maintenance)
         <div class="border-b border-warning/40 bg-warning/15 px-4 py-3 text-center text-sm text-fg" role="status" data-testid="maintenance-banner">
             <x-icon name="tool" class="mr-1 inline size-4 text-warning" /> {{ localized_setting('maintenance.message', __('admin_settings.maintenance_default')) }}
