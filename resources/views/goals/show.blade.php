@@ -30,11 +30,11 @@
         @php
             $goalTabs = ['overview' => 'home', 'items' => 'list', 'funding' => 'wallet', 'movements' => 'repeat'] + ($canEdit ? ['settings' => 'settings'] : []);
         @endphp
-        <div class="grid gap-1 rounded-xl bg-elevated p-1" style="grid-template-columns: repeat({{ count($goalTabs) }}, minmax(0, 1fr))" role="tablist" aria-label="{{ $g->name }}" data-testid="goal-tabs">
+        <div class="grid gap-1 rounded-[14px] bg-elevated p-1" style="grid-template-columns: repeat({{ count($goalTabs) }}, minmax(0, 1fr))" role="tablist" aria-label="{{ $g->name }}" data-testid="goal-tabs">
             @foreach ($goalTabs as $key => $icon)
                 <button type="button" role="tab" id="goal-tab-{{ $key }}" aria-controls="goal-panel-{{ $key }}" x-on:click="tab = '{{ $key }}'" x-bind:aria-selected="tab === '{{ $key }}'" data-testid="goal-tab-{{ $key }}"
                         title="{{ __('goals.tabs.'.$key) }}"
-                        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-xs leading-tight text-muted aria-selected:bg-card aria-selected:font-semibold aria-selected:text-fg sm:flex-row sm:gap-1.5 sm:text-sm">
+                        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-xs leading-tight text-muted aria-selected:bg-card aria-selected:font-semibold aria-selected:text-fg sm:flex-row sm:gap-1.5 sm:text-sm">
                     <x-icon :name="$icon" class="size-4 shrink-0" />
                     <span class="max-w-full truncate">{{ __('goals.tabs_short.'.$key) }}</span>
                 </button>
@@ -45,7 +45,7 @@
             <x-card class="goal-tone goal-card" data-state="{{ $g->state($m) }}" data-priority="{{ $g->priority }}">
                 <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
                     @if ($g->image_path)
-                        <img src="{{ route('workspace.goals.image', [$workspace, $g]) }}" alt="" class="size-28 rounded-xl object-cover">
+                        <img src="{{ route('workspace.goals.image', [$workspace, $g]) }}" alt="" class="size-28 rounded-[16px] object-cover">
                     @endif
                     <x-progress-ring :pct="$m['progress_pct']" :size="120" :label="__('goals.progress_label', ['pct' => Format::percent($m['progress_pct'])])" />
                     <div class="grid flex-1 grid-cols-2 gap-4">
@@ -62,7 +62,7 @@
                             </p>
                         </div>
                         @if ($g->target_date && ! $m['reached'] && $m['required_monthly'])
-                            <div class="col-span-2 rounded-lg bg-surface px-3 py-2 text-sm">
+                            <div class="col-span-2 rounded-[12px] bg-surface px-3 py-2 text-sm">
                                 {{ __('goals.required_monthly', ['amount' => Format::money($m['required_monthly'], $cur), 'date' => Format::date($g->target_date)]) }}
                             </div>
                         @endif
@@ -97,7 +97,7 @@
                 @endif
                 @if ($canEdit)
                     <div class="mt-4">
-                        <form method="POST" action="{{ route('workspace.goals.items.store', [$workspace, $g]) }}" class="space-y-2 rounded-lg border border-line p-3">
+                        <form method="POST" action="{{ route('workspace.goals.items.store', [$workspace, $g]) }}" class="space-y-2 rounded-[12px] border border-line p-3">
                             @csrf
                             <p class="text-sm font-medium">{{ __('goals.add_item') }}</p>
                             <x-input name="name" id="item_name" :label="__('workspaces.fields.name')" maxlength="80" required />
@@ -132,7 +132,7 @@
                         @endforeach
                     </ul>
                 @endif
-                <dl class="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-surface p-3 text-sm sm:grid-cols-4">
+                <dl class="mt-4 grid grid-cols-2 gap-3 rounded-[12px] bg-surface p-3 text-sm sm:grid-cols-4">
                     <div><dt class="text-xs text-muted">{{ __('goals.cost') }}</dt><dd class="amount font-semibold">{{ Format::money($p['cost'], $cur) }}</dd></div>
                     <div><dt class="text-xs text-muted">{{ __('goals.funding_statuses.confirmed') }}</dt><dd class="amount font-semibold">{{ Format::money($p['funding_confirmed'], $cur) }}</dd></div>
                     <div><dt class="text-xs text-muted">{{ __('goals.not_financed') }}</dt><dd class="amount font-semibold {{ $p['not_financed'] !== '0.00' ? 'text-danger' : 'text-accent' }}">{{ Format::money($p['not_financed'], $cur) }}</dd></div>
@@ -146,7 +146,7 @@
                 @endif
                 @if ($canEdit)
                     <div class="mt-4">
-                        <form method="POST" action="{{ route('workspace.goals.funding.store', [$workspace, $g]) }}" class="space-y-2 rounded-lg border border-line p-3">
+                        <form method="POST" action="{{ route('workspace.goals.funding.store', [$workspace, $g]) }}" class="space-y-2 rounded-[12px] border border-line p-3">
                             @csrf
                             <p class="text-sm font-medium">{{ __('goals.add_funding') }}</p>
                             <x-input name="name" id="fund_name" :label="__('workspaces.fields.name')" :placeholder="__('goals.funding_placeholder')" maxlength="80" required />
@@ -242,7 +242,7 @@
                     <form method="POST" action="{{ route('workspace.goals.image.store', [$workspace, $g]) }}" enctype="multipart/form-data" class="mt-4 space-y-2 border-t border-line pt-4">
                         @csrf
                         <label for="goal_image" class="block text-sm font-medium">{{ __('goals.image') }}</label>
-                        <input id="goal_image" type="file" name="image" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-elevated file:px-3 file:py-2 file:text-fg">
+                        <input id="goal_image" type="file" name="image" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-[10px] file:border-0 file:bg-elevated file:px-3 file:py-2 file:text-fg">
                         @error('image')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
                         <x-button size="sm" variant="ghost">{{ __('goals.upload') }}</x-button>
                     </form>

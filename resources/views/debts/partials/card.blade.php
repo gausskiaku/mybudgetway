@@ -10,7 +10,7 @@
     ][$s['state']] ?? 'bg-elevated text-muted';
 @endphp
 <li>
-    <a href="{{ route('workspace.debts.show', [$workspace, $d]) }}" class="block rounded-xl border border-line/60 bg-card p-4 hover:border-accent/50" data-testid="debt-card">
+    <a href="{{ route('workspace.debts.show', [$workspace, $d]) }}" class="block rounded-[16px] border border-line/60 bg-card p-4 hover:border-accent/50" data-testid="debt-card">
         <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="truncate font-semibold">{{ $d->person_name }}</p>

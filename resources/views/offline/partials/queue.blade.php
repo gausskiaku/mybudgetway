@@ -26,11 +26,11 @@
                     </li>
                 </template>
             </ul>
-            <x-button type="button" variant="secondary" class="w-full" x-show="! isPage && store.online && items.some((i) => ! i.status)"
+            <x-site.button type="button" variant="secondary" class="w-full" x-show="! isPage && store.online && items.some((i) => ! i.status)"
                       x-on:click="syncNow()" x-bind:disabled="store.syncing" data-testid="offline-send-now">
                 <span x-show="! store.syncing">{{ __('offline.send_now') }}</span>
                 <span x-show="store.syncing" x-cloak>{{ __('offline.sending') }}</span>
-            </x-button>
+            </x-site.button>
         </div>
     </template>
 
@@ -97,8 +97,8 @@
             </div>
             <p x-show="error" x-text="error" class="text-sm text-danger" role="alert" data-testid="offline-form-error"></p>
             <div class="grid grid-cols-2 gap-3">
-                <x-button type="button" variant="secondary" x-on:click="closeForm()">{{ __('common.cancel') }}</x-button>
-                <x-button data-testid="offline-form-save">{{ __('offline.save_device') }}</x-button>
+                <x-site.button type="button" variant="secondary" x-on:click="closeForm()">{{ __('common.cancel') }}</x-site.button>
+                <x-site.button data-testid="offline-form-save">{{ __('offline.save_device') }}</x-site.button>
             </div>
         </form>
     </template>

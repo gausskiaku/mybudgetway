@@ -11,7 +11,7 @@
     @if ($workspace->type === 'personal')
         <x-empty-state icon="users" :title="__('allowance.household_only')" :text="__('allowance.household_only_text')" />
     @else
-        <p class="mb-4 flex items-start gap-2 rounded-lg bg-elevated px-3 py-2.5 text-sm text-muted"><x-icon name="lock" class="mt-0.5 size-4 shrink-0" /> {{ __('allowance.consent_notice') }}</p>
+        <p class="mb-4 flex items-start gap-2 rounded-[12px] bg-elevated px-3 py-2.5 text-sm text-muted"><x-icon name="lock" class="mt-0.5 size-4 shrink-0" /> {{ __('allowance.consent_notice') }}</p>
         <div class="grid gap-6 lg:grid-cols-3">
             <div class="space-y-3 lg:col-span-2">
                 @forelse ($links as $link)
@@ -40,7 +40,7 @@
                         @endif
                         @if ($canEdit && in_array($link->id, $notRecurring, true) && $amount !== null)
                             {{-- Planned only for some months (e.g. until December): continue every month. --}}
-                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm" data-testid="allowance-extend">
+                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-warning/40 bg-warning/10 px-3 py-2 text-sm" data-testid="allowance-extend">
                                 <span>{{ __('allowance.not_recurring') }}</span>
                                 <form method="POST" action="{{ route('workspace.allowances.extend', [$workspace, $link->public_id]) }}">@csrf
                                     <x-button size="sm" variant="secondary" icon="repeat">{{ __('allowance.extend_monthly') }}</x-button>

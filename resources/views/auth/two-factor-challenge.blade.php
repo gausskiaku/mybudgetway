@@ -6,12 +6,12 @@
         <form method="POST" action="{{ route('two-factor.login') }}" class="mt-6 space-y-4">
             @csrf
             <div x-show="!recovery">
-                <x-input name="code" :label="__('auth.two_factor_code')" inputmode="numeric" autocomplete="one-time-code" autofocus />
+                <x-site.input name="code" :label="__('auth.two_factor_code')" inputmode="numeric" autocomplete="one-time-code" autofocus />
             </div>
             <div x-show="recovery" x-cloak>
-                <x-input name="recovery_code" :label="__('auth.two_factor_recovery_code')" autocomplete="off" />
+                <x-site.input name="recovery_code" :label="__('auth.two_factor_recovery_code')" autocomplete="off" />
             </div>
-            <x-button class="w-full" size="lg">{{ __('auth.login_action') }}</x-button>
+            <x-site.button class="w-full" size="lg">{{ __('auth.login_action') }}</x-site.button>
         </form>
         <button type="button" class="mt-4 text-sm text-mint hover:underline" x-on:click="recovery = !recovery">
             <span x-show="!recovery">{{ __('auth.two_factor_use_recovery') }}</span>

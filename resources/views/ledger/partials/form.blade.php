@@ -19,11 +19,11 @@
     <x-select name="payment_method" :id="'tx_pm_'.$uid" :label="__('ledger.payment_method')" :value="$tx->payment_method" placeholder="—" :options="collect(\App\Modules\Ledger\Models\Transaction::PAYMENT_METHODS)->mapWithKeys(fn ($p) => [$p => __('ledger.payment_methods.'.$p)])->all()" />
     <div class="space-y-1.5">
         <label for="tx_notes_{{ $uid }}" class="block text-sm font-medium">{{ __('ledger.notes') }}</label>
-        <textarea id="tx_notes_{{ $uid }}" name="notes" rows="2" maxlength="1000" class="block w-full rounded-lg border border-line bg-surface px-3 py-2">{{ $tx->notes }}</textarea>
+        <textarea id="tx_notes_{{ $uid }}" name="notes" rows="2" maxlength="1000" class="block w-full rounded-[12px] border border-line bg-surface px-3 py-2">{{ $tx->notes }}</textarea>
     </div>
     <p class="text-xs text-muted">{{ __('ledger.added_by', ['name' => $tx->creator?->name ?? '—']) }}</p>
     @error('closed_month')
-        <div class="space-y-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm" role="alert" data-testid="closed-month-warning">
+        <div class="space-y-2 rounded-[12px] border border-warning/40 bg-warning/10 p-3 text-sm" role="alert" data-testid="closed-month-warning">
             <p class="text-warning">{{ $message }}</p>
             <div class="grid grid-cols-2 gap-2">
                 <x-button type="submit" name="closed_month" value="reopen" variant="secondary" size="sm">{{ __('ledger.closed_reopen') }}</x-button>

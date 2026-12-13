@@ -13,15 +13,15 @@
 
     <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
         @csrf
-        <x-input name="email" type="email" :label="__('auth.email')" autocomplete="email" :value="invitation_email()" required autofocus />
-        <x-input name="password" type="password" :label="__('auth.password_field')" autocomplete="current-password" required />
+        <x-site.input name="email" type="email" :label="__('auth.email')" autocomplete="email" :value="invitation_email()" required autofocus />
+        <x-site.input name="password" type="password" :label="__('auth.password_field')" autocomplete="current-password" required />
         <div class="flex items-center justify-between">
             <label class="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="remember" class="size-4 rounded border-line bg-surface accent-[var(--c-accent)]"> {{ __('auth.remember') }}
             </label>
             <a href="{{ route('password.request') }}" class="text-sm text-mint hover:underline">{{ __('auth.forgot_link') }}</a>
         </div>
-        <x-button class="w-full" size="lg">{{ __('auth.login_action') }}</x-button>
+        <x-site.button class="w-full" size="lg">{{ __('auth.login_action') }}</x-site.button>
     </form>
 
     @if (settings('access.registration') === 'open')

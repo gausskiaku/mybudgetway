@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -366,3 +370,64 @@ input::-webkit-datetime-edit { display: flex; justify-content: center; align-ite
 
 /* On the dark theme the highlighted words take the accent colour instead of a highlighter stroke. */
 :root[data-theme='dark'] .marker { background-image: none; color: var(--c-accent); }
+
+/*
+ * Classic skin: the signed-in app and the admin keep the original look
+ * (black, mint green, Inter). The public pages use the identity above.
+ */
+:root[data-skin='classic'] {
+    --c-bg: #0B0D0F;
+    --c-surface: #14171A;
+    --c-card: #1B2024;
+    --c-elevated: #23292E;
+    --c-line: #2C3338;
+    --c-line-strong: #3A4248;
+    --c-accent: #39B982;
+    --c-accent-contrast: #06140E;
+    --c-mint: #9FE3C4;
+    --c-ink: #F2F4F3;
+    --c-text: #F2F4F3;
+    --c-muted: #8C969E;
+    --c-warning: #E8B04A;
+    --c-danger: #F0716A;
+    --c-exceeded: #FF3B30;
+    --c-on-exceeded: #1A0301;
+    --c-planned: #8C969E;
+    --c-marker: #E8B04A;
+    --c-shadow: 0 0 0;
+    color-scheme: dark;
+}
+
+:root[data-skin='classic'][data-theme='light'] {
+    --c-bg: #F4F6F5;
+    --c-surface: #FFFFFF;
+    --c-card: #FFFFFF;
+    --c-elevated: #ECEFED;
+    --c-line: #D9DFDC;
+    --c-line-strong: #C5CDC9;
+    --c-accent: #136B44;
+    --c-accent-contrast: #FFFFFF;
+    --c-mint: #1F7A52;
+    --c-ink: #111417;
+    --c-text: #111417;
+    --c-muted: #56616A;
+    --c-warning: #7A4E00;
+    --c-danger: #A92A23;
+    --c-exceeded: #D70015;
+    --c-on-exceeded: #FFFFFF;
+    --c-planned: #6B7680;
+    --c-marker: #E8B04A;
+    --c-shadow: 0 0 0;
+    color-scheme: light;
+}
+
+:root[data-skin='classic'],
+:root[data-skin='classic'] body,
+:root[data-skin='classic'] .font-sans,
+:root[data-skin='classic'] .font-display,
+:root[data-skin='classic'] main h1 {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-skin='classic'] body { font-feature-settings: 'cv11', 'ss01'; background-image: none; }
+:root[data-skin='classic'] main h1 { letter-spacing: normal; }
+:root[data-skin='classic'] #main > * { animation: none; }

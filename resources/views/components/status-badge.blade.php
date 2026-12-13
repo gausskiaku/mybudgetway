@@ -1,9 +1,9 @@
 @props(['status' => 'normal'])
 @php
     $map = [
-        'normal' => ['bg-accent/10 text-accent', 'check'],
+        'normal' => ['bg-accent/15 text-accent', 'check'],
         'warning' => ['bg-warning/15 text-warning', 'alert'],
-        'full' => ['bg-accent/10 text-fg', 'check'],
+        'full' => ['bg-[#5B9BD5]/20 text-fg', 'check'],
         'exceeded' => ['bg-exceeded text-on-exceeded font-semibold', 'alert'],
         'unplanned' => ['bg-exceeded text-on-exceeded font-semibold', 'info'],
         'none' => ['bg-elevated text-muted', 'info'],

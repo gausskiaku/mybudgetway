@@ -11,7 +11,7 @@
             @endif
             <form method="POST" action="{{ route('install.migrate', $token) }}" class="mt-3">
                 @csrf
-                <x-button variant="secondary" class="w-full">{{ $migrated ? __('install.run_again') : __('install.create_tables') }}</x-button>
+                <x-site.button variant="secondary" class="w-full">{{ $migrated ? __('install.run_again') : __('install.create_tables') }}</x-site.button>
             </form>
         </div>
 
@@ -21,11 +21,11 @@
                 <p class="mt-1 text-xs text-muted">{{ __('install.admin_hint') }}</p>
                 <form method="POST" action="{{ route('install.admin', $token) }}" class="mt-3 space-y-3">
                     @csrf
-                    <x-input name="name" :label="__('auth.name')" required maxlength="80" />
-                    <x-input name="email" type="email" :label="__('auth.email')" required />
-                    <x-input name="password" type="password" :label="__('auth.password_field')" autocomplete="new-password" required />
-                    <x-input name="password_confirmation" type="password" :label="__('auth.password_confirmation')" autocomplete="new-password" required />
-                    <x-button class="w-full">{{ __('install.create_admin') }}</x-button>
+                    <x-site.input name="name" :label="__('auth.name')" required maxlength="80" />
+                    <x-site.input name="email" type="email" :label="__('auth.email')" required />
+                    <x-site.input name="password" type="password" :label="__('auth.password_field')" autocomplete="new-password" required />
+                    <x-site.input name="password_confirmation" type="password" :label="__('auth.password_confirmation')" autocomplete="new-password" required />
+                    <x-site.button class="w-full">{{ __('install.create_admin') }}</x-site.button>
                 </form>
             </div>
         @endif

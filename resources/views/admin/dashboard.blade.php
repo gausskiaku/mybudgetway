@@ -27,7 +27,7 @@
     </div>
 
     <div class="mt-6 grid gap-3 sm:grid-cols-2">
-        <a href="{{ route('admin.settings') }}" class="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 hover:bg-elevated"><x-icon name="settings" class="text-mint" /> {{ __('admin.nav.settings') }}</a>
-        <a href="{{ route('admin.system') }}" class="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 hover:bg-elevated"><x-icon name="tool" class="text-mint" /> {{ __('admin.nav.system') }}</a>
+        <a href="{{ route('admin.settings') }}" class="flex min-h-14 items-center gap-3 rounded-[16px] border border-line bg-card px-4 py-3 hover:bg-elevated"><x-icon name="settings" class="text-mint" /> {{ __('admin.nav.settings') }}</a>
+        <a href="{{ route('admin.system') }}" class="flex min-h-14 items-center gap-3 rounded-[16px] border border-line bg-card px-4 py-3 hover:bg-elevated"><x-icon name="tool" class="text-mint" /> {{ __('admin.nav.system') }}</a>
     </div>
 @endsection

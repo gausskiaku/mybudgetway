@@ -1,7 +1,7 @@
 {{-- Shown when the same line is already planned by hand in the months the rule covers. --}}
 @php($conflict = session('recurring_conflict'))
 @if ($conflict && $conflict['form'] === $form)
-    <fieldset class="space-y-2 rounded-lg border border-warning/40 bg-warning/10 p-3" data-testid="recurring-conflict">
+    <fieldset class="space-y-2 rounded-[12px] border border-warning/40 bg-warning/10 p-3" data-testid="recurring-conflict">
         <legend class="sr-only">{{ __('recurring.conflict_title') }}</legend>
         <p class="flex items-start gap-2 text-sm font-medium text-warning" role="alert"><x-icon name="alert" class="mt-0.5 size-4 shrink-0" /> {{ trans_choice('recurring.conflict_text', $conflict['count'], ['count' => $conflict['count']]) }}</p>
         <ul class="text-xs text-muted">

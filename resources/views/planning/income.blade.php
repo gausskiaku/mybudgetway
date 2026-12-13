@@ -7,7 +7,7 @@
         </div>
         <x-button variant="ghost" :href="route('workspace.planning', $workspace)" icon="chevron-left">{{ __('nav.planning') }}</x-button>
     </x-slot:header>
-    @error('income')<p class="mb-4 rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
+    @error('income')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-3 lg:col-span-2">
@@ -50,12 +50,12 @@
                             @endif
                             {{-- Archive and Delete live apart, in "More", each with its own confirmation. --}}
                             <details class="relative ml-auto" data-testid="income-more">
-                                <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg px-3 text-sm text-muted hover:bg-elevated">{{ __('common.more') }} <x-icon name="chevron-down" class="size-4" /></summary>
-                                <div class="absolute right-0 z-20 mt-1 w-56 space-y-1 rounded-lg border border-line bg-surface p-1 shadow-lg">
+                                <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-[12px] px-3 text-sm text-muted hover:bg-elevated">{{ __('common.more') }} <x-icon name="chevron-down" class="size-4" /></summary>
+                                <div class="absolute right-0 z-20 mt-1 w-56 space-y-1 rounded-[12px] border border-line bg-surface p-1 shadow-lg">
                                     @unless (isset($resume[$source->id]))
-                                        <button type="button" x-data x-on:click="$dispatch('open-sheet', 'archive-{{ $sid }}')" class="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-elevated" data-testid="income-archive"><x-icon name="lock" class="size-4" /> {{ __('planning.archive') }}…</button>
+                                        <button type="button" x-data x-on:click="$dispatch('open-sheet', 'archive-{{ $sid }}')" class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-elevated" data-testid="income-archive"><x-icon name="lock" class="size-4" /> {{ __('planning.archive') }}…</button>
                                     @endunless
-                                    <button type="button" x-data x-on:click="$dispatch('open-sheet', 'delete-{{ $sid }}')" class="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-danger hover:bg-danger/10" data-testid="income-delete"><x-icon name="trash" class="size-4" /> {{ __('planning.delete') }}…</button>
+                                    <button type="button" x-data x-on:click="$dispatch('open-sheet', 'delete-{{ $sid }}')" class="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-sm text-danger hover:bg-danger/10" data-testid="income-delete"><x-icon name="trash" class="size-4" /> {{ __('planning.delete') }}…</button>
                                 </div>
                             </details>
                         </div>
@@ -70,7 +70,7 @@
                                         <x-select name="frequency" :id="'src_freq_'.$sid" :label="__('planning.frequency')" :value="$lastRule?->frequency ?? 'monthly'" :options="collect(\App\Modules\Planning\Models\RecurringRule::FREQUENCIES)->mapWithKeys(fn ($f) => [$f => __('planning.frequencies.'.$f)])->all()" />
                                         <x-input name="next_date" :id="'src_next_'.$sid" type="date" :min="now()->toDateString()" :label="__('planning.pay.next_date')" :value="($nextPays[$source->id] ?? collect())->first()?->toDateString() ?? now()->toDateString()" :hint="__('planning.pay.next_hint')" required :bag="'schedule_'.$sid" />
                                         <div x-show="twice" x-cloak><x-input name="second_day" :id="'src_second_'.$sid" type="number" min="1" max="31" :label="__('planning.pay.second_day')" :value="$lastRule?->second_day" :hint="__('planning.pay.second_hint')" :bag="'schedule_'.$sid" /></div>
-                                        <p class="rounded-lg bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
+                                        <p class="rounded-[12px] bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
                                         <x-input name="amount" :id="'src_amount_'.$sid" inputmode="decimal" :label="__('planning.amount_per_payment').' ('.$workspace->currency.')'" :value="Format::input($lastRule?->amount)" required :bag="'schedule_'.$sid" />
                                         <p class="text-xs text-muted">{{ __('planning.pay.help') }}</p>
                                         <x-button class="w-full">{{ __('common.save') }}</x-button>
@@ -128,7 +128,7 @@
                     <x-input name="amount" id="new_income_amount" inputmode="decimal" :label="__('planning.amount_per_payment')" bag="newIncome" />
                     <x-input name="anchor_date" id="new_income_date" type="date" :label="__('planning.first_payment_date')" :value="now()->toDateString()" :hint="__('planning.first_payment_hint')" bag="newIncome" />
                     <div x-show="twice" x-cloak><x-input name="second_day" id="new_income_second" type="number" min="1" max="31" :label="__('planning.pay.second_day')"  :hint="__('planning.pay.second_hint')" bag="newIncome" /></div>
-                    <p class="rounded-lg bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
+                    <p class="rounded-[12px] bg-elevated px-3 py-2 text-xs" x-show="text" x-cloak data-testid="pay-preview"><span class="block font-semibold" x-text="text"></span><span class="block text-muted" x-text="next"></span></p>
                     @if ($workspace->type !== 'personal')
                         <x-select name="member" id="new_income_member" :label="__('planning.responsible')" :placeholder="__('finance.shared')" :options="$members" :value="auth()->user()->public_id" />
                     @endif

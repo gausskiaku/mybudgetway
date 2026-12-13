@@ -5,12 +5,12 @@
     $color = match ($status) {
         'warning' => 'bg-warning',
         'exceeded', 'unplanned' => 'bg-exceeded',
-        'full' => 'bg-accent/60',
+        'full' => 'bg-[#5B9BD5]',
         default => 'bg-accent',
     };
 @endphp
 <div {{ $attributes->merge(['class' => 'w-full']) }}>
-    <div class="h-1.5 w-full overflow-hidden rounded-full bg-elevated"
+    <div class="h-2 w-full overflow-hidden rounded-full bg-elevated"
          role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (int) round($width) }}"
          @if ($label) aria-label="{{ $label }}" @endif>
         <div class="progress-fill h-full rounded-full {{ $color }}" style="--pct: {{ $width }}%"></div>

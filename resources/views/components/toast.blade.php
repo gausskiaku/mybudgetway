@@ -2,7 +2,7 @@
 {{-- Toast with an optional undo action. --}}
 @if ($message)
     <div x-data="toast(8000)" x-show="visible" x-transition.opacity.duration.200ms
-         class="pointer-events-auto flex items-center gap-3 rounded-lg border border-line bg-card px-4 py-3 text-sm shadow-paper"
+         class="pointer-events-auto flex items-center gap-3 rounded-[12px] border border-line bg-elevated px-4 py-3 text-sm shadow-lg"
          role="status" aria-live="polite">
         <x-icon :name="$tone === 'error' ? 'alert' : 'check'" class="size-4 shrink-0 {{ $tone === 'error' ? 'text-danger' : 'text-accent' }}" />
         <span class="flex-1">{{ $message }}</span>

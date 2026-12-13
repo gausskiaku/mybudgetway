@@ -6,7 +6,7 @@
         $k = 'admin_settings.fields.'.str_replace('.', '_', $key).'.help';
         return \Illuminate\Support\Facades\Lang::has($k) ? __($k) : null;
     };
-    $inputClass = 'block w-full rounded-lg border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent';
+    $inputClass = 'block w-full rounded-[12px] border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent';
 @endphp
 @section('content')
     <a href="{{ route('admin.settings') }}" class="mb-3 inline-flex items-center gap-1 text-sm text-mint hover:underline"><x-icon name="chevron-left" class="size-4" /> {{ __('admin.nav.settings') }}</a>
@@ -14,14 +14,14 @@
     <p class="mb-4 text-sm text-muted">{{ __('admin_settings.sections.'.$section.'.text') }}</p>
 
     @if (session('bypass_url'))
-        <div class="mb-4 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm" role="status" data-testid="bypass-url">
+        <div class="mb-4 rounded-[12px] border border-warning/40 bg-warning/10 p-3 text-sm" role="status" data-testid="bypass-url">
             <p class="font-medium">{{ __('admin_settings.bypass_once') }}</p>
             <input readonly value="{{ session('bypass_url') }}" class="{{ $inputClass }} mt-2 h-11 font-mono text-xs" onclick="this.select()" aria-label="{{ __('admin_settings.bypass_once') }}">
         </div>
     @endif
 
     @if ($section === 'access' && ! settings('access.require_verification'))
-        <p class="mb-4 flex items-start gap-2 rounded-lg bg-warning/15 px-3 py-2.5 text-sm text-warning" role="alert"><x-icon name="alert" class="mt-0.5 size-4 shrink-0" /> {{ __('admin_settings.verification_off_warning') }}</p>
+        <p class="mb-4 flex items-start gap-2 rounded-[12px] bg-warning/15 px-3 py-2.5 text-sm text-warning" role="alert"><x-icon name="alert" class="mt-0.5 size-4 shrink-0" /> {{ __('admin_settings.verification_off_warning') }}</p>
     @endif
 
     @if ($section === 'google')
@@ -63,14 +63,14 @@
             @foreach (['logo' => settings('brand.logo'), 'icon' => settings('brand.icon')] as $kind => $current)
                 <x-card :title="__('admin_settings.assets.'.$kind)" :subtitle="__('admin_settings.assets.'.$kind.'_help')">
                     <div class="flex items-center gap-3">
-                        <img src="{{ $current ? route('brand.asset', $kind === 'logo' ? 'logo' : 'icon-192').'?v='.crc32((string) $current.now()->format('YmdH')) : '/icons/icon.svg' }}" alt="" class="size-14 rounded-lg border border-line bg-surface object-contain p-1">
+                        <img src="{{ $current ? route('brand.asset', $kind === 'logo' ? 'logo' : 'icon-192').'?v='.crc32((string) $current.now()->format('YmdH')) : '/icons/icon.svg' }}" alt="" class="size-14 rounded-[12px] border border-line bg-surface object-contain p-1">
                         <span class="text-sm text-muted">{{ $current ? __('admin_settings.assets.custom') : __('admin_settings.assets.default') }}</span>
                     </div>
                     <form method="POST" action="{{ route('admin.settings.upload') }}" enctype="multipart/form-data" class="mt-3 space-y-2">
                         @csrf
                         <input type="hidden" name="kind" value="{{ $kind }}">
                         <label class="sr-only" for="file_{{ $kind }}">{{ __('admin_settings.assets.'.$kind) }}</label>
-                        <input id="file_{{ $kind }}" type="file" name="file" accept="{{ $kind === 'logo' ? '.svg,.png,image/svg+xml,image/png' : '.png,image/png' }}" required class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-elevated file:px-3 file:py-2 file:text-fg">
+                        <input id="file_{{ $kind }}" type="file" name="file" accept="{{ $kind === 'logo' ? '.svg,.png,image/svg+xml,image/png' : '.png,image/png' }}" required class="block w-full text-sm file:mr-3 file:rounded-[10px] file:border-0 file:bg-elevated file:px-3 file:py-2 file:text-fg">
                         <x-button size="sm" icon="upload" class="w-full">{{ __('admin_settings.assets.upload') }}</x-button>
                     </form>
                     @if ($current)
@@ -115,7 +115,7 @@
                                     @php($selected = ($f['assoc'] ?? false) ? array_keys(array_filter((array) $value)) : (array) $value)
                                     <div class="mt-2 flex flex-wrap gap-2">
                                         @foreach ($f['options'] as $opt => $optLabel)
-                                            <label class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm">
+                                            <label class="inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-line px-3 text-sm">
                                                 <input type="checkbox" name="{{ $name }}[]" value="{{ $opt }}" @checked(in_array($opt, (array) old($name, $selected), true)) class="size-5 accent-[var(--c-accent)]">
                                                 {{ \Illuminate\Support\Facades\Lang::has('admin_settings.options.'.$opt) ? __('admin_settings.options.'.$opt) : $optLabel }}
                                             </label>
@@ -144,7 +144,7 @@
                                     @endif
                                 @elseif ($f['input'] === 'color')
                                     <div class="flex items-center gap-2" x-data>
-                                        <input type="color" aria-label="{{ $label($key) }}" value="{{ old($name, $value) }}" class="h-11 w-14 rounded-lg border border-line bg-surface" x-on:input="$refs.hex.value = $event.target.value" tabindex="-1">
+                                        <input type="color" aria-label="{{ $label($key) }}" value="{{ old($name, $value) }}" class="h-11 w-14 rounded-[12px] border border-line bg-surface" x-on:input="$refs.hex.value = $event.target.value" tabindex="-1">
                                         <input id="{{ $id }}" name="{{ $name }}" x-ref="hex" value="{{ old($name, $value) }}" class="{{ $inputClass }} h-11 font-mono" pattern="#[0-9a-fA-F]{6}">
                                     </div>
                                 @else

@@ -10,7 +10,7 @@
             @csrf
             <label class="block space-y-1.5 text-sm">
                 <span class="block font-medium">{{ __('planning.move_under') }}</span>
-                <select name="parent" x-ref="parent" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
+                <select name="parent" x-ref="parent" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
                     <option value="">{{ __('planning.move_main') }}</option>
                     @foreach ($parents as $p)<option value="{{ $p->public_id }}">{{ $p->name }}</option>@endforeach
                 </select>

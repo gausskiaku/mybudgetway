@@ -10,7 +10,7 @@
     @endif
     <select id="{{ $id }}" name="{{ $name }}"
         @if ($error) aria-invalid="true" aria-describedby="{{ $id }}_error" @endif
-        {{ $attributes->except('class')->merge(['class' => 'block w-full h-11 rounded-lg bg-card border px-3 text-fg shadow-[inset_0_1px_2px_rgb(var(--c-shadow)/0.05)] transition hover:border-line-strong focus:outline-none focus:border-accent focus:ring-3 focus:ring-accent/20 '.($error ? 'border-danger' : 'border-line')]) }}>
+        {{ $attributes->except('class')->merge(['class' => 'block w-full h-11 rounded-[12px] bg-surface border px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent '.($error ? 'border-danger' : 'border-line')]) }}>
         @if ($placeholder !== null)
             <option value="">{{ $placeholder }}</option>
         @endif
