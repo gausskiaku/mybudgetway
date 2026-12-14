@@ -173,6 +173,7 @@ return array(
     'App\\Modules\\Platform\\Models\\AnnouncementDismissal' => $baseDir . '/app/Modules/Platform/Models/AnnouncementDismissal.php',
     'App\\Modules\\Platform\\Models\\ContactMessage' => $baseDir . '/app/Modules/Platform/Models/ContactMessage.php',
     'App\\Modules\\Platform\\Models\\ErrorReport' => $baseDir . '/app/Modules/Platform/Models/ErrorReport.php',
+    'App\\Modules\\Platform\\OpenSourceStats' => $baseDir . '/app/Modules/Platform/OpenSourceStats.php',
     'App\\Modules\\Platform\\Services\\ContactMailer' => $baseDir . '/app/Modules/Platform/Services/ContactMailer.php',
     'App\\Modules\\Platform\\Services\\ErrorReporter' => $baseDir . '/app/Modules/Platform/Services/ErrorReporter.php',
     'App\\Modules\\Platform\\Settings' => $baseDir . '/app/Modules/Platform/Settings.php',

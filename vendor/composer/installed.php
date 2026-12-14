@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
-        'name' => 'laravel/laravel',
+        'name' => 'mybudgetway/mybudgetway',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'e31f9dc531323a33ee3b19b113d14767591d3641',
+        'reference' => '0ccaf4e9b48d6bdbb9690b00a313273699e0751a',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -451,15 +451,6 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'laravel/laravel' => array(
-            'pretty_version' => 'dev-main',
-            'version' => 'dev-main',
-            'reference' => 'e31f9dc531323a33ee3b19b113d14767591d3641',
-            'type' => 'project',
-            'install_path' => __DIR__ . '/../../',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
         'laravel/passkeys' => array(
             'pretty_version' => 'v0.3.0',
             'version' => '0.3.0.0',
@@ -636,6 +627,15 @@
             'replaced' => array(
                 0 => '^1.0',
             ),
+        ),
+        'mybudgetway/mybudgetway' => array(
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '0ccaf4e9b48d6bdbb9690b00a313273699e0751a',
+            'type' => 'project',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'nesbot/carbon' => array(
             'pretty_version' => '3.15.1',

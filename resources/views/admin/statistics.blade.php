@@ -162,4 +162,6 @@
             </table>
         </div>
     </div>
+
+    @include('admin.partials.open-source-stats')
 @endsection

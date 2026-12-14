@@ -36,6 +36,13 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    // Admin > Statistics: interest in the open source code (GitHub counters only, no telemetry).
+    // A token (fine-grained, this repository, "Administration: Read-only") adds clones and visits.
+    'github_stats' => [
+        'enabled' => env('GITHUB_STATS', false),
+        'token' => env('GITHUB_STATS_TOKEN'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

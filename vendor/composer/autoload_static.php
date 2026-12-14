@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit6399b5db90656f91280bb0b0b63da2b3
+class ComposerStaticInitb13f7ca8401bdb1e3a6c86ba4bcc9f51
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -42,7 +42,7 @@ class ComposerStaticInit6399b5db90656f91280bb0b0b63da2b3
         '493c6aea52f6009bab023b26c21a386a' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/functions.php',
         '58571171fd5812e6e447dce228f52f4d' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/helpers.php',
         '40275907c8566c390185147049ef6e5d' => __DIR__ . '/..' . '/livewire/livewire/src/helpers.php',
-        'b4e3f29b106af37a2bb239f73cdf68c7' => __DIR__ . '/../..' . '/app/helpers.php',
+        '0a62cac8e6fcca2c21ac1dd9842cabef' => __DIR__ . '/../..' . '/app/helpers.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -854,6 +854,7 @@ class ComposerStaticInit6399b5db90656f91280bb0b0b63da2b3
         'App\\Modules\\Platform\\Models\\AnnouncementDismissal' => __DIR__ . '/../..' . '/app/Modules/Platform/Models/AnnouncementDismissal.php',
         'App\\Modules\\Platform\\Models\\ContactMessage' => __DIR__ . '/../..' . '/app/Modules/Platform/Models/ContactMessage.php',
         'App\\Modules\\Platform\\Models\\ErrorReport' => __DIR__ . '/../..' . '/app/Modules/Platform/Models/ErrorReport.php',
+        'App\\Modules\\Platform\\OpenSourceStats' => __DIR__ . '/../..' . '/app/Modules/Platform/OpenSourceStats.php',
         'App\\Modules\\Platform\\Services\\ContactMailer' => __DIR__ . '/../..' . '/app/Modules/Platform/Services/ContactMailer.php',
         'App\\Modules\\Platform\\Services\\ErrorReporter' => __DIR__ . '/../..' . '/app/Modules/Platform/Services/ErrorReporter.php',
         'App\\Modules\\Platform\\Settings' => __DIR__ . '/../..' . '/app/Modules/Platform/Settings.php',
@@ -8621,9 +8622,9 @@ class ComposerStaticInit6399b5db90656f91280bb0b0b63da2b3
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit6399b5db90656f91280bb0b0b63da2b3::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit6399b5db90656f91280bb0b0b63da2b3::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit6399b5db90656f91280bb0b0b63da2b3::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitb13f7ca8401bdb1e3a6c86ba4bcc9f51::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitb13f7ca8401bdb1e3a6c86ba4bcc9f51::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitb13f7ca8401bdb1e3a6c86ba4bcc9f51::$classMap;
 
         }, null, ClassLoader::class);
     }

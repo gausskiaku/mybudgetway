@@ -1,8 +1,9 @@
 @php
     use App\Modules\Shared\Support\Format;
     // Admin-editable content (empty = built-in text).
-    $show = (array) settings('landing.sections') + ['how' => true, 'features' => true, 'couples' => true, 'story' => true, 'privacy' => true, 'faq' => true];
-    $faq = localized_setting('landing.faq') ?: array_map(fn ($i) => ['q' => __('landing.faq.q'.$i), 'a' => __('landing.faq.a'.$i)], range(1, 6));
+    $show = (array) settings('landing.sections') + ['how' => true, 'features' => true, 'couples' => true, 'story' => true, 'privacy' => true, 'opensource' => true, 'faq' => true];
+    $faq = localized_setting('landing.faq') ?: array_map(fn ($i) => ['q' => __('landing.faq.q'.$i), 'a' => __('landing.faq.a'.$i)], range(1, 7));
+    $repository = rtrim((string) config('app.repository_url'), '/');
     $canRegister = settings('access.registration') === 'open';
     $maintenance = \App\Modules\Platform\Http\Middleware\MaintenanceMode::active();
 @endphp
@@ -210,6 +211,35 @@
                         </li>
                     @endforeach
                 </ul>
+            </div>
+        </div>
+    </section>
+    @endif
+
+    {{-- Open source: anyone can read the code, or run their own copy at home. --}}
+    @if ($show['opensource'] && $repository)
+    <section id="open-source" class="scroll-mt-20 border-b border-line" data-testid="landing-open-source">
+        <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:gap-16 lg:py-24">
+            <div class="reveal">
+                <p class="eyebrow">{{ __('landing.opensource.eyebrow') }}</p>
+                <h2 class="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[2.5rem]">{{ __('landing.opensource.title') }}</h2>
+                <p class="mt-4 max-w-xl leading-relaxed text-muted">{{ __('landing.opensource.text') }}</p>
+                <ul class="mt-8 space-y-3">
+                    @foreach (['point1', 'point2', 'point3'] as $p)
+                        <li class="flex items-start gap-3"><x-icon name="check" class="mt-0.5 size-5 shrink-0 text-accent" /> <span>{{ __('landing.opensource.'.$p) }}</span></li>
+                    @endforeach
+                </ul>
+                <div class="mt-9 flex flex-wrap gap-3">
+                    <x-site.button :href="$repository" variant="secondary" icon="book" rel="noopener">{{ __('landing.opensource.cta_code') }}</x-site.button>
+                    <x-site.button :href="$repository.'#'.__('landing.opensource.readme_anchor')" variant="ghost" icon="download" rel="noopener">{{ __('landing.opensource.cta_install') }} <x-icon name="arrow-right" class="size-4" /></x-site.button>
+                </div>
+            </div>
+            <div class="reveal rounded-2xl border border-line bg-card p-6 shadow-paper sm:p-8">
+                <p class="font-display text-lg text-muted">{{ __('landing.opensource.command_label') }}</p>
+                <pre class="mt-4 overflow-x-auto rounded-lg bg-band px-4 py-4 text-sm leading-relaxed text-on-band"><code>git clone {{ $repository }}
+cd {{ \Illuminate\Support\Str::afterLast($repository, '/') }}
+docker compose up -d</code></pre>
+                <p class="mt-5 text-sm leading-relaxed text-muted">{{ __('landing.opensource.command_note') }}</p>
             </div>
         </div>
     </section>

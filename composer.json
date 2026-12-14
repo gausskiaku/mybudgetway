@@ -1,13 +1,16 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "mybudgetway/mybudgetway",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "MyBudgetWay: a calm, private budgeting app for individuals, couples and families.",
     "keywords": [
+        "budget",
+        "personal-finance",
+        "household",
         "laravel",
-        "framework"
+        "self-hosted"
     ],
-    "license": "MIT",
+    "license": "AGPL-3.0-only",
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",

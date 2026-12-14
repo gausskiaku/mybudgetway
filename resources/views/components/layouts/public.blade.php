@@ -100,6 +100,9 @@
             <a href="{{ route('guide') }}" class="link-draw w-fit hover:text-ink">{{ __('guide.title') }}</a>
             <a href="{{ route('privacy') }}" class="link-draw w-fit hover:text-ink">{{ __('landing.footer.privacy') }}</a>
             <a href="{{ route('terms') }}" class="link-draw w-fit hover:text-ink">{{ __('landing.footer.terms') }}</a>
+            @if (config('app.repository_url'))
+                <a href="{{ config('app.repository_url') }}" class="link-draw w-fit hover:text-ink" rel="noopener" data-testid="footer-source">{{ __('landing.footer.source') }}</a>
+            @endif
             <a href="{{ route('home') }}#contact" class="link-draw w-fit hover:text-ink" data-testid="footer-contact">{{ __('landing.nav.contact') }}</a>
             @if (settings('brand.support_email'))
                 <a href="mailto:{{ settings('brand.support_email') }}" class="link-draw w-fit hover:text-ink">{{ __('landing.footer.contact') }}</a>
