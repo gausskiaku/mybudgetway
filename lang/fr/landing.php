@@ -105,6 +105,19 @@ return [
         'control_title' => 'Vous partez quand vous voulez',
         'control_text' => 'Exportez tout en Excel, ou supprimez votre compte en deux clics.',
     ],
+    'opensource' => [
+        'eyebrow' => 'Code ouvert',
+        'title' => 'Vous préférez garder vos chiffres à la maison ?',
+        'text' => 'MyBudgetWay est un logiciel libre. Tout le code est public, alors n’importe qui peut vérifier ce qu’il fait de vos données. Et si vous le souhaitez, vous pouvez l’installer sur votre ordinateur ou sur votre propre serveur : vos chiffres ne sortent plus de chez vous.',
+        'point1' => 'Gratuit, sous licence AGPL-3.0',
+        'point2' => 'Une seule commande pour le lancer avec Docker',
+        'point3' => 'Les mêmes fonctions que la version en ligne',
+        'cta_code' => 'Voir le code sur GitHub',
+        'cta_install' => 'Le guide d’installation',
+        'readme_anchor' => 'installer-chez-vous',
+        'command_label' => 'Pour les curieux et les bricoleurs',
+        'command_note' => 'Pas envie de vous en occuper ? Pas de souci : la version en ligne fait exactement la même chose, gratuitement.',
+    ],
     'faq' => [
         'title' => 'Les questions qu’on nous pose',
         'subtitle' => 'Il en manque une ? Écrivez-nous plus bas, on répond à chaque message.',
@@ -120,6 +133,8 @@ return [
         'a5' => 'Oui, elle a d’abord été pensée pour le téléphone. Vous pouvez l’installer sur votre écran d’accueil.',
         'q6' => 'Je peux partir avec mes données ?',
         'a6' => 'Bien sûr. Exportez tout en Excel ou en CSV quand vous voulez, et supprimez votre compte quand vous le décidez.',
+        'q7' => 'Je peux l’installer chez moi ?',
+        'a7' => 'Oui. Le code est libre (licence AGPL-3.0) et publié sur GitHub. Avec Docker, une commande suffit, et le guide explique tout pas à pas. Vos données restent alors sur votre machine.',
     ],
     'final' => [
         'title' => 'Le mois prochain,',
@@ -131,6 +146,7 @@ return [
         'privacy' => 'Politique de confidentialité',
         'terms' => 'Conditions d’utilisation',
         'rights' => 'Fait avec soin, sans pistage.',
+        'source' => 'Code source',
         'contact' => 'Contact',
     ],
 ];

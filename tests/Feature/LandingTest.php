@@ -37,7 +37,14 @@ it('has SEO and Open Graph tags and no external resources', function () {
 
     // Only same-origin assets: no CDN, no external font, script, image or tracker.
     preg_match_all('/(?:src|href)="(https?:\/\/[^"]+)"/', $html, $m);
+    // The one exception is a plain link (not a loaded resource) to the open source code.
+    $repository = (string) config('app.repository_url');
     foreach ($m[1] as $url) {
+        if ($repository !== '' && str_starts_with($url, $repository)) {
+            expect($html)->toContain('href="'.$url.'"');
+
+            continue;
+        }
         expect(str_starts_with($url, url('/')))->toBeTrue("external resource: {$url}");
     }
     expect(file_exists(public_path('og-image.png')))->toBeTrue();

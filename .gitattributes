@@ -9,3 +9,10 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Docker files run on Linux: keep Unix line endings even on Windows checkouts.
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker/* text eol=lf
+docker-compose.yml text eol=lf
+.env.docker.example text eol=lf

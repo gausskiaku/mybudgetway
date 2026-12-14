@@ -4,6 +4,7 @@ use App\Modules\Identity\Services\AccountService;
 use App\Modules\Ledger\Services\AutoPayService;
 use App\Modules\Planning\Services\RecurringGenerator;
 use App\Modules\Platform\ExchangeRates;
+use App\Modules\Platform\OpenSourceStats;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
@@ -31,6 +32,14 @@ Schedule::command('mybudgetway:autopay')->dailyAt('06:00')->withoutOverlapping()
 Schedule::command('mybudgetway:rates')->dailyAt('17:00')->withoutOverlapping();
 Schedule::command('mybudgetway:purge')->dailyAt('03:00')->withoutOverlapping();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
+
+// GitHub keeps clones and visits for 14 days: read them daily so none are lost.
+Schedule::call(function (OpenSourceStats $stats) {
+    if ($stats->enabled()) {
+        $stats->forget();
+        $stats->get();
+    }
+})->dailyAt('04:00')->name('open-source-stats');
 
 // Heartbeat shown on the admin System page.
 Schedule::call(fn () => Cache::forever('scheduler.last_run', now()->toIso8601String()))

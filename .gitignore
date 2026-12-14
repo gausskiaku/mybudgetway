@@ -39,3 +39,7 @@ yarn-error.log
 /prod.env
 *.env
 !.env.example
+!docker/defaults.env
+
+# Docker: your own settings, never committed
+.env.docker
