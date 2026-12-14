@@ -18,9 +18,9 @@
                         </span>
                         <span class="flex items-center gap-1">
                             <form method="POST" action="{{ route('workspace.due.drop', [$workspace, $entry]) }}" data-confirm="{{ __('recurring.due.drop_confirm') }}" data-confirm-title="{{ __('recurring.due.drop') }}" data-confirm-action="{{ __('recurring.due.drop') }}">@csrf
-                                <button class="min-h-11 rounded-[12px] px-3 text-muted hover:bg-elevated">{{ __('recurring.due.drop') }}</button>
+                                <button class="min-h-11 rounded-lg px-3 text-muted hover:bg-elevated">{{ __('recurring.due.drop') }}</button>
                             </form>
-                            <button type="button" x-data x-on:click="$dispatch('open-sheet', 'settle-{{ $entry->public_id }}')" class="min-h-11 rounded-[12px] bg-accent px-4 font-semibold text-accent-contrast">{{ __('recurring.due.paid') }}</button>
+                            <button type="button" x-data x-on:click="$dispatch('open-sheet', 'settle-{{ $entry->public_id }}')" class="min-h-11 rounded-lg bg-accent px-4 font-semibold text-accent-contrast">{{ __('recurring.due.paid') }}</button>
                         </span>
                     </li>
                     @push('sheets')
@@ -49,14 +49,14 @@
                         </span>
                         <span class="flex items-center gap-1">
                             <form method="POST" action="{{ route('workspace.due.skip', [$workspace, $entry]) }}">@csrf
-                                <button class="min-h-11 rounded-[12px] px-2 text-muted hover:bg-elevated">{{ __('recurring.due.skip') }}</button>
+                                <button class="min-h-11 rounded-lg px-2 text-muted hover:bg-elevated">{{ __('recurring.due.skip') }}</button>
                             </form>
                             <form method="POST" action="{{ route('workspace.due.unpaid', [$workspace, $entry]) }}">@csrf
-                                <button class="min-h-11 rounded-[12px] px-2 text-warning hover:bg-elevated" data-testid="due-unpaid">{{ __('recurring.due.unpaid') }}</button>
+                                <button class="min-h-11 rounded-lg px-2 text-warning hover:bg-elevated" data-testid="due-unpaid">{{ __('recurring.due.unpaid') }}</button>
                             </form>
-                            <button type="button" x-data x-on:click="$dispatch('open-sheet', 'due-{{ $entry->public_id }}')" class="flex size-11 items-center justify-center rounded-[12px] text-muted hover:bg-elevated" aria-label="{{ __('recurring.due.other_amount') }} — {{ $entry->recurringRule?->targetName() }}"><x-icon name="edit" class="size-4" /></button>
+                            <button type="button" x-data x-on:click="$dispatch('open-sheet', 'due-{{ $entry->public_id }}')" class="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-elevated" aria-label="{{ __('recurring.due.other_amount') }} — {{ $entry->recurringRule?->targetName() }}"><x-icon name="edit" class="size-4" /></button>
                             <form method="POST" action="{{ route('workspace.due.confirm', [$workspace, $entry]) }}">@csrf
-                                <button class="min-h-11 rounded-[12px] bg-accent px-4 font-semibold text-accent-contrast">{{ __('recurring.due.paid') }}</button>
+                                <button class="min-h-11 rounded-lg bg-accent px-4 font-semibold text-accent-contrast">{{ __('recurring.due.paid') }}</button>
                             </form>
                         </span>
                     </li>
@@ -73,14 +73,14 @@
                 @endforeach
                 @foreach ($dueTurns as $t)
                     <li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-sm" data-testid="due-turn">
-                        <span class="flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-mint/15 text-mint"><x-icon name="users" class="size-4" /></span>
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-mint/15 text-mint"><x-icon name="users" class="size-4" /></span>
                         <span class="min-w-0 flex-1">
                             <span class="block break-words font-medium">{{ $t['circle']->name }} · {{ __('circles.types.'.$t['type']) }}</span>
                             <span class="amount block text-xs text-muted">{{ Format::date($t['date']) }} · {{ Format::money($t['amount'], $workspace->currency) }}</span>
                         </span>
                         <button type="button" x-data x-on:click="$dispatch('open-sheet', 'turn-{{ $t['circle']->public_id.$t['round'].$t['type'] }}')" class="inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-elevated" aria-label="{{ __('circles.other') }}"><x-icon name="edit" class="size-4" /></button>
                         <form method="POST" action="{{ route('workspace.circles.confirm', [$workspace, $t['circle'], $t['round'], $t['type']]) }}">@csrf
-                            <button class="min-h-11 rounded-[12px] bg-accent px-4 font-semibold text-accent-contrast">{{ __('circles.actions.'.$t['type']) }}</button>
+                            <button class="min-h-11 rounded-lg bg-accent px-4 font-semibold text-accent-contrast">{{ __('circles.actions.'.$t['type']) }}</button>
                         </form>
                     </li>
                     @push('sheets')

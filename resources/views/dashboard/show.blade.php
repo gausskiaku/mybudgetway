@@ -28,15 +28,15 @@
             @if ($period === 'month')
                 <x-month-switcher :month="\Carbon\CarbonImmutable::parse($from.'-01')" route="workspace.dashboard" :params="[$workspace]" />
             @endif
-            <nav class="inline-flex rounded-[12px] border border-line bg-surface p-1 text-sm" aria-label="{{ __('common.period') }}">
-                <a href="{{ route('workspace.dashboard', $workspace) }}" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'month' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_month') }}</a>
-                <a href="{{ route('workspace.dashboard', [$workspace, 'period' => 'year', 'year' => substr($to, 0, 4)]) }}" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'year' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_year') }}</a>
-                <button type="button" x-on:click="custom = !custom" class="inline-flex min-h-11 items-center rounded-[10px] px-3 sm:min-h-9 {{ $period === 'custom' ? 'bg-elevated font-semibold' : 'text-muted' }}">{{ __('dashboard.period_custom') }}</button>
+            <nav class="inline-flex rounded-lg border border-line bg-card p-1 text-sm shadow-paper" aria-label="{{ __('common.period') }}">
+                <a href="{{ route('workspace.dashboard', $workspace) }}" class="inline-flex min-h-11 items-center rounded-md px-3 sm:min-h-9 {{ $period === 'month' ? 'bg-accent font-semibold text-accent-contrast' : 'text-muted hover:text-fg' }}">{{ __('dashboard.period_month') }}</a>
+                <a href="{{ route('workspace.dashboard', [$workspace, 'period' => 'year', 'year' => substr($to, 0, 4)]) }}" class="inline-flex min-h-11 items-center rounded-md px-3 sm:min-h-9 {{ $period === 'year' ? 'bg-accent font-semibold text-accent-contrast' : 'text-muted hover:text-fg' }}">{{ __('dashboard.period_year') }}</a>
+                <button type="button" x-on:click="custom = !custom" class="inline-flex min-h-11 items-center rounded-md px-3 sm:min-h-9 {{ $period === 'custom' ? 'bg-accent font-semibold text-accent-contrast' : 'text-muted hover:text-fg' }}">{{ __('dashboard.period_custom') }}</button>
             </nav>
             <form method="GET" x-show="custom" x-cloak class="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="period" value="custom">
-                <label class="text-xs text-muted">{{ __('common.from') }}<input type="month" name="from" value="{{ $from }}" min="{{ $startMonth }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>
-                <label class="text-xs text-muted">{{ __('common.to') }}<input type="month" name="to" value="{{ $to }}" min="{{ $startMonth }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>
+                <label class="text-xs text-muted">{{ __('common.from') }}<input type="month" name="from" value="{{ $from }}" min="{{ $startMonth }}" class="mt-1 block h-9 rounded-md border border-line bg-surface px-2 text-sm text-fg"></label>
+                <label class="text-xs text-muted">{{ __('common.to') }}<input type="month" name="to" value="{{ $to }}" min="{{ $startMonth }}" class="mt-1 block h-9 rounded-md border border-line bg-surface px-2 text-sm text-fg"></label>
                 <x-button size="sm">{{ __('common.apply') }}</x-button>
             </form>
         </div>
@@ -45,9 +45,9 @@
     @if ($isEmpty)
         <x-card class="mb-6 border-accent/40">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent"><x-icon name="sparkle" class="size-6" /></div>
+                <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-marker/40 text-ink"><x-icon name="calendar" class="size-6" /></div>
                 <div class="flex-1">
-                    <h2 class="text-lg font-semibold">{{ __('dashboard.onboarding.card_title') }}</h2>
+                    <h2 class="font-display text-xl font-semibold">{{ __('dashboard.onboarding.card_title') }}</h2>
                     <p class="text-sm text-muted">{{ __('dashboard.onboarding.card_text') }}</p>
                 </div>
                 @can('editPlan', $workspace)
@@ -68,12 +68,12 @@
             ]);
         @endphp
         <div class="mb-6 space-y-2" role="region" aria-label="{{ __('dashboard.warnings') }}" data-testid="warnings">
-            <p class="flex items-start gap-2 rounded-[12px] border border-warning/30 bg-warning/10 px-3 py-2 text-sm" data-warning="{{ $warnings[0]['code'] }}">
+            <p class="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm" data-warning="{{ $warnings[0]['code'] }}">
                 <x-icon name="alert" class="mt-0.5 size-4 shrink-0 text-warning" />
                 <span>{{ $warningText($warnings[0]) }}</span>
             </p>
             @if (count($warnings) > 1)
-                <details class="rounded-[12px] border border-line px-3 py-2 text-sm">
+                <details class="rounded-lg border border-line px-3 py-2 text-sm">
                     <summary class="cursor-pointer text-muted">{{ trans_choice('dashboard.more_alerts', count($warnings) - 1, ['count' => count($warnings) - 1]) }}</summary>
                     <ul class="mt-2 space-y-1.5">
                         @foreach (array_slice($warnings, 1) as $w)
@@ -87,27 +87,28 @@
 
     @foreach (\App\Modules\Workspaces\Models\Invitation::query()->pendingFor(auth()->user())->with(['workspace:id,name', 'inviter:id,name'])->get() as $inv)
         @continue(! $inv->workspace)
-        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[12px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="my-invitation">
+        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm" data-testid="my-invitation">
             <x-icon name="users" class="size-5 shrink-0 text-accent" />
             <p class="min-w-0 flex-1">{{ $inv->inviter ? __('workspaces.invitations.page_heading_by', ['inviter' => $inv->inviter->name, 'name' => $inv->workspace->name]) : __('workspaces.invitations.page_heading', ['name' => $inv->workspace->name]) }}</p>
             <form method="POST" action="{{ route('invitations.accept-mine', $inv->public_id) }}">@csrf <x-button size="sm">{{ __('workspaces.invitations.accept') }}</x-button></form>
         </div>
     @endforeach
     {{-- The guide, announced once to everyone (new accounts and existing ones). --}}
-    <div x-data="{ hidden: localStorage.getItem('guideCard') === '1' }" x-show="! hidden" x-cloak class="mb-4 flex items-center gap-3 rounded-[12px] border border-line bg-card px-4 py-3 text-sm" data-testid="guide-card">
-        <x-icon name="book" class="size-5 shrink-0 text-mint" />
+    <div x-data="{ hidden: localStorage.getItem('guideCard') === '1' }" x-show="! hidden" x-cloak class="mb-6 flex items-center gap-3 rounded-lg border border-dashed border-line-strong px-4 py-2 text-sm" data-testid="guide-card">
+        <x-icon name="book" class="size-5 shrink-0 text-accent" />
         <a href="{{ route('guide') }}" class="min-w-0 flex-1 hover:underline" x-on:click="localStorage.setItem('guideCard', '1')"><strong>{{ __('guide.title') }}</strong> · {{ __('guide.card') }}</a>
         <button type="button" x-on:click="localStorage.setItem('guideCard', '1'); hidden = true" class="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated" aria-label="{{ __('common.close') }}"><x-icon name="x" class="size-4" /></button>
     </div>
     @include('ledger.partials.due')
 
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid items-start gap-6 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
         {{-- Where do I stand --}}
-        <x-card class="lg:col-span-2">
-            <p class="text-sm text-muted">{{ $isSingleMonth && ! $focus->isPast() ? __('dashboard.projected_end', ['month' => Format::month($to.'-01')]) : __('dashboard.balance_end', ['month' => Format::month($to.'-01')]) }}</p>
-            <x-amount :value="$headline" :currency="$cur" size="xl" class="mt-1"
+        <x-card padding="p-5 sm:p-7">
+            <p class="eyebrow">{{ $isSingleMonth && ! $focus->isPast() ? __('dashboard.projected_end', ['month' => Format::month($to.'-01')]) : __('dashboard.balance_end', ['month' => Format::month($to.'-01')]) }}</p>
+            <x-amount :value="$headline" :currency="$cur" size="xl" class="mt-2"
                 :label="$headlineNegative ? ($isSingleMonth && $focus->isPast() ? __('finance.actual_negative') : __('finance.accumulated_deficit')) : __('finance.available_surplus')" />
-            <div class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div class="dash-ledger mt-7 grid grid-cols-2 border-y border-line sm:grid-cols-4">
                 <div><p class="text-xs text-muted">{{ __('finance.planned_income') }}</p><p class="amount font-semibold">{{ Format::money($totals['plannedIncome'], $cur) }}</p></div>
                 <div><p class="text-xs text-muted">{{ __('finance.actual_income') }}</p><p class="amount font-semibold text-accent">{{ Format::money($totals['actualIncome'], $cur) }}</p></div>
                 <div><p class="text-xs text-muted">{{ __('finance.planned_expenses') }}</p><p class="amount font-semibold">{{ Format::money($totals['plannedExpenses'], $cur) }}</p></div>
@@ -119,14 +120,14 @@
             </div>
 
             {{-- Balance timeline --}}
-            <div class="mt-6">
-                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-sm font-semibold">{{ __('dashboard.timeline') }}</h2>
+            <div class="mt-7">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-[15px] font-semibold text-ink">{{ __('dashboard.timeline') }}</h2>
                     <p class="text-xs text-muted">{{ __('dashboard.timeline_legend') }}</p>
                 </div>
                 <div class="h-64"><canvas data-chart='@json($chart)' role="img" aria-label="{{ __('dashboard.timeline_aria') }}"></canvas></div>
                 <details class="mt-3 text-sm">
-                    <summary class="cursor-pointer text-mint">{{ __('dashboard.explain_months') }}</summary>
+                    <summary class="cursor-pointer font-medium text-accent hover:underline">{{ __('dashboard.explain_months') }}</summary>
                     <ul class="mt-2 space-y-1.5">
                         @foreach ($narrative as $n)
                             <li class="flex gap-2"><span class="w-2 shrink-0 {{ str_starts_with($n['row']->headlineClosing(), '-') ? 'text-danger' : 'text-accent' }}">•</span><span>{{ $n['text'] }}</span></li>
@@ -135,6 +136,93 @@
                 </details>
             </div>
         </x-card>
+
+            <div class="grid items-start gap-6 md:grid-cols-2">
+        {{-- Expected income --}}
+        <x-card :title="__('dashboard.expected_income')">
+            @forelse ($expectedIncome as $entry)
+                <div class="mb-3 flex items-center justify-between gap-2 text-sm">
+                    <div class="min-w-0">
+                        <p class="truncate font-medium">{{ $entry->incomeSource?->name }}</p>
+                        <p class="text-xs text-muted">{{ $entry->expected_date ? Format::date($entry->expected_date) : Format::month($entry->month) }} · <span class="amount">{{ Format::money($entry->amount, $cur) }}</span></p>
+                    </div>
+                    @include('ledger.partials.receive-button', ['entry' => $entry])
+                </div>
+            @empty
+                <p class="text-sm text-muted">{{ __('dashboard.no_expected_income') }}</p>
+            @endforelse
+        </x-card>
+
+        {{-- Goals --}}
+        @if (feature_enabled('goals'))
+        <x-card :title="__('nav.goals')">
+            @forelse ($goals as $g)
+                <div class="mb-4">
+                    <div class="flex items-center justify-between text-sm"><span class="truncate font-medium">{{ $g['goal']->name }}</span><span class="amount text-xs text-muted">{{ Format::percent($g['math']['progress_pct']) }}</span></div>
+                    <x-progress class="mt-1.5" :pct="$g['math']['progress_pct']" status="normal" :label="$g['goal']->name" />
+                    <p class="amount mt-1 text-xs text-muted">{{ Format::money($g['math']['saved'], $cur) }} / {{ Format::money($g['math']['target'], $cur) }}
+                        @if ($g['math']['eta_month']) · {{ __('goals.eta', ['month' => Format::month($g['math']['eta_month'].'-01')]) }} @endif</p>
+                </div>
+            @empty
+                <p class="text-sm text-muted">{{ __('dashboard.no_goals') }}</p>
+            @endforelse
+            @if (Route::has('workspace.goals'))
+                <a href="{{ route('workspace.goals', $workspace) }}" class="mt-1 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{{ __('dashboard.see_goals') }}</a>
+            @endif
+        </x-card>
+        @endif
+
+        {{-- Net worth: one figure, the detail is on its own page --}}
+        @if ($netWorth)
+        <a href="{{ route('workspace.wealth', $workspace) }}" class="block rounded-xl border border-line bg-card p-5 shadow-paper transition hover:-translate-y-0.5 hover:border-line-strong" data-testid="dashboard-net-worth">
+            <p class="text-xs text-muted">{{ __('wealth.dashboard') }}</p>
+            <p class="amount mt-1 font-display text-2xl font-semibold">{{ Format::money($netWorth['net'], $cur) }}</p>
+        </a>
+        @endif
+
+        {{-- Debts between people (only when some are open) --}}
+        @if ($debts)
+        <x-card :title="__('debts.dashboard_title')" data-testid="dashboard-debts">
+            <dl class="mb-3 grid grid-cols-2 gap-3 text-sm">
+                <div><dt class="text-xs text-muted">{{ __('debts.totals.i_owe') }}</dt><dd class="amount font-semibold {{ $debts['totals']['i_owe'] !== '0.00' ? 'text-danger' : '' }}">{{ Format::money($debts['totals']['i_owe'], $cur) }}</dd></div>
+                <div><dt class="text-xs text-muted">{{ __('debts.totals.owed_to_me') }}</dt><dd class="amount font-semibold {{ $debts['totals']['owed_to_me'] !== '0.00' ? 'text-accent' : '' }}">{{ Format::money($debts['totals']['owed_to_me'], $cur) }}</dd></div>
+            </dl>
+            @foreach ($debts['next'] as $s)
+                <div class="mb-2 flex items-center justify-between gap-2 text-sm">
+                    <span class="min-w-0 truncate">{{ __('debts.directions.'.$s['debt']->direction) }} · {{ $s['debt']->person_name }}</span>
+                    <span class="amount shrink-0 text-xs {{ $s['overdue'] ? 'text-danger' : 'text-muted' }}">{{ Format::money($s['remaining'], $cur) }}@if ($s['overdue']) · {{ trans_choice('debts.overdue_days', $s['days_overdue'], ['count' => $s['days_overdue']]) }}@elseif ($s['debt']->due_date) · {{ Format::date($s['debt']->due_date) }}@endif</span>
+                </div>
+            @endforeach
+            <a href="{{ route('workspace.debts', $workspace) }}" class="mt-1 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{{ __('debts.see_all') }}</a>
+        </x-card>
+        @endif
+
+            </div>
+
+        {{-- Recent activity --}}
+        <x-card :title="__('dashboard.recent_activity')">
+            @forelse ($recent as $tx)
+                <div class="mb-2.5 flex items-center gap-3 text-sm">
+                    @if ($tx->type === 'income')
+                        <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent"><x-icon name="income" class="size-4" /></span>
+                    @else
+                        <x-category-dot :category="$tx->category" size="size-7" />
+                    @endif
+                    <span class="min-w-0 flex-1 truncate">{{ $tx->description ?: ($tx->merchant ?: ($tx->category?->name ?? __('planning.uncategorized'))) }}</span>
+                    <span class="amount {{ $tx->type === 'income' ? 'text-accent' : '' }}">{{ $tx->type === 'income' ? '+' : '−' }}{{ Format::money($tx->amount, $cur) }}</span>
+                </div>
+            @empty
+                <p class="text-sm text-muted">{{ __('dashboard.no_activity') }}</p>
+            @endforelse
+            @if ($changes->isNotEmpty())
+                <h3 class="eyebrow mb-2 mt-5">{{ __('dashboard.important_changes') }}</h3>
+                @foreach ($changes as $change)
+                    <p class="mb-1 text-xs text-muted" data-plan-change>{{ __($change['line'] !== '' ? 'dashboard.plan_changed_line' : 'dashboard.plan_changed', ['name' => $change['rev']->author?->name ?? __('planning.system'), 'month' => Format::month($change['rev']->month), 'line' => $change['line']]) }}@if ($change['count'] > 1) <span class="rounded-full bg-elevated px-1.5">{{ __('activity.times', ['count' => $change['count']]) }}</span>@endif</p>
+                @endforeach
+            @endif
+            <a href="{{ route('workspace.transactions', $workspace) }}" class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{{ __('dashboard.see_transactions') }}</a>
+        </x-card>
+        </div>
 
         <div class="space-y-6">
             {{-- Financial health --}}
@@ -150,7 +238,7 @@
                             <button type="button" class="ml-0.5 inline-flex size-6 items-center justify-center rounded-full align-middle hover:bg-elevated" x-on:click="tip = ! tip" x-bind:aria-expanded="tip" aria-label="{{ __('planning.planned_closing_what') }}"><x-icon name="info" class="size-4" /></button>
                         </dt>
                         <dd><x-amount :value="$healthRow->plannedClosing" :currency="$cur" size="sm" :show-label="false" /></dd>
-                        <span x-show="tip" x-cloak role="tooltip" class="absolute left-0 top-full z-20 mt-1 w-64 rounded-[12px] border border-line bg-elevated p-3 text-xs text-fg shadow-lg">{{ __('planning.planned_closing_tooltip') }}</span>
+                        <span x-show="tip" x-cloak role="tooltip" class="absolute left-0 top-full z-20 mt-1 w-64 rounded-lg border border-line bg-elevated p-3 text-xs text-fg shadow-lg">{{ __('planning.planned_closing_tooltip') }}</span>
                     </div>
                     <div class="flex justify-between border-t border-line pt-2" data-testid="plan-status" data-status="{{ $status['status'] }}">
                         <dt class="text-muted">{{ $status['basis'] === 'actual' ? __('dashboard.actual_vs_plan') : __('dashboard.projected_vs_plan') }}</dt>
@@ -161,7 +249,7 @@
                     @endif
                 </dl>
                 @if (! $gap->isZero())
-                    <h3 class="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{{ $status['basis'] === 'projected' ? __('dashboard.why_so_far') : __('dashboard.why') }}</h3>
+                    <h3 class="eyebrow mt-5">{{ $status['basis'] === 'projected' ? __('dashboard.why_so_far') : __('dashboard.why') }}</h3>
                     <ul class="mt-2 space-y-1.5 text-sm">
                         @foreach (\App\Modules\Engine\VarianceBreakdown::displayItems($variance, $cur) as $item)
                             <li class="flex justify-between gap-2" data-variance-item="{{ $item['type'] }}"><span>{{ match ($item['type']) {
@@ -196,13 +284,20 @@
 
             {{-- Budget status --}}
             <x-card :title="__('dashboard.budget_status')">
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="rounded-[12px] bg-accent/10 p-2"><p class="amount text-xl font-semibold text-accent">{{ $statusCounts['normal'] + $statusCounts['full'] }}</p><p class="text-xs">{{ __('dashboard.within_budget') }}</p></div>
-                    <div class="rounded-[12px] bg-warning/10 p-2"><p class="amount text-xl font-semibold text-warning">{{ $statusCounts['warning'] }}</p><p class="text-xs">{{ __('dashboard.approaching') }}</p></div>
-                    <div class="rounded-[12px] bg-danger/10 p-2"><p class="amount text-xl font-semibold text-danger">{{ $statusCounts['exceeded'] + $statusCounts['unplanned'] }}</p><p class="text-xs">{{ __('dashboard.exceeding') }}</p></div>
+                @php([$okCount, $warnCount, $overCount] = [$statusCounts['normal'] + $statusCounts['full'], $statusCounts['warning'], $statusCounts['exceeded'] + $statusCounts['unplanned']])
+                @php($allCount = max(1, $okCount + $warnCount + $overCount))
+                <div class="flex h-2 overflow-hidden rounded-full bg-elevated" aria-hidden="true">
+                    <span class="progress-fill bg-accent" style="width: {{ $okCount / $allCount * 100 }}%"></span>
+                    <span class="progress-fill bg-warning" style="width: {{ $warnCount / $allCount * 100 }}%"></span>
+                    <span class="progress-fill bg-danger" style="width: {{ $overCount / $allCount * 100 }}%"></span>
                 </div>
+                <dl class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                    <div><dt class="sr-only">{{ __('dashboard.within_budget') }}</dt><dd><span class="amount block font-display text-2xl font-semibold text-accent">{{ $okCount }}</span><span class="text-muted">{{ __('dashboard.within_budget') }}</span></dd></div>
+                    <div><dt class="sr-only">{{ __('dashboard.approaching') }}</dt><dd><span class="amount block font-display text-2xl font-semibold text-warning">{{ $warnCount }}</span><span class="text-muted">{{ __('dashboard.approaching') }}</span></dd></div>
+                    <div><dt class="sr-only">{{ __('dashboard.exceeding') }}</dt><dd><span class="amount block font-display text-2xl font-semibold {{ $overCount ? 'text-danger' : 'text-muted' }}">{{ $overCount }}</span><span class="text-muted">{{ __('dashboard.exceeding') }}</span></dd></div>
+                </dl>
                 @if ($alerts->isNotEmpty())
-                    <ul class="mt-4 space-y-3">
+                    <ul class="mt-5 space-y-4 border-t border-line pt-4">
                         @foreach ($alerts->take(5) as $a)
                             <li>
                                 <div class="flex items-center justify-between gap-2 text-sm">
@@ -215,93 +310,10 @@
                         @endforeach
                     </ul>
                 @endif
-                <a href="{{ route('workspace.planning', [$workspace, 'month' => $to]) }}" class="mt-4 block text-center text-sm text-mint hover:underline">{{ __('dashboard.see_budget') }}</a>
+                <a href="{{ route('workspace.planning', [$workspace, 'month' => $to]) }}" class="mt-5 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{{ __('dashboard.see_budget') }}</a>
             </x-card>
+
+
         </div>
-    </div>
-
-    <div class="mt-6 grid gap-6 lg:grid-cols-3">
-        {{-- Expected income --}}
-        <x-card :title="__('dashboard.expected_income')">
-            @forelse ($expectedIncome as $entry)
-                <div class="mb-3 flex items-center justify-between gap-2 text-sm">
-                    <div class="min-w-0">
-                        <p class="truncate font-medium">{{ $entry->incomeSource?->name }}</p>
-                        <p class="text-xs text-muted">{{ $entry->expected_date ? Format::date($entry->expected_date) : Format::month($entry->month) }} · <span class="amount">{{ Format::money($entry->amount, $cur) }}</span></p>
-                    </div>
-                    @include('ledger.partials.receive-button', ['entry' => $entry])
-                </div>
-            @empty
-                <p class="text-sm text-muted">{{ __('dashboard.no_expected_income') }}</p>
-            @endforelse
-        </x-card>
-
-        {{-- Goals --}}
-        @if (feature_enabled('goals'))
-        <x-card :title="__('nav.goals')">
-            @forelse ($goals as $g)
-                <div class="mb-4">
-                    <div class="flex items-center justify-between text-sm"><span class="truncate font-medium">{{ $g['goal']->name }}</span><span class="amount text-xs text-muted">{{ Format::percent($g['math']['progress_pct']) }}</span></div>
-                    <x-progress class="mt-1.5" :pct="$g['math']['progress_pct']" status="normal" :label="$g['goal']->name" />
-                    <p class="amount mt-1 text-xs text-muted">{{ Format::money($g['math']['saved'], $cur) }} / {{ Format::money($g['math']['target'], $cur) }}
-                        @if ($g['math']['eta_month']) · {{ __('goals.eta', ['month' => Format::month($g['math']['eta_month'].'-01')]) }} @endif</p>
-                </div>
-            @empty
-                <p class="text-sm text-muted">{{ __('dashboard.no_goals') }}</p>
-            @endforelse
-            @if (Route::has('workspace.goals'))
-                <a href="{{ route('workspace.goals', $workspace) }}" class="block text-center text-sm text-mint hover:underline">{{ __('dashboard.see_goals') }}</a>
-            @endif
-        </x-card>
-        @endif
-
-        {{-- Net worth: one figure, the detail is on its own page --}}
-        @if ($netWorth)
-        <a href="{{ route('workspace.wealth', $workspace) }}" class="block rounded-[16px] border border-line/60 bg-card p-4 hover:border-accent/50" data-testid="dashboard-net-worth">
-            <p class="text-xs text-muted">{{ __('wealth.dashboard') }}</p>
-            <p class="amount text-xl font-semibold">{{ Format::money($netWorth['net'], $cur) }}</p>
-        </a>
-        @endif
-
-        {{-- Debts between people (only when some are open) --}}
-        @if ($debts)
-        <x-card :title="__('debts.dashboard_title')" data-testid="dashboard-debts">
-            <dl class="mb-3 grid grid-cols-2 gap-3 text-sm">
-                <div><dt class="text-xs text-muted">{{ __('debts.totals.i_owe') }}</dt><dd class="amount font-semibold {{ $debts['totals']['i_owe'] !== '0.00' ? 'text-danger' : '' }}">{{ Format::money($debts['totals']['i_owe'], $cur) }}</dd></div>
-                <div><dt class="text-xs text-muted">{{ __('debts.totals.owed_to_me') }}</dt><dd class="amount font-semibold {{ $debts['totals']['owed_to_me'] !== '0.00' ? 'text-accent' : '' }}">{{ Format::money($debts['totals']['owed_to_me'], $cur) }}</dd></div>
-            </dl>
-            @foreach ($debts['next'] as $s)
-                <div class="mb-2 flex items-center justify-between gap-2 text-sm">
-                    <span class="min-w-0 truncate">{{ __('debts.directions.'.$s['debt']->direction) }} · {{ $s['debt']->person_name }}</span>
-                    <span class="amount shrink-0 text-xs {{ $s['overdue'] ? 'text-danger' : 'text-muted' }}">{{ Format::money($s['remaining'], $cur) }}@if ($s['overdue']) · {{ trans_choice('debts.overdue_days', $s['days_overdue'], ['count' => $s['days_overdue']]) }}@elseif ($s['debt']->due_date) · {{ Format::date($s['debt']->due_date) }}@endif</span>
-                </div>
-            @endforeach
-            <a href="{{ route('workspace.debts', $workspace) }}" class="block text-center text-sm text-mint hover:underline">{{ __('debts.see_all') }}</a>
-        </x-card>
-        @endif
-
-        {{-- Recent activity --}}
-        <x-card :title="__('dashboard.recent_activity')">
-            @forelse ($recent as $tx)
-                <div class="mb-2.5 flex items-center gap-3 text-sm">
-                    @if ($tx->type === 'income')
-                        <span class="flex size-7 shrink-0 items-center justify-center rounded-[10px] bg-accent/15 text-accent"><x-icon name="income" class="size-4" /></span>
-                    @else
-                        <x-category-dot :category="$tx->category" size="size-7" />
-                    @endif
-                    <span class="min-w-0 flex-1 truncate">{{ $tx->description ?: ($tx->merchant ?: ($tx->category?->name ?? __('planning.uncategorized'))) }}</span>
-                    <span class="amount {{ $tx->type === 'income' ? 'text-accent' : '' }}">{{ $tx->type === 'income' ? '+' : '−' }}{{ Format::money($tx->amount, $cur) }}</span>
-                </div>
-            @empty
-                <p class="text-sm text-muted">{{ __('dashboard.no_activity') }}</p>
-            @endforelse
-            @if ($changes->isNotEmpty())
-                <h3 class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{{ __('dashboard.important_changes') }}</h3>
-                @foreach ($changes as $change)
-                    <p class="mb-1 text-xs text-muted" data-plan-change>{{ __($change['line'] !== '' ? 'dashboard.plan_changed_line' : 'dashboard.plan_changed', ['name' => $change['rev']->author?->name ?? __('planning.system'), 'month' => Format::month($change['rev']->month), 'line' => $change['line']]) }}@if ($change['count'] > 1) <span class="rounded-full bg-elevated px-1.5">{{ __('activity.times', ['count' => $change['count']]) }}</span>@endif</p>
-                @endforeach
-            @endif
-            <a href="{{ route('workspace.transactions', $workspace) }}" class="mt-3 block text-center text-sm text-mint hover:underline">{{ __('dashboard.see_transactions') }}</a>
-        </x-card>
     </div>
 </x-layouts.app>

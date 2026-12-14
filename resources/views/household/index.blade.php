@@ -39,7 +39,7 @@
             </div>
 
             @if ($canEdit && $starts->isNotEmpty())
-                <details class="mt-3 rounded-[12px] border border-line p-3 text-sm" data-testid="member-starts" @if ($starts->contains(fn ($p) => $p->from_month !== null && $p->created_at->gt(now()->subDays(60)))) open @endif>
+                <details class="mt-3 rounded-lg border border-line p-3 text-sm" data-testid="member-starts" @if ($starts->contains(fn ($p) => $p->from_month !== null && $p->created_at->gt(now()->subDays(60)))) open @endif>
                     <summary class="inline-flex min-h-11 cursor-pointer items-center text-mint">{{ __('household.starts_title') }}</summary>
                     <p class="text-xs text-muted">{{ __('household.starts_help') }}</p>
                     @foreach ($members->where('id', '!=', $workspace->owner_id) as $u)
@@ -93,7 +93,7 @@
                     <fieldset class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         <legend class="sr-only">{{ __('household.rule') }}</legend>
                         @foreach (\App\Modules\Engine\Split::MODES as $mode)
-                            <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line px-3 py-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                            <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
                                 <input type="radio" name="mode" value="{{ $mode }}" x-model="mode" class="accent-[var(--c-accent)]"> {{ __('household.modes.'.$mode) }}
                             </label>
                         @endforeach
@@ -106,7 +106,7 @@
                                     <span class="text-xs text-muted" x-show="mode === 'income'">{{ __('household.value_labels.income') }}</span>
                                     <span class="text-xs text-muted" x-show="mode === 'fixed'">{{ __('household.value_labels.fixed') }}</span>
                                 </label>
-                                <input id="sv_{{ $u->public_id }}" name="values[{{ $u->public_id }}]" inputmode="decimal" value="{{ old('values.'.$u->public_id, $rule['values'][$u->public_id] !== null ? Format::input($rule['values'][$u->public_id]) : '') }}" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
+                                <input id="sv_{{ $u->public_id }}" name="values[{{ $u->public_id }}]" inputmode="decimal" value="{{ old('values.'.$u->public_id, $rule['values'][$u->public_id] !== null ? Format::input($rule['values'][$u->public_id]) : '') }}" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
                             </div>
                         @endforeach
                     </div>

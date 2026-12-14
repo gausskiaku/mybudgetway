@@ -97,7 +97,7 @@
 
         @if ($canEdit)
             {{-- Appears only once something changed, and the form gets room so it hides no row. --}}
-            <div class="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mt-4 flex flex-wrap items-center justify-end gap-2 rounded-[12px] bg-surface/95 p-2 shadow-lg lg:bottom-4" x-show="dirty > 0" x-cloak data-testid="annual-save-bar">
+            <div class="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mt-4 flex flex-wrap items-center justify-end gap-2 rounded-lg bg-surface/95 p-2 shadow-lg lg:bottom-4" x-show="dirty > 0" x-cloak data-testid="annual-save-bar">
                 <span class="text-sm text-muted">{{ __('planning.unsaved') }}</span>
                 <x-button icon="check">{{ __('planning.save_changes') }}</x-button>
             </div>

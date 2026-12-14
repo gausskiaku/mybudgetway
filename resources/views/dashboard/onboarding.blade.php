@@ -21,7 +21,7 @@
                 <x-input name="income_name" :label="__('workspaces.fields.name')" :placeholder="__('planning.income_name_placeholder')" maxlength="60" />
                 <div class="space-y-1.5">
                     <label for="ob_income_amount" class="block text-sm font-medium text-fg">{{ __('planning.amount_per_payment') }} (<span x-text="currency" data-testid="ob-currency-income_amount">{{ old('currency', $workspace->currency) }}</span>)</label>
-                    <input id="ob_income_amount" name="income_amount" value="{{ old('income_amount') }}" inputmode="decimal" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent">
+                    <input id="ob_income_amount" name="income_amount" value="{{ old('income_amount') }}" inputmode="decimal" class="block h-11 w-full rounded-lg border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent">
                     @error('income_amount')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
                 </div>
                 <x-select name="income_frequency" :label="__('planning.frequency')" value="monthly"
@@ -36,7 +36,7 @@
             <p class="text-sm text-muted">{{ __('planner.onboarding_savings_hint') }}</p>
             <div class="space-y-1.5 mt-3 max-w-xs">
                     <label for="ob_savings_amount" class="block text-sm font-medium text-fg">{{ __('planning.planned_amount') }} (<span x-text="currency" data-testid="ob-currency-savings_amount">{{ old('currency', $workspace->currency) }}</span>)</label>
-                    <input id="ob_savings_amount" name="savings_amount" value="{{ old('savings_amount') }}" inputmode="decimal" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent">
+                    <input id="ob_savings_amount" name="savings_amount" value="{{ old('savings_amount') }}" inputmode="decimal" class="block h-11 w-full rounded-lg border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent">
                     @error('savings_amount')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
                 </div>
         </x-card>
@@ -47,13 +47,13 @@
             <p class="text-sm text-muted">{{ __('dashboard.onboarding.q2_hint') }}</p>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @foreach ($categories as $c)
-                    <div class="flex min-w-0 items-center gap-2 rounded-[12px] border border-line bg-surface px-2 py-2 sm:gap-3 sm:px-3" data-testid="onboarding-category">
+                    <div class="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-surface px-2 py-2 sm:gap-3 sm:px-3" data-testid="onboarding-category">
                         <x-category-dot :category="$c" size="size-8" />
                         <input name="names[{{ $c->public_id }}]" value="{{ old('names.'.$c->public_id, $c->name) }}" maxlength="60" aria-label="{{ __('dashboard.onboarding.rename', ['name' => $c->name]) }}"
-                               class="h-9 min-w-0 flex-1 rounded-[10px] border border-transparent bg-transparent px-2 text-sm hover:border-line focus:border-line focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent">
+                               class="h-9 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-sm hover:border-line focus:border-line focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent">
                         <span class="hidden shrink-0 text-xs text-muted sm:inline" x-text="currency">{{ old('currency', $workspace->currency) }}</span>
                         <input name="spend[{{ $c->public_id }}]" value="{{ old('spend.'.$c->public_id) }}" inputmode="decimal" placeholder="0" aria-label="{{ $c->name }}"
-                               class="amount h-9 w-20 shrink-0 rounded-[10px] border border-line bg-card px-2 text-right">
+                               class="amount h-9 w-20 shrink-0 rounded-md border border-line bg-card px-2 text-right">
                     </div>
                 @endforeach
             </div>
@@ -66,7 +66,7 @@
             @can('update', $workspace)
                 <div class="space-y-1.5 mt-4 max-w-xs">
                     <label for="ob_opening_balance" class="block text-sm font-medium text-fg">{{ __('workspaces.fields.opening_balance') }} (<span x-text="currency" data-testid="ob-currency-opening_balance">{{ old('currency', $workspace->currency) }}</span>)</label>
-                    <input id="ob_opening_balance" name="opening_balance" value="{{ old('opening_balance') }}" inputmode="decimal" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent">
+                    <input id="ob_opening_balance" name="opening_balance" value="{{ old('opening_balance') }}" inputmode="decimal" class="block h-11 w-full rounded-lg border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent">
                     @error('opening_balance')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
                 </div>
                 <p class="text-xs text-muted">{{ __('dashboard.onboarding.q3_hint') }}</p>

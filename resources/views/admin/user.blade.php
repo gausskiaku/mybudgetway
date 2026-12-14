@@ -4,13 +4,13 @@
 @section('content')
     <a href="{{ route('admin.users') }}" class="mb-3 inline-flex items-center gap-1 text-sm text-mint hover:underline"><x-icon name="chevron-left" class="size-4" /> {{ __('admin.nav.users') }}</a>
     <div class="mb-4 flex flex-wrap items-center gap-3">
-        <h1 class="text-2xl font-semibold">{{ $user->name }}</h1>
+        <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">{{ $user->name }}</h1>
         @if ($user->isPlatformAdmin())<span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">{{ __('admin.platform_admin') }}</span>@endif
         @if ($user->isSuspended())<span class="rounded-full bg-danger/15 px-2 py-0.5 text-xs text-danger">{{ __('admin.suspended') }}</span>@endif
     </div>
 
     @if ($user->isPendingDeletion())
-        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[12px] border border-danger/40 bg-danger/10 p-4 text-sm" data-testid="pending-deletion">
+        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-danger/40 bg-danger/10 p-4 text-sm" data-testid="pending-deletion">
             <p class="flex-1">{{ __('admin.pending_deletion_text', ['date' => $fmt($user->deletion_requested_at->toImmutable()->addDays(\App\Modules\Identity\Services\AccountService::GRACE_DAYS))]) }}</p>
             <form method="POST" action="{{ route('admin.users.restore', $user) }}">@csrf <x-button variant="secondary" icon="undo">{{ __('account.restore.action') }}</x-button></form>
         </div>
