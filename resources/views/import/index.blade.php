@@ -15,7 +15,7 @@
                     <legend class="mb-2 text-sm font-medium">{{ __('import.kind') }}</legend>
                     <div class="grid gap-2 sm:grid-cols-2">
                         @foreach (['plan', 'actual'] as $kind)
-                            <label class="flex cursor-pointer items-start gap-3 rounded-[12px] border border-line p-3 has-[:checked]:border-accent">
+                            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-[:checked]:border-accent">
                                 <input type="radio" name="kind" value="{{ $kind }}" class="mt-1 accent-[var(--c-accent)]" @checked(old('kind', 'plan') === $kind)>
                                 <span><span class="block text-sm font-medium">{{ __('import.kinds.'.$kind) }}</span><span class="block text-xs text-muted">{{ __('import.kinds_hint.'.$kind) }}</span></span>
                             </label>
@@ -25,7 +25,7 @@
                 <div class="space-y-1.5">
                     <label for="import_file" class="block text-sm font-medium">{{ __('import.file') }}</label>
                     <input id="import_file" type="file" name="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required
-                           class="block w-full text-sm text-muted file:mr-3 file:rounded-[10px] file:border-0 file:bg-elevated file:px-3 file:py-2 file:text-fg">
+                           class="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-elevated file:px-3 file:py-2 file:text-fg">
                     <p class="text-xs text-muted">{{ __('import.file_hint', ['size' => 2]) }}</p>
                     @error('file')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
                 </div>

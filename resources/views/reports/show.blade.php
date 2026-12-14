@@ -13,18 +13,18 @@
         </div>
         <div class="flex flex-wrap items-end gap-2">
             <form method="GET" class="flex flex-wrap items-end gap-2">
-                <label class="text-xs text-muted">{{ __('common.from') }}<input type="month" name="from" value="{{ $from }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>
-                <label class="text-xs text-muted">{{ __('common.to') }}<input type="month" name="to" value="{{ $to }}" class="mt-1 block h-9 rounded-[10px] border border-line bg-surface px-2 text-sm text-fg"></label>
+                <label class="text-xs text-muted">{{ __('common.from') }}<input type="month" name="from" value="{{ $from }}" class="mt-1 block h-9 rounded-md border border-line bg-surface px-2 text-sm text-fg"></label>
+                <label class="text-xs text-muted">{{ __('common.to') }}<input type="month" name="to" value="{{ $to }}" class="mt-1 block h-9 rounded-md border border-line bg-surface px-2 text-sm text-fg"></label>
                 <x-button size="sm" variant="secondary">{{ __('common.apply') }}</x-button>
             </form>
             @if (feature_enabled('exports'))
             <div class="relative" x-data="{ open: false }" x-on:click.outside="open = false">
                 <x-button type="button" size="sm" icon="download" x-on:click="open = !open">{{ __('common.export') }}</x-button>
-                <div x-show="open" x-cloak class="absolute right-0 z-20 mt-1 w-60 rounded-[12px] border border-line bg-elevated p-1 text-sm shadow-xl">
-                    <a class="block rounded-[10px] px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'xlsx'] + $query) }}">{{ __('reports.export_xlsx') }}</a>
-                    <a class="block rounded-[10px] px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'pdf'] + $query) }}">{{ __('reports.export_pdf') }}</a>
-                    <a class="block rounded-[10px] px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'csv'] + $query) }}">{{ __('reports.export_csv_transactions') }}</a>
-                    <a class="block rounded-[10px] px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'csv', 'type' => 'summary'] + $query) }}">{{ __('reports.export_csv_summary') }}</a>
+                <div x-show="open" x-cloak class="absolute right-0 z-20 mt-1 w-60 rounded-lg border border-line bg-elevated p-1 text-sm shadow-xl">
+                    <a class="block rounded-md px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'xlsx'] + $query) }}">{{ __('reports.export_xlsx') }}</a>
+                    <a class="block rounded-md px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'pdf'] + $query) }}">{{ __('reports.export_pdf') }}</a>
+                    <a class="block rounded-md px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'csv'] + $query) }}">{{ __('reports.export_csv_transactions') }}</a>
+                    <a class="block rounded-md px-3 py-2 hover:bg-card" href="{{ route('workspace.reports.export', [$workspace, 'csv', 'type' => 'summary'] + $query) }}">{{ __('reports.export_csv_summary') }}</a>
                 </div>
             </div>
             @endif

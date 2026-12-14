@@ -4,7 +4,7 @@
     @php($tones = ['info' => 'border-[#5B9BD5]/40 bg-[#5B9BD5]/10', 'warning' => 'border-warning/40 bg-warning/10', 'success' => 'border-accent/40 bg-accent/10'])
     @php($icons = ['info' => 'info', 'warning' => 'alert', 'success' => 'check'])
     @foreach ($announcements->where('display', 'banner') as $a)
-        <div class="mb-4 flex items-start gap-3 rounded-[12px] border px-4 py-3 text-sm {{ $tones[$a->type] ?? $tones['info'] }}" role="status" data-announcement="{{ $a->public_id }}">
+        <div class="mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 text-sm {{ $tones[$a->type] ?? $tones['info'] }}" role="status" data-announcement="{{ $a->public_id }}">
             <x-icon :name="$icons[$a->type] ?? 'info'" class="mt-0.5 size-4 shrink-0" />
             <div class="min-w-0 flex-1">
                 <p class="font-semibold">{{ $a->title() }}</p>
@@ -21,7 +21,7 @@
     @if ($modal = $announcements->firstWhere('display', 'modal'))
         <div x-data="{ open: true }" x-show="open" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="announcement-title" data-announcement="{{ $modal->public_id }}">
             <div class="absolute inset-0 bg-black/60" x-on:click="open = false"></div>
-            <div class="relative w-full rounded-t-[20px] border border-line bg-surface p-5 safe-bottom sm:max-w-md sm:rounded-[16px]">
+            <div class="relative w-full rounded-t-2xl border border-line bg-surface p-5 safe-bottom sm:max-w-md sm:rounded-xl">
                 <div class="flex items-start gap-3">
                     <x-icon :name="$icons[$modal->type] ?? 'info'" class="mt-1 size-5 shrink-0 {{ ['info' => 'text-[#5B9BD5]', 'warning' => 'text-warning', 'success' => 'text-accent'][$modal->type] ?? '' }}" />
                     <div>

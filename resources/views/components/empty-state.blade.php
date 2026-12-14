@@ -1,13 +1,11 @@
 @props(['icon' => 'sparkle', 'title', 'text' => null])
-<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center rounded-[16px] border border-dashed border-line px-6 py-12 text-center']) }}>
-    <div class="mb-4 flex size-12 items-center justify-center rounded-full bg-accent/15 text-accent">
-        <x-icon :name="$icon" class="size-6" />
-    </div>
-    <h2 class="text-lg font-semibold">{{ $title }}</h2>
+<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface/60 px-6 py-12 text-center']) }}>
+    <x-icon :name="$icon" class="mb-4 size-7 text-muted" />
+    <h2 class="font-display text-xl font-semibold text-ink">{{ $title }}</h2>
     @if ($text)
-        <p class="mt-1 max-w-sm text-sm text-muted">{{ $text }}</p>
+        <p class="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{{ $text }}</p>
     @endif
     @if (trim($slot) !== '')
-        <div class="mt-5">{{ $slot }}</div>
+        <div class="mt-6">{{ $slot }}</div>
     @endif
 </div>

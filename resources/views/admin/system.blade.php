@@ -1,10 +1,10 @@
 @extends('admin.layout')
 @php
     $scheduler = $health['scheduler'] ? \Carbon\CarbonImmutable::parse($health['scheduler']) : null;
-    $inputClass = 'block w-full h-11 rounded-[12px] border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent';
+    $inputClass = 'block w-full h-11 rounded-lg border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent';
 @endphp
 @section('content')
-    <h1 class="mb-4 text-2xl font-semibold">{{ __('admin.nav.system') }}</h1>
+    <h1 class="mb-4 text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">{{ __('admin.nav.system') }}</h1>
 
     <x-card :title="__('admin.health_title')" padding="p-0">
         <dl class="divide-y divide-line text-sm" data-testid="system-health">
@@ -29,7 +29,7 @@
     </x-card>
     @if (! $scheduler || $scheduler->lt(now()->subMinutes(10)))
         {{-- The cron line is missing or stopped: say what no longer happens. --}}
-        <div class="mt-3 rounded-[12px] border border-warning/40 bg-warning/10 p-4 text-sm" role="alert" data-testid="scheduler-warning">
+        <div class="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm" role="alert" data-testid="scheduler-warning">
             <p class="font-semibold text-warning">{{ __('admin_settings.system.scheduler_stale_title') }}</p>
             <p class="mt-1">{{ __('admin_settings.system.scheduler_stale_body') }}</p>
             <ul class="mt-2 list-disc space-y-0.5 pl-5 text-xs text-muted">
@@ -62,7 +62,7 @@
                     <fieldset class="space-y-2">
                         <legend class="mb-1 text-sm font-medium">{{ __('admin_settings.system.backup_contents') }}</legend>
                         @foreach (['site', 'database'] as $kind)
-                            <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-[12px] border border-line px-3 py-2.5 text-sm">
+                            <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line px-3 py-2.5 text-sm">
                                 <input type="radio" name="contents" value="{{ $kind }}" class="mt-0.5 size-4 shrink-0 accent-accent" @checked(old('contents', 'site') === $kind)>
                                 <span><span class="font-medium">{{ __('admin_settings.system.backup_'.$kind) }}</span><span class="block text-xs text-muted">{{ __('admin_settings.system.backup_'.$kind.'_help') }}</span></span>
                             </label>
@@ -84,7 +84,7 @@
                 </form>
                 <p class="mt-3 text-xs text-muted">{{ __('admin_settings.system.backup_wait') }}</p>
             @else
-                <p class="flex items-start gap-2 rounded-[12px] bg-warning/15 px-3 py-2.5 text-sm text-warning"><x-icon name="lock" class="mt-0.5 size-4 shrink-0" /> {{ __('admin_settings.errors.backup_2fa') }}</p>
+                <p class="flex items-start gap-2 rounded-lg bg-warning/15 px-3 py-2.5 text-sm text-warning"><x-icon name="lock" class="mt-0.5 size-4 shrink-0" /> {{ __('admin_settings.errors.backup_2fa') }}</p>
                 <x-button :href="route('settings')" variant="secondary" icon="lock" class="mt-3 w-full">{{ __('admin_settings.system.enable_2fa') }}</x-button>
             @endif
             <p class="mt-3 text-xs text-muted" data-testid="last-backup">{{ __('admin_settings.system.last_backup') }} : {{ $health['last_backup'] ? \Carbon\CarbonImmutable::parse($health['last_backup'])->diffForHumans() : __('admin_settings.system.never') }}</p>

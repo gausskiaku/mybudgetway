@@ -72,7 +72,7 @@
             @endif
 
             @if ($report['problems'] !== [])
-                <div class="mt-4 rounded-[12px] border border-danger/40 bg-danger/10 p-3 text-sm" data-testid="problems">
+                <div class="mt-4 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm" data-testid="problems">
                     <p class="font-semibold text-danger">{{ __('household.settlement.problems_title') }}</p>
                     <ul class="mt-1 list-disc space-y-1 pl-5">@foreach ($report['problems'] as $p)<li>{{ $p }}</li>@endforeach</ul>
                     <a href="{{ route('workspace.transactions', [$workspace, 'month' => $month]) }}" class="mt-2 inline-block text-mint underline">{{ __('household.settlement.fix_link') }}</a>
@@ -255,15 +255,15 @@
                 <input type="hidden" name="month" value="{{ $month }}">
                 <p class="text-sm">{{ __('household.settlement.surplus_intro', ['amount' => $money($r['surplus'])]) }}</p>
                 <template x-for="(row, i) in rows" :key="i">
-                    <div class="space-y-2 rounded-[12px] border border-line p-3">
+                    <div class="space-y-2 rounded-lg border border-line p-3">
                         <input type="hidden" :name="`hand_out[${i}][type]`" :value="row.type">
                         <div class="flex items-center gap-2">
                             <span class="flex-1 text-sm font-medium" x-text="row.type === 'goal' ? @js(__('household.settlement.to_goal')) : @js(__('household.settlement.to_share'))"></span>
                             <button type="button" class="text-muted hover:text-danger" x-on:click="rows.splice(i, 1)" aria-label="{{ __('common.delete') }}"><x-icon name="trash" class="size-4" /></button>
                         </div>
-                        <input :name="`hand_out[${i}][amount]`" x-model="row.amount" inputmode="decimal" placeholder="{{ __('finance.amount') }}" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3" required>
+                        <input :name="`hand_out[${i}][amount]`" x-model="row.amount" inputmode="decimal" placeholder="{{ __('finance.amount') }}" class="block h-11 w-full rounded-lg border border-line bg-surface px-3" required>
                         <template x-if="row.type === 'goal'">
-                            <select :name="`hand_out[${i}][goal]`" x-model="row.goal" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3" required>
+                            <select :name="`hand_out[${i}][goal]`" x-model="row.goal" class="block h-11 w-full rounded-lg border border-line bg-surface px-3" required>
                                 <option value="">{{ __('household.settlement.pick_goal') }}</option>
                                 @foreach ($goals as $g)<option value="{{ $g->public_id }}">{{ $g->name }}</option>@endforeach
                             </select>
@@ -272,12 +272,12 @@
                             <div class="grid grid-cols-2 gap-2">
                                 @foreach ($r['members'] as $k => $m)
                                     <label class="text-xs">{{ $names[$k] }} (%)
-                                        <input :name="`hand_out[${i}][percents][{{ $k }}]`" value="{{ $pct(intdiv(10000, count($r['members'])) + ($loop->first ? 10000 % count($r['members']) : 0)) }}" inputmode="decimal" class="mt-1 block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
+                                        <input :name="`hand_out[${i}][percents][{{ $k }}]`" value="{{ $pct(intdiv(10000, count($r['members'])) + ($loop->first ? 10000 % count($r['members']) : 0)) }}" inputmode="decimal" class="mt-1 block h-11 w-full rounded-lg border border-line bg-surface px-3">
                                     </label>
                                 @endforeach
                             </div>
                         </template>
-                        <input :name="`hand_out[${i}][label]`" x-model="row.label" maxlength="120" placeholder="{{ __('household.settlement.label_placeholder') }}" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3">
+                        <input :name="`hand_out[${i}][label]`" x-model="row.label" maxlength="120" placeholder="{{ __('household.settlement.label_placeholder') }}" class="block h-11 w-full rounded-lg border border-line bg-surface px-3">
                     </div>
                 </template>
                 <div class="flex flex-wrap gap-2">
@@ -303,13 +303,13 @@
                 <div x-show="type === 'share'" class="grid grid-cols-2 gap-2">
                     @foreach ($members as $u)
                         <label class="text-xs">{{ $u->name }} (%)
-                            <input name="percents[{{ $u->public_id }}]" value="{{ $pct(intdiv(10000, $members->count()) + ($loop->first ? 10000 % $members->count() : 0)) }}" inputmode="decimal" class="mt-1 block h-11 w-full rounded-[12px] border border-line bg-surface px-3" :disabled="type !== 'share'">
+                            <input name="percents[{{ $u->public_id }}]" value="{{ $pct(intdiv(10000, $members->count()) + ($loop->first ? 10000 % $members->count() : 0)) }}" inputmode="decimal" class="mt-1 block h-11 w-full rounded-lg border border-line bg-surface px-3" :disabled="type !== 'share'">
                         </label>
                     @endforeach
                 </div>
                 @if ($goals->isNotEmpty())
                     <div x-show="type === 'goal'">
-                        <select name="goal" class="block h-11 w-full rounded-[12px] border border-line bg-surface px-3" :disabled="type !== 'goal'">
+                        <select name="goal" class="block h-11 w-full rounded-lg border border-line bg-surface px-3" :disabled="type !== 'goal'">
                             @foreach ($goals as $g)<option value="{{ $g->public_id }}">{{ $g->name }}</option>@endforeach
                         </select>
                     </div>

@@ -22,7 +22,7 @@ class SettingsController extends Controller
     public function toggleTheme(Request $request): RedirectResponse
     {
         $user = $request->user();
-        $user->forceFill(['theme' => $user->theme === 'light' ? 'dark' : 'light'])->save();
+        $user->forceFill(['theme' => $user->theme === 'dark' ? 'light' : 'dark'])->save();
 
         return back();
     }

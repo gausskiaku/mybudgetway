@@ -10,21 +10,21 @@
     }, $labels);
     $signupChart = ['type' => 'bar', 'legend' => false, 'labels' => $chartLabels, 'datasets' => [['label' => __('admin_stats.signups'), 'data' => $s['signups']['series']['values'], 'color' => 'actual']]];
     $typeChart = ['type' => 'doughnut', 'legend' => true, 'labels' => array_map(fn ($t) => __('workspaces.types.'.$t), array_keys($s['workspaces']['by_type'])), 'values' => array_values($s['workspaces']['by_type']), 'colors' => ['#39B982', '#5B9BD5', '#E8B04A', '#C678DD', '#8C969E']];
-    $tile = 'rounded-[16px] border border-line/60 bg-card p-4';
+    $tile = 'rounded-xl border border-line/60 bg-card p-4';
 @endphp
 @section('content')
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-semibold">{{ __('admin.nav.statistics') }}</h1>
+            <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">{{ __('admin.nav.statistics') }}</h1>
             <p class="text-sm text-muted">{{ __('admin_stats.subtitle') }}</p>
         </div>
-        <a href="{{ route('admin.statistics.csv', ['period' => $s['period']]) }}" class="inline-flex min-h-11 items-center gap-2 rounded-[12px] bg-elevated px-4 text-sm hover:bg-line" data-testid="stats-csv"><x-icon name="download" class="size-4" /> {{ __('admin_stats.export_csv') }}</a>
+        <a href="{{ route('admin.statistics.csv', ['period' => $s['period']]) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-elevated px-4 text-sm hover:bg-line" data-testid="stats-csv"><x-icon name="download" class="size-4" /> {{ __('admin_stats.export_csv') }}</a>
     </div>
 
     {{-- Period --}}
-    <nav class="no-scrollbar mb-5 flex gap-1 overflow-x-auto rounded-[12px] bg-elevated p-1 text-sm" aria-label="{{ __('admin_stats.period') }}" data-testid="stats-period">
+    <nav class="no-scrollbar mb-5 flex gap-1 overflow-x-auto rounded-lg bg-elevated p-1 text-sm" aria-label="{{ __('admin_stats.period') }}" data-testid="stats-period">
         @foreach (array_keys(\App\Modules\Admin\Statistics::PERIODS) as $p)
-            <a href="{{ route('admin.statistics', ['period' => $p]) }}" class="min-h-11 flex-1 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-center {{ $s['period'] === $p ? 'bg-card font-semibold' : 'text-muted' }}" @if ($s['period'] === $p) aria-current="page" @endif>{{ __('admin_stats.periods.'.$p) }}</a>
+            <a href="{{ route('admin.statistics', ['period' => $p]) }}" class="min-h-11 flex-1 whitespace-nowrap rounded-md px-3 py-2.5 text-center {{ $s['period'] === $p ? 'bg-card font-semibold' : 'text-muted' }}" @if ($s['period'] === $p) aria-current="page" @endif>{{ __('admin_stats.periods.'.$p) }}</a>
         @endforeach
     </nav>
     <p class="mb-4 text-xs text-muted">{{ __('admin_stats.range', ['from' => \App\Modules\Shared\Support\Format::date($s['from']), 'to' => \App\Modules\Shared\Support\Format::date($s['to'])]) }}</p>

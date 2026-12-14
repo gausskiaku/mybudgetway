@@ -2,13 +2,13 @@
 @php
     use App\Modules\Platform\Models\Announcement;
     $fmt = fn ($d) => $d ? \App\Modules\Shared\Support\Format::date($d->toImmutable()).' '.$d->format('H:i') : '—';
-    $inputClass = 'block w-full rounded-[12px] border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent';
+    $inputClass = 'block w-full rounded-lg border border-line bg-surface px-3 text-fg focus:outline-none focus:ring-2 focus:ring-accent';
     $tones = ['info' => 'bg-[#5B9BD5]/15 text-[#5B9BD5]', 'warning' => 'bg-warning/15 text-warning', 'success' => 'bg-accent/15 text-accent'];
 @endphp
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-semibold">{{ __('admin.nav.announcements') }}</h1>
+            <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">{{ __('admin.nav.announcements') }}</h1>
             <p class="text-sm text-muted">{{ __('admin_settings.sections.announcements.text') }}</p>
         </div>
         <x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-sheet', 'announcement-new')" class="w-full sm:w-auto">{{ __('admin_settings.announcement_new') }}</x-button>
@@ -16,7 +16,7 @@
 
     <ul class="space-y-3" data-testid="announcements">
         @forelse ($announcements as $a)
-            <li class="rounded-[16px] border border-line/60 bg-card p-4">
+            <li class="rounded-xl border border-line/60 bg-card p-4">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <span class="rounded-full px-2 py-0.5 {{ $tones[$a->type] }}">{{ __('admin_settings.options.'.$a->type) }}</span>
                     <span class="rounded-full bg-elevated px-2 py-0.5 text-muted">{{ __('admin_settings.options.'.$a->display) }}</span>
@@ -33,7 +33,7 @@
                 </div>
             </li>
         @empty
-            <li class="rounded-[16px] border border-line/60 bg-card px-4 py-6 text-center text-sm text-muted">{{ __('admin_settings.no_announcements') }}</li>
+            <li class="rounded-xl border border-line/60 bg-card px-4 py-6 text-center text-sm text-muted">{{ __('admin_settings.no_announcements') }}</li>
         @endforelse
     </ul>
 

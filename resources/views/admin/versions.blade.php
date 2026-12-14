@@ -10,7 +10,7 @@
     $locale = app()->getLocale() === 'en' ? 'en' : 'fr';
 @endphp
 @section('content')
-    <h1 class="mb-1 text-2xl font-semibold">{{ __('admin.versions.title') }}</h1>
+    <h1 class="mb-1 text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">{{ __('admin.versions.title') }}</h1>
     <p class="mb-4 text-sm text-muted">{{ __('admin.versions.help') }}</p>
 
     <x-card :title="__('admin.versions.live')" padding="p-0">
@@ -51,7 +51,7 @@
     <x-card :title="__('admin.versions.history')" :subtitle="__('admin.versions.history_help')" class="mt-4">
         <ul class="space-y-2" data-testid="version-history">
             @forelse ($deployments as $d)
-                <li class="rounded-[12px] border border-line px-3 py-2.5 text-sm">
+                <li class="rounded-lg border border-line px-3 py-2.5 text-sm">
                     <p class="flex flex-wrap items-baseline justify-between gap-x-3">
                         <span class="font-medium tabular">{{ $d->version }} @if ($d->commit)<span class="font-mono text-xs text-muted">{{ substr($d->commit, 0, 7) }}</span>@endif</span>
                         <span class="tabular text-xs text-muted">{{ $when($d->deployed_at) }}</span>

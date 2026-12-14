@@ -12,7 +12,7 @@
             <legend class="mb-1 text-sm font-medium">{{ __('planning.line_type') }}</legend>
             <div class="grid grid-cols-3 gap-2">
                 @foreach (['expense' => __('ledger.expense'), 'income' => __('ledger.income'), 'savings' => __('planning.savings_goal')] as $value => $label)
-                    <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-[12px] border border-line px-2 text-center text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                    <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-2 text-center text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
                         <input type="radio" name="type" value="{{ $value }}" x-model="type" class="sr-only" @checked($value === 'expense')> {{ $label }}
                     </label>
                 @endforeach
@@ -22,13 +22,13 @@
         <div x-data="amountField('')" class="space-y-1.5">
             <label for="al_amount" class="block text-sm font-medium">{{ __('planning.planned_amount') }} ({{ $workspace->currency }})</label>
             <input id="al_amount" name="amount" x-on:input="raw = $event.target.value" inputmode="decimal" autocomplete="off" placeholder="0,00"
-                   class="amount block h-12 w-full rounded-[12px] border border-line bg-surface px-3 text-lg">
+                   class="amount block h-12 w-full rounded-lg border border-line bg-surface px-3 text-lg">
         </div>
         <fieldset class="space-y-2">
             <legend class="mb-1 text-sm font-medium">{{ __('planning.apply_to') }}</legend>
             {{-- Fixed bills repeat: that is the default. --}}
             @foreach (['recurring' => __('planning.scope_recurring'), 'month' => __('planning.scope_month'), 'year' => __('planning.scope_year')] as $value => $label)
-                <label class="flex min-h-11 items-center gap-3 rounded-[12px] border border-line px-3 py-2 text-sm has-[:checked]:border-accent">
+                <label class="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 py-2 text-sm has-[:checked]:border-accent">
                     <input type="radio" name="scope" value="{{ $value }}" @checked($value === 'recurring') class="accent-[var(--c-accent)]"> {{ $label }}
                 </label>
             @endforeach
@@ -40,7 +40,7 @@
         <div x-show="type === 'expense'" class="space-y-4">
             <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="essential" value="1" class="size-5 accent-[var(--c-accent)]"> {{ __('planning.essential_question') }}</label>
             {{-- Optional: main line, icon and colour (sensible defaults otherwise). --}}
-            <details class="rounded-[12px] border border-line px-3 py-2" data-testid="add-line-customize">
+            <details class="rounded-lg border border-line px-3 py-2" data-testid="add-line-customize">
                 <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium">{{ __('planning.customize') }}</summary>
                 <div class="mt-2 space-y-4 pb-2">
                     <x-select name="parent" id="al_parent" :label="__('planning.parent_category')" :placeholder="__('planning.no_parent')" :options="$parents->mapWithKeys(fn ($c) => [$c->public_id => $c->name])->all()" />

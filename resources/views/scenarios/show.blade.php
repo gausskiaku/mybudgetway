@@ -30,7 +30,7 @@
         @endcan
     </x-slot:header>
 
-    @error('scenario')<p class="mb-4 rounded-[12px] bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
+    @error('scenario')<p class="mb-4 rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning" role="alert">{{ $message }}</p>@enderror
 
     @if ($scenario->isApplied())
         {{-- Applied: the changes are now part of the plan. Comparing with today's
