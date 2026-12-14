@@ -105,6 +105,19 @@ return [
         'control_title' => 'Leave whenever you want',
         'control_text' => 'Export everything to Excel, or delete your account in two clicks.',
     ],
+    'opensource' => [
+        'eyebrow' => 'Open source',
+        'title' => 'Rather keep your numbers at home?',
+        'text' => 'MyBudgetWay is free software. All of the code is public, so anyone can check what it does with your data. And if you like, you can run it on your own computer or server: your numbers never leave your place.',
+        'point1' => 'Free, under the AGPL-3.0 licence',
+        'point2' => 'One command to start it with Docker',
+        'point3' => 'The same features as the online version',
+        'cta_code' => 'See the code on GitHub',
+        'cta_install' => 'Installation guide',
+        'readme_anchor' => 'run-it-yourself',
+        'command_label' => 'For the curious and the tinkerers',
+        'command_note' => 'Don’t feel like setting it up? No problem: the online version does exactly the same thing, for free.',
+    ],
     'faq' => [
         'title' => 'Questions people ask us',
         'subtitle' => 'Missing one? Write to us below; we answer every message.',
@@ -120,6 +133,8 @@ return [
         'a5' => 'Yes, it was designed for phones first. You can add it to your home screen.',
         'q6' => 'Can I take my data with me?',
         'a6' => 'Of course. Export everything to Excel or CSV whenever you like, and delete your account whenever you decide.',
+        'q7' => 'Can I run it myself?',
+        'a7' => 'Yes. The code is free (AGPL-3.0 licence) and published on GitHub. With Docker it takes one command, and the guide walks you through it. Your data then stays on your own machine.',
     ],
     'final' => [
         'title' => 'Next month,',
@@ -131,6 +146,7 @@ return [
         'privacy' => 'Privacy policy',
         'terms' => 'Terms of use',
         'rights' => 'Made with care, without tracking.',
+        'source' => 'Source code',
         'contact' => 'Contact',
     ],
 ];

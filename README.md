@@ -2,10 +2,119 @@
 
 *Your money. Your plans. Your way.*
 
-A personal and household budgeting PWA: plan each month, record what really happens,
-and see your planned, actual and projected cumulative balance at a glance.
+Une application de budget calme et privée, pour soi, à deux ou en famille. Vous prévoyez le mois,
+vous notez ce qui arrive vraiment, et MyBudgetWay vous montre où vous allez atterrir.
+
+A calm, private budgeting app for yourself, your couple or your family. Plan the month, record
+what really happens, and see where you will land.
+
+- **Version en ligne / Online version**: <https://budget.surmyway.com> (gratuite / free)
+- **Licence / Licence**: [AGPL-3.0](LICENSE), logiciel libre / free software
+- Français et anglais / French and English
+
+---
+
+## Installer chez vous
+
+Vous voulez garder vos chiffres sur votre ordinateur ou votre serveur ? C'est fait pour ça.
+
+**Ce qu'il vous faut** : [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+(Windows, Mac ou Linux) et [Git](https://git-scm.com/downloads). Rien d'autre : PHP, MySQL et
+le reste sont inclus.
+
+**1. Téléchargez le code**
+
+```bash
+git clone https://github.com/gausskiaku/mybudgetway.git
+cd mybudgetway
+```
+
+(Sans Git : bouton vert **Code** → **Download ZIP** sur GitHub, puis décompressez.)
+
+**2. Lancez-le**
+
+```bash
+docker compose up -d
+```
+
+La première fois prend quelques minutes (téléchargement et préparation). Ensuite, quelques secondes.
+
+**3. Créez votre compte administrateur**
+
+```bash
+docker compose logs app
+```
+
+Ouvrez le lien qui commence par `http://localhost:8080/install/...`, puis remplissez le formulaire.
+Ce lien ne fonctionne qu'une seule fois.
+
+C'est tout : l'application est sur <http://localhost:8080>.
+
+### Bon à savoir
+
+- **Vos données** restent dans Docker, sur votre machine (volumes `database` et `storage`).
+  Elles survivent aux redémarrages et aux mises à jour.
+- **Arrêter** : `docker compose down`. **Relancer** : `docker compose up -d`.
+- **Mettre à jour** : `git pull` puis `docker compose up -d --build`.
+- **Juste pour essayer** avec des comptes de démonstration : `DEMO_DATA=true docker compose up -d`
+  (connexion `alex@demo.test` / `demo-password-1`).
+- **Changer les mots de passe ou le port** : copiez `.env.docker.example` en `.env.docker`
+  et modifiez-le **avant** le premier lancement.
+- **Courriels** : par défaut, ils ne partent pas, ils sont écrits dans `docker compose logs app`.
+  Pour les envoyer vraiment, ajoutez votre serveur SMTP dans `.env.docker` (ou dans
+  Admin → Paramètres → Courriel).
+- **Sur Internet** (pas seulement chez vous) : placez l'app derrière HTTPS (Caddy, Traefik,
+  nginx…), mettez `APP_URL=https://votre-domaine` et `SESSION_SECURE_COOKIE=true`.
+- **Sauvegarde** : Admin → Système → Sauvegarde chiffrée de la base. Gardez aussi le fichier
+  `storage/app/docker/app_key` du volume : sans lui, les données chiffrées sont illisibles.
+
+---
+
+## Run it yourself
+
+Want to keep your numbers on your own computer or server? That's what this is for.
+
+**You need**: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows, Mac or
+Linux) and [Git](https://git-scm.com/downloads). Nothing else: PHP, MySQL and the rest are included.
+
+```bash
+git clone https://github.com/gausskiaku/mybudgetway.git
+cd mybudgetway
+docker compose up -d
+docker compose logs app     # open the http://localhost:8080/install/... link it shows
+```
+
+The first start takes a few minutes. The install link creates your administrator account and
+works only once. The app then lives at <http://localhost:8080>.
+
+- **Your data** stays in Docker volumes on your machine and survives restarts and updates.
+- **Stop**: `docker compose down`. **Start**: `docker compose up -d`.
+- **Update**: `git pull`, then `docker compose up -d --build`.
+- **Just trying it out** with demo accounts: `DEMO_DATA=true docker compose up -d`
+  (log in as `alex@demo.test` / `demo-password-1`).
+- **Passwords, port, email (SMTP)**: copy `.env.docker.example` to `.env.docker` and edit it
+  **before** the first start. Without SMTP, emails are only written to the logs.
+- **On the internet**: put it behind HTTPS (Caddy, Traefik, nginx…), set
+  `APP_URL=https://your-domain` and `SESSION_SECURE_COOKIE=true`.
+- **Backups**: Admin → System → encrypted database backup. Also keep
+  `storage/app/docker/app_key` from the volume: without it, encrypted data cannot be read.
+
+---
+
+## Licence
+
+MyBudgetWay is free software under the [GNU Affero General Public License v3.0](LICENSE).
+In short: you can use, study, change and share it. If you change it and let other people use
+your version (including as a website), you must share your changes under the same licence.
+
+Security issues: please read [SECURITY.md](SECURITY.md) and do not open a public issue.
+
+---
+
+## For developers
+
 Laravel 12 · PHP 8.3 · MySQL 8+ · Blade · Tailwind CSS 4 · Alpine.js · Livewire 3 ·
-Fortify · brick/money · Chart.js · Pest. French and English.
+Fortify · brick/money · Chart.js · Pest.
 
 - Financial calculations: [docs/financial-engine.md](docs/financial-engine.md)
 - Database: [docs/database.md](docs/database.md)
@@ -15,7 +124,8 @@ Fortify · brick/money · Chart.js · Pest. French and English.
 - Excel migration strategy: [docs/excel-import-strategy.md](docs/excel-import-strategy.md)
 - Build reports: [docs/phase-2-report.md](docs/phase-2-report.md), [docs/final-report.md](docs/final-report.md)
 
-## Install on Windows with WAMP (step by step)
+
+### Install on Windows with WAMP (step by step)
 
 ### 1. Requirements
 
