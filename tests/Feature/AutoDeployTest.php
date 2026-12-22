@@ -247,7 +247,9 @@ it('removes from the server the files of vendor that are not in the zip, and onl
         File::ensureDirectoryExists(dirname("$root/$path"));
         file_put_contents("$root/$path", $content);
     };
-    $installed = json_encode(['packages' => [['name' => 'a/b', 'version' => '1', 'dist' => ['reference' => 'r']]]]);
+    $installed = json_encode(['packages' => array_map(
+        fn ($name) => ['name' => $name, 'version' => '1', 'dist' => ['reference' => 'r']], ['a/b', 'a/lost']
+    )]);
     $put('public/deploy-vendor.php', file_get_contents(public_path('deploy-vendor.php')));
     $put('deploy/token.sha256', hash('sha256', $token));
     $put('composer.lock', $installed);
@@ -258,9 +260,10 @@ it('removes from the server the files of vendor that are not in the zip, and onl
     $put('vendor/composer/installed.json', $installed);
     $put('vendor/a/b/src/Code.php', 'code');
     $put('vendor/a/b/tests/CodeTest.php', 'useless');
+    $put('vendor/a/lost/Kept.php', 'kept');
     $zip = new ZipArchive;
     $zip->open("$root/deploy/vendor.zip", ZipArchive::CREATE);
-    foreach (['autoload.php' => 'new', 'composer/installed.json' => $installed, 'a/b/src/Code.php' => 'code', 'a/b/src/Lost.php' => 'lost'] as $name => $content) {
+    foreach (['autoload.php' => 'new', 'composer/installed.json' => $installed, 'a/b/src/Code.php' => 'code', 'a/lost/Kept.php' => 'kept', 'a/lost/Lost.php' => 'lost'] as $name => $content) {
         $zip->addFromString("vendor/$name", $content);
     }
     $zip->close();
@@ -270,7 +273,7 @@ it('removes from the server the files of vendor that are not in the zip, and onl
     expect($run())->toContain('"ok":true')->toContain('1 fichier(s) inutile(s) supprimé(s)')
         ->and(is_dir("$root/vendor/a/b/tests"))->toBeFalse()
         ->and(file_get_contents("$root/vendor/a/b/src/Code.php"))->toBe('code')
-        ->and(file_get_contents("$root/vendor/a/b/src/Lost.php"))->toBe('lost')
+        ->and(file_get_contents("$root/vendor/a/lost/Lost.php"))->toBe('lost')
         ->and(file_get_contents("$root/vendor/autoload.php"))->toBe('new')
         ->and(file_get_contents("$root/.env"))->toBe('secret')
         ->and(is_file("$root/storage/app/private/photo.jpg"))->toBeTrue()
