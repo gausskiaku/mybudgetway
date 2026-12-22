@@ -10,7 +10,8 @@
  |
  | When a working vendor/ is already there, only the packages that changed are
  | unpacked: a second full copy (about 10 000 files) does not fit in the quota
- | of the shared hosting account ("Disk quota exceeded").
+ | of the shared hosting account ("Disk quota exceeded"). Files of vendor/ that
+ | are not in the zip (see scripts/prune-vendor.php) are deleted at the end.
  |
  | Only answers a POST whose X-Deploy-Token header matches the SHA-256 written
  | by GitHub in deploy/token.sha256 (never in git, not reachable from the web).
@@ -99,6 +100,53 @@ function deploy_vendor_packages(string $json): ?array
 }
 
 /**
+ * Compares vendor/ with the zip, by file names only.
+ *
+ * @return array{0: list<string>, 1: list<string>}|null files the zip has and vendor/ lacks, then the opposite
+ */
+function deploy_vendor_differences(ZipArchive $zip, string $vendor): ?array
+{
+    $want = [];
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $entry = (string) $zip->getNameIndex($i);
+        if (! str_starts_with($entry, 'vendor/')) {
+            return null;
+        }
+        if (! str_ends_with($entry, '/')) {
+            $want[substr($entry, 7)] = true;
+        }
+    }
+    if (! isset($want['autoload.php'], $want['composer/installed.json'])) {
+        return null;
+    }
+    $have = [];
+    $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($vendor, FilesystemIterator::SKIP_DOTS));
+    foreach ($items as $item) {
+        $have[str_replace(DIRECTORY_SEPARATOR, '/', substr($item->getPathname(), strlen($vendor) + 1))] = true;
+    }
+    unset($have['.deploy-zip.sha256']);
+
+    return [array_map('strval', array_keys(array_diff_key($want, $have))), array_map('strval', array_keys(array_diff_key($have, $want)))];
+}
+
+/** Deletes the files of vendor/ that are not in the zip, and every empty folder (they count in the quota too). */
+function deploy_vendor_prune(ZipArchive $zip, string $vendor): int
+{
+    $count = 0;
+    foreach (deploy_vendor_differences($zip, $vendor)[1] ?? [] as $path) {
+        $count += @unlink("$vendor/$path") ? 1 : 0;
+    }
+    $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($vendor, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($items as $item) {
+        if ($item->isDir() && ! $item->isLink()) {
+            @rmdir($item->getPathname()); // refused by the system unless empty
+        }
+    }
+
+    return $count;
+}
+
+/**
  * Unpacks only the packages that are new or changed, plus Composer's own files,
  * then puts them in place; everything is put back if one step fails.
  * Null: the vendor/ in place cannot be updated this way (missing or damaged).
@@ -116,6 +164,13 @@ function deploy_vendor_update(ZipArchive $zip, string $vendor, string $new, stri
     foreach ($want as $name => $version) {
         if (($have[$name] ?? null) !== $version || ! is_dir("$vendor/$name")) {
             $changed[$name] = false; // true once a file of it is seen in the zip
+        }
+    }
+    // Same version, but files of it are missing here: unpacked again.
+    foreach (deploy_vendor_differences($zip, $vendor)[0] ?? [] as $path) {
+        $name = implode('/', array_slice(explode('/', $path), 0, 2));
+        if (isset($want[$name])) {
+            $changed[$name] = false;
         }
     }
 
@@ -209,7 +264,16 @@ $current = trim((string) @file_get_contents($markerPath));
 if ($wanted !== '' && $wanted === $current && is_file(ROOT.'/vendor/autoload.php')) {
     deploy_vendor_answer(200, ['vendor : déjà à jour']);
 }
-if (is_file(ROOT.'/vendor/autoload.php') && deploy_vendor_matches(ROOT.'/composer.lock', ROOT.'/vendor/composer/installed.json')) {
+$same = is_file(ROOT.'/vendor/autoload.php') && deploy_vendor_matches(ROOT.'/composer.lock', ROOT.'/vendor/composer/installed.json');
+if ($same && is_file($zipPath) && class_exists(ZipArchive::class) && $wanted !== '' && hash_equals($wanted, hash_file('sha256', $zipPath))) {
+    // Same packages, but useless files are still here (or some are missing): not finished.
+    $check = new ZipArchive;
+    if ($check->open($zipPath) === true) {
+        $same = in_array(deploy_vendor_differences($check, ROOT.'/vendor'), [null, [[], []]], true);
+        $check->close();
+    }
+}
+if ($same) {
     deploy_vendor_answer(200, ['vendor : mêmes paquets que composer.lock, rien à décompresser']);
 }
 if (! is_file($zipPath)) {
@@ -234,6 +298,7 @@ if ($zip->open($zipPath) !== true) {
 
 $update = deploy_vendor_update($zip, ROOT.'/vendor', $new, $old);
 if ($update !== null) {
+    $pruned = $update[0] ? deploy_vendor_prune($zip, ROOT.'/vendor') : 0;
     $zip->close();
     deploy_vendor_remove($new);
     deploy_vendor_remove($old);
@@ -241,10 +306,13 @@ if ($update !== null) {
         deploy_vendor_answer(500, ['!! Mise à jour de vendor impossible (droits, espace disque ou nombre de fichiers), l\'ancien reste en place. '.str_replace(realpath(ROOT) ?: ROOT, '', $update[1])]);
     }
     @file_put_contents($markerPath, $wanted);
+    // Laravel's list of packages may name one that is gone; it is rebuilt at the next request.
+    @unlink(ROOT.'/bootstrap/cache/packages.php');
+    @unlink(ROOT.'/bootstrap/cache/services.php');
     if (function_exists('opcache_reset')) {
         @opcache_reset();
     }
-    deploy_vendor_answer(200, [$update[1]]);
+    deploy_vendor_answer(200, [$update[1], "vendor : $pruned fichier(s) inutile(s) supprimé(s)"]);
 }
 
 $count = $zip->numFiles;

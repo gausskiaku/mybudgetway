@@ -1,1 +1,1 @@
-["Admin > System: exact cron line of this site; last run survives a cache clear"]
+["Test of the vendor clean-up: a lost file and a useless one in two packages","Fewer files on the server: unused files of the libraries, docs and sources left out and removed from vendor/"]

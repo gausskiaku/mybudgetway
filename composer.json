@@ -18,7 +18,6 @@
         "laravel/fortify": "^1.44",
         "laravel/framework": "^12.0",
         "laravel/socialite": "^5.33",
-        "laravel/tinker": "^2.10.1",
         "livewire/livewire": "3.*",
         "phpoffice/phpspreadsheet": "^5.12"
     },
