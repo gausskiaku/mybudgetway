@@ -83,4 +83,5 @@ Ouvrez le lancement en rouge dans **Actions** : le message en haut de la page di
 **Bon à savoir :**
 - Le `.env` du serveur n'est jamais envoyé ni écrasé (exclu de l'envoi) et n'est jamais dans GitHub.
 - `/api/deploy` répond 404 à tout appel sans le bon jeton. Au tout premier appel seulement (pas encore de `.env`), il accepte le jeton reçu et l'écrit dans le `.env` : faites donc le premier envoi juste après avoir créé le dossier du site.
+- Le compte HostPapa limite aussi le **nombre de fichiers**. La mise en ligne laisse donc de côté ce qui ne sert pas au site : documentation, tests et langues de dates inutilisées des bibliothèques (`scripts/prune-vendor.php`), `laravel/tinker`, `docs/`, Docker et les sources CSS/JS. `deploy-vendor.php` supprime aussi ces fichiers de `vendor` sur le serveur.
 - La branche `production` contient exactement ce qui est en ligne (avec `vendor` et l'interface compilée). Ne la modifiez pas à la main.

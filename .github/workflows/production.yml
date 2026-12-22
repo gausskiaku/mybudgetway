@@ -67,14 +67,21 @@ jobs:
           git archive "$SHA" | tar -x -C build
           cd build
           # Inutile sur le serveur.
-          rm -rf tests phpunit.xml .github .claude node_modules scripts docs/agents docs/rapport-tests-utilisateur.md \
-                 package.json package-lock.json vite.config.js .editorconfig .gitattributes .gitignore .env.example
+          rm -rf tests phpunit.xml .github .claude node_modules scripts docs docker Dockerfile docker-compose.yml .dockerignore \
+                 package.json package-lock.json vite.config.js .editorconfig .gitattributes .gitignore \
+                 .env.example .env.docker.example .env.production.example README.md SECURITY.md \
+                 deploy/*.sql deploy/sous-dossier resources/css resources/js
           find . \( -name '*.xlsx' -o -name '*.xls' -o -name '*.xlsm' -o -name 'context.txt' -o -name '.env' \) -delete
           # Racine du site : seul public/ est servi (remplace le .htaccess « tout refuser » du dépôt).
           cp deploy/htaccess-racine .htaccess
           # Fichiers publiés : l'interface compilée.
           cp -R ../public/build public/build
-          composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist --no-scripts
+          # Le compte HostPapa limite aussi le nombre de fichiers : sans tinker (inutile sans terminal), ni les
+          # documentations, tests et langues de dates inutilisées des bibliothèques. deploy-vendor.php les enlève du serveur.
+          composer remove laravel/tinker --update-no-dev --no-interaction --no-progress --no-scripts
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
+          php ../scripts/prune-vendor.php vendor
+          composer dump-autoload --no-dev --optimize --no-interaction --no-scripts
           rm -f bootstrap/cache/*.php
           for d in storage/app/public storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; do mkdir -p "$d"; done
           echo "$SHA" > public/version.txt

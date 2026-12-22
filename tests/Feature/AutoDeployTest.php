@@ -240,6 +240,64 @@ it('unpacks only the changed packages, and puts everything back when that fails'
     File::deleteDirectory($root);
 });
 
+it('removes from the server the files of vendor that are not in the zip, and only them', function () {
+    $root = sys_get_temp_dir().'/mbw-vendor-'.uniqid();
+    $token = str_repeat('t', 40);
+    $put = function (string $path, string $content) use ($root) {
+        File::ensureDirectoryExists(dirname("$root/$path"));
+        file_put_contents("$root/$path", $content);
+    };
+    $installed = json_encode(['packages' => [['name' => 'a/b', 'version' => '1', 'dist' => ['reference' => 'r']]]]);
+    $put('public/deploy-vendor.php', file_get_contents(public_path('deploy-vendor.php')));
+    $put('deploy/token.sha256', hash('sha256', $token));
+    $put('composer.lock', $installed);
+    $put('.env', 'secret');
+    $put('storage/app/private/photo.jpg', 'photo');
+    $put('bootstrap/cache/packages.php', 'names a package that is gone');
+    $put('vendor/autoload.php', 'old');
+    $put('vendor/composer/installed.json', $installed);
+    $put('vendor/a/b/src/Code.php', 'code');
+    $put('vendor/a/b/tests/CodeTest.php', 'useless');
+    $zip = new ZipArchive;
+    $zip->open("$root/deploy/vendor.zip", ZipArchive::CREATE);
+    foreach (['autoload.php' => 'new', 'composer/installed.json' => $installed, 'a/b/src/Code.php' => 'code', 'a/b/src/Lost.php' => 'lost'] as $name => $content) {
+        $zip->addFromString("vendor/$name", $content);
+    }
+    $zip->close();
+    $put('deploy/vendor.sha256', hash_file('sha256', "$root/deploy/vendor.zip"));
+    $run = fn () => (new Process([PHP_BINARY, "$root/public/deploy-vendor.php"], null, ['REQUEST_METHOD' => 'POST', 'HTTP_X_DEPLOY_TOKEN' => $token, 'XDEBUG_MODE' => 'off']))->mustRun()->getOutput();
+
+    expect($run())->toContain('"ok":true')->toContain('1 fichier(s) inutile(s) supprimé(s)')
+        ->and(is_dir("$root/vendor/a/b/tests"))->toBeFalse()
+        ->and(file_get_contents("$root/vendor/a/b/src/Code.php"))->toBe('code')
+        ->and(file_get_contents("$root/vendor/a/b/src/Lost.php"))->toBe('lost')
+        ->and(file_get_contents("$root/vendor/autoload.php"))->toBe('new')
+        ->and(file_get_contents("$root/.env"))->toBe('secret')
+        ->and(is_file("$root/storage/app/private/photo.jpg"))->toBeTrue()
+        ->and(is_file("$root/bootstrap/cache/packages.php"))->toBeFalse();
+    unlink("$root/vendor/.deploy-zip.sha256");
+    expect($run())->toContain('mêmes paquets');
+    File::deleteDirectory($root);
+});
+
+it('prunes only the useless files of the libraries', function () {
+    $vendor = sys_get_temp_dir().'/mbw-prune-'.uniqid();
+    $keep = ['composer/installed.json', 'composer/LICENSE', 'a/b/LICENSE.md', 'a/b/src/Test/Constraint.php', 'a/b/src/docs/Real.php',
+        'nesbot/carbon/src/Carbon/Lang/fr.php', 'nesbot/carbon/src/Carbon/Lang/en_CA.php'];
+    $drop = ['a/b/README.md', 'a/b/composer.json', 'a/b/tests/ATest.php', 'a/b/docs/index.html', 'nesbot/carbon/src/Carbon/Lang/de.php'];
+    foreach ([...$keep, ...$drop] as $path) {
+        File::ensureDirectoryExists(dirname("$vendor/$path"));
+        file_put_contents("$vendor/$path", 'x');
+    }
+    (new Process([PHP_BINARY, base_path('scripts/prune-vendor.php'), $vendor], null, ['XDEBUG_MODE' => 'off']))->mustRun();
+
+    $left = array_map(fn ($f) => str_replace('\\', '/', $f->getRelativePathname()), File::allFiles($vendor));
+    sort($left);
+    sort($keep);
+    expect($left)->toBe($keep)->and(is_dir("$vendor/a/b/tests"))->toBeFalse();
+    File::deleteDirectory($vendor);
+});
+
 it('keeps the vendor unpacker closed without the token hash written by GitHub', function () {
     expect(is_file(base_path('deploy/token.sha256')))->toBeFalse();
 

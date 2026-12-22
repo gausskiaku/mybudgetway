@@ -47,7 +47,11 @@ jobs:
           key: composer-${{ hashFiles('composer.lock') }}
 
       - name: Dépendances PHP
-        run: composer install --no-interaction --no-progress --prefer-dist
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          # Les mêmes fichiers en moins qu'en ligne : un fichier enlevé à tort fait échouer les tests.
+          php scripts/prune-vendor.php vendor
+          composer dump-autoload --optimize --no-interaction
 
       - name: Node
         uses: actions/setup-node@v4
