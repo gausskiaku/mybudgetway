@@ -216,6 +216,7 @@ jobs:
           if [ "$vcode" != "200" ]; then
             # Le code est déjà envoyé : ses tables doivent suivre dans tous les cas (le vendor en place reste utilisé).
             echo "::warning title=vendor non décompressé (HTTP $vcode)::Voir le journal ci-dessus. Le dossier vendor déjà en place reste utilisé ; les migrations continuent."
+            touch "$RUNNER_TEMP/vendor-failed"
           fi
 
           code=$(curl -sS --max-time 300 -o response.json -w '%{http_code}' "${resolve[@]}" \
@@ -246,3 +247,13 @@ jobs:
             exit 1
           fi
           echo "**En ligne :** ${SITE_URL%/} (commit ${SHA::7})" >> "$GITHUB_STEP_SUMMARY"
+
+      # Le site tourne, mais avec d'anciennes bibliothèques : une fonction qui a besoin d'une nouvelle
+      # serait en panne. La mise en ligne finit donc en rouge, pour que cela se voie.
+      - name: Bibliothèques à jour (vendor)
+        if: env.HAS_FTP == 'true'
+        run: |
+          if [ -f "$RUNNER_TEMP/vendor-failed" ]; then
+            echo "::error title=Bibliothèques pas à jour::Le site est en ligne, mais son dossier vendor n'a pas pu être mis à jour. Lisez le journal « vendor » de l'étape Migrations et caches."
+            exit 1
+          fi

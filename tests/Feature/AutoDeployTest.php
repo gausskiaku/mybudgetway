@@ -167,6 +167,79 @@ it('does not unpack vendor again when the server already has the packages of com
     File::deleteDirectory($root);
 });
 
+it('unpacks only the changed packages, and puts everything back when that fails', function () {
+    $root = sys_get_temp_dir().'/mbw-vendor-'.uniqid();
+    $token = str_repeat('t', 40);
+    $put = function (string $path, string $content) use ($root) {
+        File::ensureDirectoryExists(dirname("$root/$path"));
+        file_put_contents("$root/$path", $content);
+    };
+    $installed = fn (array $versions) => json_encode(['packages' => array_map(
+        fn ($name, $v) => ['name' => $name, 'version' => $v, 'dist' => ['reference' => "ref-$v"]], array_keys($versions), $versions
+    )]);
+    $put('public/deploy-vendor.php', file_get_contents(public_path('deploy-vendor.php')));
+    $put('deploy/token.sha256', hash('sha256', $token));
+
+    // The server: "same" is current, "old" is out of date, "gone" is no longer used, "new" is missing.
+    $put('vendor/autoload.php', 'old autoload');
+    $put('vendor/composer/installed.json', $before = $installed(['a/same' => '1', 'a/old' => '1', 'a/gone' => '1']));
+    $put('vendor/a/same/file.php', 'untouched');
+    $put('vendor/a/old/file.php', 'v1');
+    $put('vendor/a/old/dropped.php', 'v1');
+    $put('vendor/a/gone/file.php', 'v1');
+    $after = $installed(['a/same' => '1', 'a/old' => '2', 'a/new' => '1', 'composer/pcre' => '1']);
+    $put('composer.lock', $after);
+
+    $zipWith = function (array $files) use ($root, $put) {
+        @unlink("$root/deploy/vendor.zip");
+        $zip = new ZipArchive;
+        $zip->open("$root/deploy/vendor.zip", ZipArchive::CREATE);
+        foreach ($files as $name => $content) {
+            $zip->addFromString("vendor/$name", $content);
+        }
+        $zip->close();
+        $put('deploy/vendor.sha256', hash_file('sha256', "$root/deploy/vendor.zip"));
+    };
+    $files = [
+        'autoload.php' => 'new autoload',
+        'composer/installed.json' => $after,
+        'composer/autoload_real.php' => 'new real',
+        'composer/pcre/src/Preg.php' => 'pcre',
+        'a/same/file.php' => 'must not be unpacked',
+        'a/old/file.php' => 'v2',
+        'a/new/src/file.php' => 'new',
+    ];
+    $run = fn () => (new Process([PHP_BINARY, "$root/public/deploy-vendor.php"], null, ['REQUEST_METHOD' => 'POST', 'HTTP_X_DEPLOY_TOKEN' => $token, 'XDEBUG_MODE' => 'off']))->mustRun()->getOutput();
+    $read = fn (string $path) => @file_get_contents("$root/vendor/$path");
+
+    // A folder where a file is expected: the move fails half-way, the old vendor comes back.
+    $zipWith([...$files, 'bin/tool' => 'x']);
+    $put('vendor/bin', 'a file, not a folder');
+    expect($run())->toContain('"ok":false')->toContain('reste en place')
+        ->and($read('autoload.php'))->toBe('old autoload')
+        ->and($read('composer/installed.json'))->toBe($before)
+        ->and($read('a/old/file.php'))->toBe('v1')
+        ->and($read('a/old/dropped.php'))->toBe('v1')
+        ->and($read('a/gone/file.php'))->toBe('v1')
+        ->and(is_dir("$root/vendor/a/new"))->toBeFalse();
+    unlink("$root/vendor/bin");
+
+    $zipWith($files);
+    expect($run())->toContain('"ok":true')->toContain('3 paquet(s) mis à jour, 1 retiré(s)')
+        ->and($read('autoload.php'))->toBe('new autoload')
+        ->and($read('composer/autoload_real.php'))->toBe('new real')
+        ->and($read('composer/pcre/src/Preg.php'))->toBe('pcre')
+        ->and($read('a/same/file.php'))->toBe('untouched')
+        ->and($read('a/old/file.php'))->toBe('v2')
+        ->and($read('a/new/src/file.php'))->toBe('new')
+        ->and(is_file("$root/vendor/a/old/dropped.php"))->toBeFalse()
+        ->and(is_dir("$root/vendor/a/gone"))->toBeFalse()
+        ->and(is_dir("$root/vendor.new"))->toBeFalse()
+        ->and(is_dir("$root/vendor.old"))->toBeFalse()
+        ->and($run())->toContain('déjà à jour');
+    File::deleteDirectory($root);
+});
+
 it('keeps the vendor unpacker closed without the token hash written by GitHub', function () {
     expect(is_file(base_path('deploy/token.sha256')))->toBeFalse();
 

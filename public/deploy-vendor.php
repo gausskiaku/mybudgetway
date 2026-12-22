@@ -8,6 +8,10 @@
  | deploy/vendor.zip. This script, which runs WITHOUT Laravel (vendor may be
  | missing or incomplete), unpacks it into vendor/ when it changed.
  |
+ | When a working vendor/ is already there, only the packages that changed are
+ | unpacked: a second full copy (about 10 000 files) does not fit in the quota
+ | of the shared hosting account ("Disk quota exceeded").
+ |
  | Only answers a POST whose X-Deploy-Token header matches the SHA-256 written
  | by GitHub in deploy/token.sha256 (never in git, not reachable from the web).
  | Anything else gets a plain 404.
@@ -73,6 +77,119 @@ function deploy_vendor_matches(string $lockPath, string $installedPath): bool
     return true;
 }
 
+/**
+ * @return array<string, string>|null package name => version|reference, null when unreadable
+ */
+function deploy_vendor_packages(string $json): ?array
+{
+    $data = json_decode($json, true);
+    if (! is_array($data['packages'] ?? null) || $data['packages'] === []) {
+        return null;
+    }
+    $list = [];
+    foreach ($data['packages'] as $p) {
+        $name = (string) ($p['name'] ?? '');
+        if (! preg_match('#^[a-z0-9_.-]+/[a-z0-9_.-]+$#i', $name) || str_contains($name, '..')) {
+            return null;
+        }
+        $list[$name] = ($p['version'] ?? '').'|'.($p['dist']['reference'] ?? '');
+    }
+
+    return $list;
+}
+
+/**
+ * Unpacks only the packages that are new or changed, plus Composer's own files,
+ * then puts them in place; everything is put back if one step fails.
+ * Null: the vendor/ in place cannot be updated this way (missing or damaged).
+ *
+ * @return array{0: bool, 1: string}|null
+ */
+function deploy_vendor_update(ZipArchive $zip, string $vendor, string $new, string $old): ?array
+{
+    $have = is_file($vendor.'/autoload.php') ? deploy_vendor_packages((string) @file_get_contents($vendor.'/composer/installed.json')) : null;
+    $want = deploy_vendor_packages((string) $zip->getFromName('vendor/composer/installed.json'));
+    if ($have === null || $want === null) {
+        return null;
+    }
+    $changed = [];
+    foreach ($want as $name => $version) {
+        if (($have[$name] ?? null) !== $version || ! is_dir("$vendor/$name")) {
+            $changed[$name] = false; // true once a file of it is seen in the zip
+        }
+    }
+
+    $entries = [];
+    $composer = [];
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $entry = (string) $zip->getNameIndex($i);
+        if (str_ends_with($entry, '/')) {
+            continue;
+        }
+        $parts = explode('/', $entry);
+        if ($parts[0] !== 'vendor' || in_array('..', $parts, true)) {
+            return null;
+        }
+        // vendor/autoload.php, vendor/bin/x and vendor/composer/x.php (but not vendor/composer/pcre/...).
+        if (count($parts) === 2 || (count($parts) === 3 && in_array($parts[1], ['composer', 'bin'], true))) {
+            $entries[] = $entry;
+            $composer[] = substr($entry, 7);
+        } elseif (count($parts) > 3 && isset($changed["$parts[1]/$parts[2]"])) {
+            $entries[] = $entry;
+            $changed["$parts[1]/$parts[2]"] = true;
+        }
+    }
+    if (! in_array('autoload.php', $composer, true)) {
+        return null;
+    }
+
+    if (! @mkdir($new, 0755, true) || ! $zip->extractTo($new, $entries)) {
+        return [false, error_get_last()['message'] ?? 'raison inconnue'];
+    }
+
+    // Packages first, then Composer's files, installed.json last: if the script
+    // is cut short, the next run still sees that the update is not finished.
+    $composer = array_values(array_diff($composer, ['composer/installed.json']));
+    $moves = [...array_keys(array_filter($changed)), ...$composer, 'composer/installed.json'];
+    $done = [];
+    foreach ($moves as $path) {
+        $target = "$vendor/$path";
+        $saved = null;
+        $ok = true;
+        foreach ([dirname($target), dirname("$old/$path")] as $dir) {
+            $ok = $ok && (is_dir($dir) || @mkdir($dir, 0755, true));
+        }
+        if ($ok && file_exists($target)) {
+            $saved = "$old/$path";
+            $ok = @rename($target, $saved);
+            $saved = $ok ? $saved : null;
+        }
+        if (! $ok || ! @rename("$new/vendor/$path", $target)) {
+            $why = error_get_last()['message'] ?? 'raison inconnue';
+            if ($saved !== null) {
+                @rename($saved, $target);
+            }
+            foreach (array_reverse($done) as [$to, $from]) {
+                deploy_vendor_remove($to);
+                if ($from !== null) {
+                    @rename($from, $to);
+                }
+            }
+
+            return [false, $why];
+        }
+        $done[] = [$target, $saved];
+    }
+
+    // Packages that are no longer used: nothing loads them any more.
+    $gone = array_keys(array_diff_key($have, $want));
+    foreach ($gone as $name) {
+        deploy_vendor_remove("$vendor/$name");
+    }
+
+    return [true, 'vendor : '.count(array_filter($changed)).' paquet(s) mis à jour, '.count($gone).' retiré(s) ('.count($entries).' fichiers)'];
+}
+
 $given = (string) ($_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? '');
 $expected = trim((string) @file_get_contents(ROOT.'/deploy/token.sha256'));
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || strlen($given) < 32 || strlen($expected) !== 64
@@ -114,6 +231,22 @@ $zip = new ZipArchive;
 if ($zip->open($zipPath) !== true) {
     deploy_vendor_answer(500, ['!! deploy/vendor.zip illisible : relancez la mise en ligne.']);
 }
+
+$update = deploy_vendor_update($zip, ROOT.'/vendor', $new, $old);
+if ($update !== null) {
+    $zip->close();
+    deploy_vendor_remove($new);
+    deploy_vendor_remove($old);
+    if (! $update[0]) {
+        deploy_vendor_answer(500, ['!! Mise à jour de vendor impossible (droits, espace disque ou nombre de fichiers), l\'ancien reste en place. '.str_replace(realpath(ROOT) ?: ROOT, '', $update[1])]);
+    }
+    @file_put_contents($markerPath, $wanted);
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+    deploy_vendor_answer(200, [$update[1]]);
+}
+
 $count = $zip->numFiles;
 if (! @mkdir($new, 0755, true) || ! $zip->extractTo($new)) {
     $zip->close();
