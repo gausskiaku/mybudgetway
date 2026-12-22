@@ -39,6 +39,7 @@
                 <li>{{ __('admin_settings.system.scheduler_stale_rates') }}</li>
             </ul>
             <p class="mt-2 text-xs text-muted">{{ __('admin_settings.system.scheduler_help') }}</p>
+            <code class="mt-2 block select-all break-all rounded bg-surface px-3 py-2 text-xs text-fg" data-testid="cron-line">{{ $cronLine }}</code>
         </div>
     @endif
 

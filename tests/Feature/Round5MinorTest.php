@@ -125,10 +125,14 @@ it('#12 Admin > System warns when the scheduler is stale, and the docs say autom
     $admin = User::factory()->platformAdmin()->create(['locale' => 'fr']);
     Cache::forget('scheduler.last_run');
     $this->actingAs($admin)->get(route('admin.system'))->assertOk()
-        ->assertSee('data-testid="scheduler-warning"', false)->assertSee('les paiements automatiques ne sont pas enregistrés');
+        ->assertSee('data-testid="scheduler-warning"', false)->assertSee('les paiements automatiques ne sont pas enregistrés')
+        ->assertSee('cd '.base_path().' && ')->assertSee('artisan schedule:run');
 
     Cache::forever('scheduler.last_run', now()->toIso8601String());
     $this->get(route('admin.system'))->assertDontSee('data-testid="scheduler-warning"', false);
+    // Clearing the caches does not make a working cron look stopped.
+    $this->post(route('admin.system.caches'));
+    expect(Cache::get('scheduler.last_run'))->not->toBeNull();
 
     expect(file_get_contents(base_path('README.md')))->toContain('**Automatic payments**')
         ->and(file_get_contents(base_path('docs/deploiement-hostpapa.md')))->toContain('sans cette ligne, les paiements automatiques ne sont jamais enregistrés');

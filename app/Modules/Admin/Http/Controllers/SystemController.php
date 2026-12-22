@@ -26,6 +26,7 @@ class SystemController extends Controller
         $total = @disk_total_space(storage_path());
 
         return view('admin.system', [
+            'cronLine' => $this->cronLine(),
             'health' => [
                 'php' => PHP_VERSION,
                 'laravel' => app()->version(),
@@ -58,7 +59,11 @@ class SystemController extends Controller
 
     public function clearCaches(Settings $settings): RedirectResponse
     {
+        $lastRun = Cache::get('scheduler.last_run');
         Artisan::call('cache:clear');
+        if ($lastRun) {
+            Cache::forever('scheduler.last_run', $lastRun);
+        }
         Artisan::call('view:clear');
         $settings->flush();
         SecurityLogger::audit('admin.system.caches_cleared', null, [], null);
@@ -99,6 +104,14 @@ class SystemController extends Controller
         SecurityLogger::audit($full ? 'admin.system.site_backup_downloaded' : 'admin.system.backup_downloaded', null, [], null);
 
         return response()->download($file)->deleteFileAfterSend(true);
+    }
+
+    /** The line to paste in cPanel, with the real folder of the site and the PHP version it uses. */
+    private function cronLine(): string
+    {
+        $php = PHP_BINDIR.'/php';
+
+        return 'cd '.base_path().' && '.(@is_executable($php) ? $php : 'php').' artisan schedule:run >> /dev/null 2>&1';
     }
 
     private function databaseOk(): bool
