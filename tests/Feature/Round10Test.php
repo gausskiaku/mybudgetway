@@ -97,7 +97,12 @@ it('reports a broken link of the app, not the robots', function () {
     $this->get('/wp-login.php')->assertNotFound();
     $this->get('/nothing', ['referer' => 'https://evil.example/'])->assertNotFound();
     expect(ErrorReport::query()->count())->toBe(0);
-    $this->get('/nothing', ['referer' => config('app.url').'/guide'])->assertNotFound();
+    // A robot that pretends to come from the site, page or file.
+    $this->get('/config.js', ['referer' => config('app.url').'/'])->assertNotFound();
+    $this->get('/locale/fr', ['referer' => config('app.url').'/'])->assertStatus(405);
+    $this->get('/env.json', ['referer' => config('app.url').'/', 'sec-fetch-mode' => 'cors', 'sec-fetch-site' => 'same-origin'])->assertNotFound();
+    expect(ErrorReport::query()->count())->toBe(0);
+    $this->get('/nothing', ['referer' => config('app.url').'/guide', 'sec-fetch-mode' => 'navigate', 'sec-fetch-site' => 'same-origin'])->assertNotFound();
     expect(ErrorReport::query()->sole()->status)->toBe(404);
     Mail::assertSentCount(1);
 });
@@ -139,7 +144,7 @@ it('can be switched off or sent elsewhere, and never breaks the error page', fun
 it('reports every refused page of the app, whatever the code', function (int $status) {
     Mail::fake();
     Route::middleware('web')->get('/refused', fn () => abort($status));
-    $this->get('/refused', ['referer' => config('app.url').'/guide'])->assertStatus($status);
+    $this->get('/refused', ['referer' => config('app.url').'/guide', 'sec-fetch-mode' => 'navigate', 'sec-fetch-site' => 'same-origin'])->assertStatus($status);
     expect(ErrorReport::query()->where('status', $status)->count())->toBe(in_array($status, [401, 422], true) ? 0 : 1);
 })->with([400, 401, 403, 404, 405, 408, 409, 410, 413, 419, 422, 429]);
 

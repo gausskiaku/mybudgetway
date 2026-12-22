@@ -86,11 +86,18 @@ class ErrorReporter
         });
     }
 
-    /** Robots probing addresses are ignored: only links followed inside the app count. */
+    /**
+     * Robots probing addresses are ignored: only links followed inside the app count.
+     * Some robots pretend to come from the site, so for an address that does not
+     * exist, a visitor counts only when a browser says a link was really followed
+     * (a missing script or image is reported by the browser itself, see handleClient).
+     */
     private function followed(int $status, Request $request): bool
     {
         return settings('alerts.not_found') && $status >= 400 && ! in_array($status, self::NORMAL, true)
-            && parse_url((string) $request->headers->get('referer'), PHP_URL_HOST) === $request->getHost();
+            && parse_url((string) $request->headers->get('referer'), PHP_URL_HOST) === $request->getHost()
+            && (! in_array($status, [404, 405], true) || $request->user() !== null
+                || ($request->headers->get('sec-fetch-mode') === 'navigate' && $request->headers->get('sec-fetch-site') === 'same-origin'));
     }
 
     private function record(int $status, Throwable $e, Request $request): ErrorReport
