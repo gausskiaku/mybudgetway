@@ -144,7 +144,8 @@ Dans le Gestionnaire de fichiers, `mybudgetway/storage` et `mybudgetway/bootstra
    - les paiements automatiques ;
    - les taux de change BCE ;
    - les courriels en attente (la file est traitée chaque minute, puis s'arrête) ;
-   - la purge des espaces supprimés.
+   - la purge des espaces supprimés ;
+   - le nettoyage des fichiers inutiles, chaque nuit à 3 h 30 (anciens journaux, sessions, caches expirés, fichiers temporaires, anciennes sauvegardes de mise en ligne sauf les 3 dernières).
 5. Après deux minutes, **Admin → Système** doit afficher « Dernière exécution du planificateur : il y a moins d'une minute ».
 6. **Important : sans cette ligne, les paiements automatiques ne sont jamais enregistrés** (un récurrent coché « Payé automatiquement » reste « prévu »), les récurrents ne sont plus prolongés et les courriels restent en attente. Si le cron s'arrête, **Admin → Système** affiche un avertissement en orange.
 

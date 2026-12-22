@@ -859,6 +859,7 @@ class ComposerStaticInitb13f7ca8401bdb1e3a6c86ba4bcc9f51
         'App\\Modules\\Platform\\Services\\ErrorReporter' => __DIR__ . '/../..' . '/app/Modules/Platform/Services/ErrorReporter.php',
         'App\\Modules\\Platform\\Settings' => __DIR__ . '/../..' . '/app/Modules/Platform/Settings.php',
         'App\\Modules\\Platform\\SiteBackup' => __DIR__ . '/../..' . '/app/Modules/Platform/SiteBackup.php',
+        'App\\Modules\\Platform\\StorageCleaner' => __DIR__ . '/../..' . '/app/Modules/Platform/StorageCleaner.php',
         'App\\Modules\\Platform\\ThrottledLoginRateLimiter' => __DIR__ . '/../..' . '/app/Modules/Platform/ThrottledLoginRateLimiter.php',
         'App\\Modules\\Platform\\Versions' => __DIR__ . '/../..' . '/app/Modules/Platform/Versions.php',
         'App\\Modules\\Scenarios\\Exceptions\\ScenarioAlreadyApplied' => __DIR__ . '/../..' . '/app/Modules/Scenarios/Exceptions/ScenarioAlreadyApplied.php',
