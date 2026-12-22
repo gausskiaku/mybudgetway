@@ -3,7 +3,7 @@
         'name' => 'mybudgetway/mybudgetway',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'd4dc3c5a7c092804595e76b5b9a75ff0c71dcbc3',
+        'reference' => '877641e7643c35f3eb7f4c847d83b2d8d15e7718',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -631,7 +631,7 @@
         'mybudgetway/mybudgetway' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'd4dc3c5a7c092804595e76b5b9a75ff0c71dcbc3',
+            'reference' => '877641e7643c35f3eb7f4c847d83b2d8d15e7718',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
