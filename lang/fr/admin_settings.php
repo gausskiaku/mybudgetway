@@ -165,7 +165,7 @@ return [
         'scheduler' => 'Dernière exécution du planificateur', 'never' => 'Jamais',
         'disk' => 'Stockage', 'disk_value' => ':free Go libres sur :total Go',
         'mailer' => 'Envoi des courriels', 'environment' => 'Environnement',
-        'scheduler_help' => 'Le planificateur n’a pas tourné récemment. Ajoutez la tâche cron « php artisan schedule:run » chaque minute (voir docs/deploiement-hostpapa.md, étape 9).',
+        'scheduler_help' => 'Dans cPanel > Tâches Cron, choisissez « Une fois par minute » et utilisez exactement cette commande (dossier et version de PHP de ce site) :',
         'tools' => 'Outils', 'clear_caches' => 'Vider les caches',
         'backup' => 'Sauvegarde du site',
         'backup_help' => 'Télécharge un zip chiffré (AES-256). Conservez-le en lieu sûr, hors du serveur : il contient les données de tous les utilisateurs.',

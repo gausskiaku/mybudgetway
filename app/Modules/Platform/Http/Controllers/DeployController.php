@@ -9,6 +9,7 @@ use Dotenv\Dotenv;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -109,6 +110,8 @@ class DeployController extends Controller
         $backupOk = ! str_starts_with($backup, 'Attention');
         $before = $versions->migrationCount();
         $failedStep = null;
+        // Admin > System: clearing the cache must not look like a cron that never ran.
+        $lastRun = rescue(fn () => Cache::get('scheduler.last_run'), null, false);
 
         foreach (self::STEPS as [$command, $args]) {
             try {
@@ -129,6 +132,10 @@ class DeployController extends Controller
                     return $this->answer(false, $log, 500);
                 }
             }
+        }
+
+        if ($lastRun) {
+            rescue(fn () => Cache::add('scheduler.last_run', $lastRun), null, false);
         }
 
         $failed = collect($log)->contains(fn ($line) => str_starts_with($line, '!!'));

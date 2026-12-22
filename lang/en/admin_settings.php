@@ -165,7 +165,7 @@ return [
         'scheduler' => 'Scheduler last run', 'never' => 'Never',
         'disk' => 'Storage', 'disk_value' => ':free GB free of :total GB',
         'mailer' => 'Mail sending', 'environment' => 'Environment',
-        'scheduler_help' => 'The scheduler has not run recently. Add the cron entry "php artisan schedule:run" every minute (see docs/deployment.md).',
+        'scheduler_help' => 'In cPanel > Cron Jobs, choose "Once Per Minute" and use exactly this command (this site’s own folder and PHP version):',
         'tools' => 'Tools', 'clear_caches' => 'Clear caches',
         'backup' => 'Site backup',
         'backup_help' => 'Downloads an encrypted zip (AES-256). Keep it safe, off the server: it contains the data of every user.',
